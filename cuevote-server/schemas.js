@@ -166,7 +166,7 @@ const GuestSessionPayload = z.object({
 // about a queue entry or the person who suggested it (by the entry's id; the
 // server looks up who that was, so a client never handles a person's id).
 // The note is cut to 300 characters when stored; this only turns away a flood.
-const REPORT_REASONS = ['hateful', 'sexual', 'violent', 'harassment', 'spam', 'other'];
+const REPORT_REASONS = ['illegal', 'hateful', 'sexual', 'violent', 'harassment', 'spam', 'other'];
 const ReportPayload = z.union([
   z.object({
     kind: z.literal('room'),

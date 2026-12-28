@@ -395,9 +395,9 @@ describe('user-content safety over the wire', () => {
       for (let i = 0; i < 2; i++) assert.deepEqual((await reportRoom(alice, ROOM)).payload, { reviewed: false });
     });
 
-    // Neither the answers nor the limit may tell it: with it, a guest could
+    // Whoever hears that their report is in can rely on it, and nobody can
     // watch how a flood of reports against a channel is going.
-    it('does not tell a reporter that a target has so many reports that theirs was not stored', async () => {
+    it('stores every report it confirms, and answers the same however many there are', async () => {
       const Database = require('better-sqlite3');
       const raw = new Database(path.join(dir, 'cuevote.db'));
       const insert = raw.prepare("INSERT INTO reports (kind, reason, target_key, reporter, reporter_is_guest) VALUES ('room', 'hateful', 'room:old-host', ?, 1)");
@@ -413,21 +413,24 @@ describe('user-content safety over the wire', () => {
         return heard;
       };
       try {
-        const stored = await answers();
+        const first = await answers();
+        assert.deepEqual(first[0], ['REPORT_RECEIVED', undefined, { reviewed: false }]);
         assert.equal(onTarget(), 1);
-        for (let i = 1; i < 50; i++) insert.run(`crowd-${i}`); // REPORT_CAPS.perTargetAndReason
-        assert.deepEqual(await answers(), stored);
-        assert.equal(onTarget(), 50, 'thanked, not stored');
+        for (let i = 1; i < 200; i++) insert.run(`crowd-${i}`);
+        assert.deepEqual(await answers(), first);
+        assert.equal(onTarget(), 201);
       } finally {
         raw.prepare("DELETE FROM reports WHERE target_key = 'room:old-host'").run();
         raw.close();
       }
     });
 
-    it('turns away a malformed report', async () => {
+    it('turns away a malformed report, and a reason that is not in use yet', async () => {
       const ws = await signIn('carol');
-      const reply = await request(ws, { type: 'REPORT', payload: { kind: 'room', roomId: ROOM, reason: 'boring' } }, (m) => m.type === 'error');
-      assert.equal(reply.message, 'Invalid report.');
+      for (const reason of ['boring', 'mature']) {
+        const reply = await request(ws, { type: 'REPORT', payload: { kind: 'room', roomId: ROOM, reason } }, (m) => m.type === 'error');
+        assert.equal(reply.message, 'Invalid report.', reason);
+      }
     });
 
     it('takes a channel out of the public lobby at three voices, but not out of its owner\'s list', async () => {

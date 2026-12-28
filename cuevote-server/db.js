@@ -734,40 +734,48 @@ module.exports = {
   // the same target. Within 30 days after the operator dismissed this
   // reporter's report about the same target, a new one for the same reason is
   // taken like a repeat and not stored (quiet); another reason goes through.
-  // Returns { id, duplicate, quiet, full }.
-  // The caps (moderation.js REPORT_CAPS) bound what stays open; `full` names
-  // the one that kept the report out: 'reporter' (this person's open reports),
-  // and for guests and new accounts 'target' (enough of them name this target
-  // for this reason, whoever sent them) or 'unverified' (all their open
-  // reports together). The cap per target leaves out reports about a deleted
-  // account (expires_at): they do not count against its next account.
-  insertReport: (report, { perReporter = Infinity, perTargetAndReason = Infinity, unverified = Infinity } = {}) => {
+  // With the reason `replacing`, a new report takes the place of the open one
+  // that has another: the row gets what was reported now and keeps its time,
+  // so that the 72 hours of a channel out of the lobby do not start again, and
+  // its note when there is no new one.
+  // Returns { id, duplicate, quiet, replaced, full }; `replaced` is the reason
+  // the row had. The caps (moderation.js REPORT_CAPS) bound what stays open;
+  // `full` names the one that kept the report out: 'reporter' (this person's
+  // open reports) or 'unverified' (those of all guests and new accounts).
+  insertReport: (report, { perReporter = Infinity, unverified = Infinity, replacing = null } = {}) => {
     const count = (where, ...args) => db.prepare(`SELECT COUNT(*) AS n FROM reports WHERE status = 'open' AND ${where}`).get(...args).n;
-    const refused = (full) => ({ id: null, duplicate: false, quiet: false, full });
+    const answer = (over) => ({ id: null, duplicate: false, quiet: false, replaced: null, full: null, ...over });
+    const row = {
+      note: null, room_id: null, room_name: null, video_id: null, video_title: null, video_title_at: null,
+      target_user: null, target_name: null, reporter_is_guest: 0, reporter_established: 0, ...report,
+    };
     const tx = db.transaction(() => {
       const existing = db.prepare(
-        "SELECT id FROM reports WHERE reporter = ? AND target_key = ? AND status = 'open' AND expires_at IS NULL",
-      ).get(report.reporter, report.target_key);
-      if (existing) return { id: existing.id, duplicate: true, quiet: false, full: null };
+        "SELECT id, reason FROM reports WHERE reporter = ? AND target_key = ? AND status = 'open' AND expires_at IS NULL",
+      ).get(row.reporter, row.target_key);
+      if (existing && (row.reason !== replacing || existing.reason === replacing)) return answer({ id: existing.id, duplicate: true });
       const quiet = db.prepare(
         'SELECT 1 FROM report_dismissals WHERE reporter = ? AND target_key = ? AND reason = ? AND until > unixepoch()',
-      ).get(report.reporter, report.target_key, report.reason);
-      if (quiet) return { id: null, duplicate: true, quiet: true, full: null };
-      if (count('reporter = ?', report.reporter) >= perReporter) return refused('reporter');
-      if (!report.reporter_established) {
-        if (count('target_key = ? AND reason = ? AND expires_at IS NULL', report.target_key, report.reason) >= perTargetAndReason) return refused('target');
-        if (count('reporter_established = 0') >= unverified) return refused('unverified');
+      ).get(row.reporter, row.target_key, row.reason);
+      if (quiet) return answer({ duplicate: true, quiet: true });
+      if (existing) {
+        db.prepare(`
+          UPDATE reports SET reason = @reason, note = COALESCE(@note, note), room_id = @room_id, room_name = @room_name,
+            video_id = @video_id, video_title = @video_title, video_title_at = @video_title_at,
+            target_user = @target_user, target_name = @target_name, reporter_established = @reporter_established
+          WHERE reporter = @reporter AND target_key = @target_key AND status = 'open' AND expires_at IS NULL
+        `).run(row);
+        return answer({ id: existing.id, replaced: existing.reason });
       }
+      if (count('reporter = ?', row.reporter) >= perReporter) return answer({ full: 'reporter' });
+      if (!row.reporter_established && count('reporter_established = 0') >= unverified) return answer({ full: 'unverified' });
       const info = db.prepare(`
         INSERT INTO reports (kind, reason, note, target_key, room_id, room_name, video_id, video_title, video_title_at,
           target_user, target_name, reporter, reporter_is_guest, reporter_established)
         VALUES (@kind, @reason, @note, @target_key, @room_id, @room_name, @video_id, @video_title, @video_title_at,
           @target_user, @target_name, @reporter, @reporter_is_guest, @reporter_established)
-      `).run({
-        note: null, room_id: null, room_name: null, video_id: null, video_title: null, video_title_at: null,
-        target_user: null, target_name: null, reporter_is_guest: 0, reporter_established: 0, ...report,
-      });
-      return { id: Number(info.lastInsertRowid), duplicate: false, quiet: false, full: null };
+      `).run(row);
+      return answer({ id: Number(info.lastInsertRowid) });
     });
     return tx.immediate();
   },

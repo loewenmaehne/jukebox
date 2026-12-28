@@ -233,23 +233,37 @@ describe('moderation', () => {
       assert.equal(moderation.fileReport(ws, { kind: 'track', trackId: 'r6', reason: 'spam' }).code, 'REPORT_LIMIT');
     });
 
-    it('caps the open reports of guests and new accounts on one target for one reason, and always hears an older account', () => {
+    it('stores every report it confirms, however many people report one target for one reason', () => {
       openRoom('crowd', 'grace', [track('c0', 'owner'), track('c1', 'owner')]);
       const stored = () => db.openReportCount('track:crowd:vid-c1').reports;
-      const report = (user, reason = 'spam') => moderation.fileReport(socket(user, { roomId: 'crowd' }), { kind: 'track', trackId: 'c1', reason });
-      const max = moderation.REPORT_CAPS.perTargetAndReason;
-      for (let i = 0; i < max; i++) report(guest.userFromId(`crowd-${i}`));
-      assert.equal(stored(), max);
-      const thanked = { ok: true, duplicate: false, reviewed: false };
-      assert.deepEqual(report(guest.userFromId('crowd-late')), thanked);
-      assert.deepEqual(report(newAccount('crowd-new')), thanked);
-      assert.equal(stored(), max, 'thanked, not stored');
-      assert.equal(report(guest.userFromId('crowd-0')).duplicate, true, 'a repeat is still a repeat');
-      assert.deepEqual(report(oldAccount('crowd-old')), thanked);
-      assert.equal(stored(), max + 1);
-      // Fifty times "spam" do not bury the one guest who names something worse.
-      assert.deepEqual(report(guest.userFromId('crowd-other'), 'sexual'), thanked);
-      assert.equal(stored(), max + 2);
+      const report = (user) => moderation.fileReport(socket(user, { roomId: 'crowd' }), { kind: 'track', trackId: 'c1', reason: 'spam' });
+      const confirmed = { ok: true, duplicate: false, reviewed: false };
+      for (let i = 1; i <= 120; i++) {
+        assert.deepEqual(report(guest.userFromId(`crowd-${i}`)), confirmed);
+        assert.equal(stored(), i);
+      }
+      assert.deepEqual([report(newAccount('crowd-new')), report(oldAccount('crowd-old'))], [confirmed, confirmed]);
+      assert.equal(stored(), 122);
+      assert.equal(report(guest.userFromId('crowd-1')).duplicate, true, 'a repeat is still a repeat');
+      assert.equal(stored(), 122);
+    });
+
+    it('lets "breaks the law" take the place of what the same person reported before', () => {
+      openRoom('law', 'grace', [track('w0', 'owner'), track('w1', 'bob')]);
+      const ws = socket(oldAccount('law-1'), { roomId: 'law' });
+      const report = (reason, note) => moderation.fileReport(ws, { kind: 'track', trackId: 'w1', reason, note });
+      const confirmed = { ok: true, duplicate: false, reviewed: false };
+      const repeat = { ok: true, duplicate: true, reviewed: false };
+      const stored = () => {
+        const [row, ...more] = db.listReports({ limit: 200 }).filter((r) => r.target_key === 'track:law:vid-w1');
+        assert.equal(more.length, 0);
+        return [row.reason, row.note];
+      };
+      assert.deepEqual(report('spam', 'an advert'), confirmed);
+      assert.deepEqual([report('hateful', 'worse'), stored()], [repeat, ['spam', 'an advert']], 'another reason is a repeat, as before');
+      assert.deepEqual([report('illegal', 'my own song'), stored()], [confirmed, ['illegal', 'my own song']]);
+      assert.deepEqual([report('illegal', 'again'), stored()], [repeat, ['illegal', 'my own song']]);
+      assert.deepEqual([report('sexual'), stored()], [repeat, ['illegal', 'my own song']], 'and nothing takes its place');
     });
 
     // Rows as a script could leave them: each from another guest about another
@@ -1119,6 +1133,41 @@ describe('moderation', () => {
       assert.deepEqual(sent[2], full, 'alone in its gap');
     });
 
+    it('says that a report now names a break of the law, alone or with the grouped ones', async () => {
+      const hook = await listen();
+      process.env.REPORT_WEBHOOK_URL = hook.url;
+      try {
+        const sent = [];
+        const notices = moderation.createNotices({ send: (notice) => sent.push(notice), gapMs: 60 });
+        const report = (id, more) => ({ event: 'report', id, kind: 'track', reason: 'spam', openReports: 1, hiddenFromLobby: false, ...more });
+        const changed = (id) => report(id, { reason: 'illegal', replaces: 'spam' });
+        notices.add(changed(1));
+        notices.add(changed(2));
+        await waitFor(() => sent.length > 1);
+        assert.deepEqual(sent, [changed(1), changed(2)], 'each alone in its gap');
+        for (const notice of [changed(3), report(4), changed(5)]) notices.add(notice);
+        await waitFor(() => sent.length > 2);
+        assert.deepEqual(sent[2], { event: 'reports', count: 1, nowIllegal: 2, hiddenFromLobby: false });
+        for (const id of [6, 7]) notices.add(changed(id));
+        await waitFor(() => sent.length > 3);
+        assert.deepEqual(sent[3], { event: 'reports', count: 0, nowIllegal: 2, hiddenFromLobby: false });
+
+        const texts = [
+          [sent[0], 'CueVote: report #1 (track) now says: breaks the law. It said spam before. Open reports on this target: 1.'],
+          [sent[2], 'CueVote: 1 more report within a minute. 2 earlier reports now say: breaks the law.'],
+          [{ ...sent[3], nowIllegal: 1 }, 'CueVote: 1 earlier report now says: breaks the law.'],
+        ];
+        for (const [i, [notice, text]] of texts.entries()) {
+          moderation.notifyOperator(notice);
+          await waitFor(() => hook.received.length > i);
+          assert.equal(hook.received[i].body.text, text);
+        }
+      } finally {
+        delete process.env.REPORT_WEBHOOK_URL;
+        hook.server.close();
+      }
+    });
+
     it('says in a grouped message only how many and whether a channel is out of the lobby', async () => {
       const hook = await listen();
       process.env.REPORT_WEBHOOK_URL = hook.url;
@@ -1215,6 +1264,19 @@ describe('moderation', () => {
       moderation.refresh();
       assert.equal(moderation.isHiddenFromLobby('stale-hide'), false);
       assert.equal(db.openReportCount('room:stale-hide').reports, 3, 'the reports stay open for the operator');
+    });
+
+    it('does not start the 72 hours again when a reporter says that it breaks the law', () => {
+      openRoom('law-hide', 'owner');
+      const people = ['law-r1', 'law-r2', 'law-r3'].map(oldAccount);
+      const report = (reason) => people.map((user) => moderation.fileReport(socket(user), { kind: 'room', roomId: 'law-hide', reason }).ok);
+      assert.deepEqual(report('spam'), [true, true, true]);
+      rawDb().prepare("UPDATE reports SET created_at = created_at - 71 * 3600 WHERE target_key = 'room:law-hide'").run();
+      assert.deepEqual(report('illegal'), [true, true, true]);
+      assert.equal(moderation.isHiddenFromLobby('law-hide'), true);
+      rawDb().prepare("UPDATE reports SET created_at = created_at - 3600 WHERE target_key = 'room:law-hide'").run();
+      moderation.refresh();
+      assert.equal(moderation.isHiddenFromLobby('law-hide'), false);
     });
 
     it('shows the channel again once the operator decides', () => {

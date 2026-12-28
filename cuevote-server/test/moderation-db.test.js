@@ -68,6 +68,60 @@ describe('moderation storage', () => {
     assert.deepEqual(db.openReportCount('room:r1'), { reports: 1, reporters: 1 });
   });
 
+  describe('with a reason that replaces others', () => {
+    const LAW = { replacing: 'illegal' };
+    const key = 'track:r1:swap';
+    const about = (over = {}) => report({ kind: 'track', target_key: key, reporter: db.reporterKey('swapper'), ...over });
+    const row = (id) => raw.prepare('SELECT * FROM reports WHERE id = ?').get(id);
+
+    it('puts it in place of the open report, with what is new, and keeps the time and an old note', () => {
+      const first = db.insertReport(about({ note: 'first note', video_id: 'swap', video_title: 'Old title', video_title_at: 5, target_user: 'user-c', target_name: 'C' }), LAW);
+      raw.prepare('UPDATE reports SET created_at = created_at - 1000 WHERE id = ?').run(first.id);
+      const before = row(first.id);
+      const now = about({ reason: 'illegal', room_id: 'r2', room_name: 'Room Two', video_id: 'swap', video_title: 'New title', video_title_at: 9, target_user: 'owner-b', target_name: 'B', reporter_established: 1 });
+      assert.deepEqual(db.insertReport(now, LAW), { id: first.id, duplicate: false, quiet: false, replaced: 'spam', full: null });
+      const { reporter_is_guest: guest, status, created_at: at, kind } = before;
+      assert.deepEqual(row(first.id), { ...before, ...now, reporter_is_guest: guest, status, created_at: at, kind });
+      assert.equal(row(first.id).note, 'first note');
+      assert.deepEqual(db.openReportCount(key), { reports: 1, reporters: 1 });
+    });
+
+    it('takes every further one like a repeat, whatever its reason', () => {
+      const [{ id }] = db.listReports({ limit: 200 }).filter((r) => r.target_key === key);
+      const before = row(id);
+      for (const reason of ['illegal', 'hateful']) {
+        assert.deepEqual(db.insertReport(about({ reason, note: 'second note' }), LAW), { id, duplicate: true, quiet: false, replaced: null, full: null }, reason);
+      }
+      assert.deepEqual(row(id), before);
+    });
+
+    it('is about the report of that person only, while it is open', () => {
+      const other = db.insertReport(about({ reporter: db.reporterKey('swapper-2') }), LAW).id;
+      const own = db.insertReport(about({ reporter: db.reporterKey('swapper-3'), reason: 'illegal' }), LAW);
+      assert.deepEqual([own.replaced, row(other).reason], [null, 'spam']);
+      db.resolveReports({ id: other, status: 'resolved', scope: 'report' });
+      const later = db.insertReport(about({ reporter: db.reporterKey('swapper-2'), reason: 'illegal' }), LAW);
+      assert.deepEqual([later.replaced, later.duplicate, row(other).reason], [null, false, 'spam']);
+      assert.notEqual(later.id, other);
+    });
+
+    it('is no way around a dismissal: the open report stays as it is', () => {
+      const own = (reason) => about({ target_key: 'track:r1:swap-quiet', reporter: db.reporterKey('swapper-4'), reason });
+      db.resolveReports({ id: db.insertReport(own('illegal'), LAW).id, status: 'dismissed' });
+      const { id } = db.insertReport(own('spam'), LAW);
+      assert.deepEqual(db.insertReport(own('illegal'), LAW), { id: null, duplicate: true, quiet: true, replaced: null, full: null });
+      assert.equal(row(id).reason, 'spam');
+    });
+
+    it('knows the reasons of the list, and one that nothing uses yet', () => {
+      const insert = raw.prepare("INSERT INTO reports (kind, reason, target_key, reporter) VALUES ('room', ?, 'room:reasons', ?)");
+      for (const reason of [...require('../moderation').REPORT_REASONS, 'mature']) insert.run(reason, reason);
+      assert.throws(() => insert.run('boring', 'boring'), /CHECK/);
+      raw.prepare("DELETE FROM reports WHERE target_key = 'room:reasons' OR target_key LIKE 'track:r1:swap%'").run();
+      raw.prepare("DELETE FROM report_dismissals WHERE target_key LIKE 'track:r1:swap%'").run();
+    });
+  });
+
   it('takes a new report from the same reporter once the old one is acted on', () => {
     const first = db.insertReport(report({ target_key: 'room:r2', room_id: 'r2', target_user: 'owner-b' }));
     assert.equal(db.resolveReports({ id: first.id, status: 'resolved', scope: 'report' }), 1);
@@ -152,8 +206,8 @@ describe('moderation storage', () => {
       const first = db.insertReport(about('q1'));
       db.insertReport(about('q2', { reason: 'hateful' }));
       assert.equal(db.resolveReports({ id: first.id, status: 'dismissed' }), 2);
-      assert.deepEqual(db.insertReport(about('q1')), { id: null, duplicate: true, quiet: true, full: null });
-      assert.deepEqual(db.insertReport(about('q2', { reason: 'hateful' })), { id: null, duplicate: true, quiet: true, full: null });
+      assert.deepEqual(db.insertReport(about('q1')), { id: null, duplicate: true, quiet: true, replaced: null, full: null });
+      assert.deepEqual(db.insertReport(about('q2', { reason: 'hateful' })), { id: null, duplicate: true, quiet: true, replaced: null, full: null });
       assert.equal(db.insertReport(about('q3')).duplicate, false, 'someone new counts');
       assert.equal(db.insertReport(about('q1', { target_key: 'room:other', room_id: 'r2' })).duplicate, false, 'another target counts');
       // Each reporter's own reason is on the list, not the other's.
@@ -446,14 +500,13 @@ describe('moderation storage', () => {
     it('takes a report about the next account while one about the deleted account waits', () => {
       raw.exec('DELETE FROM reports; DELETE FROM report_dismissals;');
       const person = { id: 'again', email: 'again@example.test', name: 'Again', picture: '' };
-      const file = () => db.insertReport(report({ kind: 'person', target_key: 'person:again', target_user: 'again' }), { perTargetAndReason: 1 });
+      const file = () => db.insertReport(report({ kind: 'person', target_key: 'person:again', target_user: 'again' }));
       db.upsertUser(person);
       const before = file();
       db.deleteUser('again');
       db.upsertUser(person);
       const after = file();
       assert.equal(after.duplicate, false);
-      assert.equal(after.full, null);
       assert.notEqual(after.id, before.id);
       assert.equal(file().duplicate, true, 'a repeat about the new account is a repeat');
       // Deciding them closes both, and only the one about the new account stays.

@@ -90,19 +90,20 @@ ACTIVE_CHANNEL_DAYS=60
 # "Reports need somebody who hears of them"): while it is unset, the server
 # tells nobody that a report came in. A new report sends one POST
 # with JSON {event: "report", id, kind, reason, openReports, hiddenFromLobby,
-# text}. At most one message a minute: reports that arrive within that minute
-# are sent together as {event: "reports", count, hiddenFromLobby, text}. When
+# text}. When somebody reports the same thing again as breaking the law, that
+# reason takes the place of their first one, and the message has it as
+# "replaces". At most one message a minute: reports that arrive within that
+# minute are sent together as {event: "reports", count, hiddenFromLobby, text},
+# with nowIllegal for how many earlier ones now say that it breaks the law. When
 # 2000 reports of guests and new accounts are open, the server refuses more of
 # them and says so at most once an hour, unless your decisions cleared half of
 # them since: as {event: "reports_full", openUnverified, text}, or as
 # reportsFull: true in the message about reports that wait too. A restart
 # drops what is still waiting, and a call that fails is logged, not repeated.
-# list_reports has every report the server stored. Once 50 reports about one
-# target for one reason are open, it stores no more of them from guests and new
-# accounts (the log says so). No names, ids, notes or channel names. Works with
-# Slack-style incoming webhooks (they read "text"). http or https only;
-# redirects are refused. The URL itself is a secret: keep it out of logs and
-# the repo.
+# list_reports has every report the app confirmed. No names, ids, notes or
+# channel names. Works with Slack-style incoming webhooks (they read "text").
+# http or https only; redirects are refused. The URL itself is a secret: keep
+# it out of logs and the repo.
 # REPORT_WEBHOOK_URL=https://hooks.example.com/your-secret-path
 #
 # Public remote DJ MCP (cuevote-mcp/DESIGN-remote-dj.md). MCP_SESSION_SECRET

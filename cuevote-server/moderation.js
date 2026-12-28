@@ -24,7 +24,10 @@ const { AUTO_DJ } = require('./queue-order');
 // Raise when the terms change in a way people must accept again.
 const TERMS_VERSION = 1;
 
-const REPORT_REASONS = Object.freeze(['hateful', 'sexual', 'violent', 'harassment', 'spam', 'other']);
+const REPORT_REASONS = Object.freeze(['illegal', 'hateful', 'sexual', 'violent', 'harassment', 'spam', 'other']);
+// "Breaks the law" takes the place of what the same person reported about the
+// same target before, while that is open. Any other second reason is a repeat.
+const REPLACING_REASON = 'illegal';
 const REPORT_KINDS = Object.freeze(['room', 'track', 'person']);
 const REPORT_NOTE_MAX = 300;
 
@@ -44,18 +47,16 @@ const LOBBY_HIDE_MAX_S = 72 * 60 * 60;
 
 // What stays open at most (db.insertReport). A guest id costs nothing, so a
 // budget per reporter alone does not keep a script from filling the table.
+// A report over a cap is refused, never thanked: whoever hears that their
+// report is in can rely on it. There is no cap per target, because its refusal
+// would tell how many have reported that target.
 const REPORT_CAPS = Object.freeze({
     // One person's open reports.
     perReporter: 100,
-    // For guests and accounts younger than a week, reports about one target
-    // for one reason: at this many the operator has the matter in front of
-    // them, so one more is thanked and not stored. Another reason still counts.
-    perTargetAndReason: 50,
     // All open reports of guests and accounts younger than a week together:
     // far above what the parties of a day send. One more is refused, with the
     // address to write to, and the operator hears that it is full. This cap
-    // and the one before never stop an older account, because it counts toward
-    // the lobby.
+    // never stops an older account, because it counts toward the lobby.
     unverified: 2000,
 });
 
@@ -466,14 +467,13 @@ function isEstablishedAccount(user) {
 }
 
 /**
- * Files a report. A repeat of an open report by the same person counts once.
- * It costs as much from their budget as a new one: if it were free, the limit
- * would tell them whether the first was stored. Returns { ok, duplicate,
- * reviewed } or a refusal; reviewed says the operator already looked at this
- * person's report about the same target for the same reason and took no
- * action. A report one of the REPORT_CAPS keeps out is never dropped without a
- * trace: the reporter hears it, or the log says what was already reported often
- * enough.
+ * Files a report. A repeat of an open report by the same person counts once
+ * and costs as much from their budget as a new one. With REPLACING_REASON it
+ * is no repeat: the open report takes that reason and what is new, and the
+ * operator hears it. Returns { ok, duplicate, reviewed } or a refusal; reviewed
+ * says the operator already looked at this person's report about the same
+ * target for the same reason and took no action. A report that is not stored
+ * and has none that stands for it is never answered with ok.
  */
 function fileReport(ws, data) {
     if (!ws.user) return fail('NO_IDENTITY', 'Your session is not ready yet. Please reload the page.');
@@ -493,7 +493,7 @@ function fileReport(ws, data) {
         reporter: db.reporterKey(reporterId),
         reporter_is_guest: ws.user.isGuest ? 1 : 0,
         reporter_established: established ? 1 : 0,
-    }, REPORT_CAPS);
+    }, { ...REPORT_CAPS, replacing: REPLACING_REASON });
     // A repeat, or a report the operator dismissed less than 30 days ago
     // raised again for the same reason: counted nowhere. The reporter learns
     // the second case, so that they report something else under its reason.
@@ -503,10 +503,6 @@ function fileReport(ws, data) {
             logger.info(`[Report] ${target.row.kind}/${data.reason} raised again after a dismissal; not counted.`);
         }
         return { ok: true, duplicate: true, reviewed: result.quiet };
-    }
-    if (result.full === 'target') {
-        logger.info(`[Report] ${target.row.kind}/${data.reason} not stored: ${REPORT_CAPS.perTargetAndReason} like it are open on this target.`);
-        return { ok: true, duplicate: false, reviewed: false };
     }
     if (result.full === 'reporter') {
         reportBudget.refund(reporterId);
@@ -521,12 +517,13 @@ function fileReport(ws, data) {
     if (target.row.kind === 'room') refresh();
     const open = db.openReportCount(target.row.target_key);
     const hiddenNow = target.row.kind === 'room' && isHiddenFromLobby(target.row.room_id);
-    logger.info(`[Report] #${result.id} ${target.row.kind}/${data.reason}; open on this target: ${open.reports} from ${open.reporters}.${hiddenNow ? ' Channel out of the lobby.' : ''}`);
+    logger.info(`[Report] #${result.id} ${target.row.kind}/${data.reason}${result.replaced ? ` instead of ${result.replaced}` : ''}; open on this target: ${open.reports} from ${open.reporters}.${hiddenNow ? ' Channel out of the lobby.' : ''}`);
     if (process.env.REPORT_WEBHOOK_URL) notices.add({
         event: 'report',
         id: result.id,
         kind: target.row.kind,
         reason: data.reason,
+        ...(result.replaced && { replaces: result.replaced }),
         openReports: open.reports,
         hiddenFromLobby: hiddenNow,
     });
@@ -553,13 +550,14 @@ function dismissUnverifiedReports({ resolution = null } = {}) {
  * Spaces out the operator's messages for the whole server, not per person or
  * network: the first report goes out at once, and what follows within the gap
  * goes out together when it is over. However many reports arrive, that is one
- * message a minute, and none waits longer than that. That the server takes no
+ * message a minute, and none waits longer than that. Reports that now say
+ * "breaks the law" are counted apart from new ones. That the server takes no
  * more reports from guests and new accounts (reports_full) goes the same way
  * and is said in the grouped message too.
  */
 function createNotices({ send, gapMs = NOTICE_GAP_MS }) {
     let timer = null; // runs while the gap after a message is open
-    let held = null; // { first, count, hidden, full } since that message
+    let held = null; // { first, count, changed, hidden, full } since that message
 
     const deliver = (notice) => {
         timer = setTimeout(flush, gapMs);
@@ -570,11 +568,11 @@ function createNotices({ send, gapMs = NOTICE_GAP_MS }) {
     function flush() {
         timer = null;
         if (!held) return;
-        const { first, count, hidden, full } = held;
+        const { first, count, changed, hidden, full } = held;
         held = null;
-        if (count === 0) deliver(full);
-        else if (count === 1 && !full) deliver(first);
-        else deliver({ event: 'reports', count, hiddenFromLobby: hidden, ...(full && { reportsFull: true }) });
+        if (!first) deliver(full);
+        else if (count + changed === 1 && !full) deliver(first);
+        else deliver({ event: 'reports', count, ...(changed && { nowIllegal: changed }), hiddenFromLobby: hidden, ...(full && { reportsFull: true }) });
     }
 
     return {
@@ -583,13 +581,14 @@ function createNotices({ send, gapMs = NOTICE_GAP_MS }) {
                 deliver(notice);
                 return;
             }
-            held ??= { first: null, count: 0, hidden: false, full: null };
+            held ??= { first: null, count: 0, changed: 0, hidden: false, full: null };
             if (notice.event === 'reports_full') {
                 held.full = notice;
                 return;
             }
             held.first ??= notice;
-            held.count += 1;
+            if (notice.replaces) held.changed += 1;
+            else held.count += 1;
             held.hidden ||= !!notice.hiddenFromLobby;
         },
     };
@@ -617,9 +616,14 @@ function noticeText(event) {
         return `CueVote: ${event.openUnverified} reports from guests and new accounts are open. ${full}`;
     }
     if (event.event === 'reports') {
-        return `CueVote: ${event.count} more ${event.count === 1 ? 'report' : 'reports'} within a minute.${event.hiddenFromLobby ? ' At least one channel is out of the lobby until you decide.' : ''}${event.reportsFull ? ` ${full}` : ''}`;
+        const more = event.count ? ` ${event.count} more ${event.count === 1 ? 'report' : 'reports'} within a minute.` : '';
+        const changed = event.nowIllegal ? ` ${event.nowIllegal} earlier ${event.nowIllegal === 1 ? 'report now says' : 'reports now say'}: breaks the law.` : '';
+        return `CueVote:${more}${changed}${event.hiddenFromLobby ? ' At least one channel is out of the lobby until you decide.' : ''}${event.reportsFull ? ` ${full}` : ''}`;
     }
-    return `CueVote: new report #${event.id} (${event.kind}, ${event.reason}). Open reports on this target: ${event.openReports}.${event.hiddenFromLobby ? ' The channel is out of the lobby until you decide.' : ''}`;
+    const what = event.replaces
+        ? `report #${event.id} (${event.kind}) now says: breaks the law. It said ${event.replaces} before.`
+        : `new report #${event.id} (${event.kind}, ${event.reason}).`;
+    return `CueVote: ${what} Open reports on this target: ${event.openReports}.${event.hiddenFromLobby ? ' The channel is out of the lobby until you decide.' : ''}`;
 }
 
 // Off unless REPORT_WEBHOOK_URL is set. Carries no names, ids, notes or

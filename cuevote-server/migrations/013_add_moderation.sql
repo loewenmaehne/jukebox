@@ -9,7 +9,10 @@
 CREATE TABLE reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   kind TEXT NOT NULL CHECK (kind IN ('room', 'track', 'person')),
-  reason TEXT NOT NULL CHECK (reason IN ('hateful', 'sexual', 'violent', 'harassment', 'spam', 'other')),
+  -- 'mature' (a channel that should carry an 18+ mark) is not in use yet:
+  -- server and app neither take nor show it. The list cannot grow later
+  -- without building the table anew.
+  reason TEXT NOT NULL CHECK (reason IN ('illegal', 'hateful', 'sexual', 'violent', 'harassment', 'spam', 'other', 'mature')),
   note TEXT,
   target_key TEXT NOT NULL,
   room_id TEXT,

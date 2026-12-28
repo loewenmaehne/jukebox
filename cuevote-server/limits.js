@@ -26,8 +26,8 @@ const BUDGETS = Object.freeze({
     // slows a person, not a script. What many reporters together can do is
     // bounded elsewhere (moderation.js): only accounts at least a week old take
     // a channel out of the lobby, the open reports of everyone else are capped
-    // per target and reason and for the whole server (REPORT_CAPS), and the
-    // operator gets at most one message a minute.
+    // for the whole server (REPORT_CAPS), and the operator gets at most one
+    // message a minute.
     reportPerReporter: Object.freeze({ capacity: 5, windowMs: 10 * 60 * 1000 }),
 });
 
