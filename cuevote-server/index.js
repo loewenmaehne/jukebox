@@ -242,7 +242,7 @@ function wakeRoom(roomId) {
         logger.error({ err: e }, 'DB Lookup failed');
         return null;
     }
-    if (!row || row.closed_at) return null;
+    if (!row) return null;
     logger.info(`Waking up idle room: ${row.name} (${row.id})`);
     const room = new Room(row.id, row.name, YOUTUBE_API_KEY, row);
     rooms.set(row.id, room);
