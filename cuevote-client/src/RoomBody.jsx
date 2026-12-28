@@ -2508,7 +2508,7 @@ function RoomBody() {
               onToggleCinemaMode={playerConsent || isCinemaMode ? () => setIsCinemaMode(!isCinemaMode) : undefined}
               onVisibilityChange={handleVisibilityChange}
               isOwner={isOwner}
-              onSeek={handleSeek}
+              onSeek={playerConsent ? handleSeek : undefined}
               onHeightChange={handleControlsHeightChange}
               canShowControls={canShowControls}
               docked={isPhoneLayout}
