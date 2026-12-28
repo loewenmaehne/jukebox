@@ -93,7 +93,11 @@ export default {
 		"accept": "Prihvati i pusti muziku",
 		"youtubeConsent": "Potrebna nam je vaša saglasnost za učitavanje YouTube plejera. Prihvatite kolačiće ispod.",
 		"signInDescription": "Za prijavu preko Google-a učitavamo Google prijavu, koja se povezuje sa Google serverima. Ista saglasnost u YouTube kanalima učitava i YouTube plejer.",
-		"signInAccept": "Prihvati"
+		"signInAccept": "Prihvati",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Dobro došli na {brand}",

@@ -93,7 +93,11 @@ export default {
 		"accept": "ยอมรับและเล่นเพลง",
 		"youtubeConsent": "เราต้องการความยินยอมจากคุณเพื่อโหลดเครื่องเล่น YouTube โปรดยอมรับคุกกี้ด้านล่าง",
 		"signInDescription": "หากต้องการเข้าสู่ระบบด้วย Google เราจะโหลดระบบเข้าสู่ระบบของ Google ซึ่งเชื่อมต่อกับเซิร์ฟเวอร์ของ Google ความยินยอมเดียวกันนี้ยังใช้โหลดเครื่องเล่น YouTube ในช่อง YouTube ด้วย",
-		"signInAccept": "ยอมรับ"
+		"signInAccept": "ยอมรับ",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "ยินดีต้อนรับสู่ {brand}",

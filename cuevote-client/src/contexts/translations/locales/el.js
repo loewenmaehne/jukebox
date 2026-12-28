@@ -93,7 +93,11 @@ export default {
 		"accept": "Αποδοχή & Αναπαραγωγή",
 		"youtubeConsent": "Χρειαζόμαστε τη συγκατάθεσή σας για τη φόρτωση του YouTube Player. Παρακαλούμε αποδεχτείτε τα cookies παρακάτω.",
 		"signInDescription": "Για σύνδεση με Google φορτώνουμε τη σύνδεση της Google, η οποία συνδέεται στους διακομιστές της Google. Η ίδια συγκατάθεση φορτώνει επίσης το πρόγραμμα αναπαραγωγής YouTube στα κανάλια YouTube.",
-		"signInAccept": "Αποδοχή"
+		"signInAccept": "Αποδοχή",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Καλώς ήρθατε στο {brand}",

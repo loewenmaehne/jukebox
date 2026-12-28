@@ -93,7 +93,11 @@ export default {
 		"accept": "Terima & Putar Musik",
 		"youtubeConsent": "Kami memerlukan persetujuan Anda untuk memuat Pemutar YouTube. Harap terima cookie di bawah ini.",
 		"signInDescription": "Untuk masuk dengan Google, kami memuat login Google, yang terhubung ke server Google. Persetujuan yang sama juga memuat pemutar YouTube di kanal YouTube.",
-		"signInAccept": "Terima"
+		"signInAccept": "Terima",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Selamat datang di {brand}",

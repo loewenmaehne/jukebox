@@ -93,7 +93,11 @@ export default {
 		"accept": "Godta & Spill musikk",
 		"youtubeConsent": "Vi trenger ditt samtykke for å laste inn YouTube-spilleren. Godta informasjonskapsler nedenfor.",
 		"signInDescription": "For å logge inn med Google laster vi inn Googles pålogging, som kobler til Googles servere. Det samme samtykket laster også inn YouTube-spilleren i YouTube-kanaler.",
-		"signInAccept": "Godta"
+		"signInAccept": "Godta",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Velkommen til {brand}",

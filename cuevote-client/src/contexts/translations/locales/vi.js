@@ -93,7 +93,11 @@ export default {
 		"accept": "Chấp nhận & Phát nhạc",
 		"youtubeConsent": "Chúng tôi cần sự đồng ý của bạn để tải trình phát YouTube. Vui lòng chấp nhận cookie bên dưới.",
 		"signInDescription": "Để đăng nhập bằng Google, chúng tôi tải trang đăng nhập của Google, vốn kết nối với máy chủ của Google. Sự đồng ý này cũng tải trình phát YouTube trong các kênh YouTube.",
-		"signInAccept": "Chấp nhận"
+		"signInAccept": "Chấp nhận",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Chào mừng đến với {brand}",

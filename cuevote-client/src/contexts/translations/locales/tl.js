@@ -93,7 +93,11 @@ export default {
 		"accept": "Tanggapin at Magpatugtog ng Musika",
 		"youtubeConsent": "Kailangan namin ang iyong pahintulot upang i-load ang YouTube Player. Mangyaring tanggapin ang cookies sa ibaba.",
 		"signInDescription": "Para makapag-sign in gamit ang Google, nilo-load namin ang sign-in ng Google, na kumokonekta sa mga server ng Google. Ang parehong pahintulot ay naglo-load din ng YouTube player sa mga YouTube channel.",
-		"signInAccept": "Tanggapin"
+		"signInAccept": "Tanggapin",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Maligayang pagdating sa {brand}",

@@ -93,7 +93,11 @@ export default {
 		"accept": "Acceptera & Spela musik",
 		"youtubeConsent": "Vi behöver ditt samtycke för att ladda YouTube-spelaren. Acceptera cookies nedan.",
 		"signInDescription": "För att logga in med Google laddar vi Googles inloggning, som ansluter till Googles servrar. Samma samtycke laddar även YouTube-spelaren i YouTube-kanaler.",
-		"signInAccept": "Godkänn"
+		"signInAccept": "Godkänn",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Välkommen till {brand}",

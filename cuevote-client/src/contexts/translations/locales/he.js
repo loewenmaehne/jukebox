@@ -93,7 +93,11 @@ export default {
 		"accept": "אשר ונגן מוזיקה",
 		"youtubeConsent": "אנו זקוקים להסכמתך לטעינת נגן YouTube. אנא אשר את העוגיות למטה.",
 		"signInDescription": "כדי להתחבר עם Google אנחנו טוענים את ההתחברות של Google, שמתחברת לשרתים של Google. אותה הסכמה טוענת גם את נגן YouTube בערוצי YouTube.",
-		"signInAccept": "אישור"
+		"signInAccept": "אישור",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "ברוכים הבאים ל-{brand}",

@@ -93,7 +93,11 @@ export default {
 		"accept": "स्वीकार करें और संगीत चलाएं",
 		"youtubeConsent": "YouTube प्लेयर लोड करने के लिए हमें आपकी सहमति की आवश्यकता है। कृपया नीचे कुकीज़ स्वीकार करें।",
 		"signInDescription": "Google से साइन इन करने के लिए हम Google साइन-इन लोड करते हैं, जो Google के सर्वर से जुड़ता है। यही सहमति YouTube चैनलों में YouTube प्लेयर भी लोड करती है।",
-		"signInAccept": "स्वीकार करें"
+		"signInAccept": "स्वीकार करें",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "{brand} में आपका स्वागत है",

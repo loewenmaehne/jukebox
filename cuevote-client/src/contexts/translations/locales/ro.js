@@ -93,7 +93,11 @@ export default {
 		"accept": "Acceptă și Redă Muzica",
 		"youtubeConsent": "Avem nevoie de consimțământul tău pentru a încărca playerul YouTube. Te rugăm să accepți cookie-urile de mai jos.",
 		"signInDescription": "Pentru conectarea cu Google încărcăm autentificarea Google, care se conectează la serverele Google. Același consimțământ încarcă și playerul YouTube în canalele YouTube.",
-		"signInAccept": "Accept"
+		"signInAccept": "Accept",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Bine ai venit pe {brand}",

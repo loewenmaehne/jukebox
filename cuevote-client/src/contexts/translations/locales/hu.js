@@ -93,7 +93,11 @@ export default {
 		"accept": "Elfogadás és Zenelejátszás",
 		"youtubeConsent": "A YouTube lejátszó betöltéséhez a hozzájárulásod szükséges. Kérjük, fogadd el a sütiket alább.",
 		"signInDescription": "A Google-bejelentkezéshez betöltjük a Google bejelentkezését, amely a Google szervereihez kapcsolódik. Ugyanez a hozzájárulás a YouTube-csatornákon a YouTube-lejátszót is betölti.",
-		"signInAccept": "Elfogadom"
+		"signInAccept": "Elfogadom",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Üdvözöl a {brand}",

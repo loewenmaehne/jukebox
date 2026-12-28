@@ -93,7 +93,11 @@ export default {
 		"accept": "接受並播放音樂",
 		"youtubeConsent": "我們需要你的同意才能載入 YouTube 播放器。請在下方接受 Cookie。",
 		"signInDescription": "為了使用 Google 登入，我們會載入 Google 登入，這會連線到 Google 的伺服器。同一項同意也會在 YouTube 頻道中載入 YouTube 播放器。",
-		"signInAccept": "接受"
+		"signInAccept": "接受",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "歡迎來到 {brand}",

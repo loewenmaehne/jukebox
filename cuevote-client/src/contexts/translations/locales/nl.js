@@ -93,7 +93,11 @@ export default {
 		"accept": "Accepteren & Muziek luisteren",
 		"youtubeConsent": "We hebben je toestemming nodig om de YouTube-speler te laden. Accepteer hieronder cookies.",
 		"signInDescription": "Om in te loggen met Google laden we de inlogfunctie van Google. Dit maakt verbinding met de servers van Google. Met dezelfde toestemming laden we in YouTube-kanalen ook de YouTube-speler.",
-		"signInAccept": "Accepteren"
+		"signInAccept": "Accepteren",
+		"withdraw": "Mijn toestemming intrekken",
+		"withdrawnTitle": "Je toestemming is ingetrokken.",
+		"withdrawnBody": "YouTube en Apple Music worden op dit apparaat niet meer geladen, tot je ze weer accepteert.",
+		"withdrawnAppleHost": "Host je een Apple Music-kanaal, dan wordt de speler van Apple nog steeds geladen als je het opent."
 	},
 	"join": {
 		"welcome": "Welkom bij {brand}",

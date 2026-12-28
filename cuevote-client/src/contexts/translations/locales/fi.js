@@ -93,7 +93,11 @@ export default {
 		"accept": "Hyväksy & Soita musiikkia",
 		"youtubeConsent": "Tarvitsemme suostumuksesi YouTube-soittimen lataamiseen. Hyväksy evästeet alta.",
 		"signInDescription": "Google-kirjautumista varten lataamme Googlen kirjautumisen, joka muodostaa yhteyden Googlen palvelimiin. Sama suostumus lataa YouTube-kanavilla myös YouTube-soittimen.",
-		"signInAccept": "Hyväksy"
+		"signInAccept": "Hyväksy",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Tervetuloa {brand}-palveluun",

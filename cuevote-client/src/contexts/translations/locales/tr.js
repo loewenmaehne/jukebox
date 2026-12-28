@@ -93,7 +93,11 @@ export default {
 		"accept": "Kabul Et & Müzik Çal",
 		"youtubeConsent": "YouTube Oynatıcısını yüklemek için izninize ihtiyacımız var. Lütfen aşağıdan çerezleri kabul edin.",
 		"signInDescription": "Google ile giriş yapmak için Google girişini yüklüyoruz; bu, Google sunucularına bağlanır. Aynı onay, YouTube kanallarında YouTube oynatıcısını da yükler.",
-		"signInAccept": "Kabul et"
+		"signInAccept": "Kabul et",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "{brand}'a hoş geldiniz",

@@ -25,6 +25,12 @@
 //   ?suggest          open the suggest field (on a phone: put the cursor in it)
 //   ?waiting          an Apple channel paused until the host plays again
 //   ?appleConsent=0   a guest who has not turned Apple content on
+//   ?consent=0        YouTube and Google are not accepted on this device. With
+//                     ?appleConsent=0 too, there is nothing to withdraw, and
+//                     the last line of the list is the terms alone.
+//                     "Withdraw my consent" there deletes nothing here and
+//                     leads to /__lobby-preview?withdrawn.
+//   ?list             open the song list (on a computer it starts closed)
 //   ?empty            nothing queued
 //   ?requireLogin     a channel where only signed-in users vote and suggest
 //   ?pending          two suggestions wait for the host's answer (with
@@ -42,15 +48,17 @@
 //   ?data=...         a stress test (see __previewData.js): worst (the
 //                     realistic worst case for every value), empty, one, many
 //                     (300 titles); a switch at the bottom changes it
+//   ?long             some texts at twice their length (see __previewData.js)
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RoomBody from '../RoomBody';
 import { WebSocketContext } from '../contexts/WebSocketContext';
 import { ConsentContext } from '../contexts/ConsentContextValue';
 import { Consent } from '../contexts/ConsentContext';
+import { LanguageContext } from '../contexts/LanguageContextValue';
 import { Language } from '../contexts/LanguageContext';
 import { DEVELOPER_TOKEN_URL } from '../utils/musicKit';
 import { deviceDetection } from '../utils/deviceDetection';
-import { DATA, WORST_CHANNEL_NAME, WORST_SCORES, WORST_SONGS, WORST_SUGGESTERS, WORST_USER } from './__previewData';
+import { DATA, WORST_CHANNEL_NAME, WORST_SCORES, WORST_SONGS, WORST_SUGGESTERS, WORST_USER, withLongTexts } from './__previewData';
 import { DataToggle } from './__PreviewDataToggle';
 
 const PARAMS = new URLSearchParams(window.location.search);
@@ -459,11 +467,14 @@ export default function RoomPreview() {
 	const [appleConsent, setAppleConsent] = useState(PARAMS.get('appleConsent') !== '0');
 	const consent = useMemo(() => ({
 		...outerConsent,
-		hasConsent: true,
+		hasConsent: PARAMS.get('consent') !== '0',
 		showBanner: false,
 		askForConsent: () => {},
 		hasAppleConsent: appleConsent,
 		giveAppleConsent: () => setAppleConsent(true),
+		// The real one deletes what YouTube, Google and Apple have stored and
+		// loads the start page. Here it only shows that page as it is after.
+		withdrawConsent: () => window.location.assign('/__lobby-preview?withdrawn'),
 	}), [outerConsent, appleConsent]);
 
 	// Stand-ins for everything the room would load from YouTube and Apple. Put
@@ -486,10 +497,12 @@ export default function RoomPreview() {
 	});
 	useEffect(() => () => { window.fetch = realFetch; }, [realFetch]);
 
-	const { setLanguage } = Language.useLanguage();
+	const language = Language.useLanguage();
+	const { setLanguage } = language;
 	useEffect(() => {
 		if (lang) setLanguage(lang);
 	}, [lang, setLanguage]);
+	const longLanguage = useMemo(() => ({ ...language, t: withLongTexts(language.t) }), [language]);
 
 	// ?suggest and ?auto=connect press the room's own buttons once it is up.
 	useEffect(() => {
@@ -516,15 +529,21 @@ export default function RoomPreview() {
 			// The only button of the host's player while signed out.
 			timers.push(press(() => document.getElementById('apple-music-video-container')?.parentElement?.querySelector('button')));
 		}
+		if (PARAMS.has('list')) {
+			// The list button of the playback controls, while the list is closed.
+			timers.push(press(() => document.querySelector('footer button[aria-expanded="false"]:has(svg.lucide-list-music)')));
+		}
 		return () => timers.forEach(clearInterval);
 	}, []);
 
 	return (
-		<ConsentContext.Provider value={consent}>
-			<WebSocketContext.Provider value={socket}>
-				<RoomBody />
-				<DataToggle many="300 rows" />
-			</WebSocketContext.Provider>
-		</ConsentContext.Provider>
+		<LanguageContext.Provider value={longLanguage}>
+			<ConsentContext.Provider value={consent}>
+				<WebSocketContext.Provider value={socket}>
+					<RoomBody />
+					<DataToggle many="300 rows" />
+				</WebSocketContext.Provider>
+			</ConsentContext.Provider>
+		</LanguageContext.Provider>
 	);
 }

@@ -93,7 +93,11 @@ export default {
 		"accept": "Принять и включить музыку",
 		"youtubeConsent": "Нам нужно ваше согласие для загрузки плеера YouTube. Пожалуйста, примите файлы cookie ниже.",
 		"signInDescription": "Для входа через Google мы загружаем вход Google, который подключается к серверам Google. Это же согласие загружает и плеер YouTube в каналах YouTube.",
-		"signInAccept": "Принять"
+		"signInAccept": "Принять",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Добро пожаловать в {brand}",

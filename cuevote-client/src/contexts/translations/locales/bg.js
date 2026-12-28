@@ -93,7 +93,11 @@ export default {
 		"accept": "Приеми и пусни музика",
 		"youtubeConsent": "Нуждаем се от вашето съгласие, за да заредим YouTube плейъра. Моля, приемете бисквитките по-долу.",
 		"signInDescription": "За вход с Google зареждаме входа на Google, който се свързва със сървърите на Google. Същото съгласие зарежда и плейъра на YouTube в каналите с YouTube.",
-		"signInAccept": "Приемам"
+		"signInAccept": "Приемам",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Добре дошли в {brand}",

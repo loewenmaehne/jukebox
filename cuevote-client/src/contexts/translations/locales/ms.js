@@ -93,7 +93,11 @@ export default {
 		"accept": "Terima & Mainkan Muzik",
 		"youtubeConsent": "Kami memerlukan persetujuan anda untuk memuatkan Pemain YouTube. Sila terima kuki di bawah.",
 		"signInDescription": "Untuk log masuk dengan Google, kami memuatkan log masuk Google, yang bersambung ke pelayan Google. Persetujuan yang sama juga memuatkan pemain YouTube dalam saluran YouTube.",
-		"signInAccept": "Terima"
+		"signInAccept": "Terima",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Selamat datang ke {brand}",

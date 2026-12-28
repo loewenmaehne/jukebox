@@ -5,6 +5,7 @@ import PropTypes from "prop-types";
 import { Track } from "./Track";
 import { Language } from '../contexts/LanguageContext';
 import { ReorderList } from './ReorderList';
+import { LegalLinks } from './LegalLinks';
 
 export function Queue({
   tracks,
@@ -65,6 +66,11 @@ export function Queue({
       ))}
 
       {/* "Back to Now" removed as current track is not in list */}
+
+      {/* The last line of the list, also of an empty one: the terms, and the
+          way to withdraw a consent. Here and not in a menu of the header,
+          which would lie over the player. */}
+      {!isMinimized && <LegalLinks newTab className="!mt-6" />}
     </ReorderList>
   );
 }

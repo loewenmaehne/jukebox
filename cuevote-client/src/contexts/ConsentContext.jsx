@@ -1,23 +1,35 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { ConsentContext } from './ConsentContextValue.js';
+import { APPLE_CONSENT, YOUTUBE_CONSENT, forgetWithdrawn, isWithdrawal, justWithdrawn, withdrawConsent } from '../utils/consent';
 
 // Single export with inline functions so bundler cannot reorder and cause TDZ.
 export const Consent = {
 	ConsentProvider({ children }) {
 		const [hasConsent, setHasConsent] = useState(() => {
-			return localStorage.getItem("cuevote_cookie_consent") === "true";
+			return localStorage.getItem(YOUTUBE_CONSENT) === "true";
 		});
+		// Withdrawn a moment ago: the start page says so, and does not ask anew
+		// on its own (signing in and a channel still do).
+		const [withdrawn, setWithdrawn] = useState(justWithdrawn);
+		const asksOnItsOwn = useRef(!withdrawn);
+		useEffect(forgetWithdrawn, []);
+		const closeWithdrawn = () => setWithdrawn(false);
+		useEffect(() => {
+			const onStorage = (event) => { if (isWithdrawal(event)) window.location.reload(); };
+			window.addEventListener('storage', onStorage);
+			return () => window.removeEventListener('storage', onStorage);
+		}, []);
 		const [showBanner, setShowBanner] = useState(false);
 		useEffect(() => {
-			if (!hasConsent) {
+			if (!hasConsent && asksOnItsOwn.current) {
 				const timer = setTimeout(() => setShowBanner(true), 1000);
 				return () => clearTimeout(timer);
 			}
 		}, [hasConsent]);
 		const giveConsent = () => {
-			localStorage.setItem("cuevote_cookie_consent", "true");
+			localStorage.setItem(YOUTUBE_CONSENT, "true");
 			setHasConsent(true);
 			setShowBanner(false);
 		};
@@ -31,14 +43,14 @@ export const Consent = {
 		// Apple. Their own consent: agreeing to YouTube and Google says nothing
 		// about Apple, and agreeing in an Apple channel nothing about YouTube.
 		const [hasAppleConsent, setHasAppleConsent] = useState(() => {
-			return localStorage.getItem("cuevote_apple_consent") === "true";
+			return localStorage.getItem(APPLE_CONSENT) === "true";
 		});
 		const giveAppleConsent = () => {
-			localStorage.setItem("cuevote_apple_consent", "true");
+			localStorage.setItem(APPLE_CONSENT, "true");
 			setHasAppleConsent(true);
 		};
 		return (
-			<ConsentContext.Provider value={{ hasConsent, showBanner, giveConsent, askForConsent, consentRequested, setShowBanner, hasAppleConsent, giveAppleConsent }}>
+			<ConsentContext.Provider value={{ hasConsent, showBanner, giveConsent, askForConsent, consentRequested, setShowBanner, hasAppleConsent, giveAppleConsent, withdrawConsent, withdrawn, closeWithdrawn }}>
 				{children}
 			</ConsentContext.Provider>
 		);

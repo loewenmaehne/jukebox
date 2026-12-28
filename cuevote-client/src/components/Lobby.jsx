@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate, Link } from "react-router-dom";
-import { Users, Sparkles, UserRound, AlertCircle, X, LogOut, Search, Lock, Globe, Scale, ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Users, Sparkles, UserRound, AlertCircle, X, LogOut, Search, Lock, Globe, ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
 import { useWebSocketContext } from "../hooks/useWebSocketContext";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useJoinRetry, JOIN_REFUSALS } from "../hooks/useJoinRetry";
@@ -20,6 +20,8 @@ import { Avatar } from './Avatar';
 
 import { LoadingScreen } from './LoadingScreen';
 import { SegmentedControl } from './SegmentedControl';
+import { LegalLinks } from './LegalLinks';
+import { ConsentWithdrawn } from './ConsentWithdrawn';
 import { displayName, isSignedIn } from '../utils/participation';
 import { DEVELOPER_TOKEN_URL } from '../utils/musicKit';
 import { deviceDetection } from '../utils/deviceDetection';
@@ -43,10 +45,17 @@ function useLocalizedCountries(uiLanguage) {
     }, [uiLanguage]);
 }
 
+// Where the arrow keys can stand below the grid (see focusedIndex): on the
+// two entries of the footer, and under them on the note that the consent is
+// withdrawn, while it is open.
+const INDEX_TERMS = -20;
+const INDEX_WITHDRAW = -21;
+const INDEX_NOTE = -22;
+
 export function Lobby() {
     const navigate = useNavigate();
     const { sendMessage, subscribe, lastMessage, isConnected, lastError, lastErrorCode, user, handleLoginSuccess, handleLogout, clearMessage, state, reconnectAttempt, forceReconnect } = useWebSocketContext();
-    const { hasConsent, showBanner } = Consent.useConsent();
+    const { hasConsent, showBanner, hasAppleConsent, withdrawConsent, withdrawn, closeWithdrawn } = Consent.useConsent();
     const { t, language, setLanguage } = Language.useLanguage();
     const localizedCountries = useLocalizedCountries(language);
     const [rooms, setRooms] = useState([]);
@@ -145,21 +154,35 @@ export function Lobby() {
     const [languageFlagOpen, setLanguageFlagOpen] = useState(false);
     const [createFlagSearch, setCreateFlagSearch] = useState("");
     const [provider, setProvider] = useState('youtube');
-    const [appleMusicAvailable, setAppleMusicAvailable] = useState(false);
+    // Whether the server has Apple Music: null until it has answered.
+    const [appleMusic, setAppleMusic] = useState(null);
+    const appleMusicAvailable = appleMusic === true;
+
+    // The start page says once that the consent is withdrawn. Never beside the
+    // consent card: once that is asked for, or a consent is given again, it
+    // no longer holds and does not come back.
+    const noteOpen = withdrawn && !showBanner && !hasConsent && !hasAppleConsent;
+    // The footer offers to withdraw only while there is a consent.
+    const canWithdraw = hasConsent || hasAppleConsent;
+    useEffect(() => {
+        if (withdrawn && !noteOpen) closeWithdrawn();
+    }, [withdrawn, noteOpen, closeWithdrawn]);
 
     // Apple Music rooms exist only where the server has a MusicKit key. Its token
     // route answers JSON then; anything else (404, an HTML fallback) means no.
+    // Asked for the create dialog, and for the note above: its line about the
+    // host of an Apple Music channel is left out where there are none.
     useEffect(() => {
-        if (!isCreatingRoom || appleMusicAvailable) return undefined;
+        if (!(isCreatingRoom || noteOpen) || appleMusicAvailable) return undefined;
         let cancelled = false;
         fetch(DEVELOPER_TOKEN_URL, { method: 'HEAD', cache: 'no-store' })
             .then((res) => {
                 const isJson = (res.headers.get('content-type') || '').includes('application/json');
-                if (!cancelled) setAppleMusicAvailable(res.ok && isJson);
+                if (!cancelled) setAppleMusic(res.ok && isJson);
             })
             .catch(() => { /* stays YouTube-only */ });
         return () => { cancelled = true; };
-    }, [isCreatingRoom, appleMusicAvailable]);
+    }, [isCreatingRoom, noteOpen, appleMusicAvailable]);
 
     // Joining State (Password)
     const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -176,7 +199,9 @@ export function Lobby() {
 
     // View State
     const [channelType, setChannelType] = useState('public'); // 'public' | 'private'
-    const [focusedIndex, setFocusedIndex] = useState(0);
+    // With the note open the arrow keys start on it: Enter closes it, and the
+    // page is free.
+    const [focusedIndex, setFocusedIndex] = useState(noteOpen ? INDEX_NOTE : 0);
     // The focus ring belongs to the arrow keys (a TV remote, a keyboard). With a
     // mouse or a finger the card under it is marked by its hover and pressed
     // looks, and nothing is ringed before anyone has pointed at anything.
@@ -440,12 +465,17 @@ export function Lobby() {
                     document.getElementById('channel-search')?.focus();
                     setFocusedIndex(-3);
                 }
+                // Footer: Terms -> Withdraw (only while there is a consent)
+                else if (focusedIndex === INDEX_TERMS && canWithdraw) setFocusedIndex(INDEX_WITHDRAW);
                 else if (focusedIndex >= 0) setFocusedIndex(prev => Math.min(prev + 1, totalItems - 1));
             } else if (e.key === 'ArrowLeft') {
                 e.preventDefault();
                 // Header Navigation
                 if (focusedIndex === INDEX_PROFILE) setFocusedIndex(INDEX_LANGUAGE);
                 else if (focusedIndex === INDEX_LANGUAGE) { /* Stop at Language (Leftmost) */ }
+
+                // Footer: Withdraw -> Terms
+                else if (focusedIndex === INDEX_WITHDRAW) setFocusedIndex(INDEX_TERMS);
 
                 // Filter Navigation
                 else if (focusedIndex === -1) setFocusedIndex(-2); // Private -> Public
@@ -462,7 +492,14 @@ export function Lobby() {
                 else if (focusedIndex === -3) { // Search -> Filters (handled in Input block mostly, but if focusedIndex is stuck)
                     setFocusedIndex(-1);
                 }
+                // Footer -> Note, the last stop
+                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+                    if (noteOpen) setFocusedIndex(INDEX_NOTE);
+                }
+                else if (focusedIndex === INDEX_NOTE) { /* stay */ }
                 else if (focusedIndex < 0) setFocusedIndex(0); // Filters -> Grid Start
+                // Last row of the grid -> Footer
+                else if (Math.floor(focusedIndex / columns) >= Math.floor(Math.max(totalItems - 1, 0) / columns)) setFocusedIndex(INDEX_TERMS);
                 else {
                     setFocusedIndex(prev => {
                         return Math.min(prev + columns, totalItems - 1);
@@ -472,6 +509,10 @@ export function Lobby() {
                 e.preventDefault();
                 // Search -> Header
                 if (focusedIndex === -3) setFocusedIndex(INDEX_PROFILE);
+
+                // Note -> Footer -> Grid End
+                else if (focusedIndex === INDEX_NOTE) setFocusedIndex(INDEX_TERMS);
+                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) setFocusedIndex(Math.max(totalItems - 1, 0));
 
                 // Filters -> Search
                 else if (focusedIndex === -1 || focusedIndex === -2 || focusedIndex === -4) {
@@ -508,6 +549,9 @@ export function Lobby() {
                 else if (focusedIndex === -2) setChannelType('public');
                 else if (focusedIndex === -1) setChannelType('private');
                 else if (focusedIndex === -4) setChannelType('my_channels');
+                else if (focusedIndex === INDEX_TERMS) navigate('/legal');
+                else if (focusedIndex === INDEX_WITHDRAW) { if (canWithdraw) withdrawConsent(); }
+                else if (focusedIndex === INDEX_NOTE) closeWithdrawn();
                 else if (focusedIndex >= 0 && focusedIndex < totalItems) {
                     if (focusedIndex === 0) {
                         // Create Room (Index 0)
@@ -536,12 +580,17 @@ export function Lobby() {
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visibleRooms, columns, focusedIndex, isCreatingRoom, showPasswordModal, navigate, showCreateButton, user, languageMenuOpen, languageMenuIndex, language, setLanguage, showProfileModal, showDeleteConfirm]);
+    }, [visibleRooms, columns, focusedIndex, isCreatingRoom, showPasswordModal, navigate, showCreateButton, user, languageMenuOpen, languageMenuIndex, language, setLanguage, showProfileModal, showDeleteConfirm, canWithdraw, noteOpen, withdrawConsent, closeWithdrawn]);
 
-    // Reset focused index when filtered rooms change
+    // Reset focused index when filtered rooms change. The note keeps the focus
+    // it starts with, also when the list arrives; the grid has it once the note
+    // is closed.
     useEffect(() => {
-        setFocusedIndex(0);
+        setFocusedIndex(prev => (prev === INDEX_NOTE ? prev : 0));
     }, [visibleRooms.length, currentPage]);
+    useEffect(() => {
+        setFocusedIndex(prev => (noteOpen ? INDEX_NOTE : prev === INDEX_NOTE ? 0 : prev));
+    }, [noteOpen]);
 
     // Detect scrolling to prevent accidental mouse selection
     useEffect(() => {
@@ -585,6 +634,8 @@ export function Lobby() {
             document.getElementById('lobby-language-switcher')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else if (focusedIndex === INDEX_PROFILE) {
             document.getElementById('lobby-profile-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+            document.getElementById('lobby-footer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [focusedIndex]);
@@ -700,7 +751,7 @@ export function Lobby() {
     };
 
     return (
-        <div className="min-h-screen bg-page text-ink flex flex-col items-center px-4 sm:px-8 pt-[calc(1.5rem+env(safe-area-inset-top))] sm:pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        <div className="min-h-screen bg-page text-ink flex flex-col items-center px-4 sm:px-8 pt-[calc(1.5rem+env(safe-area-inset-top))] sm:pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+max(env(safe-area-inset-bottom),var(--consent-note-h,0px)))]">
 
 
             <header className="relative z-50 mb-8 flex w-full max-w-5xl items-center justify-between gap-2 sm:mb-10 sm:gap-4">
@@ -1308,12 +1359,23 @@ export function Lobby() {
                 )
             }
 
-            <footer className="mt-12 flex w-full max-w-5xl justify-center border-t border-line py-6">
-                <Link to="/legal" className="cv-hit flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors duration-150 hover:text-ink">
-                    <Scale size={16} />
-                    <span>{t('lobby.terms')}</span>
-                </Link>
+            <footer id="lobby-footer" className="mt-12 w-full max-w-5xl">
+                <LegalLinks
+                    marked={isFocused(INDEX_TERMS) ? 'terms' : isFocused(INDEX_WITHDRAW) ? 'withdraw' : null}
+                    onReach={(entry) => setFocusedIndex(entry === 'terms' ? INDEX_TERMS : INDEX_WITHDRAW)}
+                />
             </footer>
+
+            {noteOpen && (
+                <ConsentWithdrawn
+                    // For the host of an Apple Music channel Apple's player loads
+                    // without this consent. Left out where the server has none.
+                    appleHost={isSignedIn(user) && appleMusic !== false}
+                    marked={isFocused(INDEX_NOTE)}
+                    onReach={() => setFocusedIndex(INDEX_NOTE)}
+                    onClose={closeWithdrawn}
+                />
+            )}
         </div >
     );
 }

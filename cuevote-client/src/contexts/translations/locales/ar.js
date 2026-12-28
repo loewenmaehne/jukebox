@@ -93,7 +93,11 @@ export default {
 		"accept": "قبول وتشغيل الموسيقى",
 		"youtubeConsent": "نحتاج إلى موافقتك لتحميل مشغل YouTube. يرجى قبول ملفات تعريف الارتباط أدناه.",
 		"signInDescription": "لتسجيل الدخول باستخدام Google، نحمّل خدمة تسجيل الدخول من Google، وهي تتصل بخوادم Google. وتُحمِّل الموافقة نفسها أيضًا مشغّل YouTube في قنوات YouTube.",
-		"signInAccept": "قبول"
+		"signInAccept": "قبول",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "مرحبًا بك في {brand}",

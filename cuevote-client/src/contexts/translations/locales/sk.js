@@ -93,7 +93,11 @@ export default {
 		"accept": "Prijať a prehrať hudbu",
 		"youtubeConsent": "Potrebujeme váš súhlas na načítanie prehrávača YouTube. Prijmite súbory cookie nižšie.",
 		"signInDescription": "Na prihlásenie cez Google načítame prihlásenie Google, ktoré sa pripája k serverom Googlu. Rovnaký súhlas načítava v kanáloch YouTube aj prehrávač YouTube.",
-		"signInAccept": "Prijať"
+		"signInAccept": "Prijať",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Vitajte v {brand}",

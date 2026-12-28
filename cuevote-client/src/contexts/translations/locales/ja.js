@@ -93,7 +93,11 @@ export default {
 		"accept": "同意して音楽を再生",
 		"youtubeConsent": "YouTubeプレーヤーを読み込むには、お客様の同意が必要です。以下でCookieを許可してください。",
 		"signInDescription": "Googleでログインするために、Googleのログイン機能を読み込みます。これによりGoogleのサーバーに接続します。同じ同意により、YouTubeチャンネルではYouTubeプレーヤーも読み込まれます。",
-		"signInAccept": "同意する"
+		"signInAccept": "同意する",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "{brand}へようこそ",

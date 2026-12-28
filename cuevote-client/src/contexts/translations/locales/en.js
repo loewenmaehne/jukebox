@@ -93,7 +93,11 @@ export default {
 		"accept": "Accept & Play Music",
 		"youtubeConsent": "We need your consent to load the YouTube Player. Please accept cookies below.",
 		"signInDescription": "To sign in with Google, we load Google's sign-in. This connects to Google's servers. The same consent also loads the YouTube player in YouTube channels.",
-		"signInAccept": "Accept"
+		"signInAccept": "Accept",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
 	},
 	"join": {
 		"welcome": "Welcome to {brand}",
