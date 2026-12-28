@@ -6,39 +6,43 @@ The Software bundles or links to the open-source components listed below, each g
 
 This file is generated from `npx license-checker --production` by [`scripts/build-notices.mjs`](scripts/build-notices.mjs). Do not edit by hand — re-run the script after dependency changes.
 
-_Last generated: 2026-05-24_
+_Last generated: 2026-12-28_
 
 ---
 
 ## Frontend (`cuevote-client`)
 
-### Direct dependencies (8)
+### Direct dependencies (9)
 
 | Package | Version | License | Copyright | Source |
 | --- | --- | --- | --- | --- |
 | @react-oauth/google | 0.12.2 | MIT | Mo'men Sherif | [source](https://github.com/MomenSherif/react-oauth) |
+| dompurify | 3.4.17 | Apache-2.0 | Dr.-Ing. Mario Heiderich, Cure53 | [source](https://github.com/cure53/DOMPurify) |
 | jwt-decode | 4.0.0 | MIT | Jose F. Romaniello | [source](https://github.com/auth0/jwt-decode) |
 | lucide-react | 0.545.0 | ISC | Eric Fennis | [source](https://github.com/lucide-icons/lucide) |
 | prop-types | 15.8.1 | MIT | — | [source](https://github.com/facebook/prop-types) |
 | qrcode.react | 4.2.0 | ISC | Paul O’Shannessy | [source](https://github.com/zpao/qrcode.react) |
 | react | 19.2.0 | MIT | — | [source](https://github.com/facebook/react) |
 | react-dom | 19.2.0 | MIT | — | [source](https://github.com/facebook/react) |
-| react-router-dom | 7.10.1 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
+| react-router-dom | 7.18.7 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
 
-### Transitive dependencies (8)
+### Transitive dependencies (11)
 
 <details><summary>Show transitive packages</summary>
 
 | Package | Version | License | Copyright | Source |
 | --- | --- | --- | --- | --- |
+| @types/react | 19.2.2 | MIT | — | [source](https://github.com/DefinitelyTyped/DefinitelyTyped) |
+| @types/trusted-types | 2.0.7 | MIT | — | [source](https://github.com/DefinitelyTyped/DefinitelyTyped) |
 | cookie | 1.1.1 | MIT | Roman Shtylman | [source](https://github.com/jshttp/cookie) |
+| csstype | 3.1.3 | MIT | Fredrik Nicol | [source](https://github.com/frenic/csstype) |
 | js-tokens | 4.0.0 | MIT | Simon Lydell | [source](https://github.com/lydell/js-tokens) |
 | loose-envify | 1.4.0 | MIT | Andres Suarez | [source](https://github.com/zertosh/loose-envify) |
 | object-assign | 4.1.1 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/object-assign) |
 | react-is | 16.13.1 | MIT | — | [source](https://github.com/facebook/react) |
-| react-router | 7.10.1 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
+| react-router | 7.18.7 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
 | scheduler | 0.27.0 | MIT | — | [source](https://github.com/facebook/react) |
-| set-cookie-parser | 2.7.2 | MIT | Nathan Friedly | [source](https://github.com/nfriedly/set-cookie-parser) |
+| set-cookie-parser | 2.7.3 | MIT | Nathan Friedly | [source](https://github.com/nfriedly/set-cookie-parser) |
 
 </details>
 
@@ -55,8 +59,8 @@ _Last generated: 2026-05-24_
 | dotenv | 17.2.3 | BSD-2-Clause | — | [source](https://github.com/motdotla/dotenv) |
 | pino | 10.3.1 | MIT | Matteo Collina | [source](https://github.com/pinojs/pino) |
 | transliteration | 2.6.1 | MIT | — | [source](https://github.com/yf-hk/transliteration) |
-| ws | 8.18.3 | MIT | Einar Otto Stangvik | [source](https://github.com/websockets/ws) |
-| zod | 4.3.6 | MIT | Colin McDonnell | [source](https://github.com/colinhacks/zod) |
+| ws | 8.23.4 | MIT | Einar Otto Stangvik | [source](https://github.com/websockets/ws) |
+| zod | 4.6.6 | MIT | Colin McDonnell | [source](https://github.com/colinhacks/zod) |
 
 ### Transitive dependencies (49)
 
@@ -116,10 +120,159 @@ _Last generated: 2026-05-24_
 
 </details>
 
+---
+
+## AI connection (`cuevote-mcp`)
+
+### Direct dependencies (6)
+
+| Package | Version | License | Copyright | Source |
+| --- | --- | --- | --- | --- |
+| @modelcontextprotocol/sdk | 1.32.2 | MIT | Anthropic, PBC | [source](https://github.com/modelcontextprotocol/typescript-sdk) |
+| better-sqlite3 | 12.11.1 | MIT | Joshua Wise | [source](https://github.com/WiseLibs/better-sqlite3) |
+| dotenv | 17.4.2 | BSD-2-Clause | — | [source](https://github.com/motdotla/dotenv) |
+| express | 5.2.1 | MIT | TJ Holowaychuk | [source](https://github.com/expressjs/express) |
+| ws | 8.21.0 | MIT | Einar Otto Stangvik | [source](https://github.com/websockets/ws) |
+| zod | 4.6.7 | MIT | Colin McDonnell | [source](https://github.com/colinhacks/zod) |
+
+### Transitive dependencies (124)
+
+<details><summary>Show transitive packages</summary>
+
+| Package | Version | License | Copyright | Source |
+| --- | --- | --- | --- | --- |
+| @hono/node-server | 2.1.8 | MIT | Yusuke Wada | [source](https://github.com/honojs/node-server) |
+| accepts | 2.0.0 | MIT | — | [source](https://github.com/jshttp/accepts) |
+| ajv | 8.20.0 | MIT | Evgeny Poberezkin | [source](https://github.com/ajv-validator/ajv) |
+| ajv-formats | 3.0.1 | MIT | Evgeny Poberezkin | [source](https://github.com/ajv-validator/ajv-formats) |
+| base64-js | 1.5.1 | MIT | T. Jameson Little | [source](https://github.com/beatgammit/base64-js) |
+| bindings | 1.5.0 | MIT | Nathan Rajlich | [source](https://github.com/TooTallNate/node-bindings) |
+| bl | 4.1.0 | MIT | — | [source](https://github.com/rvagg/bl) |
+| body-parser | 2.4.0 | MIT | — | [source](https://github.com/expressjs/body-parser) |
+| buffer | 5.7.1 | MIT | Feross Aboukhadijeh | [source](https://github.com/feross/buffer) |
+| bytes | 3.1.2 | MIT | TJ Holowaychuk | [source](https://github.com/visionmedia/bytes.js) |
+| call-bind-apply-helpers | 1.0.2 | MIT | Jordan Harband | [source](https://github.com/ljharb/call-bind-apply-helpers) |
+| call-bound | 1.0.4 | MIT | Jordan Harband | [source](https://github.com/ljharb/call-bound) |
+| chownr | 1.1.4 | ISC | Isaac Z. Schlueter | [source](https://github.com/isaacs/chownr) |
+| content-disposition | 1.1.0 | MIT | Douglas Christopher Wilson | [source](https://github.com/jshttp/content-disposition) |
+| content-type | 1.0.5 | MIT | Douglas Christopher Wilson | [source](https://github.com/jshttp/content-type) |
+| content-type | 2.0.0 | MIT | Douglas Christopher Wilson | [source](https://github.com/jshttp/content-type) |
+| content-type | 2.1.0 | MIT | Douglas Christopher Wilson | [source](https://github.com/jshttp/content-type) |
+| cookie | 0.7.2 | MIT | Roman Shtylman | [source](https://github.com/jshttp/cookie) |
+| cookie-signature | 1.2.2 | MIT | TJ Holowaychuk | [source](https://github.com/visionmedia/node-cookie-signature) |
+| cors | 2.8.6 | MIT | Troy Goode | [source](https://github.com/expressjs/cors) |
+| cross-spawn | 7.0.6 | MIT | André Cruz | [source](https://github.com/moxystudio/node-cross-spawn) |
+| debug | 4.4.3 | MIT | Josh Junon | [source](https://github.com/debug-js/debug) |
+| decompress-response | 6.0.0 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/decompress-response) |
+| deep-extend | 0.6.0 | MIT | Viacheslav Lotsmanov | [source](https://github.com/unclechu/node-deep-extend) |
+| depd | 2.0.0 | MIT | Douglas Christopher Wilson | [source](https://github.com/dougwilson/nodejs-depd) |
+| detect-libc | 2.1.2 | Apache-2.0 | Lovell Fuller | [source](https://github.com/lovell/detect-libc) |
+| dunder-proto | 1.0.1 | MIT | Jordan Harband | [source](https://github.com/es-shims/dunder-proto) |
+| ee-first | 1.1.1 | MIT | Jonathan Ong | [source](https://github.com/jonathanong/ee-first) |
+| encodeurl | 2.0.0 | MIT | — | [source](https://github.com/pillarjs/encodeurl) |
+| end-of-stream | 1.4.5 | MIT | Mathias Buus | [source](https://github.com/mafintosh/end-of-stream) |
+| es-define-property | 1.0.1 | MIT | Jordan Harband | [source](https://github.com/ljharb/es-define-property) |
+| es-errors | 1.3.0 | MIT | Jordan Harband | [source](https://github.com/ljharb/es-errors) |
+| es-object-atoms | 1.1.2 | MIT | Jordan Harband | [source](https://github.com/ljharb/es-object-atoms) |
+| escape-html | 1.0.3 | MIT | — | [source](https://github.com/component/escape-html) |
+| etag | 1.8.1 | MIT | — | [source](https://github.com/jshttp/etag) |
+| eventsource | 3.0.7 | MIT | Espen Hovlandsdal | [source](git://git@github.com/EventSource/eventsource) |
+| eventsource-parser | 3.1.0 | MIT | Espen Hovlandsdal | [source](https://github.com/rexxars/eventsource-parser) |
+| expand-template | 2.0.3 | MIT | LM | [source](https://github.com/ralphtheninja/expand-template) |
+| express-rate-limit | 8.5.2 | MIT | Nathan Friedly | [source](https://github.com/express-rate-limit/express-rate-limit) |
+| fast-deep-equal | 3.1.3 | MIT | Evgeny Poberezkin | [source](https://github.com/epoberezkin/fast-deep-equal) |
+| fast-uri | 3.1.9 | BSD-3-Clause | Vincent Le Goff | [source](https://github.com/fastify/fast-uri) |
+| file-uri-to-path | 1.0.0 | MIT | Nathan Rajlich | [source](https://github.com/TooTallNate/file-uri-to-path) |
+| finalhandler | 2.1.1 | MIT | Douglas Christopher Wilson | [source](https://github.com/pillarjs/finalhandler) |
+| forwarded | 0.2.0 | MIT | — | [source](https://github.com/jshttp/forwarded) |
+| fresh | 2.0.0 | MIT | TJ Holowaychuk | [source](https://github.com/jshttp/fresh) |
+| fs-constants | 1.0.0 | MIT | Mathias Buus | [source](https://github.com/mafintosh/fs-constants) |
+| function-bind | 1.1.2 | MIT | Raynos | [source](https://github.com/Raynos/function-bind) |
+| get-intrinsic | 1.3.0 | MIT | Jordan Harband | [source](https://github.com/ljharb/get-intrinsic) |
+| get-proto | 1.0.1 | MIT | Jordan Harband | [source](https://github.com/ljharb/get-proto) |
+| github-from-package | 0.0.0 | MIT | James Halliday | [source](https://github.com/substack/github-from-package) |
+| gopd | 1.2.0 | MIT | Jordan Harband | [source](https://github.com/ljharb/gopd) |
+| has-symbols | 1.1.0 | MIT | Jordan Harband | [source](https://github.com/inspect-js/has-symbols) |
+| hasown | 2.0.4 | MIT | Jordan Harband | [source](https://github.com/inspect-js/hasOwn) |
+| hono | 4.13.18 | MIT | Yusuke Wada | [source](https://github.com/honojs/hono) |
+| http-errors | 2.0.1 | MIT | Jonathan Ong | [source](https://github.com/jshttp/http-errors) |
+| iconv-lite | 0.7.3 | MIT | Alexander Shtuchkin | [source](https://github.com/pillarjs/iconv-lite) |
+| ieee754 | 1.2.1 | BSD-3-Clause | Feross Aboukhadijeh | [source](https://github.com/feross/ieee754) |
+| inherits | 2.0.4 | ISC | — | [source](https://github.com/isaacs/inherits) |
+| ini | 1.3.8 | ISC | Isaac Z. Schlueter | [source](https://github.com/isaacs/ini) |
+| ip-address | 10.7.6 | MIT | Beau Gunderson | [source](https://github.com/beaugunderson/ip-address) |
+| ipaddr.js | 1.9.1 | MIT | whitequark | [source](https://github.com/whitequark/ipaddr.js) |
+| is-promise | 4.0.0 | MIT | ForbesLindesay | [source](https://github.com/then/is-promise) |
+| isexe | 2.0.0 | ISC | Isaac Z. Schlueter | [source](https://github.com/isaacs/isexe) |
+| jose | 6.2.3 | MIT | Filip Skokan | [source](https://github.com/panva/jose) |
+| json-schema-traverse | 1.0.0 | MIT | Evgeny Poberezkin | [source](https://github.com/epoberezkin/json-schema-traverse) |
+| json-schema-typed | 8.0.2 | BSD-2-Clause | Remy Rylan | [source](https://github.com/RemyRylan/json-schema-typed) |
+| math-intrinsics | 1.1.0 | MIT | Jordan Harband | [source](https://github.com/es-shims/math-intrinsics) |
+| media-typer | 1.1.0 | MIT | Douglas Christopher Wilson | [source](https://github.com/jshttp/media-typer) |
+| merge-descriptors | 2.0.0 | MIT | — | [source](https://github.com/sindresorhus/merge-descriptors) |
+| mime-db | 1.54.0 | MIT | — | [source](https://github.com/jshttp/mime-db) |
+| mime-types | 3.0.2 | MIT | — | [source](https://github.com/jshttp/mime-types) |
+| mimic-response | 3.1.0 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/mimic-response) |
+| minimist | 1.2.8 | MIT | James Halliday | [source](https://github.com/minimistjs/minimist) |
+| mkdirp-classic | 0.5.3 | MIT | Mathias Buus | [source](https://github.com/mafintosh/mkdirp-classic) |
+| ms | 2.1.3 | MIT | — | [source](https://github.com/vercel/ms) |
+| napi-build-utils | 2.0.0 | MIT | Jim Schlight | [source](https://github.com/inspiredware/napi-build-utils) |
+| negotiator | 1.0.0 | MIT | — | [source](https://github.com/jshttp/negotiator) |
+| node-abi | 3.92.0 | MIT | Lukas Geiger | [source](https://github.com/electron/node-abi) |
+| object-assign | 4.1.1 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/object-assign) |
+| object-inspect | 1.13.4 | MIT | James Halliday | [source](https://github.com/inspect-js/object-inspect) |
+| on-finished | 2.4.1 | MIT | — | [source](https://github.com/jshttp/on-finished) |
+| once | 1.4.0 | ISC | Isaac Z. Schlueter | [source](https://github.com/isaacs/once) |
+| parseurl | 1.3.3 | MIT | — | [source](https://github.com/pillarjs/parseurl) |
+| path-key | 3.1.1 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/path-key) |
+| path-to-regexp | 8.4.2 | MIT | — | [source](https://github.com/pillarjs/path-to-regexp) |
+| pkce-challenge | 5.0.1 | MIT | crouchcd | [source](https://github.com/crouchcd/pkce-challenge) |
+| prebuild-install | 7.1.3 | MIT | Mathias Buus | [source](https://github.com/prebuild/prebuild-install) |
+| proxy-addr | 2.0.8 | MIT | Douglas Christopher Wilson | [source](https://github.com/jshttp/proxy-addr) |
+| pump | 3.0.4 | MIT | Mathias Buus Madsen | [source](https://github.com/mafintosh/pump) |
+| qs | 6.17.1 | BSD-3-Clause | — | [source](https://github.com/ljharb/qs) |
+| range-parser | 1.3.0 | MIT | TJ Holowaychuk | [source](https://github.com/jshttp/range-parser) |
+| raw-body | 3.0.2 | MIT | Jonathan Ong | [source](https://github.com/stream-utils/raw-body) |
+| rc | 1.2.8 | MIT | Dominic Tarr | [source](https://github.com/dominictarr/rc) |
+| readable-stream | 3.6.2 | MIT | — | [source](https://github.com/nodejs/readable-stream) |
+| require-from-string | 2.0.2 | MIT | Vsevolod Strukchinsky | [source](https://github.com/floatdrop/require-from-string) |
+| router | 2.2.0 | MIT | Douglas Christopher Wilson | [source](https://github.com/pillarjs/router) |
+| safe-buffer | 5.2.1 | MIT | Feross Aboukhadijeh | [source](https://github.com/feross/safe-buffer) |
+| safer-buffer | 2.1.2 | MIT | Nikita Skovoroda | [source](https://github.com/ChALkeR/safer-buffer) |
+| semver | 7.8.5 | ISC | GitHub Inc. | [source](https://github.com/npm/node-semver) |
+| send | 1.2.1 | MIT | TJ Holowaychuk | [source](https://github.com/pillarjs/send) |
+| serve-static | 2.2.1 | MIT | Douglas Christopher Wilson | [source](https://github.com/expressjs/serve-static) |
+| setprototypeof | 1.2.0 | ISC | Wes Todd | [source](https://github.com/wesleytodd/setprototypeof) |
+| shebang-command | 2.0.0 | MIT | Kevin Mårtensson | [source](https://github.com/kevva/shebang-command) |
+| shebang-regex | 3.0.0 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/shebang-regex) |
+| side-channel | 1.1.1 | MIT | Jordan Harband | [source](https://github.com/ljharb/side-channel) |
+| side-channel-list | 1.0.1 | MIT | Jordan Harband | [source](https://github.com/ljharb/side-channel-list) |
+| side-channel-map | 1.0.1 | MIT | Jordan Harband | [source](https://github.com/ljharb/side-channel-map) |
+| side-channel-weakmap | 1.0.2 | MIT | Jordan Harband | [source](https://github.com/ljharb/side-channel-weakmap) |
+| simple-concat | 1.0.1 | MIT | Feross Aboukhadijeh | [source](https://github.com/feross/simple-concat) |
+| simple-get | 4.0.1 | MIT | Feross Aboukhadijeh | [source](https://github.com/feross/simple-get) |
+| statuses | 2.0.2 | MIT | — | [source](https://github.com/jshttp/statuses) |
+| string_decoder | 1.3.0 | MIT | — | [source](https://github.com/nodejs/string_decoder) |
+| strip-json-comments | 2.0.1 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/strip-json-comments) |
+| tar-fs | 2.1.4 | MIT | Mathias Buus | [source](https://github.com/mafintosh/tar-fs) |
+| tar-stream | 2.2.0 | MIT | Mathias Buus | [source](https://github.com/mafintosh/tar-stream) |
+| toidentifier | 1.0.1 | MIT | Douglas Christopher Wilson | [source](https://github.com/component/toidentifier) |
+| tunnel-agent | 0.6.0 | Apache-2.0 | Mikeal Rogers | [source](https://github.com/mikeal/tunnel-agent) |
+| type-is | 2.1.0 | MIT | — | [source](https://github.com/jshttp/type-is) |
+| unpipe | 1.0.0 | MIT | Douglas Christopher Wilson | [source](https://github.com/stream-utils/unpipe) |
+| util-deprecate | 1.0.2 | MIT | Nathan Rajlich | [source](https://github.com/TooTallNate/util-deprecate) |
+| vary | 1.1.2 | MIT | Douglas Christopher Wilson | [source](https://github.com/jshttp/vary) |
+| which | 2.0.2 | ISC | Isaac Z. Schlueter | [source](https://github.com/isaacs/node-which) |
+| wrappy | 1.0.2 | ISC | Isaac Z. Schlueter | [source](https://github.com/npm/wrappy) |
+| zod-to-json-schema | 3.25.2 | ISC | Stefan Terdell | [source](https://github.com/StefanTerdell/zod-to-json-schema) |
+
+</details>
+
 ## Notes on Dual-Licensed Packages
 
 The following packages offer a choice of licenses. CueVote elects the indicated license:
 
+- `dompurify@3.4.17` — offered as `(MPL-2.0 OR Apache-2.0)`, used under **Apache-2.0**
 - `expand-template@2.0.3` — offered as `(MIT OR WTFPL)`, used under **MIT**
 - `rc@1.2.8` — offered as `(BSD-2-Clause OR MIT OR Apache-2.0)`, used under **MIT**
 
