@@ -817,7 +817,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ### BSD-2-Clause: json-schema-typed 8.0.2
 
 ~~~text
-json-schema-typed 8.0.2: no copyright line of its own, by Remy Rylan
+json-schema-typed 8.0.2: the copyright lines stand in the license text
 ~~~
 
 <details><summary>License text</summary>
