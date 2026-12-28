@@ -73,7 +73,9 @@ export default {
 		"terms": "Términos y Legal",
 		"videoLanguage": "Idioma del video",
 		"international": "Internacional",
-		"searchCountries": "Buscar países..."
+		"searchCountries": "Buscar países...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Ocurrió un error al reproducir este video.",

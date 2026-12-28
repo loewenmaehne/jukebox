@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Язык видео",
 		"international": "Международный",
 		"startWithCaptions": "Начать с субтитрами",
-		"searchCountries": "Поиск стран..."
+		"searchCountries": "Поиск стран...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "При воспроизведении этого видео произошла ошибка.",

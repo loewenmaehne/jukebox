@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "影片語言",
 		"international": "國際",
 		"startWithCaptions": "啟用字幕開始",
-		"searchCountries": "搜尋國家..."
+		"searchCountries": "搜尋國家...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "播放此影片時發生錯誤。",

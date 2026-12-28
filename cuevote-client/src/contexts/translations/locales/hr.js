@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Jezik videa",
 		"international": "Međunarodno",
 		"startWithCaptions": "Pokreni s titlovima",
-		"searchCountries": "Pretraži zemlje..."
+		"searchCountries": "Pretraži zemlje...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Došlo je do pogreške pri reproduciranju ovog videa.",

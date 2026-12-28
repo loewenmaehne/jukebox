@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Ngôn ngữ video",
 		"international": "Quốc tế",
 		"startWithCaptions": "Bắt đầu với phụ đề",
-		"searchCountries": "Tìm quốc gia..."
+		"searchCountries": "Tìm quốc gia...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",

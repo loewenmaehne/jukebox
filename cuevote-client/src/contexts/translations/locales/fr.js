@@ -73,7 +73,9 @@ export default {
 		"terms": "Conditions & Légal",
 		"videoLanguage": "Langue vidéo",
 		"international": "International",
-		"searchCountries": "Rechercher des pays..."
+		"searchCountries": "Rechercher des pays...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Une erreur est survenue lors de la lecture.",

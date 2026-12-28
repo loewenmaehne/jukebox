@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "वीडियो भाषा",
 		"international": "अंतर्राष्ट्रीय",
 		"startWithCaptions": "कैप्शन के साथ शुरू करें",
-		"searchCountries": "देश खोजें..."
+		"searchCountries": "देश खोजें...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "इस वीडियो को चलाते समय एक त्रुटि हुई।",

@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Videó nyelve",
 		"international": "Nemzetközi",
 		"startWithCaptions": "Indítás felirattal",
-		"searchCountries": "Országok keresése..."
+		"searchCountries": "Országok keresése...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",

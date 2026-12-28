@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Videon kieli",
 		"international": "Kansainvälinen",
 		"startWithCaptions": "Aloita tekstityksellä",
-		"searchCountries": "Hae maita..."
+		"searchCountries": "Hae maita...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",

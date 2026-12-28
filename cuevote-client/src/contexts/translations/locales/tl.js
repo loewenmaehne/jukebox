@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Wika ng Video",
 		"international": "Internasyonal",
 		"startWithCaptions": "Magsimula nang may Caption",
-		"searchCountries": "Maghanap ng bansa..."
+		"searchCountries": "Maghanap ng bansa...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",

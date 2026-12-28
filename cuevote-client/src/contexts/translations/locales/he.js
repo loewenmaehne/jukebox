@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "שפת הסרטון",
 		"international": "בינלאומי",
 		"startWithCaptions": "התחל עם כתוביות",
-		"searchCountries": "חיפוש מדינות..."
+		"searchCountries": "חיפוש מדינות...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "אירעה שגיאה בעת הפעלת הסרטון הזה.",

@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Γλώσσα βίντεο",
 		"international": "Διεθνές",
 		"startWithCaptions": "Έναρξη με υπότιτλους",
-		"searchCountries": "Αναζήτηση χωρών..."
+		"searchCountries": "Αναζήτηση χωρών...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Παρουσιάστηκε σφάλμα κατά την αναπαραγωγή αυτού του βίντεο.",

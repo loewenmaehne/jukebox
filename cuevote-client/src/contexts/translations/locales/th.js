@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "ภาษาวิดีโอ",
 		"international": "สากล",
 		"startWithCaptions": "เริ่มด้วยคำบรรยาย",
-		"searchCountries": "ค้นหาประเทศ..."
+		"searchCountries": "ค้นหาประเทศ...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "เกิดข้อผิดพลาดขณะเล่นวิดีโอนี้",

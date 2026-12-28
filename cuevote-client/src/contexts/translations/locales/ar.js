@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "لغة الفيديو",
 		"international": "دولي",
 		"startWithCaptions": "ابدأ بالترجمة",
-		"searchCountries": "البحث عن دول..."
+		"searchCountries": "البحث عن دول...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "حدث خطأ أثناء تشغيل هذا الفيديو.",

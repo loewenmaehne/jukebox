@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Мова відео",
 		"international": "Міжнародний",
 		"startWithCaptions": "Почати з субтитрами",
-		"searchCountries": "Пошук країн..."
+		"searchCountries": "Пошук країн...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Під час відтворення цього відео сталася помилка.",

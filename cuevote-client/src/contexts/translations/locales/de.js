@@ -73,7 +73,9 @@ export default {
 		"terms": "Rechtliches",
 		"videoLanguage": "Videosprache",
 		"international": "International",
-		"searchCountries": "Länder suchen"
+		"searchCountries": "Länder suchen",
+		"listedNote": "Alle sehen diesen Kanal in der Lobby.",
+		"showHost": "Auch meinen Namen anzeigen („{line}“)"
 	},
 	"player": {
 		"errorGeneric": "Ein Fehler ist bei der Wiedergabe aufgetreten.",

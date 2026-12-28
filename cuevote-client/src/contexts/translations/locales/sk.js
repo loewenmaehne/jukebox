@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Jazyk videa",
 		"international": "Medzinárodný",
 		"startWithCaptions": "Spustiť s titulkami",
-		"searchCountries": "Hľadať krajiny..."
+		"searchCountries": "Hľadať krajiny...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Pri prehrávaní tohto videa sa vyskytla chyba.",

@@ -73,7 +73,9 @@ export default {
 		"terms": "Voorwaarden & Juridisch",
 		"videoLanguage": "Videotaal",
 		"international": "Internationaal",
-		"searchCountries": "Zoek landen..."
+		"searchCountries": "Zoek landen...",
+		"listedNote": "Iedereen ziet dit kanaal in de lobby.",
+		"showHost": "Ook mijn naam tonen (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",

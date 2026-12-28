@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Videosprog",
 		"international": "Internationalt",
 		"startWithCaptions": "Start med undertekster",
-		"searchCountries": "Søg lande..."
+		"searchCountries": "Søg lande...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Der opstod en fejl under afspilning af denne video.",

@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Video Dili",
 		"international": "Uluslararası",
 		"startWithCaptions": "Altyazıyla başlat",
-		"searchCountries": "Ülke ara..."
+		"searchCountries": "Ülke ara...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",

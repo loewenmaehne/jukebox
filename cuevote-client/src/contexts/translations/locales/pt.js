@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Idioma do vídeo",
 		"international": "Internacional",
 		"startWithCaptions": "Iniciar com legendas",
-		"searchCountries": "Pesquisar países..."
+		"searchCountries": "Pesquisar países...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Ocorreu um erro ao reproduzir este vídeo.",

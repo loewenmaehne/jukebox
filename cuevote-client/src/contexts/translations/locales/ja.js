@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "動画の言語",
 		"international": "インターナショナル",
 		"startWithCaptions": "字幕付きで開始",
-		"searchCountries": "国を検索..."
+		"searchCountries": "国を検索...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "この動画の再生中にエラーが発生しました。",

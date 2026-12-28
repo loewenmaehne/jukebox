@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Bahasa Video",
 		"international": "Antarabangsa",
 		"startWithCaptions": "Mula dengan sari kata",
-		"searchCountries": "Cari negara..."
+		"searchCountries": "Cari negara...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",

@@ -4,6 +4,7 @@ import React, { useEffect, useId, useState } from "react";
 import PropTypes from "prop-types";
 import { HelpCircle, ChevronLeft } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
+import { Toggle } from './Toggle';
 
 // One setting: its name, an optional explanation that opens under the name
 // when the question mark is tapped (a hover bubble cannot be reached on a
@@ -53,31 +54,6 @@ Row.propTypes = {
 	help: PropTypes.string,
 	indent: PropTypes.bool,
 	children: PropTypes.func.isRequired,
-};
-
-// A switch: orange when on. Named by its row for screen readers.
-function Toggle({ on, onChange, labelledBy }) {
-	return (
-		<button
-			type="button"
-			role="switch"
-			aria-checked={on}
-			aria-labelledby={labelledBy}
-			onClick={(event) => {
-				event.stopPropagation();
-				onChange(!on);
-			}}
-			className={`cv-hit relative inline-flex h-6 w-11 flex-none cursor-pointer items-center rounded-full transition-colors duration-150 ${on ? "bg-accent" : "bg-ink/20"}`}
-		>
-			<span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform duration-150 ease-cv ${on ? "translate-x-6" : "translate-x-1"}`} />
-		</button>
-	);
-}
-
-Toggle.propTypes = {
-	on: PropTypes.bool,
-	onChange: PropTypes.func.isRequired,
-	labelledBy: PropTypes.string,
 };
 
 // A choice out of a few values, as the device's own picker.

@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Język wideo",
 		"international": "Międzynarodowy",
 		"startWithCaptions": "Rozpocznij z napisami",
-		"searchCountries": "Szukaj krajów..."
+		"searchCountries": "Szukaj krajów...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Wystąpił błąd podczas odtwarzania tego wideo.",

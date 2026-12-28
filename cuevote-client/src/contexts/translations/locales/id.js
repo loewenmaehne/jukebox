@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Bahasa Video",
 		"international": "Internasional",
 		"startWithCaptions": "Mulai dengan teks",
-		"searchCountries": "Cari negara..."
+		"searchCountries": "Cari negara...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",

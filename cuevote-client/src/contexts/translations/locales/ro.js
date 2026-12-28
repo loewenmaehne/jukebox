@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Limba video",
 		"international": "Internațional",
 		"startWithCaptions": "Pornește cu subtitrări",
-		"searchCountries": "Caută țări..."
+		"searchCountries": "Caută țări...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",

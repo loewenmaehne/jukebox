@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Lingua video",
 		"international": "Internazionale",
 		"startWithCaptions": "Avvia con sottotitoli",
-		"searchCountries": "Cerca paesi..."
+		"searchCountries": "Cerca paesi...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Si è verificato un errore durante la riproduzione.",

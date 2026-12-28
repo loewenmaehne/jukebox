@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "Videospråk",
 		"international": "Internationellt",
 		"startWithCaptions": "Starta med undertexter",
-		"searchCountries": "Sök länder..."
+		"searchCountries": "Sök länder...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Ett fel uppstod när videon spelades upp.",

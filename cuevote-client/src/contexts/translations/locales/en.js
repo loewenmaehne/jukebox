@@ -73,7 +73,9 @@ export default {
 		"startWithCaptions": "Start with captions",
 		"terms": "Terms & Legal",
 		"videoLanguage": "Video language",
-		"international": "International"
+		"international": "International",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "An error occurred while playing this video.",

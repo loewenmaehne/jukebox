@@ -73,7 +73,9 @@ export default {
 		"videoLanguage": "영상 언어",
 		"international": "국제",
 		"startWithCaptions": "자막과 함께 시작",
-		"searchCountries": "국가 검색..."
+		"searchCountries": "국가 검색...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "이 동영상을 재생하는 중 오류가 발생했습니다.",
