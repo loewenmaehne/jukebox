@@ -315,6 +315,7 @@ describe('a title', () => {
       const [open, decided] = [file('a'), file('b')];
       db.resolveReports({ id: decided[0], status: 'resolved', scope: 'report' });
       for (const id of decided.slice(1)) db.resolveReports({ id, status: 'dismissed', scope: 'report' });
+      const undatedReport = db.insertReport({ kind: 'track', reason: 'sexual', target_key: `track:x:${where}`, video_id: videoId(4), video_title: 'Song 4', reporter: `x-${where}` }).id;
       const shown = (ids) => ids.map((id) => [db.getReport(id).video_title, db.getReport(id).video_id]);
       const before = [1, 2, 3].map((n) => [`Song ${n}`, videoId(n)]);
       assert.deepEqual([shown(open), shown(decided)], [before, before]);
@@ -323,6 +324,7 @@ describe('a title', () => {
       // Counted from when YouTube gave the title, though the reports are new.
       const after = [[null, videoId(1)], ['Song 2', videoId(2)], [null, videoId(3)]];
       assert.deepEqual([shown(open), shown(decided)], [after, after]);
+      assert.deepEqual(shown([undatedReport]), [[null, videoId(4)]], 'a title without a date');
     });
   }
 

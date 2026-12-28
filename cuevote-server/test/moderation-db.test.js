@@ -84,6 +84,11 @@ describe('moderation storage', () => {
       assert.deepEqual(row(first.id), { ...before, ...now, reporter_is_guest: guest, status, created_at: at, kind });
       assert.equal(row(first.id).note, 'first note');
       assert.deepEqual(db.openReportCount(key), { reports: 1, reporters: 1 });
+
+      const both = { target_key: 'track:r1:noted', reporter: db.reporterKey('swapper-noted') };
+      const noted = db.insertReport(about({ ...both, note: 'first note' }), LAW);
+      db.insertReport(about({ ...both, reason: 'illegal', note: 'what is new' }), LAW);
+      assert.equal(row(noted.id).note, 'what is new');
     });
 
     it('takes every further one like a repeat, whatever its reason', () => {

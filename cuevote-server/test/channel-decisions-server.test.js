@@ -161,6 +161,9 @@ describe('one channel, its owner and the operator', () => {
   it('closes a channel for everybody: the owner, a guest and people with the link', async () => {
     const people = [await open('owner'), await open('alice'), await open('guest'), await open()];
     for (const ws of people) assert.equal((await join(ws, 'busy')).type, 'state');
+    // Saved only now and then: closing keeps what was not saved yet.
+    people[1].send(JSON.stringify({ type: 'VOTE', payload: { trackId: '2', voteType: 'up' } }));
+    for (const ws of people) await waitFor(() => ws.heard.some((m) => JSON.stringify(m).includes('"score":1')), { what: 'the vote' });
     for (const ws of people) ws.heard.length = 0;
     const { json } = await decide('busy', 'close', 'illegal');
     assert.deepEqual({ ...json, at: 0 }, { ok: true, action: 'close', reason: 'illegal', at: 0, left: 4, hiddenFromLobby: true });
@@ -186,7 +189,7 @@ describe('one channel, its owner and the operator', () => {
     // Nothing was deleted.
     assert.deepEqual((await decide('busy', 'reopen')).json, { ok: true, action: 'reopen', reason: null, at: null, hiddenFromLobby: false });
     const { payload } = await join(again[2], 'busy');
-    assert.deepEqual(payload.queue.map((track) => track.title), ['Song 1', 'Song 2']);
+    assert.deepEqual(payload.queue.map((track) => [track.title, track.score]), [['Song 1', 0], ['Song 2', 1]]);
   });
 
   it('closes a channel with a password too, even while somebody waits for the check', async () => {
