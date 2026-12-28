@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Af hensyn til din sikkerhed åbner CueVote-appen ikke eksterne sider. Åbn denne side i din browser og godkend der — derefter sendes du videre til {host}.",
 		"requestedByNoHost": "En native eller lokal app anmodede om dette – fortsæt kun, hvis du selv startede det.",
 		"title": "Forbind din AI",
-		"permissionDesc": "Din AI-assistent vil kunne foreslå sange og stemme i dit navn på CueVote.",
+		"permissionDesc": "Din AI-assistent vil kunne se dine kanaler, deltage i kanaler, foreslå sange og stemme i dit navn på CueVote. I dine egne kanaler kan den også springe sange over og sætte afspilningen på pause.",
 		"signInDesc": "Log ind, så din AI-assistent kan handle for dig på CueVote.",
 		"signedInAs": "Logget ind som {name}",
 		"allow": "Tillad",

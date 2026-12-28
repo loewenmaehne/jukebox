@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Demi keselamatan anda, apl CueVote tidak membuka laman luar. Buka halaman ini dalam pelayar dan benarkan di sana — selepas itu anda akan dihantar ke {host}.",
 		"requestedByNoHost": "Apl natif atau setempat meminta ini — teruskan hanya jika anda sendiri memulakannya.",
 		"title": "Sambungkan AI anda",
-		"permissionDesc": "Pembantu AI anda akan dapat mencadangkan lagu dan mengundi bagi pihak anda di CueVote.",
+		"permissionDesc": "Pembantu AI anda akan dapat melihat saluran anda, menyertai saluran, mencadangkan lagu dan mengundi bagi pihak anda di CueVote. Dalam saluran anda sendiri, pembantu ini juga boleh melangkau lagu dan menjeda main balik.",
 		"signInDesc": "Log masuk supaya pembantu AI boleh bertindak bagi pihak anda di CueVote.",
 		"signedInAs": "Log masuk sebagai {name}",
 		"allow": "Benarkan",

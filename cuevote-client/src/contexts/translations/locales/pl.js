@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Dla Twojego bezpieczeństwa aplikacja CueVote nie otwiera zewnętrznych stron. Otwórz tę stronę w przeglądarce i zatwierdź tam — potem zostaniesz przekierowany do {host}.",
 		"requestedByNoHost": "Aplikacja natywna lub lokalna o to poprosiła — kontynuuj tylko, jeśli sam(a) to rozpocząłeś(aś).",
 		"title": "Połącz swoją AI",
-		"permissionDesc": "Twój asystent AI będzie mógł proponować utwory i głosować w Twoim imieniu w CueVote.",
+		"permissionDesc": "Twój asystent AI będzie mógł widzieć Twoje kanały, dołączać do kanałów, proponować utwory i głosować w Twoim imieniu w CueVote. W Twoich własnych kanałach będzie mógł też pomijać utwory i wstrzymywać odtwarzanie.",
 		"signInDesc": "Zaloguj się, aby asystent AI mógł działać w Twoim imieniu w CueVote.",
 		"signedInAs": "Zalogowano jako {name}",
 		"allow": "Zezwól",

@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Güvenliğiniz için CueVote uygulaması dış siteleri açmaz. Bu sayfayı tarayıcınızda açın ve orada onaylayın — ardından {host} adresine yönlendirileceksiniz.",
 		"requestedByNoHost": "Yerel veya native bir uygulama bunu istedi — yalnızca bunu kendiniz başlattıysanız devam edin.",
 		"title": "Yapay zekânızı bağlayın",
-		"permissionDesc": "Yapay zekâ asistanınız CueVote'ta sizin adınıza şarkı önerebilecek ve oy verebilecek.",
+		"permissionDesc": "Yapay zekâ asistanınız CueVote'ta kanallarınızı görebilecek, sizin adınıza kanallara katılabilecek, şarkı önerebilecek ve oy verebilecek. Kendi kanallarınızda ayrıca şarkı atlayabilecek ve oynatmayı duraklatabilecek.",
 		"signInDesc": "Yapay zekâ asistanınızın CueVote'ta sizin adınıza işlem yapabilmesi için giriş yapın.",
 		"signedInAs": "{name} olarak giriş yapıldı",
 		"allow": "İzin ver",

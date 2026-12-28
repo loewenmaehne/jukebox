@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Turvallisuutesi vuoksi CueVote-sovellus ei avaa ulkoisia sivustoja. Avaa tämä sivu selaimessa ja hyväksy siellä — sen jälkeen sinut ohjataan osoitteeseen {host}.",
 		"requestedByNoHost": "Natiivi tai paikallinen sovellus pyysi tätä – jatka vain, jos aloitit sen itse.",
 		"title": "Yhdistä tekoälysi",
-		"permissionDesc": "Tekoälyavustajasi voi ehdottaa kappaleita ja äänestää puolestasi CueVotessa.",
+		"permissionDesc": "Tekoälyavustajasi voi nähdä kanavasi, liittyä kanaville, ehdottaa kappaleita ja äänestää puolestasi CueVotessa. Omilla kanavillasi se voi myös ohittaa kappaleita ja keskeyttää toiston.",
 		"signInDesc": "Kirjaudu sisään, jotta tekoälyavustajasi voi toimia puolestasi CueVotessa.",
 		"signedInAs": "Kirjautunut nimellä {name}",
 		"allow": "Salli",

@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "보안을 위해 CueVote 앱은 외부 사이트를 열지 않습니다. 이 페이지를 브라우저에서 열고 그곳에서 승인하세요 — 그 후 {host}(으)로 이동합니다.",
 		"requestedByNoHost": "네이티브 또는 로컬 앱이 요청했습니다. 직접 시작한 경우에만 계속하세요.",
 		"title": "AI 연결",
-		"permissionDesc": "AI 어시스턴트가 CueVote에서 귀하의 이름으로 곡을 신청하고 투표할 수 있습니다.",
+		"permissionDesc": "AI 어시스턴트가 CueVote에서 귀하의 채널 목록을 보고, 귀하의 이름으로 채널에 참여하고, 곡을 신청하고, 투표할 수 있습니다. 귀하의 채널에서는 AI 어시스턴트가 곡을 건너뛰거나 일시정지할 수도 있습니다.",
 		"signInDesc": "로그인하면 AI 어시스턴트가 CueVote에서 귀하를 대신해 작동할 수 있습니다.",
 		"signedInAs": "{name}(으)로 로그인됨",
 		"allow": "허용",

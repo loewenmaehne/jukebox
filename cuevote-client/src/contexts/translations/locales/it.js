@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Per la tua sicurezza l'app CueVote non apre siti esterni. Apri questa pagina nel browser e conferma lì — poi verrai indirizzato a {host}.",
 		"requestedByNoHost": "Un'app nativa o locale ha richiesto questo: continua solo se l'hai avviata tu.",
 		"title": "Collega la tua IA",
-		"permissionDesc": "Il tuo assistente IA potrà suggerire brani e votare a tuo nome su CueVote.",
+		"permissionDesc": "Il tuo assistente IA potrà vedere i tuoi canali, entrare nei canali, suggerire brani e votare a tuo nome su CueVote. Nei tuoi canali potrà anche saltare brani e mettere in pausa la riproduzione.",
 		"signInDesc": "Accedi per permettere al tuo assistente IA di agire per te su CueVote.",
 		"signedInAs": "Accesso effettuato come {name}",
 		"allow": "Consenti",

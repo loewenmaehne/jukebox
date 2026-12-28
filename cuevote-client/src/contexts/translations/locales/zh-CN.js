@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "为了你的安全，CueVote 应用不会打开外部网站。请在浏览器中打开此页面并在那里授权 — 之后会跳转到 {host}。",
 		"requestedByNoHost": "某个本地或原生应用发起了此请求——只有在你本人发起时才继续。",
 		"title": "连接你的 AI",
-		"permissionDesc": "你的 AI 助手将能在 CueVote 上以你的名义点歌并投票。",
+		"permissionDesc": "你的 AI 助手将能在 CueVote 上查看你的频道，并以你的名义加入频道、点歌和投票。在你自己的频道里，它还可以跳过歌曲和暂停播放。",
 		"signInDesc": "登录以允许你的 AI 助手在 CueVote 上代你操作。",
 		"signedInAs": "已登录为 {name}",
 		"allow": "允许",

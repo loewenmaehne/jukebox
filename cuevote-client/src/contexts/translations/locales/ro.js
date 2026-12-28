@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Pentru siguranța ta, aplicația CueVote nu deschide site-uri externe. Deschide această pagină în browser și aprobă acolo — apoi vei fi trimis către {host}.",
 		"requestedByNoHost": "O aplicație nativă sau locală a solicitat asta — continuă doar dacă ai inițiat-o tu.",
 		"title": "Conectează-ți AI-ul",
-		"permissionDesc": "Asistentul tău AI va putea sugera melodii și vota în numele tău pe CueVote.",
+		"permissionDesc": "Asistentul tău AI va putea să vadă canalele tale, să se alăture unor canale, să sugereze melodii și să voteze în numele tău pe CueVote. În propriile tale canale va putea, de asemenea, să sară peste melodii și să pună redarea pe pauză.",
 		"signInDesc": "Conectează-te pentru ca asistentul AI să acționeze în numele tău pe CueVote.",
 		"signedInAs": "Conectat ca {name}",
 		"allow": "Permite",

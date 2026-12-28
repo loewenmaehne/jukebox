@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Voor je veiligheid opent de CueVote-app geen externe sites. Open deze pagina in je browser en keur het daar goed — daarna word je doorgestuurd naar {host}.",
 		"requestedByNoHost": "Een native of lokale app vroeg dit aan — ga alleen verder als je het zelf hebt gestart.",
 		"title": "Verbind je AI",
-		"permissionDesc": "Je AI-assistent kan op CueVote in jouw naam nummers voorstellen en stemmen.",
+		"permissionDesc": "Je AI-assistent kan op CueVote je kanalen zien en in jouw naam aan kanalen deelnemen, nummers voorstellen en stemmen. In je eigen kanalen kan hij ook nummers overslaan en het afspelen pauzeren.",
 		"signInDesc": "Log in zodat je AI-assistent namens jou kan handelen op CueVote.",
 		"signedInAs": "Ingelogd als {name}",
 		"allow": "Toestaan",

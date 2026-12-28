@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Para sa iyong kaligtasan, hindi nagbubukas ng panlabas na site ang CueVote app. Buksan ang page na ito sa iyong browser at aprubahan doon — pagkatapos ay dadalhin ka sa {host}.",
 		"requestedByNoHost": "May native o lokal na app na humiling nito — magpatuloy lamang kung ikaw mismo ang nagsimula.",
 		"title": "Ikonekta ang iyong AI",
-		"permissionDesc": "Magagawa ng iyong AI assistant na magmungkahi ng mga kanta at bumoto sa ngalan mo sa CueVote.",
+		"permissionDesc": "Magagawa ng iyong AI assistant na makita ang mga channel mo, sumali sa mga channel, magmungkahi ng mga kanta at bumoto sa ngalan mo sa CueVote. Sa sarili mong mga channel, maaari rin nitong laktawan ang mga kanta at i-pause ang pagpapatugtog.",
 		"signInDesc": "Mag-sign in para makakilos ang iyong AI assistant para sa iyo sa CueVote.",
 		"signedInAs": "Naka-sign in bilang {name}",
 		"allow": "Payagan",

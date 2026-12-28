@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Kvôli vašej bezpečnosti aplikácia CueVote neotvára cudzie stránky. Otvorte túto stránku v prehliadači a potvrďte to tam — potom budete presmerovaní na {host}.",
 		"requestedByNoHost": "Požiadala o to natívna alebo lokálna aplikácia — pokračujte len vtedy, ak ste to spustili sami.",
 		"title": "Pripojte svoju AI",
-		"permissionDesc": "Váš AI asistent bude môcť na CueVote navrhovať skladby a hlasovať vo vašom mene.",
+		"permissionDesc": "Váš AI asistent bude môcť na CueVote vidieť vaše kanály, pripájať sa ku kanálom, navrhovať skladby a hlasovať vo vašom mene. Vo vašich vlastných kanáloch bude môcť aj preskakovať skladby a pozastavovať prehrávanie.",
 		"signInDesc": "Prihláste sa, aby váš AI asistent mohol konať za vás na CueVote.",
 		"signedInAs": "Prihlásený ako {name}",
 		"allow": "Povoliť",
