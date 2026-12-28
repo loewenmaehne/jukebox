@@ -58,6 +58,7 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 				role="dialog"
 				aria-labelledby={title}
 				onKeyDown={(event) => {
+					if (isCovered(card.current)) return;
 					event.stopPropagation();
 					if (event.key === 'Escape') onLater();
 					else stepFocus(card.current, event, card.current?.querySelector('input'));
