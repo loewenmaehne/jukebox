@@ -8,7 +8,7 @@
 const STEPS = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
 const reachable = (element) => [...element.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled)')]
-	.filter((control) => control.getClientRects().length > 0);
+	.filter((control) => control.getClientRects().length > 0 && getComputedStyle(control).visibility !== 'hidden');
 
 /**
  * Moves the focus inside `element`, which scrolls what it holds, for an arrow
@@ -20,7 +20,7 @@ export function stepFocus(element, event, first = null) {
 	if (!element || !step || event.altKey || event.ctrlKey || event.metaKey) return false;
 	const controls = reachable(element);
 	const at = controls.indexOf(document.activeElement);
-	const next = at < 0 ? first || controls[0] : controls[at + step];
+	const next = at < 0 ? (controls.includes(first) ? first : controls[0]) : controls[at + step];
 	if (next) {
 		event.preventDefault();
 		next.focus();

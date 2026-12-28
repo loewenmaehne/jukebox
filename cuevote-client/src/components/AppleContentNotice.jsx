@@ -3,6 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Language } from '../contexts/LanguageContext';
+import { useTooSoon } from '../hooks/useTooSoon';
 
 /**
  * A guest's switch for what an Apple Music channel loads from Apple: cover art
@@ -13,6 +14,7 @@ import { Language } from '../contexts/LanguageContext';
  */
 export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 	const { t } = Language.useLanguage();
+	const isTooSoon = useTooSoon({ canBeCovered: true });
 	const isCard = layout === 'card';
 
 	return (
@@ -30,7 +32,7 @@ export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 				</p>
 				<button
 					type="button"
-					onClick={onAccept}
+					onClick={() => isTooSoon() || onAccept()}
 					className="cv-btn cv-btn-accent cv-hit h-auto min-h-9 max-w-full shrink-0 py-1.5 font-semibold"
 				>
 					{t('appleMusic.contentAccept')}

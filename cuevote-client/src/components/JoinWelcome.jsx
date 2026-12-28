@@ -51,17 +51,21 @@ export function JoinWelcome({ provider, onJoin }) {
 					    channel in the lobby: an orange outline, the icon as a line. */}
 					<div className="space-y-4 rounded-2xl border border-accent bg-card p-4 ring-2 ring-accent/50 sm:space-y-5 sm:p-7">
 						<Music className="mx-auto h-7 w-7 text-accent sm:h-8 sm:w-8" strokeWidth={1.75} aria-hidden="true" />
-						{provider ? (
-							<div className="space-y-3 sm:space-y-4">
+						{/* The question has its place while the channel is checked, so that
+						    nothing moves when it comes: a press meant for the button
+						    must not land on the box. */}
+						<div className="relative">
+							<div className={`space-y-3 sm:space-y-4 ${provider ? "" : "invisible"}`}>
 								<h2 dir="auto" className="text-lg font-semibold leading-snug sm:text-xl">{t('join.youtubeTitle')}</h2>
-								<YouTubeBox checked={allowed} onChange={setAllowed} optional takesFocus={deviceDetection.isTV()} />
+								<YouTubeBox key={provider} checked={allowed} onChange={setAllowed} optional takesFocus={deviceDetection.isTV()} />
 							</div>
-						) : (
-							<p className="flex items-center justify-center gap-2 text-sm text-ink-2" role="status">
-								<Spinner className="h-4 w-4" />
-								{t('join.checking')}
-							</p>
-						)}
+							{!provider && (
+								<p className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-ink-2" role="status">
+									<Spinner className="h-4 w-4" />
+									{t('join.checking')}
+								</p>
+							)}
+						</div>
 						{/* Grey while the channel is checked, and not dimmed: its
 						    words stay readable. On a low screen the keys bring the
 						    line under it into sight with it. */}
