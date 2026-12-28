@@ -381,6 +381,7 @@ export default {
 		"start": "Start",
 		"startsToday": "Starts today at {time}",
 		"startsOn": "Starts on {date} at {time}",
+		"audience": "This programme is for people you know. Share the link, and the password if there is one, only with them.",
 		"list": "Running order",
 		"video": "Video",
 		"cut": "Part",

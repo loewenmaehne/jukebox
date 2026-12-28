@@ -381,6 +381,7 @@ export default {
 		"start": "Başlangıç",
 		"startsToday": "Başlangıç: bugün saat {time}",
 		"startsOn": "Başlangıç: {date}, saat {time}",
+		"audience": "Bu program tanıdığınız kişiler içindir. Bağlantıyı ve varsa şifreyi yalnızca onlarla paylaşın.",
 		"list": "Oynatma sırası",
 		"video": "Video",
 		"cut": "Kesit",

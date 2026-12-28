@@ -378,6 +378,7 @@ export default {
 		"start": "开始",
 		"startsToday": "今天 {time} 开始",
 		"startsOn": "{date} {time} 开始",
+		"audience": "此节目单只面向你认识的人。请只与他们分享链接和密码（如有）。",
 		"list": "播放顺序",
 		"video": "视频",
 		"cut": "片段",

@@ -384,6 +384,7 @@ export default {
 		"start": "Início",
 		"startsToday": "Começa hoje às {time}",
 		"startsOn": "Começa em {date} às {time}",
+		"audience": "Este programa é para pessoas que você conhece. Compartilhe o link, e a senha, se houver, só com elas.",
 		"list": "Ordem de reprodução",
 		"video": "Vídeo",
 		"cut": "Trecho",

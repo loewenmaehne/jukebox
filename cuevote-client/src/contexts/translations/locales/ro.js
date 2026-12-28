@@ -384,6 +384,7 @@ export default {
 		"start": "Început",
 		"startsToday": "Începe azi la {time}",
 		"startsOn": "Începe {date}, la {time}",
+		"audience": "Acest program este pentru persoane pe care le cunoști. Trimite linkul, și parola dacă există, doar lor.",
 		"list": "Ordinea",
 		"video": "Videoclip",
 		"cut": "Fragment",

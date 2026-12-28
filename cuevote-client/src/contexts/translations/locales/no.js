@@ -381,6 +381,7 @@ export default {
 		"start": "Start",
 		"startsToday": "Starter i dag kl. {time}",
 		"startsOn": "Starter {date} kl. {time}",
+		"audience": "Dette programmet er for folk du kjenner. Del lenken, og passordet hvis det finnes et, bare med dem.",
 		"list": "Rekkefølge",
 		"video": "Video",
 		"cut": "Utsnitt",

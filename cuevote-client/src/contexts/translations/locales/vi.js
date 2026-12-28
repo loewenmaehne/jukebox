@@ -378,6 +378,7 @@ export default {
 		"start": "Bắt đầu",
 		"startsToday": "Bắt đầu hôm nay lúc {time}",
 		"startsOn": "Bắt đầu vào {date} lúc {time}",
+		"audience": "Chương trình này dành cho những người bạn quen. Chỉ chia sẻ link, và mật khẩu nếu có, với họ.",
 		"list": "Thứ tự phát",
 		"video": "Video",
 		"cut": "Đoạn",

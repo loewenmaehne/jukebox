@@ -381,6 +381,7 @@ export default {
 		"start": "Kezdés",
 		"startsToday": "Ma {time}-kor kezdődik",
 		"startsOn": "{date}, {time}-kor kezdődik",
+		"audience": "Ez a műsor az ismerőseidnek szól. Csak velük oszd meg a linket, és ha van, a jelszót.",
 		"list": "Műsorrend",
 		"video": "Videó",
 		"cut": "Részlet",

@@ -378,6 +378,7 @@ export default {
 		"start": "Mulai",
 		"startsToday": "Mulai hari ini pukul {time}",
 		"startsOn": "Mulai pada {date} pukul {time}",
+		"audience": "Acara ini untuk orang yang Anda kenal. Bagikan link, dan password jika ada, hanya kepada mereka.",
 		"list": "Urutan putar",
 		"video": "Video",
 		"cut": "Bagian",

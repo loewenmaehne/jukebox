@@ -381,6 +381,7 @@ export default {
 		"start": "Alkaa",
 		"startsToday": "Alkaa tänään klo {time}",
 		"startsOn": "Alkaa {date} klo {time}",
+		"audience": "Tämä ohjelma on tarkoitettu tutuillesi. Jaa linkki ja mahdollinen salasana vain heille.",
 		"list": "Toistojärjestys",
 		"video": "Video",
 		"cut": "Katkelma",

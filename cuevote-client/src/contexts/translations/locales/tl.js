@@ -381,6 +381,7 @@ export default {
 		"start": "Simula",
 		"startsToday": "Magsisimula ngayong araw nang {time}",
 		"startsOn": "Magsisimula sa {date} nang {time}",
+		"audience": "Para sa mga kakilala mo ang programang ito. Sa kanila mo lang ibahagi ang link, at ang password kung mayroon.",
 		"list": "Pagkakasunod-sunod",
 		"video": "Video",
 		"cut": "Bahagi",

@@ -384,6 +384,7 @@ export default {
 		"start": "Početak",
 		"startsToday": "Počinje danas u {time}",
 		"startsOn": "Počinje {date} u {time}",
+		"audience": "Ovaj je program za ljude koje poznajete. Poveznicu, i lozinku ako postoji, dijelite samo s njima.",
 		"list": "Redoslijed",
 		"video": "Video",
 		"cut": "Isječak",

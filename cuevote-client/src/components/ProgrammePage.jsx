@@ -595,17 +595,28 @@ function ProgrammeEditor({ programme, onSave, onItsWay, replaced, unanswered, ke
 						</div>
 						<div>
 							<div className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between md:gap-4">
-								{/* The start in words, with its weekday, and what is wrong
-								    with it right where it is set. A list that nobody has
-								    planned again has no start: the notice above says so. */}
-								{!running && (editor.problem ? (
-									<p role="alert" className="flex items-start gap-1.5 text-[13px] leading-5 text-red-400">
-										<CircleAlert size={14} className="mt-[3px] flex-none" aria-hidden="true" />
-										<span dir={textDirection(language)}>{t(`programme.problems.${editor.problem}`)}</span>
-									</p>
-								) : !draft.over && (
-									<p className="text-[13px] leading-5 tabular-nums text-ink-2">{startLine}</p>
-								))}
+								<div className="flex min-w-0 flex-col gap-1">
+									{/* The start in words, with its weekday, and what is wrong
+									    with it right where it is set. A list that nobody has
+									    planned again has no start: the notice above says so. */}
+									{!running && (editor.problem ? (
+										<p role="alert" className="flex items-start gap-1.5 text-[13px] leading-5 text-red-400">
+											<CircleAlert size={14} className="mt-[3px] flex-none" aria-hidden="true" />
+											<span dir={textDirection(language)}>{t(`programme.problems.${editor.problem}`)}</span>
+										</p>
+									) : !draft.over && (
+										<p className="text-[13px] leading-5 tabular-nums text-ink-2">{startLine}</p>
+									))}
+									{/* Whom the programme is for: always there, under the start
+									    in words, or in its place while the block runs or is over.
+									    The help stands on its line then, so the sentence keeps
+									    its distance from it. A quieter second line without an
+									    icon, so that nobody takes it for the message in red. A
+									    language that has no words of its own for it yet shows
+									    the English ones, so the line's own letters say which
+									    way it runs. */}
+									<p dir="auto" className="text-balance text-[13px] leading-5 text-ink-3 md:mr-8">{t('programme.audience')}</p>
+								</div>
 								{/* The help: at the end of the same line, as in the library;
 								    on a phone under it, where it stays whatever the date is. */}
 								<button

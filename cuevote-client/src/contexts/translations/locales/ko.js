@@ -378,6 +378,7 @@ export default {
 		"start": "시작",
 		"startsToday": "오늘 {time}에 시작",
 		"startsOn": "{date} {time}에 시작",
+		"audience": "이 프로그램은 아는 사람들을 위한 것입니다. 링크와 비밀번호(있는 경우)는 그 사람들에게만 공유하세요.",
 		"list": "재생 순서",
 		"video": "동영상",
 		"cut": "구간",

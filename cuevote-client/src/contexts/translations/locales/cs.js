@@ -387,6 +387,7 @@ export default {
 		"start": "Začátek",
 		"startsToday": "Začíná dnes v {time}",
 		"startsOn": "Začíná {date} v {time}",
+		"audience": "Tento program je pro lidi, které znáte. Odkaz a případné heslo sdílejte jen s nimi.",
 		"list": "Pořadí",
 		"video": "Video",
 		"cut": "Úsek",

@@ -378,6 +378,7 @@ export default {
 		"start": "開始",
 		"startsToday": "今日 {time} に開始",
 		"startsOn": "{date} {time} に開始",
+		"audience": "このプログラムは知り合いのためのものです。リンクと、設定している場合はパスワードも、知り合いにだけ共有してください。",
 		"list": "再生順",
 		"video": "動画",
 		"cut": "区間",

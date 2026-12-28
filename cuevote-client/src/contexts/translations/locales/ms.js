@@ -378,6 +378,7 @@ export default {
 		"start": "Mula",
 		"startsToday": "Bermula hari ini pukul {time}",
 		"startsOn": "Bermula pada {date} pukul {time}",
+		"audience": "Atur cara ini untuk orang yang anda kenali. Kongsi pautan, dan kata laluan jika ada, dengan mereka sahaja.",
 		"list": "Urutan main",
 		"video": "Video",
 		"cut": "Bahagian",

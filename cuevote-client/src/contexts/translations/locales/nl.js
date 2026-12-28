@@ -381,6 +381,7 @@ export default {
 		"start": "Begin",
 		"startsToday": "Begint vandaag om {time}",
 		"startsOn": "Begint op {date} om {time}",
+		"audience": "Dit programma is voor mensen die je kent. Deel de link, en het wachtwoord als er een is, alleen met hen.",
 		"list": "Speelvolgorde",
 		"video": "Video",
 		"cut": "Fragment",
