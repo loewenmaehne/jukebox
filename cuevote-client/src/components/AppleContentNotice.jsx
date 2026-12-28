@@ -8,6 +8,8 @@ import { Language } from '../contexts/LanguageContext';
  * A guest's switch for what an Apple Music channel loads from Apple: cover art
  * and previews. Until it is pressed the channel loads nothing from Apple.
  * `layout`: "bar" above the playlist, "card" inside the preview window.
+ * Neither is ever cut off: higher than its place (large text, a long
+ * language on a small phone), it scrolls there.
  */
 export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 	const { t } = Language.useLanguage();
@@ -15,11 +17,12 @@ export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 
 	return (
 		<div className={isCard
-			? 'mx-auto max-w-sm space-y-4 p-6 text-center'
-			: 'flex-none border-b border-line bg-card px-4 py-2'}
+			? 'cv-apple-note mx-auto max-h-full max-w-sm space-y-4 overflow-y-auto overscroll-contain p-4 text-center sm:p-6'
+			: 'max-h-[60%] flex-none overflow-y-auto overscroll-contain border-b border-line bg-card px-4 py-2'}
 		>
-			<div className={isCard ? 'space-y-4' : 'max-w-3xl mx-auto flex items-center gap-3'}>
-				<p className={`${isCard ? 'text-sm' : 'flex-1 text-xs'} leading-snug text-ink-2`}>
+			{/* Where the button would squeeze the text beside it, it goes under it. */}
+			<div className={isCard ? 'space-y-4' : 'mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-x-3 gap-y-2'}>
+				<p className={`${isCard ? 'text-sm' : 'flex-1 basis-44 text-xs'} leading-snug text-ink-2`}>
 					{t('appleMusic.contentNotice')} {t('consent.withdraw')}{' '}
 					<a href="/legal?tab=privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 transition-colors duration-150 hover:text-ink">
 						{t('join.policy')}
@@ -28,7 +31,7 @@ export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 				<button
 					type="button"
 					onClick={onAccept}
-					className="cv-btn cv-btn-accent cv-hit h-9 shrink-0 font-semibold"
+					className="cv-btn cv-btn-accent cv-hit h-auto min-h-9 max-w-full shrink-0 py-1.5 font-semibold"
 				>
 					{t('appleMusic.contentAccept')}
 				</button>

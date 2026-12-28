@@ -448,13 +448,14 @@ export default {
 	"consent": {
 		"box": "YouTube, en tjänst från Google, får laddas på den här enheten.",
 		"optional": "(valfritt)",
-		"details": "Om du tillåter det laddar CueVote bilder och inloggningsknappen från Google och, där videor spelas, även spelaren. Google får din IP-adress, kan lagra data på den här enheten och kan använda dem för anpassade annonser (se {googlePolicy}). Videor i kön startar av sig själva.",
+		"details": "Om du tillåter det laddar CueVote bilder och inloggningsknappen från Google och, där videor spelas, även spelaren. Google får din IP-adress, kan lagra data på den här enheten och kan använda dem för anpassade annonser (se {googlePolicy}).",
 		"googlePolicy": "Googles integritetspolicy",
 		"withdraw": "Du kan när som helst återkalla ditt samtycke: i slutet av listan i en kanal eller längst ned i lobbyn.",
 		"agreeByJoining": "Genom att gå med bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"agreeByAccepting": "Genom att godkänna bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"terms": "användarvillkor",
 		"changed": "Den {date} ändrade vi våra användarvillkor och vår integritetspolicy. Nytt: regler för program i privata kanaler, tydligare regler för YouTube-videor och mer information om vad lobbyn visar, vad vår server loggar och vad en AI-anslutning lagrar.",
-		"policy": "integritetspolicy"
+		"policy": "integritetspolicy",
+		"autoplay": "Videor i kön startar av sig själva."
 	}
 };

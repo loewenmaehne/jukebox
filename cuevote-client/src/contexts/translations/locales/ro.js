@@ -453,13 +453,14 @@ export default {
 	"consent": {
 		"box": "Permit ca YouTube, un serviciu Google, să se încarce pe acest dispozitiv.",
 		"optional": "(opțional)",
-		"details": "Dacă permiți acest lucru, CueVote încarcă de la Google imagini, butonul de autentificare și, acolo unde se redau videoclipuri, playerul. Google primește adresa ta IP, poate stoca date pe acest dispozitiv și le poate folosi pentru reclame personalizate (vezi {googlePolicy}). Videoclipurile din coadă pornesc singure.",
+		"details": "Dacă permiți acest lucru, CueVote încarcă de la Google imagini, butonul de autentificare și, acolo unde se redau videoclipuri, playerul. Google primește adresa ta IP, poate stoca date pe acest dispozitiv și le poate folosi pentru reclame personalizate (vezi {googlePolicy}).",
 		"googlePolicy": "politica de confidențialitate Google",
 		"withdraw": "Îți poți retrage consimțământul în orice moment: la sfârșitul listei dintr-un canal sau în partea de jos a lobby-ului.",
 		"agreeByJoining": "Alăturându-te canalului, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"agreeByAccepting": "Acceptând, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"terms": "termenii de utilizare",
 		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli pentru programele din canalele private, reguli mai clare pentru videoclipurile de pe YouTube și mai multe detalii despre ce arată lobby-ul, ce înregistrează serverul nostru și ce stochează o conexiune cu un AI.",
-		"policy": "politica de confidențialitate"
+		"policy": "politica de confidențialitate",
+		"autoplay": "Videoclipurile din coadă pornesc singure."
 	}
 };

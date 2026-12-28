@@ -443,13 +443,14 @@ export default {
 	"consent": {
 		"box": "我允許此裝置載入 YouTube（Google 的一項服務）。",
 		"optional": "（非必選）",
-		"details": "允許後，CueVote 會從 Google 載入圖片、登入按鈕，以及播放器（僅限播放影片的地方）。Google 會取得你的 IP 位址，可以在此裝置上儲存資料，並可將這些資料用於個人化廣告（請見 {googlePolicy}）。佇列中的影片會自動開始播放。",
+		"details": "允許後，CueVote 會從 Google 載入圖片、登入按鈕，以及播放器（僅限播放影片的地方）。Google 會取得你的 IP 位址，可以在此裝置上儲存資料，並可將這些資料用於個人化廣告（請見 {googlePolicy}）。",
 		"googlePolicy": "Google 隱私政策",
 		"withdraw": "你可以隨時撤回同意：在頻道內清單的最後，或在大廳頁面的最下方。",
 		"agreeByJoining": "加入即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"agreeByAccepting": "接受即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"terms": "服務條款",
 		"changed": "我們於{date}變更了服務條款和隱私政策。更新內容：新增私密頻道節目單的規則，YouTube 影片的規則更加清楚，並更詳細地說明了大廳顯示什麼、我們的伺服器記錄什麼、AI 連線儲存什麼。",
-		"policy": "隱私政策"
+		"policy": "隱私政策",
+		"autoplay": "佇列中的影片會自動開始播放。"
 	}
 };

@@ -443,13 +443,14 @@ export default {
 	"consent": {
 		"box": "Saya membenarkan YouTube, perkhidmatan Google, dimuatkan pada peranti ini.",
 		"optional": "(pilihan)",
-		"details": "Jika dibenarkan, CueVote memuatkan gambar, butang log masuk dan pemain (di tempat video dimainkan) daripada Google. Google menerima alamat IP anda, boleh menyimpan data pada peranti ini dan boleh menggunakan data itu untuk iklan diperibadikan (lihat {googlePolicy}). Video dalam barisan bermula dengan sendirinya.",
+		"details": "Jika dibenarkan, CueVote memuatkan gambar, butang log masuk dan pemain (di tempat video dimainkan) daripada Google. Google menerima alamat IP anda, boleh menyimpan data pada peranti ini dan boleh menggunakan data itu untuk iklan diperibadikan (lihat {googlePolicy}).",
 		"googlePolicy": "Dasar Privasi Google",
 		"withdraw": "Anda boleh menarik balik persetujuan anda pada bila-bila masa: di hujung senarai dalam saluran, atau di bahagian bawah lobi.",
 		"agreeByJoining": "Dengan menyertai saluran, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"agreeByAccepting": "Dengan memilih “Terima”, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"terms": "Terma Perkhidmatan",
 		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk atur cara dalam saluran peribadi, peraturan yang lebih jelas untuk video YouTube, dan lebih banyak butiran tentang apa yang dipaparkan di lobi, apa yang dicatat oleh pelayan kami dan apa yang disimpan oleh sambungan AI.",
-		"policy": "Dasar Privasi"
+		"policy": "Dasar Privasi",
+		"autoplay": "Video dalam barisan bermula dengan sendirinya."
 	}
 };

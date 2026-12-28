@@ -448,13 +448,14 @@ export default {
 	"consent": {
 		"box": "YouTube, Googlen palvelu, saa latautua tällä laitteella.",
 		"optional": "(valinnainen)",
-		"details": "Jos sallit tämän, CueVote lataa Googlelta kuvia, kirjautumispainikkeen ja siellä, missä videoita toistetaan, myös soittimen. Google saa IP-osoitteesi, voi tallentaa tietoja tälle laitteelle ja käyttää niitä personoituihin mainoksiin (katso {googlePolicy}). Jonossa olevat videot käynnistyvät itsestään.",
+		"details": "Jos sallit tämän, CueVote lataa Googlelta kuvia, kirjautumispainikkeen ja siellä, missä videoita toistetaan, myös soittimen. Google saa IP-osoitteesi, voi tallentaa tietoja tälle laitteelle ja käyttää niitä personoituihin mainoksiin (katso {googlePolicy}).",
 		"googlePolicy": "Googlen tietosuojakäytäntö",
 		"withdraw": "Voit peruuttaa suostumuksesi milloin tahansa: kanavan listan lopussa tai aulan alareunassa.",
 		"agreeByJoining": "Liittymällä vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"agreeByAccepting": "Painamalla ”Hyväksy” vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"terms": "käyttöehdot",
 		"changed": "Muutimme käyttöehtojamme ja tietosuojakäytäntöämme {date}. Uutta: säännöt yksityisten kanavien ohjelmille, selkeämmät säännöt YouTube-videoille ja tarkempaa tietoa siitä, mitä aulassa näkyy, mitä palvelimemme kirjaa lokiin ja mitä tekoäly-yhteys tallentaa.",
-		"policy": "tietosuojakäytännön"
+		"policy": "tietosuojakäytännön",
+		"autoplay": "Jonossa olevat videot käynnistyvät itsestään."
 	}
 };

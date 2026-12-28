@@ -448,13 +448,14 @@ export default {
 	"consent": {
 		"box": "Engedélyezem, hogy a YouTube, a Google szolgáltatása, betöltődjön ezen az eszközön.",
 		"optional": "(nem kötelező)",
-		"details": "Ha engedélyezed, a CueVote képeket, a bejelentkezési gombot és, ahol videók futnak, a lejátszót is a Google-tól tölti be. A Google megkapja az IP-címedet, adatokat tárolhat ezen az eszközön, és azokat személyre szabott hirdetésekhez használhatja (lásd a {googlePolicy}). A sorban lévő videók maguktól elindulnak.",
+		"details": "Ha engedélyezed, a CueVote képeket, a bejelentkezési gombot és, ahol videók futnak, a lejátszót is a Google-tól tölti be. A Google megkapja az IP-címedet, adatokat tárolhat ezen az eszközön, és azokat személyre szabott hirdetésekhez használhatja (lásd a {googlePolicy}).",
 		"googlePolicy": "Google Adatvédelmi irányelveit",
 		"withdraw": "A hozzájárulásodat bármikor visszavonhatod: a csatorna listájának végén vagy a lobby alján.",
 		"agreeByJoining": "A csatlakozással megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
 		"agreeByAccepting": "Az „Elfogadom” gombbal megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
 		"terms": "Felhasználási feltételeit",
 		"changed": "{date} napján módosítottuk a Felhasználási feltételeinket és az Adatvédelmi irányelveinket. Újdonságok: szabályok a privát csatornák műsoraihoz, világosabb szabályok a YouTube-videókhoz, és több részlet arról, mi látszik a lobbyban, mit naplóz a szerverünk, és mit tárol egy AI-kapcsolat.",
-		"policy": "Adatvédelmi irányelveit"
+		"policy": "Adatvédelmi irányelveit",
+		"autoplay": "A sorban lévő videók maguktól elindulnak."
 	}
 };

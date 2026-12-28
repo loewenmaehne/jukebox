@@ -24,8 +24,17 @@
 //   ?auto=connect     press "Connect Apple Music" right away
 //   ?suggest          open the suggest field (on a phone: put the cursor in it)
 //   ?waiting          an Apple channel paused until the host plays again
+//   ?join             the first screen of a YouTube channel, for someone who
+//                     has agreed to nothing yet. The box is optional on every
+//                     device. =checking: the channel is still looked up.
+//                     "Join channel" opens the room.
+//   ?returning        someone who agreed to the texts before they changed: the
+//                     first screen and the consent card say what is new
+//   ?banner           the consent card as a sign-in button asks for it;
+//                     "Sign in with Google" without a consent opens it as well
 //   ?appleConsent=0   a guest who has not turned Apple content on
-//   ?consent=0        YouTube and Google are not accepted on this device. With
+//   ?consent=0        YouTube and Google are not accepted on this device, the
+//                     terms are: a note stands in the player's place. With
 //                     ?appleConsent=0 too, there is nothing to withdraw, and
 //                     the last line of the list is the terms alone.
 //                     "Withdraw my consent" there deletes nothing here and
@@ -55,6 +64,8 @@
 //   ?long             some texts at twice their length (see __previewData.js)
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RoomBody from '../RoomBody';
+import { JoinWelcome } from './JoinWelcome';
+import { CookieConsent } from './CookieConsent';
 import { WebSocketContext } from '../contexts/WebSocketContext';
 import { ConsentContext } from '../contexts/ConsentContextValue';
 import { Consent } from '../contexts/ConsentContext';
@@ -543,18 +554,30 @@ export default function RoomPreview() {
 		if (outerConsent.showBanner) outerConsent.setShowBanner(false);
 	}, [outerConsent]);
 	const [appleConsent, setAppleConsent] = useState(PARAMS.get('appleConsent') !== '0');
+	const [accepted, setAccepted] = useState({ youtube: PARAMS.get('consent') !== '0' && !PARAMS.has('join'), terms: !PARAMS.has('join') });
+	const [banner, setBanner] = useState(PARAMS.has('banner'));
 	const consent = useMemo(() => ({
 		...outerConsent,
-		hasConsent: PARAMS.get('consent') !== '0',
-		showBanner: false,
-		askForConsent: () => {},
+		hasConsent: accepted.youtube,
+		hasAgreed: accepted.terms,
+		isReturning: PARAMS.has('returning'),
+		agree: () => setAccepted((current) => ({ ...current, terms: true })),
+		giveConsent: () => {
+			setAccepted({ youtube: true, terms: true });
+			setBanner(false);
+		},
+		showBanner: banner,
+		askForConsent: () => setBanner(true),
+		postponeConsent: () => setBanner(false),
 		hasAppleConsent: appleConsent,
 		giveAppleConsent: () => setAppleConsent(true),
-		canWithdraw: PARAMS.get('consent') !== '0' || appleConsent,
+		canWithdraw: accepted.youtube || appleConsent,
 		// The real one deletes what YouTube, Google and Apple have stored and
 		// loads the start page. Here it only shows that page as it is after.
 		withdrawConsent: () => window.location.assign('/__lobby-preview?withdrawn'),
-	}), [outerConsent, appleConsent]);
+	}), [outerConsent, appleConsent, accepted, banner]);
+	// Taking part needs the terms, not YouTube.
+	const isReady = accepted.youtube || accepted.terms;
 
 	// Stand-ins for everything the room would load from YouTube and Apple. Put
 	// in place while this component renders for the first time, before the
@@ -619,7 +642,10 @@ export default function RoomPreview() {
 		<LanguageContext.Provider value={longLanguage}>
 			<ConsentContext.Provider value={consent}>
 				<WebSocketContext.Provider value={socket}>
-					<RoomBody />
+					{isReady
+						? <RoomBody />
+						: <JoinWelcome provider={PARAMS.get('join') === 'checking' ? null : 'youtube'} onJoin={(withYouTube) => (withYouTube ? consent.giveConsent() : consent.agree())} />}
+					{banner && <CookieConsent onAccept={consent.giveConsent} onLater={consent.postponeConsent} forSignIn />}
 					<DataToggle many="300 rows" />
 				</WebSocketContext.Provider>
 			</ConsentContext.Provider>

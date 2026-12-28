@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React, { useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Cookie } from "lucide-react";
 import { Language } from "../contexts/LanguageContext";
 import { useLocation } from "react-router-dom";
-import { AgreeLine, YouTubeBox } from "./ConsentParts";
+import { AgreeLine, LIGHT_RING, SMALL_PRINT, TermsChanged, YouTubeBox } from "./ConsentParts";
+import { stepFocus } from "../utils/arrowFocus";
+
+// Both buttons of the card: one size in one row, whatever their words. A long
+// word breaks before it makes its button the wider one.
+const BUTTON = "cv-btn h-auto min-h-11 min-w-0 px-2 py-2 [overflow-wrap:anywhere]";
 
 // In a room only when asked for by a sign-in button (`forSignIn`): an Apple
 // channel has no welcome screen that asks for it.
@@ -13,31 +17,54 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	const { t } = Language.useLanguage();
 	const location = useLocation();
 	const [allowed, setAllowed] = useState(false);
+	const title = useId();
+	const boxLabel = useId();
+	const card = useRef(null);
+	const box = useRef(null);
 
 	if (location.pathname.startsWith("/room/") && !forSignIn) return null;
 
-	// Saying no is as easy as saying yes: one press, right beside it.
 	return (
-		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 md:bottom-4 md:left-auto md:right-6 md:w-[400px]">
-			<div className="rounded-t-2xl border border-line bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl shadow-black/50 md:rounded-2xl md:p-5">
-				<div className="flex items-start gap-3">
-					<Cookie size={22} strokeWidth={1.75} className="mt-0.5 flex-none text-accent" aria-hidden="true" />
-					<div className="min-w-0 flex-1 space-y-3">
-						<h3 className="text-base font-semibold text-ink">{t(forSignIn ? 'header.signIn' : 'cookie.title')}</h3>
-						{/* Whoever signs in is named to the others in a channel. */}
-						{forSignIn && <p className="text-sm leading-relaxed text-ink-2">{t('cookie.signInName')}</p>}
-						<YouTubeBox checked={allowed} onChange={setAllowed} />
-						<AgreeLine words="accept" />
-						<div className="flex gap-2">
-							<button type="button" onClick={onLater} className="cv-btn cv-btn-quiet h-11 flex-1">
-								{t('cookie.later')}
-							</button>
-							<button type="button" onClick={onAccept} disabled={!allowed} className="cv-btn cv-btn-accent h-11 flex-1 font-semibold">
-								{t('cookie.accept')}
-							</button>
-						</div>
-					</div>
+		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 motion-reduce:animate-none md:bottom-4 md:left-auto md:right-6 md:w-[25rem] md:max-w-[calc(100vw-3rem)]">
+			{/* Never higher than the screen: on a low one it scrolls in itself.
+			    On a narrow phone its sides give the text a few pixels, which
+			    saves lines. The keys start at the box, a TV remote has no
+			    other way in, and stay in the card while the focus is in it:
+			    the page behind has arrow keys of its own (Lobby.jsx). */}
+			<div
+				ref={card}
+				role="dialog"
+				aria-labelledby={title}
+				onKeyDown={(event) => {
+					event.stopPropagation();
+					stepFocus(card.current, event, card.current?.querySelector('input'));
+				}}
+				className="max-h-screen space-y-2.5 overflow-y-auto overscroll-contain rounded-t-2xl border border-line bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-[379px]:px-3 shadow-2xl shadow-black/50 supports-[height:100dvh]:max-h-[100dvh] md:max-h-[calc(100vh-2rem)] md:space-y-3 md:rounded-2xl md:p-5"
+			>
+				<TermsChanged className="bg-page" />
+				<h3 id={title} dir="auto" className="text-base font-semibold leading-snug text-ink">{t(forSignIn ? 'header.signIn' : 'cookie.title')}</h3>
+				{/* Whoever signs in is named to the others in a channel. */}
+				{forSignIn && <p dir="auto" className={SMALL_PRINT}>{t('cookie.signInName')}</p>}
+				<YouTubeBox ref={box} checked={allowed} onChange={setAllowed} takesFocus labelId={boxLabel} />
+				{/* Saying no is as easy as saying yes: one press, right beside
+				    it, the same size. */}
+				<div className="grid grid-cols-2 gap-2">
+					<button type="button" onClick={onLater} className={`${BUTTON} cv-btn-quiet`}>
+						{t('cookie.later')}
+					</button>
+					{/* With the box empty it stays in reach, and a press on it
+					    points at the box. */}
+					<button
+						type="button"
+						aria-disabled={!allowed}
+						aria-describedby={allowed ? undefined : boxLabel}
+						onClick={() => (allowed ? onAccept() : box.current?.ask())}
+						className={`${BUTTON} font-semibold ${allowed ? `cv-btn-accent border border-transparent ${LIGHT_RING}` : "cv-btn-waiting"}`}
+					>
+						{t('cookie.accept')}
+					</button>
 				</div>
+				<AgreeLine words="accept" />
 			</div>
 		</div>
 	);

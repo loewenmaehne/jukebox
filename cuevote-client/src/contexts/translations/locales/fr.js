@@ -453,13 +453,14 @@ export default {
 	"consent": {
 		"box": "J'autorise YouTube, un service de Google, à se charger sur cet appareil.",
 		"optional": "(facultatif)",
-		"details": "Si vous l'autorisez, CueVote charge depuis Google des images, le bouton de connexion et, là où des vidéos sont lues, le lecteur. Google reçoit votre adresse IP, peut stocker des données sur cet appareil et peut les utiliser pour des publicités personnalisées (voir les {googlePolicy}). Les vidéos de la file d'attente démarrent toutes seules.",
+		"details": "Si vous l'autorisez, CueVote charge depuis Google des images, le bouton de connexion et, là où des vidéos sont lues, le lecteur. Google reçoit votre adresse IP, peut stocker des données sur cet appareil et peut les utiliser pour des publicités personnalisées (voir les {googlePolicy}).",
 		"googlePolicy": "règles de confidentialité de Google",
 		"withdraw": "Vous pouvez retirer votre consentement à tout moment : à la fin de la liste d'une chaîne ou tout en bas du lobby.",
 		"agreeByJoining": "En rejoignant la chaîne, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"agreeByAccepting": "En acceptant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"terms": "conditions d'utilisation",
 		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles pour les programmes sur les chaînes privées, des règles plus claires pour les vidéos YouTube et plus de détails sur ce que montre le lobby, ce qu'enregistre notre serveur et ce qui est conservé lorsqu'une IA est connectée.",
-		"policy": "politique de confidentialité"
+		"policy": "politique de confidentialité",
+		"autoplay": "Les vidéos de la file d'attente démarrent toutes seules."
 	}
 };

@@ -453,13 +453,14 @@ export default {
 	"consent": {
 		"box": "YouTube, usluga kompanije Google, sme da se učitava na ovom uređaju.",
 		"optional": "(nije obavezno)",
-		"details": "Ako to dozvolite, CueVote sa Google-a učitava slike, dugme za prijavu i, tamo gde se puštaju video snimci, plejer. Google dobija vašu IP adresu, može da čuva podatke na ovom uređaju i da ih koristi za personalizovane oglase (pogledajte {googlePolicy}). Video snimci iz reda pokreću se sami.",
+		"details": "Ako to dozvolite, CueVote sa Google-a učitava slike, dugme za prijavu i, tamo gde se puštaju video snimci, plejer. Google dobija vašu IP adresu, može da čuva podatke na ovom uređaju i da ih koristi za personalizovane oglase (pogledajte {googlePolicy}).",
 		"googlePolicy": "Google-ovu politiku privatnosti",
 		"withdraw": "Svoj pristanak možete da opozovete u svakom trenutku: na kraju liste u kanalu ili na dnu lobija.",
 		"agreeByJoining": "Pridruživanjem kanalu potvrđujete da imate 16 ili više godina i slažete se sa našim {terms} i našim {policy}.",
 		"agreeByAccepting": "Prihvatanjem potvrđujete da imate 16 ili više godina i slažete se sa našim {terms} i našim {policy}.",
 		"terms": "uslovima korišćenja",
 		"changed": "Izmenili smo svoje uslove korišćenja i svoja pravila privatnosti ({date}). Novo: pravila za programe u privatnim kanalima, jasnija pravila za video snimke sa YouTube-a i više detalja o tome šta prikazuje lobi, šta beleži naš server i šta se čuva pri povezivanju sa AI.",
-		"policy": "pravilima privatnosti"
+		"policy": "pravilima privatnosti",
+		"autoplay": "Video snimci iz reda pokreću se sami."
 	}
 };
