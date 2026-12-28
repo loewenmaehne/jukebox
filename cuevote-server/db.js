@@ -163,20 +163,21 @@ runMigrations(db);
 module.exports = {
   getUser: (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id),
   getUserByEmail: (email) => db.prepare('SELECT * FROM users WHERE email = ?').get(email),
-  upsertUser: (user) => {
-    const stmt = db.prepare(`
+  // We write to the address of an account, and at Google it can change or pass
+  // on to somebody else. It belongs to the one who signed in with it last: an
+  // account that had it before gets its own when its owner signs in again.
+  upsertUser: db.transaction((user) => {
+    db.prepare(`
+      UPDATE users SET email = id || '@moved.invalid'
+      WHERE lower(email) = lower(@email) AND id <> @id
+    `).run(user);
+    db.prepare(`
       INSERT INTO users (id, email, name, picture)
       VALUES (@id, @email, @name, @picture)
-      ON CONFLICT(id) DO UPDATE SET
-        -- We write to this address, and it can change at Google. No two accounts
-        -- hold the same one: what another account still has is not taken over.
-        email = CASE WHEN EXISTS (SELECT 1 FROM users WHERE email = @email AND id <> @id) THEN email ELSE @email END,
-        name = @name,
-        picture = @picture
-    `);
-    stmt.run(user);
+      ON CONFLICT(id) DO UPDATE SET email = @email, name = @name, picture = @picture
+    `).run(user);
     return db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
-  },
+  }),
   createSession: (token, userId, expiresAt) => {
     db.prepare('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)').run(token, userId, expiresAt);
   },

@@ -62,13 +62,28 @@ describe('Database Module', () => {
       assert.equal(user.name, 'Updated Name');
     });
 
-    it('follows the address of an account, and never takes one that another holds', () => {
-      const signIn = (email) => db.upsertUser({ id: 'moved', email, name: 'Moved', picture: null }).email;
-      assert.equal(signIn('before@example.com'), 'before@example.com');
-      assert.equal(signIn('after@example.com'), 'after@example.com', 'changed at Google');
-      assert.equal(db.getUserByEmail('before@example.com'), undefined);
-      assert.equal(signIn('test@example.com'), 'after@example.com', 'test-user-1 holds it');
-      assert.equal(db.getUserByEmail('test@example.com').id, 'test-user-1');
+    describe('the address of an account', () => {
+      const signIn = (id, email) => db.upsertUser({ id, email, name: id, picture: null }).email;
+      const holds = (id) => db.getUser(id).email;
+
+      it('follows Google', () => {
+        assert.equal(signIn('first', 'before@example.com'), 'before@example.com');
+        assert.equal(signIn('first', 'after@example.com'), 'after@example.com');
+        assert.equal(db.getUserByEmail('before@example.com'), undefined);
+      });
+
+      it('passes on to the account that signs in with it, new or old, in any case', () => {
+        assert.equal(signIn('second', 'After@Example.com'), 'After@Example.com');
+        assert.equal(holds('first'), 'first@moved.invalid');
+        assert.equal(signIn('first', 'back@example.com'), 'back@example.com');
+        assert.equal(holds('second'), 'After@Example.com');
+      });
+
+      it('is right for both when two have swapped theirs', () => {
+        signIn('first', 'After@Example.com');
+        signIn('second', 'back@example.com');
+        assert.deepEqual([holds('first'), holds('second')], ['After@Example.com', 'back@example.com']);
+      });
     });
   });
 

@@ -1839,6 +1839,20 @@ describe('Room', () => {
       room.destroy();
     });
 
+    it('survives a database that fails while it fetches suggestions', async (t) => {
+      const room = new Room('suggest-broken', 'Broken', 'test-key', { owner_id: 'owner-1' });
+      const ws = mockWs({ id: 'user-1', name: 'User' });
+      room.addClient(ws);
+      t.mock.method(db, 'getVideo', () => { throw new Error('database is locked'); });
+
+      await room.handleMessage(ws, { type: 'FETCH_SUGGESTIONS', payload: { videoId: 'dQw4w9WgXcQ' } });
+      // A rejection nobody handles would end the process here, as in production.
+      await new Promise((resolve) => setImmediate(resolve));
+
+      assert.equal(db.getVideo.mock.callCount(), 1);
+      room.destroy();
+    });
+
     it('fetches no suggestions from YouTube once the day\'s searches are spent', async () => {
       const { createYouTubeQuota } = require('../youtube-quota');
       // A pot of no searches at all: the day's searches are spent.

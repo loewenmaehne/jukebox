@@ -380,7 +380,8 @@ wss.on("connection", (ws, req) => {
 
     // Parse Client ID
     const urlParams = new URLSearchParams(req.url.split('?')[1]);
-    const clientId = urlParams.get('clientId');
+    // The page sends 36 characters. Whatever else comes ends up in the log.
+    const clientId = urlParams.get('clientId')?.slice(0, 64);
 
     if (clientId) {
         ws.id = clientId;
@@ -460,7 +461,9 @@ wss.on("connection", (ws, req) => {
                 return;
             }
 
-            const raw = JSON.parse(message);
+            let raw = null;
+            // Nothing of it goes into the log: the error quotes what was sent.
+            try { raw = JSON.parse(message); } catch { /* refused below */ }
             const envelopeResult = schemas.WebSocketMessage.safeParse(raw);
             if (!envelopeResult.success) {
                 ws.send(JSON.stringify({ type: "error", message: "Invalid message format." }));
