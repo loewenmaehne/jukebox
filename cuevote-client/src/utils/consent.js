@@ -10,6 +10,8 @@ export const APPLE_CONSENT = 'cuevote_apple_consent';
 export const AGREEMENT = 'cuevote_agreement';
 // For the start page, which says once that the consent is withdrawn.
 const WITHDRAWN = 'cuevote_consent_withdrawn';
+// "Not now" on the card of the start page: it stays away until the tab closes.
+const LATER = 'cuevote_consent_later';
 // What this site stores itself. Everything else under its address comes from
 // the scripts of YouTube, Google and Apple, such as the sign-in to Apple Music.
 const OURS = /^cuevote_/;
@@ -57,6 +59,9 @@ export function withdrawConsent() {
 
 /** Whether another tab has just withdrawn a consent this one may still use. */
 export const isWithdrawal = ({ key, oldValue, newValue }) => [YOUTUBE_CONSENT, APPLE_CONSENT].includes(key) && !!oldValue && !newValue;
+
+export const askLater = () => sessionStorage.setItem(LATER, '1');
+export const asksLater = () => sessionStorage.getItem(LATER) === '1';
 
 export const justWithdrawn = () => sessionStorage.getItem(WITHDRAWN) === '1';
 export const forgetWithdrawn = () => sessionStorage.removeItem(WITHDRAWN);

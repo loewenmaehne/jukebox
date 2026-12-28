@@ -21,7 +21,7 @@ import { Language } from "../contexts/LanguageContext";
 // key has reached (`onReach`), so that Enter opens the right one.
 export function LegalLinks({ newTab = false, marked = null, onReach, className = "" }) {
 	const { t } = Language.useLanguage();
-	const { hasConsent, hasAppleConsent, withdrawConsent } = Consent.useConsent();
+	const { canWithdraw, withdrawConsent } = Consent.useConsent();
 
 	const entry = (name) => ({
 		className: `inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg px-2 text-center text-sm font-medium transition-colors duration-150 hover:text-ink active:text-ink ${marked === name ? "text-ink ring-2 ring-accent" : "text-ink-2"}`,
@@ -40,7 +40,7 @@ export function LegalLinks({ newTab = false, marked = null, onReach, className =
 			{newTab
 				? <a href="/legal" target="_blank" rel="noopener noreferrer" {...entry('terms')}>{terms}</a>
 				: <Link to="/legal" {...entry('terms')}>{terms}</Link>}
-			{(hasConsent || hasAppleConsent) && (
+			{canWithdraw && (
 				<button type="button" onClick={() => withdrawConsent()} {...entry('withdraw')}>
 					{t('cookie.withdraw')}
 				</button>

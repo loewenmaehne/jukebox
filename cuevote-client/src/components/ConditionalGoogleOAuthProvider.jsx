@@ -7,11 +7,12 @@ import { Consent } from '../contexts/ConsentContext';
 import { CookieConsent } from './CookieConsent';
 
 export function ConditionalGoogleOAuthProvider({ children }) {
-	const { hasConsent, showBanner, giveConsent, postponeConsent, consentRequested } = Consent.useConsent();
+	const { hasConsent, showBanner, giveConsent, postponeConsent, requestedOn } = Consent.useConsent();
 	const location = useLocation();
 
 	// Check if we are inside a room (URLs starting with /room/)
 	const isInRoom = location.pathname.startsWith('/room/');
+	const forSignIn = requestedOn === location.pathname;
 
 	const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -29,7 +30,7 @@ export function ConditionalGoogleOAuthProvider({ children }) {
 			{/* Not in a room on its own, but when asked for there: an Apple
 			    channel has no welcome screen, and signing in with Google needs
 			    this consent (the button did nothing, 14.11.2026). */}
-			{showBanner && (!isInRoom || consentRequested) && <CookieConsent onAccept={giveConsent} onLater={postponeConsent} forSignIn={consentRequested} />}
+			{showBanner && (!isInRoom || forSignIn) && <CookieConsent onAccept={giveConsent} onLater={postponeConsent} forSignIn={forSignIn} />}
 		</>
 	);
 }
