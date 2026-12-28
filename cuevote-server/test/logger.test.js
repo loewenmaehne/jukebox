@@ -30,3 +30,9 @@ it('keeps a line short, whatever a visitor sent', () => {
   assert.equal(unrouted.roomId, 'a');
   assert.equal(usual.msg, 'Room created: Evening');
 });
+
+it('says why something failed', () => {
+  const [line] = logged(`logger.error({ err: new Error('the reason') }, 'Failed to handle message');`);
+  assert.equal(line.msg, 'Failed to handle message');
+  assert.equal(line.err.message, 'the reason');
+});
