@@ -728,6 +728,14 @@ module.exports = {
   // reports and bans; not the id, and not linkable to a reporter's R-….
   personTag: (userId) => tag('P', userId),
 
+  // The ids behind a person's pseudonym: accounts, and whom a report or a ban
+  // is about (a guest, or an account that was deleted since). A pseudonym is
+  // short, so there could be two: act only when there is one.
+  idsByPersonTag: (personTag) => db.prepare(`
+    SELECT id FROM users UNION SELECT user_id FROM user_bans
+    UNION SELECT target_user FROM reports WHERE target_user IS NOT NULL
+  `).pluck().all().filter((id) => tag('P', id) === personTag),
+
   // Files a report, or finds the open one this reporter already filed about
   // the same target. Within 30 days after the operator dismissed this
   // reporter's report about the same target, a new one for the same reason is

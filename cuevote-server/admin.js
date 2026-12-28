@@ -186,6 +186,18 @@ function decideRoom(rooms, roomId, action, body) {
     return { status: 200, json: { ok: true, action, ...decision, ...(action === 'close' && { left }), hiddenFromLobby: moderation.isHiddenFromLobby(roomId) } };
 }
 
+// Whom a path names: by id, or by the pseudonym (P-…) that the AI tools and
+// scripts/operator.js show in its place.
+function personNamed(name) {
+    if (!name || name.length > 200) return { refusal: [400, { error: 'missing_user' }] };
+    if (!/^P-[0-9a-f]{8}$/.test(name)) return { userId: name };
+    const ids = db.idsByPersonTag(name);
+    if (ids.length === 1) return { userId: ids[0] };
+    return ids.length === 0
+        ? { refusal: [404, { error: 'unknown_person', message: 'Nobody carries this pseudonym.' }] }
+        : { refusal: [409, { error: 'ambiguous_person', message: 'More than one person carries this pseudonym. Name them by id.' }] };
+}
+
 // Erases an account (or the traces of a guest id) as DELETE_ACCOUNT does
 // (gdpr.eraseAccount). Null when nothing was there under that id: no account
 // row and nothing about it in the database, and no open socket. Open reports
@@ -447,24 +459,24 @@ async function handle(req, res, { rooms, clients }, secrets) {
     // POST /admin/users/:id/ban {reason?, reportId?} and /unban. 404 for a ban
     // on an id that nobody has (moderation.banUser).
     if (parts[1] === 'users' && parts.length === 4 && (parts[3] === 'ban' || parts[3] === 'unban') && M === 'POST') {
-        const userId = segment(parts[2]);
-        if (!userId || userId.length > 200) return sendJson(res, 400, { error: 'missing_user' });
-        if (parts[3] === 'unban') return sendJson(res, 200, moderation.unbanUser(userId));
+        const { userId, refusal } = personNamed(segment(parts[2]));
+        if (refusal) return sendJson(res, ...refusal);
+        if (parts[3] === 'unban') return sendJson(res, 200, { ...moderation.unbanUser(userId), userId });
         const body = await readBody(req);
         const reportId = Number.isSafeInteger(body.reportId) && body.reportId > 0 ? body.reportId : null;
         const result = moderation.banUser(userId, { reason: shortText(body.reason), reportId });
         if (!result.ok) return sendJson(res, 404, { error: 'unknown_person', message: result.message });
-        return sendJson(res, 200, { ...result, person: db.personTag(userId) });
+        return sendJson(res, 200, { ...result, userId, person: db.personTag(userId) });
     }
 
     // POST /admin/users/:id/gdpr-delete; 404 when nothing is stored under the id.
     if (parts[1] === 'users' && parts.length === 4 && parts[3] === 'gdpr-delete' && M === 'POST') {
-        const userId = segment(parts[2]);
-        if (!userId || userId.length > 200) return sendJson(res, 400, { error: 'missing_user' });
         try {
+            const { userId, refusal } = personNamed(segment(parts[2]));
+            if (refusal) return sendJson(res, ...refusal);
             const result = gdprDelete({ rooms, clients }, userId);
             if (!result) return sendJson(res, 404, { error: 'user_not_found' });
-            return sendJson(res, 200, result);
+            return sendJson(res, 200, { ...result, userId });
         } catch (e) { return sendJson(res, 500, { error: 'gdpr_delete_failed', message: e.message }); }
     }
 

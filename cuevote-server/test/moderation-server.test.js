@@ -523,7 +523,52 @@ describe('user-content safety over the wire', () => {
       const refused = await request(bob, { type: 'VOTE', payload: { trackId: '3', voteType: 'up' } }, (m) => m.type === 'error');
       assert.equal(refused.code, 'BANNED');
 
-      assert.deepEqual((await admin('POST', '/admin/users/bob/unban')).json, { ok: true, lifted: true });
+      assert.deepEqual((await admin('POST', '/admin/users/bob/unban')).json, { ok: true, lifted: true, userId: 'bob' });
+    });
+
+    // The tools and the operator's command show a person as P-…, never by id.
+    it('bans, unbans and deletes a person by pseudonym, and only one who carries it', async () => {
+      const Database = require('better-sqlite3');
+      const raw = new Database(path.join(dir, 'cuevote.db'));
+      const secret = raw.prepare("SELECT value FROM server_config WHERE key = 'report_key_secret'").pluck().get();
+      raw.prepare("INSERT INTO users (id, email, name) VALUES ('by-tag', 'by-tag@example.test', 'Person by-tag')").run();
+      try {
+        const tag = (id) => require('../pseudonyms').pseudonym(secret, 'P', id);
+        const banned = () => raw.prepare("SELECT user_id FROM user_bans WHERE user_id IN ('by-tag', 'guest:by-tag') ORDER BY 1").pluck().all();
+        const ban = await admin('POST', `/admin/users/${tag('by-tag')}/ban`, { reason: 'test' });
+        assert.deepEqual([ban.status, ban.json.person, ban.json.userId, banned()], [200, tag('by-tag'), 'by-tag', ['by-tag']]);
+        assert.deepEqual([(await admin('POST', `/admin/users/${tag('by-tag')}/unban`)).json.lifted, banned()], [true, []]);
+        // A guest has no account: known while a report or a ban is about them.
+        assert.equal((await admin('POST', `/admin/users/${tag('guest:by-tag')}/ban`)).status, 404);
+        await admin('POST', '/admin/users/guest%3Aby-tag/ban');
+        assert.deepEqual([(await admin('POST', `/admin/users/${tag('guest:by-tag')}/unban`)).json.lifted, banned()], [true, []]);
+
+        assert.equal((await admin('POST', `/admin/users/${tag('by-tag')}/gdpr-delete`)).status, 200);
+        assert.equal(raw.prepare("SELECT COUNT(*) FROM users WHERE id = 'by-tag'").pluck().get(), 0);
+        for (const action of ['ban', 'unban', 'gdpr-delete']) {
+          const { status, json } = await admin('POST', `/admin/users/${tag('by-tag')}/${action}`);
+          assert.deepEqual([status, json.error], [404, 'unknown_person'], action);
+        }
+
+        // A pseudonym is short: among a few hundred thousand ids two share one.
+        const seen = new Map();
+        let pair = null;
+        for (let i = 0; !pair; i++) {
+          const id = `many-${i}`;
+          if (seen.has(tag(id))) pair = [seen.get(tag(id)), id];
+          seen.set(tag(id), id);
+        }
+        const insert = raw.prepare('INSERT INTO users (id, email, name) VALUES (?, ?, ?)');
+        for (const id of pair) insert.run(id, `${id}@example.test`, id);
+        for (const action of ['ban', 'unban', 'gdpr-delete']) {
+          const { status, json } = await admin('POST', `/admin/users/${tag(pair[0])}/${action}`);
+          assert.deepEqual([status, json.error], [409, 'ambiguous_person'], action);
+        }
+        const left = (table, column) => raw.prepare(`SELECT COUNT(*) FROM ${table} WHERE ${column} IN (?, ?)`).pluck().get(...pair);
+        assert.deepEqual([left('users', 'id'), left('user_bans', 'user_id')], [2, 0]);
+      } finally {
+        raw.close();
+      }
     });
 
     it('bans the person behind a kept report after their account is gone, and stores no id', async () => {
@@ -588,7 +633,7 @@ describe('user-content safety over the wire', () => {
       assert.equal((await admin('POST', `/admin/users/${encodeURIComponent(id)}/ban`, { reason: 'spam' })).status, 200);
       const { json } = await admin('GET', '/admin/bans');
       assert.ok(json.bans.some((b) => b.user_id === id && b.reason === 'spam'));
-      assert.deepEqual((await admin('POST', `/admin/users/${encodeURIComponent(id)}/unban`)).json, { ok: true, lifted: true });
+      assert.deepEqual((await admin('POST', `/admin/users/${encodeURIComponent(id)}/unban`)).json, { ok: true, lifted: true, userId: id });
     });
 
     it('refuses everything without the token', async () => {

@@ -196,6 +196,11 @@ describe('moderation storage', () => {
     assert.equal(ra.target_tag, db.personTag('p1'));
     assert.notEqual(ra.target_tag, rb.target_tag);
     assert.deepEqual(db.openReporterTags('person:p1').sort(), [ra.reporter_tag, rc.reporter_tag].sort());
+    // Back to the id: of an account, a banned guest, or whom a report is about.
+    db.addBan('guest:tagged', {});
+    for (const id of ['p1', 'guest:tagged', 'user-c']) assert.deepEqual(db.idsByPersonTag(db.personTag(id)), [id]);
+    assert.deepEqual(db.idsByPersonTag(db.personTag('nobody')), []);
+    db.removeBan('guest:tagged');
   });
 
   describe('after a dismissal', () => {
