@@ -515,10 +515,10 @@ describe('what a room keeps', () => {
       assert.deepEqual(tables.filter((table) => traces(JSON.stringify(rowsOf(table))).length > 0), ['reports']);
       const kept = rowsOf('reports').find((row) => row.target_user === member.id);
       assert.ok(kept.expires_at <= Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60, 'at most 30 more days');
-      assert.deepEqual({ ...kept, id: 0, created_at: 0, expires_at: 0 }, {
+      assert.deepEqual({ ...kept, id: 0, created_at: 0, expires_at: 0, video_title_at: 0 }, {
         id: 0, kind: 'person', reason: 'spam', note: 'Again and again', created_at: 0, expires_at: 0,
         target_key: `person:${member.id}`, target_user: member.id, target_name: member.name,
-        room_id: room.id, room_name: room.name, video_id: videoId(3), video_title: 'Song 3',
+        room_id: room.id, room_name: room.name, video_id: videoId(3), video_title: 'Song 3', video_title_at: 0,
         reporter: db.reporterKey(OTHER.id), reporter_is_guest: 0, reporter_established: 0,
         status: 'open', resolution: null, resolved_at: null,
       });
