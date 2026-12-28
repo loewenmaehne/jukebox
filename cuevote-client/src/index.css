@@ -175,6 +175,104 @@ button,
   .cv-btn-waiting {
     @apply border border-line bg-raised text-ink-2 active:scale-100 disabled:opacity-100;
   }
+
+  /* The note in the player's place (CookieBlockedPlaceholder.jsx). The place
+     can be a wide screen, a strip above a list or a small box over the page,
+     so the note goes by the size of its place, not of the window. Higher than
+     its place, it scrolls there. A browser that cannot ask for that size
+     keeps the first form. */
+  .cv-place {
+    container-type: size;
+  }
+
+  .cv-place-pad {
+    @apply flex min-h-full p-2 sm:p-4;
+  }
+
+  /* First form: a card with the title, the text and a button of its width. */
+  .cv-place-note {
+    @apply m-auto flex w-full max-w-md flex-col gap-3 rounded-2xl border border-line bg-card p-4 sm:p-5;
+  }
+
+  .cv-place-text {
+    @apply contents;
+  }
+
+  .cv-place-note button {
+    @apply h-auto min-h-11 py-2;
+  }
+
+  /* A low and narrow place, as above the list on a phone: the note is the
+     whole place, without a frame that would cost it lines. The button stands
+     beside the title, in sight at once, and under it where the two do not fit
+     in one row. It is lower here and keeps its 44 px to hit (cv-hit). */
+  @container (max-width: 35.99rem) and (max-height: 20rem) {
+    .cv-place-pad {
+      @apply p-0;
+    }
+
+    .cv-place-note {
+      @apply m-0 max-w-none flex-row flex-wrap content-center items-center gap-x-3 gap-y-1.5 rounded-none border-0 px-3 py-2;
+    }
+
+    .cv-place-note h3 {
+      @apply min-w-min flex-1;
+    }
+
+    .cv-place-note button {
+      @apply order-1 min-h-9 max-w-full flex-none py-1.5;
+    }
+
+    .cv-place-note ul {
+      @apply order-2 basis-full;
+    }
+  }
+
+  /* A low and wide place, as on a phone on its side: the button beside the
+     text. Up to this height the form stays the same there while the bar with
+     the controls comes and goes. */
+  @container (min-width: 36rem) and (max-height: 27rem) {
+    .cv-place-pad {
+      @apply p-2;
+    }
+
+    .cv-place-note {
+      @apply max-w-3xl flex-row items-center gap-4 p-4;
+    }
+
+    .cv-place-text {
+      @apply block min-w-0 flex-1 space-y-2;
+    }
+
+    .cv-place-note button {
+      @apply flex-none;
+    }
+  }
+
+  /* Lower still: no frame here either. The text keeps the width of the card. */
+  @container (min-width: 36rem) and (max-height: 16rem) {
+    .cv-place-pad {
+      @apply p-0;
+    }
+
+    .cv-place-note {
+      @apply m-0 max-w-none rounded-none border-0 py-3;
+      padding-inline: max(1rem, (100cqw - 46rem) / 2);
+    }
+  }
+
+  /* Where the place has the shape of a video, a phone makes it lower than
+     the note. With the note in it, it is as high as the note needs: the box
+     of a preview (RoomBody.jsx, PrelistenOverlay.jsx) where there is room for
+     that under the header, the player above the open list (RoomBody.jsx)
+     within what it may take there anyway. */
+  .aspect-video:has(> .cv-place) {
+    min-height: max(200px, min(18rem, 100% - 7rem));
+  }
+
+  .aspect-video:has(> .absolute > .cv-place) {
+    min-height: min(16rem, 60vh);
+  }
 }
 
 /* Fallback: If on mobile, ensure at least 24px top padding if env() returns 0px (broken support) */
