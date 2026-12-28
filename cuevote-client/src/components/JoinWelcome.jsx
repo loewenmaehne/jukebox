@@ -7,6 +7,7 @@ import { Language } from '../contexts/LanguageContext';
 import { AgreeLine, LIGHT_RING, TermsChanged, YouTubeBox } from './ConsentParts';
 import { Spinner } from './Spinner';
 import { stepFocus } from '../utils/arrowFocus';
+import { deviceDetection } from '../utils/deviceDetection';
 
 // The first screen of a YouTube channel for someone who has not agreed yet:
 // the box that lets YouTube load, and the button to agree and join. The box is
@@ -20,8 +21,11 @@ export function JoinWelcome({ provider, onJoin }) {
 	const [allowed, setAllowed] = useState(false);
 	const screen = useRef(null);
 
-	// A TV remote: the arrow keys walk through the screen. They start at the
-	// box, and the button is one step below it.
+	// The arrow keys walk through the screen, from the box, and the button is
+	// one step below it. On a TV, which has no other way in, the box has the
+	// focus from the start. Anywhere else nothing has it until a key is
+	// pressed: a ring on the box of a page that has just opened would point
+	// at a consent nobody has to give.
 	useEffect(() => {
 		const onKey = (event) => stepFocus(screen.current, event, screen.current?.querySelector('input'));
 		window.addEventListener('keydown', onKey);
@@ -50,7 +54,7 @@ export function JoinWelcome({ provider, onJoin }) {
 						{provider ? (
 							<div className="space-y-3 sm:space-y-4">
 								<h2 dir="auto" className="text-lg font-semibold leading-snug sm:text-xl">{t('join.youtubeTitle')}</h2>
-								<YouTubeBox checked={allowed} onChange={setAllowed} optional takesFocus />
+								<YouTubeBox checked={allowed} onChange={setAllowed} optional takesFocus={deviceDetection.isTV()} />
 							</div>
 						) : (
 							<p className="flex items-center justify-center gap-2 text-sm text-ink-2" role="status">

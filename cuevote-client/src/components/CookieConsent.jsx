@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React, { useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Language } from "../contexts/LanguageContext";
 import { useLocation } from "react-router-dom";
 import { AgreeLine, LIGHT_RING, SMALL_PRINT, TermsChanged, YouTubeBox } from "./ConsentParts";
 import { stepFocus } from "../utils/arrowFocus";
+import { deviceDetection } from "../utils/deviceDetection";
 
 // Both buttons of the card: one size in one row, whatever their words. A long
 // word breaks before it makes its button the wider one.
@@ -22,15 +23,27 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	const card = useRef(null);
 	const box = useRef(null);
 
+	// With the focus nowhere, an arrow key leads to the box. The page behind
+	// has arrow keys of its own (Lobby.jsx): while the card is open they do
+	// not move anything behind it. A field somebody writes in and a button
+	// that Tab has reached keep their keys.
+	useEffect(() => {
+		const onKey = (event) => {
+			if (document.activeElement && document.activeElement !== document.body) return;
+			if (stepFocus(card.current, event, card.current?.querySelector('input'))) event.stopPropagation();
+		};
+		window.addEventListener('keydown', onKey, true);
+		return () => window.removeEventListener('keydown', onKey, true);
+	}, []);
+
 	if (location.pathname.startsWith("/room/") && !forSignIn) return null;
 
 	return (
 		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 motion-reduce:animate-none md:bottom-4 md:left-auto md:right-6 md:w-[25rem] md:max-w-[calc(100vw-3rem)]">
 			{/* Never higher than the screen: on a low one it scrolls in itself.
 			    On a narrow phone its sides give the text a few pixels, which
-			    saves lines. The keys start at the box, a TV remote has no
-			    other way in, and stay in the card while the focus is in it:
-			    the page behind has arrow keys of its own (Lobby.jsx). */}
+			    saves lines. The keys stay in the card while the focus is in
+			    it: the page behind has arrow keys of its own (Lobby.jsx). */}
 			<div
 				ref={card}
 				role="dialog"
@@ -45,7 +58,11 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 				<h3 id={title} dir="auto" className="text-base font-semibold leading-snug text-ink">{t(forSignIn ? 'header.signIn' : 'cookie.title')}</h3>
 				{/* Whoever signs in is named to the others in a channel. */}
 				{forSignIn && <p dir="auto" className={SMALL_PRINT}>{t('cookie.signInName')}</p>}
-				<YouTubeBox ref={box} checked={allowed} onChange={setAllowed} takesFocus labelId={boxLabel} />
+				{/* The box takes the focus when a sign-in button has opened the
+				    card, and on a TV, which has no other way in. On a page that
+				    has just opened nothing points at it: no ring asks for a
+				    consent nobody has to give. */}
+				<YouTubeBox ref={box} checked={allowed} onChange={setAllowed} takesFocus={forSignIn || deviceDetection.isTV()} labelId={boxLabel} />
 				{/* Saying no is as easy as saying yes: one press, right beside
 				    it, the same size. */}
 				<div className="grid grid-cols-2 gap-2">
