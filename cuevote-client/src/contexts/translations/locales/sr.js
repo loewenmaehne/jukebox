@@ -346,7 +346,7 @@ export default {
 			"queue": "Ono što je bilo u redu pre bloka ostaje tamo. Posle bloka ponovo svira red.",
 			"guests": "Dok blok traje, gosti i dalje glasaju. Video snimke mogu ponovo da predlažu tek u poslednjih 10 minuta bloka. Kanal im prikazuje vreme zaokruženo naniže na celu minutu.",
 			"lock": "Ovo ograničenje ne važi za vas. Blok od najviše 10 minuta nikad ne ograničava predloge. Ako ste isključili predloge, ostaju isključeni.",
-			"rules": "Program je samo za privatnu upotrebu. Pravila su u {terms}.",
+			"rules": "Program je za privatnu upotrebu s ljudima koje poznajete. Pravila su u {terms}.",
 			"terms": "Uslovima korišćenja"
 		},
 		"now": "Sada u programu",

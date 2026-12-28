@@ -344,7 +344,7 @@ export default {
 			"queue": "Det som låg i kön före blocket ligger kvar där. Efter blocket spelar kön igen.",
 			"guests": "Medan blocket pågår fortsätter gästerna att rösta. De kan föreslå videor igen först under blockets sista 10 minuter. Kanalen visar dem klockslaget, avrundat nedåt till hel minut.",
 			"lock": "Den här spärren gäller inte dig. Ett block på högst 10 minuter spärrar aldrig. Har du stängt av förslag förblir de avstängda.",
-			"rules": "Ett program är bara för privat bruk. Reglerna står i {terms}.",
+			"rules": "Ett program är för privat bruk med personer du känner. Reglerna står i {terms}.",
 			"terms": "användarvillkoren"
 		},
 		"now": "Pågår nu",

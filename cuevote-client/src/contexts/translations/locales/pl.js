@@ -348,7 +348,7 @@ export default {
 			"queue": "To, co było w kolejce przed blokiem, zostaje w niej. Po bloku znów gra kolejka.",
 			"guests": "Gdy trwa blok, goście nadal głosują. Proponować filmy mogą ponownie dopiero w ostatnich 10 minutach bloku. Kanał pokazuje im godzinę zaokrągloną w dół do pełnej minuty.",
 			"lock": "To ograniczenie Cię nie dotyczy. Blok trwający najwyżej 10 minut nigdy nie ogranicza sugestii. Jeśli sugestie są wyłączone, takie pozostają.",
-			"rules": "Program jest tylko do użytku prywatnego. Zasady znajdziesz w {terms}.",
+			"rules": "Program jest do użytku prywatnego z osobami, które znasz. Zasady znajdziesz w {terms}.",
 			"terms": "Warunkach korzystania"
 		},
 		"now": "Teraz w programie",

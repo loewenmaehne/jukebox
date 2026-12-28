@@ -342,7 +342,7 @@ export default {
 			"queue": "Những gì có trong hàng đợi trước phần này vẫn ở đó. Sau phần này, hàng đợi phát tiếp.",
 			"guests": "Trong lúc phần này đang phát, khách vẫn tiếp tục bình chọn. Họ chỉ có thể đề xuất video lại trong 10 phút cuối của phần này. Kênh cho họ thấy thời điểm đó, làm tròn xuống đến phút.",
 			"lock": "Giới hạn này không áp dụng cho bạn. Phần dài 10 phút trở xuống không bao giờ giới hạn đề xuất. Nếu bạn đã tắt đề xuất, đề xuất vẫn tắt.",
-			"rules": "Chương trình chỉ dành cho mục đích sử dụng riêng tư. Quy định có trong {terms}.",
+			"rules": "Chương trình dành cho mục đích sử dụng riêng tư với những người bạn quen. Quy định có trong {terms}.",
 			"terms": "Điều khoản dịch vụ"
 		},
 		"now": "Đang diễn ra",

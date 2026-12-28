@@ -346,7 +346,7 @@ export default {
 			"queue": "Ce era în coadă înainte de bloc rămâne acolo. După bloc se redă din nou coada.",
 			"guests": "Cât timp rulează blocul, invitații continuă să voteze. Pot sugera din nou videoclipuri doar în ultimele 10 minute ale blocului. Canalul le arată ora, rotunjită în jos la minutul întreg.",
 			"lock": "Această restricție nu se aplică pentru tine. Un bloc de cel mult 10 minute nu restricționează niciodată sugestiile. Dacă ai dezactivat sugestiile, ele rămân dezactivate.",
-			"rules": "Un program este doar pentru uz privat. Regulile sunt în {terms}.",
+			"rules": "Un program este pentru uz privat cu persoane pe care le cunoști. Regulile sunt în {terms}.",
 			"terms": "Termenii de utilizare"
 		},
 		"now": "Acum în program",

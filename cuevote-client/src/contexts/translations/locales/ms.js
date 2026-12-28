@@ -342,7 +342,7 @@ export default {
 			"queue": "Apa yang ada dalam barisan sebelum slot kekal di situ. Selepas slot, barisan dimainkan semula.",
 			"guests": "Semasa slot berjalan, tetamu terus mengundi. Mereka hanya boleh mencadangkan video semula dalam 10 minit terakhir slot. Saluran menunjukkan masanya kepada mereka, dibundarkan ke bawah kepada minit penuh.",
 			"lock": "Sekatan ini tidak terpakai kepada anda. Slot selama 10 minit atau kurang tidak pernah menyekat cadangan. Jika anda telah mematikan cadangan, cadangan kekal mati.",
-			"rules": "Atur cara hanya untuk kegunaan peribadi. Peraturannya ada dalam {terms}.",
+			"rules": "Atur cara adalah untuk kegunaan peribadi dengan orang yang anda kenali. Peraturannya ada dalam {terms}.",
 			"terms": "Terma Perkhidmatan"
 		},
 		"now": "Sedang berlangsung",

@@ -346,7 +346,7 @@ export default {
 			"queue": "Lo que había en la cola antes del bloque se queda ahí. Después del bloque vuelve a sonar la cola.",
 			"guests": "Mientras dura el bloque, los invitados siguen votando. Solo pueden volver a sugerir videos en los últimos 10 minutos del bloque. El canal les muestra la hora, redondeada hacia abajo al minuto entero.",
 			"lock": "Esta restricción no se aplica a ti. Un bloque de 10 minutos o menos nunca restringe las sugerencias. Si desactivaste las sugerencias, siguen desactivadas.",
-			"rules": "Un programa es solo para uso privado. Las reglas están en las {terms}.",
+			"rules": "Un programa es para uso privado con personas que conoces. Las reglas están en las {terms}.",
 			"terms": "Condiciones del servicio"
 		},
 		"now": "En curso",

@@ -344,7 +344,7 @@ export default {
 			"queue": "Bloktan önce kuyrukta olanlar orada kalır. Bloktan sonra kuyruk yeniden çalar.",
 			"guests": "Blok sürerken misafirler oy vermeye devam eder. Video önermeleri ise ancak bloğun son 10 dakikasında yeniden mümkündür. Kanal onlara saati, tam dakikaya aşağı yuvarlanmış olarak gösterir.",
 			"lock": "Bu kısıtlama sizin için geçerli değildir. 10 dakika veya daha kısa bir blok önerileri hiçbir zaman kısıtlamaz. Önerileri kapattıysanız kapalı kalırlar.",
-			"rules": "Program yalnızca özel kullanım içindir. Kuralları {terms} sayfasında bulabilirsiniz.",
+			"rules": "Program, tanıdığınız kişilerle özel kullanım içindir. Kuralları {terms} sayfasında bulabilirsiniz.",
 			"terms": "Hizmet Şartları"
 		},
 		"now": "Şimdi çalıyor",

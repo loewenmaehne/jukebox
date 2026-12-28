@@ -346,7 +346,7 @@ export default {
 			"queue": "Ciò che era in coda prima del blocco resta lì. Dopo il blocco riparte la coda.",
 			"guests": "Mentre il blocco è in corso, gli ospiti continuano a votare. Possono suggerire di nuovo video solo negli ultimi 10 minuti del blocco. Il canale mostra loro l'orario, arrotondato per difetto al minuto intero.",
 			"lock": "Questa restrizione non vale per te. Un blocco di 10 minuti o meno non limita mai i suggerimenti. Se hai disattivato i suggerimenti, restano disattivati.",
-			"rules": "Un programma è solo per uso privato. Le regole sono nei {terms}.",
+			"rules": "Un programma è per uso privato con persone che conosci. Le regole sono nei {terms}.",
 			"terms": "Termini di servizio"
 		},
 		"now": "In corso",

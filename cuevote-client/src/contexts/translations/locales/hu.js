@@ -344,7 +344,7 @@ export default {
 			"queue": "Ami a blokk előtt a sorban volt, ott marad. A blokk után újra a sor szól.",
 			"guests": "Amíg a blokk tart, a vendégek továbbra is szavaznak. Videót csak a blokk utolsó 10 percében javasolhatnak újra. A csatorna megmutatja nekik az időpontot, egész percre lefelé kerekítve.",
 			"lock": "Rád ez a korlátozás nem vonatkozik. Legfeljebb 10 perces blokk soha nem korlátozza a javaslatokat. Ha kikapcsoltad a javaslatokat, kikapcsolva maradnak.",
-			"rules": "A műsor csak magáncélra használható. A szabályokat a {terms} találod.",
+			"rules": "A műsor magáncélra szolgál, az ismerőseiddel. A szabályokat a {terms} találod.",
 			"terms": "Felhasználási feltételekben"
 		},
 		"now": "Most műsoron",

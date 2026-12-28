@@ -342,7 +342,7 @@ export default {
 			"queue": "Apa yang ada di antrean sebelum blok tetap di sana. Setelah blok, antrean diputar lagi.",
 			"guests": "Selama blok berjalan, tamu tetap bisa memilih. Mereka baru bisa menyarankan video lagi pada 10 menit terakhir blok. Kanal menampilkan waktunya kepada mereka, dibulatkan ke bawah ke menit penuh.",
 			"lock": "Batasan ini tidak berlaku untuk Anda. Blok berdurasi 10 menit atau kurang tidak pernah membatasi saran. Jika Anda mematikan saran, saran tetap mati.",
-			"rules": "Acara hanya untuk penggunaan pribadi. Aturannya ada di {terms}.",
+			"rules": "Acara adalah untuk penggunaan pribadi dengan orang yang Anda kenal. Aturannya ada di {terms}.",
 			"terms": "Ketentuan Layanan"
 		},
 		"now": "Sedang berlangsung",

@@ -344,7 +344,7 @@ export default {
 			"queue": "Ang nasa pila bago ang block ay mananatili roon. Pagkatapos ng block, tutugtog muli ang pila.",
 			"guests": "Habang tumatakbo ang block, patuloy na bumoboto ang mga bisita. Makakapagmungkahi lang sila ulit ng video sa huling 10 minuto ng block. Ipinapakita sa kanila ng channel ang oras, na ni-round down sa buong minuto.",
 			"lock": "Hindi sa iyo nalalapat ang paghihigpit na ito. Hindi kailanman naghihigpit ang block na 10 minuto o mas maikli. Kung pinatay mo ang mga mungkahi, mananatili itong naka-off.",
-			"rules": "Para lang sa pribadong paggamit ang programa. Nasa {terms} ang mga patakaran.",
+			"rules": "Para sa pribadong paggamit kasama ang mga kakilala mo ang programa. Nasa {terms} ang mga patakaran.",
 			"terms": "Mga Tuntunin ng Serbisyo"
 		},
 		"now": "Nagaganap ngayon",

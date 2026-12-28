@@ -346,7 +346,7 @@ export default {
 			"queue": "Ce qui était dans la file d'attente avant le bloc y reste. Après le bloc, la file d'attente reprend.",
 			"guests": "Pendant le bloc, les invités continuent de voter. Ils ne peuvent de nouveau suggérer des vidéos que pendant les 10 dernières minutes du bloc. La chaîne leur indique l'heure, arrondie à la minute inférieure.",
 			"lock": "Cette restriction ne s'applique pas à vous. Un bloc de 10 minutes ou moins ne restreint jamais les suggestions. Si vous avez désactivé les suggestions, elles restent désactivées.",
-			"rules": "Un programme est réservé à un usage privé. Les règles figurent dans les {terms}.",
+			"rules": "Un programme est réservé à un usage privé avec des personnes que vous connaissez. Les règles figurent dans les {terms}.",
 			"terms": "conditions d'utilisation"
 		},
 		"now": "En cours",

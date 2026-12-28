@@ -344,7 +344,7 @@ export default {
 			"queue": "Mitä jonossa oli ennen osiota, jää sinne. Osion jälkeen jono soi taas.",
 			"guests": "Osion aikana vieraat voivat yhä äänestää. Videoita he voivat ehdottaa uudelleen vasta osion viimeisten 10 minuutin aikana. Kanava näyttää heille kellonajan alaspäin pyöristettynä täyteen minuuttiin.",
 			"lock": "Tämä rajoitus ei koske sinua. Enintään 10 minuutin osio ei koskaan rajoita ehdotuksia. Jos olet poistanut ehdotukset käytöstä, ne pysyvät pois päältä.",
-			"rules": "Ohjelma on vain yksityiseen käyttöön. Säännöt löytyvät {terms}.",
+			"rules": "Ohjelma on yksityiseen käyttöön tuttujesi kanssa. Säännöt löytyvät {terms}.",
 			"terms": "käyttöehdoista"
 		},
 		"now": "Käynnissä nyt",

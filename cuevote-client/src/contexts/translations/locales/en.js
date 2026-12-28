@@ -344,7 +344,7 @@ export default {
 			"queue": "What was in the queue before the block stays there. After the block the queue plays again.",
 			"guests": "While the block runs, guests keep voting. They can suggest videos again only in the last 10 minutes of the block. The channel shows them the time, rounded down to the full minute.",
 			"lock": "This lock does not apply to you. A block of 10 minutes or less never locks. If you have switched suggestions off, they stay off.",
-			"rules": "A programme is for private use only. The rules are in the {terms}.",
+			"rules": "A programme is for private use with people you know. The rules are in the {terms}.",
 			"terms": "Terms of Service"
 		},
 		"now": "On now",

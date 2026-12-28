@@ -344,7 +344,7 @@ export default {
 			"queue": "Det, der stod i køen før blokken, bliver der. Efter blokken spiller køen igen.",
 			"guests": "Mens blokken kører, kan gæster stadig stemme. De kan først foreslå videoer igen i blokkens sidste 10 minutter. Kanalen viser dem tidspunktet, rundet ned til hele minutter.",
 			"lock": "Denne spærring gælder ikke for dig. En blok på højst 10 minutter spærrer aldrig. Har du slået forslag fra, forbliver de slået fra.",
-			"rules": "Et program er kun til privat brug. Reglerne står i {terms}.",
+			"rules": "Et program er til privat brug med folk, du kender. Reglerne står i {terms}.",
 			"terms": "servicevilkårene"
 		},
 		"now": "Kører nu",

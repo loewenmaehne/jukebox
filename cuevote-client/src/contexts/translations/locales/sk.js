@@ -348,7 +348,7 @@ export default {
 			"queue": "Čo bolo vo fronte pred blokom, tam zostane. Po bloku znova hrá fronta.",
 			"guests": "Počas bloku hostia ďalej hlasujú. Navrhovať videá môžu znova až v posledných 10 minútach bloku. Kanál im ukáže čas zaokrúhlený nadol na celú minútu.",
 			"lock": "Na vás sa toto obmedzenie nevzťahuje. Blok s dĺžkou najviac 10 minút návrhy nikdy neobmedzí. Ak ste návrhy vypli, zostanú vypnuté.",
-			"rules": "Program je len na súkromné použitie. Pravidlá nájdete v {terms}.",
+			"rules": "Program je na súkromné použitie s ľuďmi, ktorých poznáte. Pravidlá nájdete v {terms}.",
 			"terms": "podmienkach používania"
 		},
 		"now": "Teraz v programe",

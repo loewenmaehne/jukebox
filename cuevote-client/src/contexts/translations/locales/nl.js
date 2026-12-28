@@ -344,7 +344,7 @@ export default {
 			"queue": "Wat voor het blok in de wachtrij stond, blijft daar. Na het blok speelt de wachtrij weer.",
 			"guests": "Terwijl het blok loopt, blijven gasten stemmen. Video's voorstellen kunnen ze pas weer in de laatste 10 minuten van het blok. Het kanaal toont hun de tijd, naar beneden afgerond op de hele minuut.",
 			"lock": "Deze beperking geldt niet voor jou. Een blok van 10 minuten of korter beperkt nooit. Heb je suggesties uitgezet, dan blijven ze uit.",
-			"rules": "Een programma is alleen voor privégebruik. De regels staan in de {terms}.",
+			"rules": "Een programma is voor privégebruik met mensen die je kent. De regels staan in de {terms}.",
 			"terms": "Algemene Voorwaarden"
 		},
 		"now": "Loopt nu",
