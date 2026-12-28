@@ -6,6 +6,7 @@ import { Music, PlayCircle } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { AgreeLine, LIGHT_RING, TermsChanged, YouTubeBox } from './ConsentParts';
 import { Spinner } from './Spinner';
+import { useTooSoon } from '../hooks/useTooSoon';
 import { stepFocus } from '../utils/arrowFocus';
 import { deviceDetection } from '../utils/deviceDetection';
 
@@ -20,6 +21,7 @@ export function JoinWelcome({ provider, onJoin }) {
 	const [welcomeBefore, welcomeAfter = ''] = t('join.welcome').split('{brand}');
 	const [allowed, setAllowed] = useState(false);
 	const screen = useRef(null);
+	const isTooSoon = useTooSoon();
 
 	// The arrow keys walk through the screen, from the box, and the button is
 	// one step below it. On a TV, which has no other way in, the box has the
@@ -72,7 +74,7 @@ export function JoinWelcome({ provider, onJoin }) {
 						<button
 							type="button"
 							disabled={!provider}
-							onClick={() => onJoin(allowed)}
+							onClick={(event) => isTooSoon(event) || onJoin(allowed)}
 							className={`cv-btn h-auto min-h-12 w-full scroll-mb-28 py-2.5 text-base font-semibold [overflow-wrap:anywhere] ${provider ? `cv-btn-accent ${LIGHT_RING} shadow-[0_6px_18px_-6px_rgb(249_115_22/0.7)]` : "cv-btn-waiting"}`}
 						>
 							<PlayCircle size={20} className="flex-none" aria-hidden="true" />

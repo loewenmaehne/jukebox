@@ -11,8 +11,9 @@ const isIn = (rect, { clientX, clientY }) => clientX >= rect.left && clientX <= 
 /**
  * For whatever asks for a consent: a press in the moment it comes up was meant
  * for what was there before (the second half of a double click, a tap on its
- * way), and is no consent. Neither is a key that presses what a window hides:
- * Tab goes there too. Returns a function that says, for the event of a press,
+ * way), and is no consent. Neither is a key that presses what a window hides
+ * (Tab goes there too), in the moment after it has closed that window, or that
+ * is still held. Returns a function that says, for the event of a press,
  * whether it does not count.
  *
  * `button`, for one that gives the consent with a single press: a press beside
@@ -23,12 +24,29 @@ const isIn = (rect, { clientX, clientY }) => clientX >= rect.left && clientX <= 
 export function useTooSoon({ button, place } = {}) {
 	const cameAt = useRef(0);
 	const moved = useRef({ at: -MOMENT_MS, from: null });
+	const isHeld = useRef(false);
+
+	const comeUp = useCallback(() => {
+		cameAt.current = performance.now();
+	}, []);
 
 	useEffect(() => {
-		const comeUp = () => {
-			cameAt.current = performance.now();
-		};
 		comeUp();
+
+		// Enter presses again and again while it is held, Space once.
+		const onKey = (event) => {
+			isHeld.current = event.repeat && event.key === 'Enter';
+			if (isCovered(document.activeElement)) comeUp();
+		};
+		window.addEventListener('keydown', onKey, true);
+		window.addEventListener('keyup', onKey, true);
+		return () => {
+			window.removeEventListener('keydown', onKey, true);
+			window.removeEventListener('keyup', onKey, true);
+		};
+	}, [comeUp]);
+
+	useEffect(() => {
 		const element = button?.current;
 		if (!element) return undefined;
 
@@ -50,13 +68,13 @@ export function useTooSoon({ button, place } = {}) {
 			window.removeEventListener('pointerup', onPress, true);
 			observer.disconnect();
 		};
-	}, [button, place]);
+	}, [button, place, comeUp]);
 
 	return useCallback((event) => {
 		const now = performance.now();
 		if (now - cameAt.current < MOMENT_MS) return true;
 		// A key presses what has the focus, wherever it lies (detail 0).
-		if (!event?.detail) return isCovered(event?.currentTarget);
+		if (!event?.detail) return isHeld.current || isCovered(event?.currentTarget);
 		return now - moved.current.at < MOMENT_MS && !isIn(moved.current.from, event);
 	}, []);
 }
