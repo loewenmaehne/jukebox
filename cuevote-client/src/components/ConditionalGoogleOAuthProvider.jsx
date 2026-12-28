@@ -1,36 +1,62 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React from 'react';
-import { GoogleOAuthProvider } from '@react-oauth/google';
+import React, { useCallback, useImperativeHandle, useRef } from 'react';
+import PropTypes from 'prop-types';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import { useLocation } from 'react-router-dom';
 import { Consent } from '../contexts/ConsentContext';
+import { GoogleSignInContext } from '../contexts/GoogleSignInContext';
 import { CookieConsent } from './CookieConsent';
+
+// Shows nothing: it only knows how to open Google's sign-in.
+function GoogleSignIn({ opener, onSuccess }) {
+	const open = useGoogleLogin({
+		onSuccess: (answer) => onSuccess.current?.(answer),
+		onError: (err) => console.error("Google Login Error:", err),
+	});
+	useImperativeHandle(opener, () => open, [open]);
+	return null;
+}
+
+const refObject = PropTypes.shape({ current: PropTypes.any });
+GoogleSignIn.propTypes = {
+	opener: refObject.isRequired,
+	onSuccess: refObject.isRequired,
+};
 
 export function ConditionalGoogleOAuthProvider({ children }) {
 	const { hasConsent, showBanner, giveConsent, postponeConsent, requestedOn } = Consent.useConsent();
-	const location = useLocation();
-
-	// Check if we are inside a room (URLs starting with /room/)
-	const isInRoom = location.pathname.startsWith('/room/');
-	const forSignIn = requestedOn === location.pathname;
-
+	const { pathname } = useLocation();
 	const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
+	const opener = useRef(null);
+	const onSuccess = useRef(null);
+	const signIn = useCallback((then) => {
+		onSuccess.current = then;
+		opener.current?.();
+	}, []);
+
+	// An Apple channel has no welcome screen, and signing in with Google needs
+	// this consent (the button did nothing, 14.11.2026).
+	const forSignIn = requestedOn === pathname;
+
 	return (
-		<>
-			{hasConsent && clientId ? (
+		<GoogleSignInContext.Provider value={signIn}>
+			{children}
+			{/* Beside the page, not around it: a consent given in the middle of
+			    something would build the whole page anew, and a half-written
+			    suggestion or an open dialog would be gone. */}
+			{hasConsent && clientId && (
 				<GoogleOAuthProvider clientId={clientId}>
-					{children}
+					<GoogleSignIn opener={opener} onSuccess={onSuccess} />
 				</GoogleOAuthProvider>
-			) : (
-				<>
-					{children}
-				</>
 			)}
-			{/* Not in a room on its own, but when asked for there: an Apple
-			    channel has no welcome screen, and signing in with Google needs
-			    this consent (the button did nothing, 14.11.2026). */}
-			{showBanner && (!isInRoom || forSignIn) && <CookieConsent onAccept={giveConsent} onLater={postponeConsent} forSignIn={forSignIn} />}
-		</>
+			{/* In a room only when asked for there. */}
+			{showBanner && (!pathname.startsWith('/room/') || forSignIn) && <CookieConsent onAccept={giveConsent} onLater={postponeConsent} forSignIn={forSignIn} />}
+		</GoogleSignInContext.Provider>
 	);
 }
+
+ConditionalGoogleOAuthProvider.propTypes = {
+	children: PropTypes.node,
+};
