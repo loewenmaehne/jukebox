@@ -107,12 +107,13 @@ export function YouTubeBox({ ref, checked, onChange, optional = false, takesFocu
 						type="checkbox"
 						checked={checked}
 						onChange={(event) => tick(event.target.checked)}
-						// A remote has no space bar.
+						// A remote has no space bar. A key still held from the
+						// button before ticks nothing.
 						onKeyDown={(event) => {
 							ring(event);
 							if (event.key !== 'Enter') return;
 							event.preventDefault();
-							tick(!checked);
+							if (!event.repeat) tick(!checked);
 						}}
 						onKeyUp={ring}
 						onFocus={ring}
