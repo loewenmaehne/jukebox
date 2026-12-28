@@ -5,6 +5,7 @@ import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
 import { LIGHT_RING, YouTubeDetails } from './ConsentParts';
 import { useTooSoon } from '../hooks/useTooSoon';
+import { isFocusNowhere, isOnTop } from '../utils/arrowFocus';
 import { deviceDetection } from '../utils/deviceDetection';
 
 // In the place of the player, for someone who takes part without YouTube: in
@@ -31,11 +32,7 @@ export function CookieBlockedPlaceholder() {
 		if (!hasAgreed || !deviceDetection.isTV()) return undefined;
 		const onKey = (event) => {
 			if (!['ArrowUp', 'ArrowDown', 'ArrowRight'].includes(event.key) || event.defaultPrevented) return;
-			if (document.activeElement && document.activeElement !== document.body) return;
-			const box = button.current?.getBoundingClientRect();
-			if (!box?.width) return;
-			const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-			if (!button.current.contains(onTop)) return;
+			if (!isFocusNowhere() || !isOnTop(button.current)) return;
 			event.preventDefault();
 			button.current.focus();
 		};
