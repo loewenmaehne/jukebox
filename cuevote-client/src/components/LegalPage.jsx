@@ -7,6 +7,7 @@ import { Language } from '../contexts/LanguageContext';
 import { SpinnerScreen } from './Spinner';
 import { dangerousHtml } from '../utils/sanitizeHtml';
 import { legalProfile } from '../constants/legalProfile';
+import { LEGAL_DATES, inWords } from '../constants/legalDates';
 
 const VALID_TABS = ['terms', 'privacy', 'imprint', 'attributions'];
 
@@ -49,13 +50,7 @@ export function LegalPage() {
         { id: 'attributions', label: content.tabs.attributions.label, icon: Package, desc: content.tabs.attributions.desc },
     ];
 
-    const dates = {
-        terms: "November 13, 2026",
-        privacy: "December 23, 2026",
-        imprint: "May 17, 2026",
-        attributions: "November 13, 2026"
-    };
-    const LastUpdated = dates[activeTab];
+    const lastUpdated = inWords(LEGAL_DATES[activeTab], currentLang);
 
     return (
         <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-orange-500/30">
@@ -137,7 +132,7 @@ export function LegalPage() {
                                 <h2 className="text-2xl font-bold text-white">
                                     {tabs.find(t => t.id === activeTab)?.label}
                                 </h2>
-                                <span className="text-xs text-neutral-500 font-mono">{content.lastUpdated}: {LastUpdated}</span>
+                                <span className="text-xs text-neutral-500 font-mono">{content.lastUpdated}: {lastUpdated}</span>
                             </div>
 
                             <article className="prose prose-invert prose-neutral max-w-none prose-headings:font-bold prose-headings:text-white prose-p:text-neutral-400 prose-p:leading-relaxed prose-li:text-neutral-400 prose-strong:text-white prose-a:text-orange-500 hover:prose-a:text-orange-400">
