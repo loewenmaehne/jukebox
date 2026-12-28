@@ -44,6 +44,7 @@ before(() => {
   db.upsertUser({ id: 'g-nomail', name: 'Person nomail', picture: '' });
   const create = (id, name, owner = 'g-owner') => db.createRoom({ id, name, description: '', owner_id: owner, color: 'x', is_public: 1, password: null });
   create('late-1', 'Late Night');
+  raw.prepare("UPDATE rooms SET description = 'Hosted by\u0007Person owner' WHERE id = 'late-1'").run();
   create('late-2', 'Late \u001b[31mNight\u202e Two');
   create('late-3', 'Late Three', 'g-nomail');
   create('late-4', 'Late Four');
@@ -103,7 +104,9 @@ Je kunt op CueVote geen kanalen meer aanmaken, niets meer voorstellen en niet me
   it('prints the mail about a channel that is out of the lobby or closed', () => {
     db.setRoomUnlisted('late-1', 'illegal');
     raw.prepare("UPDATE rooms SET unlisted_at = ? WHERE id = 'late-1'").run(JANUARY);
-    let { english, dutch } = mails(run(['channel', 'LATE-1']).stdout);
+    const { stdout } = run(['channel', 'LATE-1']);
+    assert.match(stdout, /^Channel: +Late Night\nId: +late-1\nDescription: +Hosted by Person owner\n/, 'and what the tools leave out');
+    let { english, dutch } = mails(stdout);
     assert.equal(english, `Subject: Your channel “Late Night” on CueVote
 
 We took your channel “Late Night” out of the lobby on 2 January 2026. It stays out until we put it back. Reason: Breaks the law (for example copyright infringement). What we saw: [a sentence of your own]. This breaks our Content Rules. This also breaks the law: [which law]. We found this ourselves. Everyone with the link can still join. A person decided this. If you disagree, write to abuse@cuevote.com and a person looks at it again. You can also go to court.`);
@@ -138,7 +141,7 @@ We hebben je kanaal “Late Night” op 2 januari 2026 uit de lobby gehaald. Het
       assert.ok(stdout.replace(/ +/g, ' ').includes(line.replace(/ +/g, ' ')), line);
     }
     assert.ok(!/[^\P{Cc}\n]|[\u202a-\u202e]/u.test(stdout));
-    assert.ok(!stdout.includes('g-owner'), 'not who reported');
+    for (const trace of ['g-owner', db.reporterKey('g-owner'), 'R-']) assert.ok(!stdout.includes(trace), 'not who reported');
     raw.prepare('UPDATE reports SET video_title = NULL WHERE id = ?').run(id);
     assert.match(run(['report', String(id)]).stdout, /title no longer stored \(abcdefghijk\)/);
   });
@@ -181,6 +184,17 @@ We hebben je kanaal “Late Night” op 2 januari 2026 uit de lobby gehaald. Het
     }
     assert.deepEqual([digest(), fs.readdirSync(dir).sort()], [before, files]);
     assert.equal(raw.prepare('PRAGMA wal_checkpoint(PASSIVE)').get().log, 0, 'nothing waits to be written either');
+
+    // Nor does it write what a server that was killed left behind.
+    raw.prepare("UPDATE rooms SET last_active_at = last_active_at + 1 WHERE id = 'late-4'").run();
+    const left = makeWorkDir();
+    const both = ['cuevote.db', 'cuevote.db-wal'];
+    const contents = (folder) => both.map((name) => crypto.createHash('sha256').update(fs.readFileSync(path.join(folder, name))).digest('hex'));
+    for (const name of both) fs.copyFileSync(path.join(dir, name), path.join(left, name));
+    const as = contents(left);
+    assert.match(run(['channel', 'late-1'], { folder: left }).stdout, /Late Night/);
+    assert.deepEqual(contents(left), as);
+    fs.rmSync(left, { recursive: true, force: true });
 
     const empty = makeWorkDir();
     const { status, stderr } = run(['report', '1'], { folder: empty });

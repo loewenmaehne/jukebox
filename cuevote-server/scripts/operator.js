@@ -130,7 +130,9 @@ function sayBan(which) {
 function sayChannel(id) {
   const room = db.prepare('SELECT * FROM rooms WHERE id = ? COLLATE NOCASE').get(id);
   if (!room) throw new NotFound('No channel has this id.');
-  say(`Channel:      ${plain(room.name)}`, `Id:           ${room.id}`, 'Its owner');
+  say(`Channel:      ${plain(room.name)}`, `Id:           ${room.id}`);
+  if (room.description) say(`Description:  ${plain(room.description)}`);
+  say('Its owner');
   const reachable = sayPerson(room.owner_id);
   if (room.unlisted_at) say(`Out of the lobby since ${datesOf(room.unlisted_at)[0]}, reason: ${room.unlisted_reason}`);
   if (room.closed_at) say(`Closed since ${datesOf(room.closed_at)[0]}, reason: ${room.closed_reason}`);
