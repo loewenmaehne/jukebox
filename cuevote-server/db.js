@@ -8,6 +8,7 @@ const {
   forgetRoomInModeration, deleteRooms, deleteEmptyRooms, purgeModerationData, MODERATION_RETENTION_DAYS,
 } = require('./cleanup-helpers');
 const { keptSettings } = require('./room-settings');
+const { KEY_NAME: REPORT_KEY, pseudonym } = require('./pseudonyms');
 const db = new Database('cuevote.db'); // Creates the file if missing
 
 // Enable WAL mode for better concurrency
@@ -166,8 +167,8 @@ let reportKeySecret = null;
 function getReportKeySecret() {
   if (reportKeySecret) return reportKeySecret;
   const generated = crypto.randomBytes(32).toString('hex');
-  db.prepare('INSERT OR IGNORE INTO server_config (key, value) VALUES (?, ?)').run('report_key_secret', generated);
-  reportKeySecret = db.prepare('SELECT value FROM server_config WHERE key = ?').get('report_key_secret').value;
+  db.prepare('INSERT OR IGNORE INTO server_config (key, value) VALUES (?, ?)').run(REPORT_KEY, generated);
+  reportKeySecret = db.prepare('SELECT value FROM server_config WHERE key = ?').get(REPORT_KEY).value;
   return reportKeySecret;
 }
 
@@ -181,10 +182,7 @@ function placeholderEmail(provider, subject) {
 const REPORT_COLUMNS = `id, kind, reason, note, target_key, room_id, room_name, video_id, video_title,
   target_user, target_name, reporter, reporter_is_guest, status, resolution, created_at, resolved_at, expires_at`;
 
-// A short stable label from a keyed hash: 8 hex characters after a prefix.
-function tag(prefix, label, value) {
-  return `${prefix}-${crypto.createHmac('sha256', getReportKeySecret()).update(`${label}:${value}`).digest('hex').slice(0, 8)}`;
-}
+const tag = (prefix, value) => pseudonym(getReportKeySecret(), prefix, value);
 
 // A report as the operator sees it: the reporter as a pseudonym (R-…) that
 // stays the same across reports, never their hash; the person it is about
@@ -194,8 +192,8 @@ function reportView(row) {
   const { reporter, ...rest } = row;
   return {
     ...rest,
-    reporter_tag: tag('R', 'reporter-tag', reporter),
-    target_tag: row.target_user ? tag('P', 'person-tag', row.target_user) : null,
+    reporter_tag: tag('R', reporter),
+    target_tag: row.target_user ? tag('P', row.target_user) : null,
   };
 }
 
@@ -728,7 +726,7 @@ module.exports = {
 
   // The pseudonym of a person (P-…) in what the operator sees, the same in
   // reports and bans; not the id, and not linkable to a reporter's R-….
-  personTag: (userId) => tag('P', 'person-tag', userId),
+  personTag: (userId) => tag('P', userId),
 
   // Files a report, or finds the open one this reporter already filed about
   // the same target. Within 30 days after the operator dismissed this
@@ -843,7 +841,7 @@ module.exports = {
   // The pseudonyms of the people with an open report on a target.
   openReporterTags: (targetKey) => db.prepare(
     "SELECT DISTINCT reporter FROM reports WHERE target_key = ? AND status = 'open' ORDER BY reporter",
-  ).all(targetKey).map((r) => tag('R', 'reporter-tag', r.reporter)),
+  ).all(targetKey).map((r) => tag('R', r.reporter)),
 
   // Decides one report, or with scope 'target' every open report about the
   // same target at once. Returns how many reports it closed. A report about a
