@@ -278,7 +278,7 @@ button,
     min-height: max(200px, min(18rem, 100% - 7rem));
   }
 
-  .aspect-video:has(> .absolute > .cv-place) {
+  .cv-above-list:has(> .absolute > .cv-place) {
     min-height: min(16rem, 60vh);
   }
 
