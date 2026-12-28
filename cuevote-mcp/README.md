@@ -22,7 +22,7 @@ pure read-only console without ever touching the live server.
 
 | Group | Mode | Needs |
 |---|---|---|
-| **Read-only ops** — `list_rooms`, `get_room`, `find_user`, `platform_stats`, `db_health` | stdio | read access to `cuevote.db` (defaults to the sibling server DB) |
+| **Read-only ops** — `list_rooms`, `get_room`, `get_room_history`, `platform_stats`, `db_health` | stdio | read access to `cuevote.db` (defaults to the sibling server DB) |
 | **Live ops / moderation** — `list_active_rooms`, `get_live_room`, `skip_track`, `ban_video`, `approve_suggestion`, `delete_room`, `gdpr_delete_user`, `run_maintenance`, … | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **Reports and bans** — `list_reports`, `get_report`, `resolve_report`, `dismiss_unverified_reports`, `ban_user`, `unban_user`, `list_bans`, `list_ban_markers`, `lift_ban_marker` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **One channel** — `unlist_channel`, `relist_channel`, `close_channel`, `reopen_channel` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
@@ -107,20 +107,25 @@ is gated on the YouTube quota review. Users then add
   OAuth-protected, and acts strictly as the authenticated user (owner actions
   stay server-enforced). Set `CUEVOTE_HTTP_ALLOWED_HOSTS` and keep
   `CUEVOTE_OAUTH_DEV_USER` empty in production.
-- Email (PII) is returned only by the explicit user/GDPR tools, never in lists.
+- What a tool prints goes to the provider of the AI that runs it. So the
+  operator tools name nobody: no names, no Google ids, no mail addresses, and
+  nothing people wrote in a report. Channels and videos appear by id (a
+  channel's id begins with its name in short), people under a pseudonym. The
+  rest is on the server: `node scripts/operator.js` in `cuevote-server`
+  (section 10 of `DEPLOYMENT.md`).
 - Destructive tools require `confirm: true` and are written to the audit log.
-- Reports carry text other people wrote (channel names, titles, display names,
-  notes). The report tools print it as JSON strings under a notice that it is
-  data, but a model that reads it can still be steered by it. Keep a human
+- Channel ids and the titles in a live channel are still text that other people
+  chose, and a model that reads them can be steered by them. Keep a human
   decision in front of `ban_user`: an `ask` permission rule for it in the
   client is the simplest way. Who sent a report never leaves the server.
-- The report and ban tools name people by pseudonyms the server derives with
-  a key of its own: a reporter as `R-…`, the person a report or ban is about as
-  `P-…` (with their shown name). Each stays the same across reports, so you see
-  who keeps reporting or being reported without an account id. A note is
-  printed only by `get_report`; anything shaped like an email address is taken
-  out of all user text. `ban_user` takes a `reportId` (or a `userId`);
-  `unban_user` takes the `P-…` that `list_bans` shows (or a `userId`).
+- The pseudonyms come from the server, with a key of its own: a reporter is
+  `R-…`, the person a report or ban is about `P-…`. Each stays the same across
+  reports, so you see who keeps reporting or being reported. `ban_user` takes a
+  `reportId` or a `P-…`, `unban_user` and `gdpr_delete_user` take a `P-…`, and
+  none takes an account id. For somebody who writes from their mail address,
+  `node scripts/operator.js account` prints it.
+- Your own notes on a ban or a decision are printed again, without anything
+  shaped like a mail address. Write no names into them.
 - `list_reports` shows open reports of accounts at least a week old first and
   pages with `limit` and `offset`. The server keeps at most 2000 open reports
   from guests and new accounts and refuses more; after a flood,
