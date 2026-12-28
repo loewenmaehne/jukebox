@@ -38,7 +38,8 @@ export const isFocusNowhere = () => !document.activeElement || document.activeEl
 
 /** Whether something lies over the middle of this element, as a dialog or a page on top of it does. */
 export function isCovered(element) {
-	const box = element?.getBoundingClientRect();
+	// The first line: the middle of a link that wraps is other text.
+	const box = element?.getClientRects()[0];
 	const top = box?.width ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null;
 	return !!top && !element.contains(top);
 }
