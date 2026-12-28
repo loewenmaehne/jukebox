@@ -59,6 +59,16 @@ describe("the page's words for the server's answers", () => {
     assert.deepEqual(without, []);
   });
 
+  it('offers the reasons for a report that the server takes, each with a text', async () => {
+    const { REPORT_REASONS } = await load('constants/safety.js');
+    assert.deepEqual(REPORT_REASONS, require('../moderation').REPORT_REASONS);
+    const { ReportPayload } = require('../schemas');
+    for (const reason of REPORT_REASONS) {
+      assert.ok(ReportPayload.safeParse({ kind: 'room', roomId: 'r1', reason }).success, reason);
+      assert.equal(typeof english(`safety.reason.${reason}`), 'string', reason);
+    }
+  });
+
   it('knows its own messages from an announcement of the operator', () => {
     const own = ['index.js', 'Room.js']
       .flatMap((file) => [...source(file).matchAll(/type: ?["']info["'],\s*message: ?["']([^"']+)["']/g)])

@@ -370,13 +370,15 @@ export default {
 		"reportPerson": "Người này",
 		"reasonTitle": "Vấn đề là gì?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Thù ghét hoặc phân biệt đối xử",
-			"sexual": "Nội dung tình dục",
-			"violent": "Bạo lực hoặc đe dọa",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Quấy rối hoặc bắt nạt",
 			"spam": "Spam hoặc lừa đảo",
 			"other": "Vấn đề khác"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Chi tiết (tùy chọn)",
 		"notePlaceholder": "Chuyện gì đã xảy ra?",
 		"reportPrivacy": "Người bị báo cáo và người tổ chức kênh sẽ không bao giờ biết bạn là người gửi báo cáo.",

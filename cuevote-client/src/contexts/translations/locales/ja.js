@@ -370,13 +370,15 @@ export default {
 		"reportPerson": "この人",
 		"reasonTitle": "何が問題ですか？",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "ヘイトや差別",
-			"sexual": "性的なコンテンツ",
-			"violent": "暴力や脅迫",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "嫌がらせやいじめ",
 			"spam": "スパムや詐欺",
 			"other": "その他"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "詳細 (任意)",
 		"notePlaceholder": "何がありましたか？",
 		"reportPrivacy": "あなたが報告したことを、報告された人やチャンネルの主催者が知ることは決してありません。",

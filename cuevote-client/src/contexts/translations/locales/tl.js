@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "Ang tao",
 		"reasonTitle": "Ano ang problema?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Poot o diskriminasyon",
-			"sexual": "Sekswal na content",
-			"violent": "Karahasan o pagbabanta",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Panliligalig o pambu-bully",
 			"spam": "Spam o scam",
 			"other": "Iba pa"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Mga detalye (opsyonal)",
 		"notePlaceholder": "Ano ang nangyari?",
 		"reportPrivacy": "Hindi kailanman malalaman ng taong ini-report mo at ng host ng channel na ikaw ang nag-report.",

@@ -6,7 +6,8 @@
 // Raise together with the server's TERMS_VERSION when people must agree again.
 export const TERMS_VERSION = 1;
 
-export const REPORT_REASONS = ['hateful', 'sexual', 'violent', 'harassment', 'spam', 'other'];
+// In the order of the report sheet.
+export const REPORT_REASONS = ['illegal', 'hateful', 'sexual', 'violent', 'harassment', 'spam', 'other'];
 
 // The server keeps the first 300 characters of a note.
 export const REPORT_NOTE_MAX = 300;

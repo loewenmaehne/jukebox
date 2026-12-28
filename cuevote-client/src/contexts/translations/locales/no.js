@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "Personen",
 		"reasonTitle": "Hva er galt?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Hat eller diskriminering",
-			"sexual": "Seksuelt innhold",
-			"violent": "Vold eller trusler",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Trakassering eller mobbing",
 			"spam": "Spam eller svindel",
 			"other": "Noe annet"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Detaljer (valgfritt)",
 		"notePlaceholder": "Hva skjedde?",
 		"reportPrivacy": "Personen du rapporterer, og verten for kanalen får aldri vite at det var deg.",

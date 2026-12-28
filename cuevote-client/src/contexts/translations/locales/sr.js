@@ -374,13 +374,15 @@ export default {
 		"reportPerson": "Korisnika",
 		"reasonTitle": "U čemu je problem?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Mržnja ili diskriminacija",
-			"sexual": "Seksualni sadržaj",
-			"violent": "Nasilje ili pretnje",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Uznemiravanje ili maltretiranje",
 			"spam": "Spam ili prevara",
 			"other": "Nešto drugo"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Detalji (opciono)",
 		"notePlaceholder": "Šta se desilo?",
 		"reportPrivacy": "Korisnik kog prijavite i domaćin kanala nikada neće saznati da ste to bili vi.",

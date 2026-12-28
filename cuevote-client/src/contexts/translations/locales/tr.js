@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "Kişiyi",
 		"reasonTitle": "Sorun nedir?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Nefret veya ayrımcılık",
-			"sexual": "Cinsel içerik",
-			"violent": "Şiddet veya tehdit",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Taciz veya zorbalık",
 			"spam": "Spam veya dolandırıcılık",
 			"other": "Başka bir şey"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Ayrıntılar (isteğe bağlı)",
 		"notePlaceholder": "Ne oldu?",
 		"reportPrivacy": "Şikâyet ettiğiniz kişi ve kanalın ev sahibi, şikâyeti sizin yaptığınızı asla öğrenmez.",

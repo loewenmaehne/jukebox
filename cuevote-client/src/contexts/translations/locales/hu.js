@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "A személyt",
 		"reasonTitle": "Mi a probléma?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Gyűlölet vagy diszkrimináció",
-			"sexual": "Szexuális tartalom",
-			"violent": "Erőszak vagy fenyegetés",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Zaklatás vagy megfélemlítés",
 			"spam": "Spam vagy csalás",
 			"other": "Valami más"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Részletek (opcionális)",
 		"notePlaceholder": "Mi történt?",
 		"reportPrivacy": "Sem a jelentett személy, sem a csatorna házigazdája nem tudja meg soha, hogy te voltál.",

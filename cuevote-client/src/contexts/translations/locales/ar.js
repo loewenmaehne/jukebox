@@ -380,13 +380,15 @@ export default {
 		"reportPerson": "الشخص",
 		"reasonTitle": "ما المشكلة؟",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "كراهية أو تمييز",
-			"sexual": "محتوى جنسي",
-			"violent": "عنف أو تهديد",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "مضايقة أو تنمّر",
 			"spam": "محتوى غير مرغوب أو احتيال",
 			"other": "شيء آخر"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "تفاصيل (اختياري)",
 		"notePlaceholder": "ماذا حدث؟",
 		"reportPrivacy": "لن يعرف الشخص الذي تبلغ عنه ولا مضيف القناة أبدًا أنك من أرسل البلاغ.",

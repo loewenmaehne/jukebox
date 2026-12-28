@@ -376,13 +376,15 @@ export default {
 		"reportPerson": "На користувача",
 		"reasonTitle": "У чому проблема?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Ненависть або дискримінація",
-			"sexual": "Сексуальний вміст",
-			"violent": "Насильство або погрози",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Цькування або переслідування",
 			"spam": "Спам або шахрайство",
 			"other": "Інше"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Подробиці (необов'язково)",
 		"notePlaceholder": "Що сталося?",
 		"reportPrivacy": "Користувач, на якого ви скаржитеся, і організатор каналу ніколи не дізнаються, що це були ви.",

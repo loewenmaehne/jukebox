@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "The person",
 		"reasonTitle": "What is wrong with it?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Hate or discrimination",
-			"sexual": "Sexual content",
-			"violent": "Violence or threats",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Harassment or bullying",
 			"spam": "Spam or scam",
 			"other": "Something else"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Details (optional)",
 		"notePlaceholder": "What happened?",
 		"reportPrivacy": "The person you report and the channel's host never learn it was you.",

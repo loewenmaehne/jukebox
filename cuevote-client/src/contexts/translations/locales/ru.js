@@ -376,13 +376,15 @@ export default {
 		"reportPerson": "На пользователя",
 		"reasonTitle": "В чём проблема?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Ненависть или дискриминация",
-			"sexual": "Сексуальный контент",
-			"violent": "Насилие или угрозы",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Травля или преследование",
 			"spam": "Спам или мошенничество",
 			"other": "Другое"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Подробности (необязательно)",
 		"notePlaceholder": "Что случилось?",
 		"reportPrivacy": "Пользователь, на которого вы жалуетесь, и организатор канала никогда не узнают, что это были вы.",

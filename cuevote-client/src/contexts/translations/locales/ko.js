@@ -370,13 +370,15 @@ export default {
 		"reportPerson": "이 사람",
 		"reasonTitle": "어떤 문제가 있나요?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "혐오 또는 차별",
-			"sexual": "성적인 콘텐츠",
-			"violent": "폭력 또는 위협",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "괴롭힘 또는 따돌림",
 			"spam": "스팸 또는 사기",
 			"other": "기타"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "세부 정보 (선택)",
 		"notePlaceholder": "무슨 일이 있었나요?",
 		"reportPrivacy": "신고된 사람과 채널 주최자는 귀하가 신고했다는 사실을 절대 알 수 없습니다.",

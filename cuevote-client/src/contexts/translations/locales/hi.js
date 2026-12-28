@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "व्यक्ति",
 		"reasonTitle": "समस्या क्या है?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "नफ़रत या भेदभाव",
-			"sexual": "यौन सामग्री",
-			"violent": "हिंसा या धमकी",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "उत्पीड़न या बुलिंग",
 			"spam": "स्पैम या धोखाधड़ी",
 			"other": "कुछ और"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "विवरण (वैकल्पिक)",
 		"notePlaceholder": "क्या हुआ?",
 		"reportPrivacy": "आप जिस व्यक्ति की रिपोर्ट करते हैं, उसे और चैनल के होस्ट को कभी पता नहीं चलेगा कि रिपोर्ट आपने की है।",

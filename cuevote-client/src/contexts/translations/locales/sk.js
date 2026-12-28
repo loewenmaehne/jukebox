@@ -376,13 +376,15 @@ export default {
 		"reportPerson": "Osobu",
 		"reasonTitle": "V čom je problém?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Nenávisť alebo diskriminácia",
-			"sexual": "Sexuálny obsah",
-			"violent": "Násilie alebo vyhrážky",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Obťažovanie alebo šikana",
 			"spam": "Spam alebo podvod",
 			"other": "Niečo iné"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Podrobnosti (voliteľné)",
 		"notePlaceholder": "Čo sa stalo?",
 		"reportPrivacy": "Nahlásená osoba ani hostiteľ kanála sa nikdy nedozvedia, že ste to boli vy.",

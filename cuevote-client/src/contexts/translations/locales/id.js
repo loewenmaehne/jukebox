@@ -370,13 +370,15 @@ export default {
 		"reportPerson": "Orang ini",
 		"reasonTitle": "Apa masalahnya?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Kebencian atau diskriminasi",
-			"sexual": "Konten seksual",
-			"violent": "Kekerasan atau ancaman",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Pelecehan atau perundungan",
 			"spam": "Spam atau penipuan",
 			"other": "Hal lain"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Detail (opsional)",
 		"notePlaceholder": "Apa yang terjadi?",
 		"reportPrivacy": "Orang yang Anda laporkan dan tuan rumah kanal tidak akan pernah tahu bahwa Anda yang melaporkan.",

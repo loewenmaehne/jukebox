@@ -370,13 +370,15 @@ export default {
 		"reportPerson": "คนนี้",
 		"reasonTitle": "มีปัญหาอะไร",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "ความเกลียดชังหรือการเลือกปฏิบัติ",
-			"sexual": "เนื้อหาทางเพศ",
-			"violent": "ความรุนแรงหรือการข่มขู่",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "การคุกคามหรือการกลั่นแกล้ง",
 			"spam": "สแปมหรือการหลอกลวง",
 			"other": "อื่นๆ"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "รายละเอียด (ไม่บังคับ)",
 		"notePlaceholder": "เกิดอะไรขึ้น",
 		"reportPrivacy": "คนที่คุณรายงานและเจ้าภาพของช่องจะไม่มีวันรู้ว่าคุณเป็นคนรายงาน",

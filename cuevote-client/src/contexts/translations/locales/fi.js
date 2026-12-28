@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "Henkilön",
 		"reasonTitle": "Mikä on ongelma?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Viha tai syrjintä",
-			"sexual": "Seksuaalinen sisältö",
-			"violent": "Väkivalta tai uhkailu",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Häirintä tai kiusaaminen",
 			"spam": "Spam tai huijaus",
 			"other": "Jotain muuta"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Lisätiedot (valinnainen)",
 		"notePlaceholder": "Mitä tapahtui?",
 		"reportPrivacy": "Ilmiantamasi henkilö ja kanavan isäntä eivät koskaan saa tietää, että se olit sinä.",

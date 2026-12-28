@@ -370,13 +370,15 @@ export default {
 		"reportPerson": "用户",
 		"reasonTitle": "有什么问题？",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "仇恨或歧视",
-			"sexual": "色情内容",
-			"violent": "暴力或威胁",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "骚扰或欺凌",
 			"spam": "垃圾信息或诈骗",
 			"other": "其他问题"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "详细说明（可选）",
 		"notePlaceholder": "发生了什么？",
 		"reportPrivacy": "被举报的用户和频道主持人永远不会知道是你举报的。",

@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "Die Person",
 		"reasonTitle": "Was ist das Problem?",
 		"reason": {
+			"illegal": "Verstößt gegen das Gesetz (zum Beispiel Urheberrechtsverletzung)",
 			"hateful": "Hass oder Diskriminierung",
-			"sexual": "Sexuelle Inhalte",
-			"violent": "Gewalt oder Drohungen",
+			"sexual": "Sexuell explizite Inhalte",
+			"violent": "Drohungen, Verherrlichung von Gewalt oder echte Grausamkeit",
 			"harassment": "Belästigung oder Mobbing",
 			"spam": "Spam oder Betrug",
 			"other": "Etwas anderes"
 		},
+		"reasonHint": "Möchtest du eine Antwort, oder geht es um dein eigenes Urheberrecht? Dann schreib mit deinem Namen und dem Link an abuse@cuevote.com.",
 		"noteLabel": "Details (optional)",
 		"notePlaceholder": "Was ist passiert?",
 		"reportPrivacy": "Die gemeldete Person und der Host des Kanals erfahren nie, dass du es warst.",

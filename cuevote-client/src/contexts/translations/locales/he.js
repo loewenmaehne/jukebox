@@ -374,13 +374,15 @@ export default {
 		"reportPerson": "האדם",
 		"reasonTitle": "מה הבעיה?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "שנאה או אפליה",
-			"sexual": "תוכן מיני",
-			"violent": "אלימות או איומים",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "הטרדה או בריונות",
 			"spam": "ספאם או הונאה",
 			"other": "משהו אחר"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "פרטים (אופציונלי)",
 		"notePlaceholder": "מה קרה?",
 		"reportPrivacy": "האדם שדיווחת עליו ומארח הערוץ לעולם לא יידעו שהדיווח הגיע ממך.",

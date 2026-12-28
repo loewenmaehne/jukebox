@@ -374,13 +374,15 @@ export default {
 		"reportPerson": "A pessoa",
 		"reasonTitle": "Qual é o problema?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Ódio ou discriminação",
-			"sexual": "Conteúdo sexual",
-			"violent": "Violência ou ameaças",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Assédio ou bullying",
 			"spam": "Spam ou golpe",
 			"other": "Outra coisa"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Detalhes (opcional)",
 		"notePlaceholder": "O que aconteceu?",
 		"reportPrivacy": "A pessoa que você denuncia e o anfitrião do canal nunca ficam sabendo que foi você.",

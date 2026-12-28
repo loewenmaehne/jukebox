@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "De persoon",
 		"reasonTitle": "Wat is er mis?",
 		"reason": {
+			"illegal": "In strijd met de wet (bijvoorbeeld inbreuk op het auteursrecht)",
 			"hateful": "Haat of discriminatie",
-			"sexual": "Seksuele inhoud",
-			"violent": "Geweld of bedreigingen",
+			"sexual": "Seksueel expliciete inhoud",
+			"violent": "Bedreigingen, verheerlijking van geweld of echte wreedheid",
 			"harassment": "Intimidatie of pesten",
 			"spam": "Spam of oplichting",
 			"other": "Iets anders"
 		},
+		"reasonHint": "Wil je antwoord, of gaat het om je eigen auteursrecht? Schrijf dan met je naam en de link naar abuse@cuevote.com.",
 		"noteLabel": "Details (optioneel)",
 		"notePlaceholder": "Wat is er gebeurd?",
 		"reportPrivacy": "De persoon die je rapporteert en de host van het kanaal komen nooit te weten dat jij het was.",

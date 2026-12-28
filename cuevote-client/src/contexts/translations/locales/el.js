@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "Το άτομο",
 		"reasonTitle": "Ποιο είναι το πρόβλημα;",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Μίσος ή διακρίσεις",
-			"sexual": "Σεξουαλικό περιεχόμενο",
-			"violent": "Βία ή απειλές",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Παρενόχληση ή εκφοβισμός",
 			"spam": "Spam ή απάτη",
 			"other": "Κάτι άλλο"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Λεπτομέρειες (προαιρετικό)",
 		"notePlaceholder": "Τι συνέβη;",
 		"reportPrivacy": "Το άτομο που αναφέρετε και ο οικοδεσπότης του καναλιού δεν θα μάθουν ποτέ ότι ήσασταν εσείς.",

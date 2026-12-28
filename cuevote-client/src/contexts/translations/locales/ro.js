@@ -374,13 +374,15 @@ export default {
 		"reportPerson": "Persoana",
 		"reasonTitle": "Care este problema?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Ură sau discriminare",
-			"sexual": "Conținut sexual",
-			"violent": "Violență sau amenințări",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Hărțuire sau intimidare",
 			"spam": "Spam sau înșelătorie",
 			"other": "Altceva"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Detalii (opțional)",
 		"notePlaceholder": "Ce s-a întâmplat?",
 		"reportPrivacy": "Persoana pe care o raportezi și gazda canalului nu vor afla niciodată că ai fost tu.",

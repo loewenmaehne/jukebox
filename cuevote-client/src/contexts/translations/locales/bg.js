@@ -372,13 +372,15 @@ export default {
 		"reportPerson": "Човека",
 		"reasonTitle": "Какъв е проблемът?",
 		"reason": {
+			"illegal": "Breaks the law (for example copyright infringement)",
 			"hateful": "Омраза или дискриминация",
-			"sexual": "Сексуално съдържание",
-			"violent": "Насилие или заплахи",
+			"sexual": "Sexually explicit content",
+			"violent": "Threats, glorified violence or real cruelty",
 			"harassment": "Тормоз или малтретиране",
 			"spam": "Спам или измама",
 			"other": "Нещо друго"
 		},
+		"reasonHint": "Do you want an answer, or is it about your own copyright? Then write to abuse@cuevote.com with your name and the link.",
 		"noteLabel": "Подробности (по избор)",
 		"notePlaceholder": "Какво се случи?",
 		"reportPrivacy": "Човекът, когото докладвате, и домакинът на канала никога няма да научат, че докладът е от вас.",
