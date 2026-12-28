@@ -4,7 +4,8 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Language } from "../contexts/LanguageContext";
 import { AgreeLine, LIGHT_RING, SMALL_PRINT, TermsChanged, YouTubeBox } from "./ConsentParts";
-import { isFocusNowhere, isOnTop, stepFocus } from "../utils/arrowFocus";
+import { useTooSoon } from "../hooks/useTooSoon";
+import { isCovered, isFocusNowhere, stepFocus } from "../utils/arrowFocus";
 import { deviceDetection } from "../utils/deviceDetection";
 
 // Both buttons of the card: one size in one row, whatever their words. A long
@@ -20,6 +21,7 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	const boxLabel = useId();
 	const card = useRef(null);
 	const box = useRef(null);
+	const isTooSoon = useTooSoon();
 
 	// Closed, the card hands the focus back to the button that opened it.
 	const [opener] = useState(() => (document.activeElement?.matches('button, a[href]') ? document.activeElement : null));
@@ -32,10 +34,10 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	// not move anything behind it. A field somebody writes in and a button
 	// that Tab has reached keep their keys. The button that opened the card
 	// has no use for Escape: a finger's press may leave the focus on it. Under
-	// a dialog the card is out of reach: nobody ticks a box they do not see.
+	// a dialog they stay with the dialog.
 	useEffect(() => {
 		const onKey = (event) => {
-			if (!isOnTop(card.current)) return;
+			if (isCovered(card.current)) return;
 			const isNowhere = isFocusNowhere();
 			if (event.key === 'Escape' && (isNowhere || document.activeElement === opener)) onLater();
 			else if (!isNowhere || !stepFocus(card.current, event, card.current?.querySelector('input'))) return;
@@ -83,7 +85,11 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 						type="button"
 						aria-disabled={!allowed}
 						aria-describedby={allowed ? undefined : boxLabel}
-						onClick={() => (allowed ? onAccept() : box.current?.ask())}
+						onClick={(event) => {
+							if (isTooSoon(event)) return;
+							if (allowed) onAccept();
+							else box.current?.ask();
+						}}
 						className={`${BUTTON} font-semibold ${allowed ? `cv-btn-accent border border-transparent ${LIGHT_RING}` : "cv-btn-waiting"}`}
 					>
 						{t('cookie.accept')}

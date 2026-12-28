@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import { useCallback, useEffect, useRef } from 'react';
+import { isCovered } from '../utils/arrowFocus';
 
 // Nobody reads a question and answers it in less than this.
 const MOMENT_MS = 800;
@@ -10,8 +11,9 @@ const isIn = (rect, { clientX, clientY }) => clientX >= rect.left && clientX <= 
 /**
  * For whatever asks for a consent: a press in the moment it comes up was meant
  * for what was there before (the second half of a double click, a tap on its
- * way), and is no consent. Returns a function that says, for the event of a
- * press, whether that moment is still on.
+ * way), and is no consent. Neither is a key that presses what a window hides:
+ * Tab goes there too. Returns a function that says, for the event of a press,
+ * whether it does not count.
  *
  * `button`, for one that gives the consent with a single press: a press beside
  * it may have closed a window that lay over it, so it has just come up again.
@@ -54,6 +56,7 @@ export function useTooSoon({ button, place } = {}) {
 		const now = performance.now();
 		if (now - cameAt.current < MOMENT_MS) return true;
 		// A key presses what has the focus, wherever it lies (detail 0).
-		return !!event?.detail && now - moved.current.at < MOMENT_MS && !isIn(moved.current.from, event);
+		if (!event?.detail) return isCovered(event?.currentTarget);
+		return now - moved.current.at < MOMENT_MS && !isIn(moved.current.from, event);
 	}, []);
 }
