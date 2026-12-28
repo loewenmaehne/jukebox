@@ -60,7 +60,7 @@ const INDEX_NOTE = -22;
 export function Lobby() {
     const navigate = useNavigate();
     const { sendMessage, subscribe, lastMessage, isConnected, lastError, lastErrorCode, user, handleLoginSuccess, handleLogout, clearMessage, state, reconnectAttempt, forceReconnect, roomChangeWaits, forgetJoin } = useWebSocketContext();
-    const { hasConsent, showBanner, askForConsent, hasAppleConsent, withdrawConsent, withdrawn, closeWithdrawn } = Consent.useConsent();
+    const { hasConsent, showBanner, isAsking, askForConsent, canWithdraw, withdrawConsent, withdrawn, closeWithdrawn } = Consent.useConsent();
     const { t, language, setLanguage } = Language.useLanguage();
     const localizedCountries = useLocalizedCountries(language);
     const [rooms, setRooms] = useState([]);
@@ -111,8 +111,9 @@ export function Lobby() {
 
     // Native Bridge: Sync QR Button State (LOBBY ONLY)
     useEffect(() => {
-        // Show QR only if user has consented AND no banner is shown (implicit Lobby because this component IS valid)
-        const showQR = !!(hasConsent && !showBanner);
+        // The scanner needs no consent. Its button would only lie over the card
+        // that asks for one.
+        const showQR = !isAsking;
 
         const sendBridgeMessage = () => {
             // iOS Bridge
@@ -142,7 +143,7 @@ export function Lobby() {
             clearTimeout(t2);
             clearTimeout(t3);
         };
-    }, [hasConsent, showBanner]);
+    }, [isAsking]);
 
 
 
@@ -178,9 +179,7 @@ export function Lobby() {
     // The start page says once that the consent is withdrawn. Never beside the
     // consent card: once that is asked for, or a consent is given again, it
     // no longer holds and does not come back.
-    const noteOpen = withdrawn && !showBanner && !hasConsent && !hasAppleConsent;
-    // The footer offers to withdraw only while there is a consent.
-    const canWithdraw = hasConsent || hasAppleConsent;
+    const noteOpen = withdrawn && !showBanner && !canWithdraw;
     useEffect(() => {
         if (withdrawn && !noteOpen) closeWithdrawn();
     }, [withdrawn, noteOpen, closeWithdrawn]);
@@ -458,6 +457,10 @@ export function Lobby() {
                 return; // Let user type in search
             }
 
+            // The arrow keys move the ring, the Tab key moves the browser's own
+            // focus. Enter belongs to the one that moved last.
+            if (e.key.startsWith('Arrow')) document.activeElement.blur();
+            else if (e.key === 'Enter' && document.activeElement.matches('a[href], button')) return;
             if (e.key.startsWith('Arrow') || e.key === 'Enter') setKeyboardFocus(true);
 
             // Total items on THIS page
@@ -1440,7 +1443,6 @@ export function Lobby() {
             <footer id="lobby-footer" className="mt-12 w-full max-w-5xl">
                 <LegalLinks
                     marked={isFocused(INDEX_TERMS) ? 'terms' : isFocused(INDEX_WITHDRAW) ? 'withdraw' : null}
-                    onReach={(entry) => setFocusedIndex(entry === 'terms' ? INDEX_TERMS : INDEX_WITHDRAW)}
                 />
             </footer>
 
@@ -1450,7 +1452,6 @@ export function Lobby() {
                     // without this consent. Left out where the server has none.
                     appleHost={isSignedIn(user) && appleMusic !== false}
                     marked={isFocused(INDEX_NOTE)}
-                    onReach={() => setFocusedIndex(INDEX_NOTE)}
                     onClose={closeWithdrawn}
                 />
             )}

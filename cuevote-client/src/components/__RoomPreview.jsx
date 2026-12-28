@@ -550,6 +550,7 @@ export default function RoomPreview() {
 		askForConsent: () => {},
 		hasAppleConsent: appleConsent,
 		giveAppleConsent: () => setAppleConsent(true),
+		canWithdraw: PARAMS.get('consent') !== '0' || appleConsent,
 		// The real one deletes what YouTube, Google and Apple have stored and
 		// loads the start page. Here it only shows that page as it is after.
 		withdrawConsent: () => window.location.assign('/__lobby-preview?withdrawn'),

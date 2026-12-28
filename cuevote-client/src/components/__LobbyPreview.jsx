@@ -204,6 +204,7 @@ export default function LobbyPreview() {
 		...outerConsent,
 		hasConsent: accepted.youtube,
 		hasAppleConsent: accepted.apple,
+		canWithdraw: accepted.youtube || accepted.apple,
 		showBanner: !!banner,
 		askForConsent: () => setBanner('for sign-in'),
 		giveConsent: () => {

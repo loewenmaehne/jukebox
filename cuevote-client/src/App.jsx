@@ -43,7 +43,7 @@ function useRoomProvider(roomId, needed) {
 
 function App() {
   const { roomId } = useParams();
-  const { hasConsent, hasAgreed, giveConsent, agree } = Consent.useConsent();
+  const { hasConsent, hasAgreed, giveConsent, agree, postponeConsent } = Consent.useConsent();
   // Taking part does not depend on YouTube (GDPR Art. 7(4)): whoever agrees to
   // the terms may leave its box empty, votes and suggests, and finds a button
   // that loads YouTube in the player's place (CookieBlockedPlaceholder).
@@ -52,10 +52,16 @@ function App() {
   // nothing from Apple until they turn its cover art and previews on inside
   // the channel.
   const provider = useRoomProvider(roomId, !isReady);
+  // An empty box is an answer too: the start page does not ask again in this tab.
+  const join = (withYouTube) => {
+    if (withYouTube) return giveConsent();
+    agree();
+    postponeConsent();
+  };
 
   if (!isReady) {
     if (provider === undefined) return <JoinWelcome provider={null} />;
-    if (provider !== 'apple') return <JoinWelcome provider="youtube" onJoin={(withYouTube) => (withYouTube ? giveConsent() : agree())} />;
+    if (provider !== 'apple') return <JoinWelcome provider="youtube" onJoin={join} />;
   }
 
   return (

@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React from 'react';
-import { useGoogleLogin } from '@react-oauth/google';
+import React, { useContext } from 'react';
 import { Consent } from '../contexts/ConsentContext';
+import { GoogleSignInContext } from '../contexts/GoogleSignInContext';
 import { GoogleGIcon } from './GoogleGIcon';
 
-// Logic-only component that uses the hook (must be inside GoogleOAuthProvider)
 function RealAuthButton({ onLoginSuccess, className, render }) {
-	const login = useGoogleLogin({
-		onSuccess: onLoginSuccess,
-		onError: (err) => console.error("Google Login Error:", err),
-	});
+	const signIn = useContext(GoogleSignInContext);
+	const login = () => signIn(onLoginSuccess);
 
 	if (render) {
 		// Native Bridge Check
@@ -38,7 +35,7 @@ function RealAuthButton({ onLoginSuccess, className, render }) {
 	// Fallback button for callers that do not supply `render`. Multi-colour G icon
 	// + "Sign in with Google" text per Google Branding Guidelines.
 	return (
-		<button onClick={() => login()} className={className}>
+		<button onClick={login} className={className}>
 			<GoogleGIcon className="w-5 h-5" />
 			Sign in with Google
 		</button>
