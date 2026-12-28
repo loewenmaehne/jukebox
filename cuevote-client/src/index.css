@@ -273,6 +273,12 @@ button,
   .aspect-video:has(> .absolute > .cv-place) {
     min-height: min(16rem, 60vh);
   }
+
+  /* The same for the note of an Apple Music channel in its preview window
+     (ApplePreviewOverlay.jsx, AppleContentNotice.jsx). */
+  .aspect-video:has(> .absolute > .cv-apple-note) {
+    min-height: min(18rem, 100% - 7rem);
+  }
 }
 
 /* Fallback: If on mobile, ensure at least 24px top padding if env() returns 0px (broken support) */
