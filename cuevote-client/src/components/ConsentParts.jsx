@@ -90,6 +90,10 @@ export function YouTubeBox({ ref, checked, onChange, optional = false, takesFocu
 		onChange(value);
 	};
 
+	// The ring follows the browser's own: none while the mouse or a finger has
+	// brought the focus here, one from the first key on.
+	const ring = (event) => setRinged(showsFocus(event.target));
+
 	return (
 		<div className="space-y-2.5 sm:space-y-3">
 			<YouTubeDetails id={details} />
@@ -102,11 +106,13 @@ export function YouTubeBox({ ref, checked, onChange, optional = false, takesFocu
 						onChange={(event) => tick(event.target.checked)}
 						// A remote has no space bar.
 						onKeyDown={(event) => {
+							ring(event);
 							if (event.key !== 'Enter') return;
 							event.preventDefault();
 							tick(!checked);
 						}}
-						onFocus={(event) => setRinged(showsFocus(event.target))}
+						onKeyUp={ring}
+						onFocus={ring}
 						onBlur={() => {
 							setRinged(false);
 							setAsked(false);
