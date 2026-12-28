@@ -73,8 +73,8 @@ export default {
 		"international": "دولي",
 		"startWithCaptions": "ابدأ بالترجمة",
 		"searchCountries": "البحث عن دول...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "يرى الجميع هذه القناة في الردهة.",
+		"showHost": "إظهار اسمي أيضًا («{line}»)"
 	},
 	"player": {
 		"errorGeneric": "حدث خطأ أثناء تشغيل هذا الفيديو.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "إغلاق"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "تحميل YouTube؟",
 		"accept": "قبول",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "سحب موافقتي",
+		"withdrawnTitle": "تم سحب موافقتك.",
+		"withdrawnBody": "لن يتم بعد الآن تحميل YouTube ولا تسجيل الدخول باستخدام Google ولا Apple Music على هذا الجهاز حتى توافق من جديد.",
+		"withdrawnAppleHost": "إذا كنت تستضيف قناة Apple Music، فسيظل مشغّل Apple يُحمَّل عندما تفتحها.",
 		"later": "ليس الآن",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "تحميل YouTube",
+		"signInName": "يرى الآخرون في القناة اسم حسابك بجانب ما تقترحه."
 	},
 	"join": {
 		"welcome": "مرحبًا بك في {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "تشغّل هذه القناة مقاطع فيديو من YouTube",
+		"accept": "الانضمام إلى القناة",
 		"policy": "سياسة الخصوصية الخاصة بنا",
 		"checking": "جارٍ التحقق من القناة…"
 	},
@@ -340,15 +340,15 @@ export default {
 		"youtube": "تم التطوير مع YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "أسمح بتحميل YouTube، وهو خدمة من Google، على هذا الجهاز.",
+		"optional": "(اختياري)",
+		"details": "إذا سمحت بذلك، يحمّل CueVote من Google صورًا وزر تسجيل الدخول، وكذلك المشغّل حيث تُشغَّل مقاطع الفيديو. تحصل Google على عنوان IP الخاص بك، ويمكنها تخزين بيانات على هذا الجهاز واستخدامها للإعلانات المخصّصة (راجع {googlePolicy}). تبدأ مقاطع الفيديو الموجودة في قائمة الانتظار من تلقاء نفسها.",
+		"googlePolicy": "سياسة خصوصية Google",
+		"withdraw": "يمكنك سحب موافقتك في أي وقت: في نهاية قائمة التشغيل داخل القناة، أو في أسفل الردهة.",
+		"agreeByJoining": "بانضمامك، فإنك تؤكد أن عمرك 16 عامًا أو أكثر، وتوافق على {terms} و{policy} الخاصة بنا.",
+		"agreeByAccepting": "بقبولك، فإنك تؤكد أن عمرك 16 عامًا أو أكثر، وتوافق على {terms} و{policy} الخاصة بنا.",
+		"terms": "شروط الخدمة",
+		"changed": "غيّرنا شروط الخدمة وسياسة الخصوصية الخاصة بنا في {date}. الجديد: قواعد أوضح لمقاطع فيديو YouTube، وتفاصيل أكثر عمّا يظهر في الردهة وما يسجّله خادمنا وما يُخزَّن عند ربط الذكاء الاصطناعي.",
+		"policy": "سياسة الخصوصية"
 	}
 };

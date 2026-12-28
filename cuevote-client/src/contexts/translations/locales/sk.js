@@ -73,8 +73,8 @@ export default {
 		"international": "Medzinárodný",
 		"startWithCaptions": "Spustiť s titulkami",
 		"searchCountries": "Hľadať krajiny...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Tento kanál vidia v lobby všetci.",
+		"showHost": "Zobraziť aj moje meno („{line}“)"
 	},
 	"player": {
 		"errorGeneric": "Pri prehrávaní tohto videa sa vyskytla chyba.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Zavrieť"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Načítať YouTube?",
 		"accept": "Prijať",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Odvolať svoj súhlas",
+		"withdrawnTitle": "Váš súhlas je odvolaný.",
+		"withdrawnBody": "YouTube, Apple Music a prihlásenie cez Google sa na tomto zariadení už nebudú načítavať, kým znova nedáte súhlas.",
+		"withdrawnAppleHost": "Ak ste hostiteľom kanála Apple Music, prehrávač Apple sa napriek tomu načíta, keď kanál otvoríte.",
 		"later": "Teraz nie",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Načítať YouTube",
+		"signInName": "Ostatní v kanáli vidia meno vášho účtu pri tom, čo navrhnete."
 	},
 	"join": {
 		"welcome": "Vitajte v {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Tento kanál prehráva videá z YouTube",
+		"accept": "Pripojiť sa ku kanálu",
 		"policy": "Zásady ochrany osobných údajov",
 		"checking": "Kontrola kanála…"
 	},
@@ -336,15 +336,15 @@ export default {
 		"youtube": "Vyvinuté s YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "YouTube, služba spoločnosti Google, sa na tomto zariadení smie načítavať.",
+		"optional": "(nepovinné)",
+		"details": "Ak to povolíte, CueVote od Googlu načíta obrázky, tlačidlo na prihlásenie a tam, kde sa prehrávajú videá, aj prehrávač. Google získa vašu IP adresu, môže na tomto zariadení ukladať údaje a používať ich na personalizovanú reklamu (pozrite si {googlePolicy}). Videá vo fronte sa spúšťajú samy.",
+		"googlePolicy": "pravidlá ochrany súkromia Google",
+		"withdraw": "Svoj súhlas môžete kedykoľvek odvolať: na konci zoznamu v kanáli alebo úplne dole v lobby.",
+		"agreeByJoining": "Pripojením ku kanálu potvrdzujete, že máte aspoň 16 rokov, a súhlasíte s našimi {terms} a s našimi {policy}.",
+		"agreeByAccepting": "Prijatím potvrdzujete, že máte aspoň 16 rokov, a súhlasíte s našimi {terms} a s našimi {policy}.",
+		"terms": "podmienkami používania",
+		"changed": "Dňa {date} sme zmenili svoje podmienky používania a zásady ochrany osobných údajov. Novinky: jasnejšie pravidlá pre videá z YouTube a viac podrobností o tom, čo ukazuje lobby, čo zaznamenáva náš server a čo sa ukladá pri pripojení AI.",
+		"policy": "zásadami ochrany osobných údajov"
 	}
 };

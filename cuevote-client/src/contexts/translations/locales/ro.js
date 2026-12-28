@@ -73,8 +73,8 @@ export default {
 		"international": "Internațional",
 		"startWithCaptions": "Pornește cu subtitrări",
 		"searchCountries": "Caută țări...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Toată lumea vede acest canal în lobby.",
+		"showHost": "Afișează și numele meu („{line}”)"
 	},
 	"player": {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Închide"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Încărcăm YouTube?",
 		"accept": "Accept",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Îmi retrag consimțământul",
+		"withdrawnTitle": "Consimțământul tău a fost retras.",
+		"withdrawnBody": "YouTube, Apple Music și autentificarea cu Google nu se mai încarcă pe acest dispozitiv până nu accepți din nou.",
+		"withdrawnAppleHost": "Dacă ești gazda unui canal Apple Music, playerul Apple se încarcă totuși când deschizi canalul.",
 		"later": "Nu acum",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Încarcă YouTube",
+		"signInName": "Ceilalți dintr-un canal văd numele contului tău lângă ceea ce sugerezi."
 	},
 	"join": {
 		"welcome": "Bine ai venit pe {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Acest canal redă videoclipuri de pe YouTube",
+		"accept": "Alătură-te canalului",
 		"policy": "Politica noastră de Confidențialitate",
 		"checking": "Se verifică canalul…"
 	},
@@ -334,15 +334,15 @@ export default {
 		"youtube": "Dezvoltat cu YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Permit ca YouTube, un serviciu Google, să se încarce pe acest dispozitiv.",
+		"optional": "(opțional)",
+		"details": "Dacă permiți acest lucru, CueVote încarcă de la Google imagini, butonul de autentificare și, acolo unde se redau videoclipuri, playerul. Google primește adresa ta IP, poate stoca date pe acest dispozitiv și le poate folosi pentru reclame personalizate (vezi {googlePolicy}). Videoclipurile din coadă pornesc singure.",
+		"googlePolicy": "politica de confidențialitate Google",
+		"withdraw": "Îți poți retrage consimțământul în orice moment: la sfârșitul listei dintr-un canal sau în partea de jos a lobby-ului.",
+		"agreeByJoining": "Alăturându-te canalului, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
+		"agreeByAccepting": "Acceptând, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
+		"terms": "termenii de utilizare",
+		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli mai clare pentru videoclipurile de pe YouTube și mai multe detalii despre ce arată lobby-ul, ce înregistrează serverul nostru și ce stochează o conexiune cu un AI.",
+		"policy": "politica de confidențialitate"
 	}
 };

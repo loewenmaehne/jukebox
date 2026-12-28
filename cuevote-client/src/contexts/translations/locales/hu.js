@@ -73,8 +73,8 @@ export default {
 		"international": "Nemzetközi",
 		"startWithCaptions": "Indítás felirattal",
 		"searchCountries": "Országok keresése...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Ezt a csatornát mindenki látja a lobbyban.",
+		"showHost": "A nevem is jelenjen meg („{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Bezárás"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Betöltöd a YouTube-ot?",
 		"accept": "Elfogadom",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Hozzájárulásom visszavonása",
+		"withdrawnTitle": "Visszavontad a hozzájárulásodat.",
+		"withdrawnBody": "Mostantól a YouTube, a Google-bejelentkezés és az Apple Music nem töltődik be ezen az eszközön, amíg újra hozzá nem járulsz.",
+		"withdrawnAppleHost": "Ha egy Apple Music-csatorna házigazdája vagy, az Apple lejátszója továbbra is betöltődik, amikor megnyitod a csatornát.",
 		"later": "Most nem",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "YouTube betöltése",
+		"signInName": "A csatornán a többiek látják a fiókod nevét a javaslataid mellett."
 	},
 	"join": {
 		"welcome": "Üdvözöl a {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Ez a csatorna YouTube-videókat játszik le",
+		"accept": "Csatlakozom",
 		"policy": "Adatvédelmi irányelvek",
 		"checking": "Csatorna ellenőrzése…"
 	},
@@ -332,15 +332,15 @@ export default {
 		"youtube": "YouTube-bal fejlesztve"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Engedélyezem, hogy a YouTube, a Google szolgáltatása, betöltődjön ezen az eszközön.",
+		"optional": "(nem kötelező)",
+		"details": "Ha engedélyezed, a CueVote képeket, a bejelentkezési gombot és, ahol videók futnak, a lejátszót is a Google-tól tölti be. A Google megkapja az IP-címedet, adatokat tárolhat ezen az eszközön, és azokat személyre szabott hirdetésekhez használhatja (lásd a {googlePolicy}). A sorban lévő videók maguktól elindulnak.",
+		"googlePolicy": "Google Adatvédelmi irányelveit",
+		"withdraw": "A hozzájárulásodat bármikor visszavonhatod: a csatorna listájának végén vagy a lobby alján.",
+		"agreeByJoining": "A csatlakozással megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
+		"agreeByAccepting": "Az „Elfogadom” gombbal megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
+		"terms": "Felhasználási feltételeit",
+		"changed": "{date} napján módosítottuk a Felhasználási feltételeinket és az Adatvédelmi irányelveinket. Újdonságok: világosabb szabályok a YouTube-videókhoz, és több részlet arról, mi látszik a lobbyban, mit naplóz a szerverünk, és mit tárol egy AI-kapcsolat.",
+		"policy": "Adatvédelmi irányelveit"
 	}
 };

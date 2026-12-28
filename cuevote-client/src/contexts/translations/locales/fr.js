@@ -73,8 +73,8 @@ export default {
 		"videoLanguage": "Langue vidéo",
 		"international": "International",
 		"searchCountries": "Rechercher des pays...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Tout le monde voit cette chaîne dans le lobby.",
+		"showHost": "Afficher aussi mon nom (« {line} »)"
 	},
 	"player": {
 		"errorGeneric": "Une erreur est survenue lors de la lecture.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Fermer"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Charger YouTube ?",
 		"accept": "Accepter",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Retirer mon consentement",
+		"withdrawnTitle": "Votre consentement a été retiré.",
+		"withdrawnBody": "YouTube, Apple Music et la connexion avec Google ne se chargent plus sur cet appareil tant que vous n'avez pas accepté à nouveau.",
+		"withdrawnAppleHost": "Si vous êtes l'hôte d'une chaîne Apple Music, le lecteur d'Apple se charge quand même lorsque vous ouvrez cette chaîne.",
 		"later": "Plus tard",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Charger YouTube",
+		"signInName": "Sur une chaîne, les autres voient le nom de votre compte à côté de ce que vous suggérez."
 	},
 	"join": {
 		"welcome": "Bienvenue sur {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Cette chaîne diffuse des vidéos YouTube",
+		"accept": "Rejoindre la chaîne",
 		"policy": "politique de confidentialité",
 		"checking": "Vérification de la chaîne…"
 	},
@@ -334,15 +334,15 @@ export default {
 		"youtube": "Développé avec YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "J'autorise YouTube, un service de Google, à se charger sur cet appareil.",
+		"optional": "(facultatif)",
+		"details": "Si vous l'autorisez, CueVote charge depuis Google des images, le bouton de connexion et, là où des vidéos sont lues, le lecteur. Google reçoit votre adresse IP, peut stocker des données sur cet appareil et peut les utiliser pour des publicités personnalisées (voir les {googlePolicy}). Les vidéos de la file d'attente démarrent toutes seules.",
+		"googlePolicy": "règles de confidentialité de Google",
+		"withdraw": "Vous pouvez retirer votre consentement à tout moment : à la fin de la liste d'une chaîne ou tout en bas du lobby.",
+		"agreeByJoining": "En rejoignant la chaîne, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
+		"agreeByAccepting": "En acceptant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
+		"terms": "conditions d'utilisation",
+		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles plus claires pour les vidéos YouTube et plus de détails sur ce que montre le lobby, ce qu'enregistre notre serveur et ce qui est conservé lorsqu'une IA est connectée.",
+		"policy": "politique de confidentialité"
 	}
 };

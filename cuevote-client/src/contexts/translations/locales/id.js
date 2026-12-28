@@ -73,8 +73,8 @@ export default {
 		"international": "Internasional",
 		"startWithCaptions": "Mulai dengan teks",
 		"searchCountries": "Cari negara...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Semua orang dapat melihat kanal ini di lobi.",
+		"showHost": "Tampilkan juga nama saya (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Tutup"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Muat YouTube?",
 		"accept": "Terima",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Tarik kembali persetujuan saya",
+		"withdrawnTitle": "Anda telah menarik kembali persetujuan Anda.",
+		"withdrawnBody": "YouTube, Apple Music, dan fitur masuk dengan Google tidak lagi dimuat di perangkat ini sampai Anda memberikan persetujuan lagi.",
+		"withdrawnAppleHost": "Jika Anda menjadi tuan rumah kanal Apple Music, pemutar Apple tetap dimuat saat Anda membuka kanal itu.",
 		"later": "Nanti saja",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Muat YouTube",
+		"signInName": "Orang lain di kanal dapat melihat nama akun Anda di samping saran Anda."
 	},
 	"join": {
 		"welcome": "Selamat datang di {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Kanal ini memutar video dari YouTube",
+		"accept": "Gabung ke kanal",
 		"policy": "Kebijakan Privasi",
 		"checking": "Memeriksa kanal…"
 	},
@@ -330,15 +330,15 @@ export default {
 		"youtube": "Dikembangkan dengan YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "YouTube, layanan dari Google, boleh dimuat di perangkat ini.",
+		"optional": "(opsional)",
+		"details": "Jika diizinkan, CueVote memuat gambar, tombol masuk, dan pemutar (di tempat video diputar) dari Google. Google menerima alamat IP Anda, dapat menyimpan data di perangkat ini, dan dapat menggunakan data tersebut untuk iklan yang dipersonalisasi (lihat {googlePolicy}). Video dalam antrean mulai diputar dengan sendirinya.",
+		"googlePolicy": "Kebijakan Privasi Google",
+		"withdraw": "Anda dapat menarik kembali persetujuan Anda kapan saja: di akhir daftar dalam kanal, atau di bagian bawah lobi.",
+		"agreeByJoining": "Dengan bergabung, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
+		"agreeByAccepting": "Dengan memilih “Terima”, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
+		"terms": "Ketentuan Layanan",
+		"changed": "Kami mengubah Ketentuan Layanan dan Kebijakan Privasi kami pada {date}. Yang baru: aturan yang lebih jelas untuk video YouTube, dan penjelasan lebih rinci tentang apa yang ditampilkan di lobi, apa yang dicatat server kami, dan apa yang disimpan oleh koneksi AI.",
+		"policy": "Kebijakan Privasi"
 	}
 };

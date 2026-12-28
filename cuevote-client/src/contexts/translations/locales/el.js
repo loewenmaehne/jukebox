@@ -73,8 +73,8 @@ export default {
 		"international": "Διεθνές",
 		"startWithCaptions": "Έναρξη με υπότιτλους",
 		"searchCountries": "Αναζήτηση χωρών...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Όλοι βλέπουν αυτό το κανάλι στο λόμπι.",
+		"showHost": "Να εμφανίζεται και το όνομά μου («{line}»)"
 	},
 	"player": {
 		"errorGeneric": "Παρουσιάστηκε σφάλμα κατά την αναπαραγωγή αυτού του βίντεο.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Κλείσιμο"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Φόρτωση του YouTube;",
 		"accept": "Αποδοχή",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Ανάκληση της συγκατάθεσής μου",
+		"withdrawnTitle": "Ανακαλέσατε τη συγκατάθεσή σας.",
+		"withdrawnBody": "Το YouTube, το Apple Music και η σύνδεση με Google δεν φορτώνονται πλέον σε αυτή τη συσκευή μέχρι να δώσετε ξανά τη συγκατάθεσή σας.",
+		"withdrawnAppleHost": "Αν είστε οικοδεσπότης σε κανάλι Apple Music, το πρόγραμμα αναπαραγωγής της Apple εξακολουθεί να φορτώνεται όταν ανοίγετε το κανάλι.",
 		"later": "Όχι τώρα",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Φόρτωση του YouTube",
+		"signInName": "Οι υπόλοιποι σε ένα κανάλι βλέπουν το όνομα του λογαριασμού σας δίπλα σε ό,τι προτείνετε."
 	},
 	"join": {
 		"welcome": "Καλώς ήρθατε στο {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Αυτό το κανάλι παίζει βίντεο από το YouTube",
+		"accept": "Συμμετοχή στο κανάλι",
 		"policy": "Πολιτική Απορρήτου",
 		"checking": "Έλεγχος καναλιού…"
 	},
@@ -332,15 +332,15 @@ export default {
 		"youtube": "Αναπτύχθηκε με το YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Επιτρέπω να φορτώνεται το YouTube, μια υπηρεσία της Google, σε αυτή τη συσκευή.",
+		"optional": "(προαιρετικό)",
+		"details": "Αν το επιτρέψετε, το CueVote φορτώνει από την Google εικόνες, το κουμπί σύνδεσης και, όπου παίζουν βίντεο, το πρόγραμμα αναπαραγωγής. Η Google λαμβάνει τη διεύθυνση IP σας, μπορεί να αποθηκεύει δεδομένα σε αυτή τη συσκευή και να τα χρησιμοποιεί για εξατομικευμένες διαφημίσεις (δείτε την {googlePolicy}). Τα βίντεο στην ουρά ξεκινούν από μόνα τους.",
+		"googlePolicy": "Πολιτική Απορρήτου της Google",
+		"withdraw": "Μπορείτε να ανακαλέσετε τη συγκατάθεσή σας ανά πάσα στιγμή: στο τέλος της λίστας σε ένα κανάλι ή στο κάτω μέρος του λόμπι.",
+		"agreeByJoining": "Με τη συμμετοχή σας επιβεβαιώνετε ότι είστε τουλάχιστον 16 ετών και αποδέχεστε τους {terms} και την {policy} μας.",
+		"agreeByAccepting": "Πατώντας «Αποδοχή» επιβεβαιώνετε ότι είστε τουλάχιστον 16 ετών και αποδέχεστε τους {terms} και την {policy} μας.",
+		"terms": "Όρους Χρήσης",
+		"changed": "Αλλάξαμε τους Όρους Χρήσης και την Πολιτική Απορρήτου μας στις {date}. Τι νέο υπάρχει: σαφέστεροι κανόνες για τα βίντεο του YouTube και περισσότερες λεπτομέρειες για το τι φαίνεται στο λόμπι, τι καταγράφει ο διακομιστής μας και τι αποθηκεύει μια σύνδεση με AI.",
+		"policy": "Πολιτική Απορρήτου"
 	}
 };

@@ -73,8 +73,8 @@ export default {
 		"international": "สากล",
 		"startWithCaptions": "เริ่มด้วยคำบรรยาย",
 		"searchCountries": "ค้นหาประเทศ...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "ทุกคนเห็นช่องนี้ในล็อบบี้",
+		"showHost": "แสดงชื่อของฉันด้วย (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "เกิดข้อผิดพลาดขณะเล่นวิดีโอนี้",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "ปิด"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "โหลด YouTube หรือไม่?",
 		"accept": "ยอมรับ",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "ถอนความยินยอมของฉัน",
+		"withdrawnTitle": "คุณถอนความยินยอมแล้ว",
+		"withdrawnBody": "YouTube, Apple Music และการเข้าสู่ระบบด้วย Google จะไม่โหลดบนอุปกรณ์นี้อีก จนกว่าคุณจะให้ความยินยอมอีกครั้ง",
+		"withdrawnAppleHost": "หากคุณเป็นเจ้าภาพของช่อง Apple Music เครื่องเล่นของ Apple จะยังคงโหลดเมื่อคุณเปิดช่องนั้น",
 		"later": "ไว้ก่อน",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "โหลด YouTube",
+		"signInName": "คนอื่นในช่องจะเห็นชื่อบัญชีของคุณข้างๆ สิ่งที่คุณแนะนำ"
 	},
 	"join": {
 		"welcome": "ยินดีต้อนรับสู่ {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "ช่องนี้เล่นวิดีโอจาก YouTube",
+		"accept": "เข้าร่วมช่อง",
 		"policy": "นโยบายความเป็นส่วนตัว",
 		"checking": "กำลังตรวจสอบช่อง…"
 	},
@@ -330,15 +330,15 @@ export default {
 		"youtube": "พัฒนาด้วย YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "ฉันอนุญาตให้โหลด YouTube ซึ่งเป็นบริการของ Google บนอุปกรณ์นี้",
+		"optional": "(ไม่บังคับ)",
+		"details": "เมื่อคุณอนุญาตแล้ว CueVote จะโหลดรูปภาพ ปุ่มเข้าสู่ระบบ และเครื่องเล่น (ในที่ที่มีการเล่นวิดีโอ) จาก Google โดย Google จะได้รับที่อยู่ IP ของคุณ และสามารถเก็บข้อมูลบนอุปกรณ์นี้และใช้ข้อมูลนั้นสำหรับโฆษณาแบบเฉพาะบุคคลได้ (ดู{googlePolicy}) วิดีโอในคิวจะเริ่มเล่นเอง",
+		"googlePolicy": "นโยบายความเป็นส่วนตัวของ Google",
+		"withdraw": "คุณสามารถถอนความยินยอมได้ทุกเมื่อ โดยไปที่ท้ายรายการในช่อง หรือด้านล่างสุดของล็อบบี้",
+		"agreeByJoining": "เมื่อเข้าร่วม แสดงว่าคุณยืนยันว่ามีอายุ 16 ปีขึ้นไป และยอมรับ{terms}และ{policy}ของเรา",
+		"agreeByAccepting": "เมื่อกด “ยอมรับ” แสดงว่าคุณยืนยันว่ามีอายุ 16 ปีขึ้นไป และยอมรับ{terms}และ{policy}ของเรา",
+		"terms": "ข้อกำหนดในการให้บริการ",
+		"changed": "เราได้เปลี่ยนแปลงข้อกำหนดในการให้บริการและนโยบายความเป็นส่วนตัวของเราเมื่อวันที่ {date} มีอะไรใหม่: กฎที่ชัดเจนขึ้นสำหรับวิดีโอ YouTube และคำอธิบายที่ละเอียดขึ้นว่าล็อบบี้แสดงอะไร เซิร์ฟเวอร์ของเราบันทึกอะไร และการเชื่อมต่อ AI จัดเก็บอะไร",
+		"policy": "นโยบายความเป็นส่วนตัว"
 	}
 };

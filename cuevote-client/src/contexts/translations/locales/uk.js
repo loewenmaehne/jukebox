@@ -73,8 +73,8 @@ export default {
 		"international": "Міжнародний",
 		"startWithCaptions": "Почати з субтитрами",
 		"searchCountries": "Пошук країн...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Усі бачать цей канал у лобі.",
+		"showHost": "Показувати також моє ім'я («{line}»)"
 	},
 	"player": {
 		"errorGeneric": "Під час відтворення цього відео сталася помилка.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Закрити"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Завантажити YouTube?",
 		"accept": "Прийняти",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Відкликати свою згоду",
+		"withdrawnTitle": "Вашу згоду відкликано.",
+		"withdrawnBody": "YouTube, Apple Music і вхід через Google більше не завантажуються на цьому пристрої, доки ви знову не дасте згоду.",
+		"withdrawnAppleHost": "Якщо ви організатор каналу Apple Music, плеєр Apple усе одно завантажиться, коли ви відкриєте цей канал.",
 		"later": "Не зараз",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Завантажити YouTube",
+		"signInName": "Інші учасники каналу бачать ім'я вашого облікового запису поруч із тим, що ви пропонуєте."
 	},
 	"join": {
 		"welcome": "Ласкаво просимо до {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Цей канал показує відео з YouTube",
+		"accept": "Приєднатися",
 		"policy": "Політика конфіденційності",
 		"checking": "Перевіряємо канал…"
 	},
@@ -336,15 +336,15 @@ export default {
 		"youtube": "Розроблено з YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Дозволяю завантажувати YouTube, сервіс Google, на цьому пристрої.",
+		"optional": "(необов'язково)",
+		"details": "Якщо ви це дозволите, CueVote завантажить із серверів Google зображення, кнопку входу, а там, де відтворюються відео, і плеєр. Google отримує вашу IP-адресу, може зберігати дані на цьому пристрої та використовувати їх для персоналізованої реклами (див. {googlePolicy}). Відео в черзі запускаються самі.",
+		"googlePolicy": "політику конфіденційності Google",
+		"withdraw": "Ви можете відкликати свою згоду будь-коли: у кінці списку в каналі або в самому низу лобі.",
+		"agreeByJoining": "Приєднуючись до каналу, ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з нашими {terms} та нашою {policy}.",
+		"agreeByAccepting": "Натискаючи «Прийняти», ви підтверджуєте, що вам виповнилося 16 років, і погоджуєтеся з нашими {terms} та нашою {policy}.",
+		"terms": "умовами використання",
+		"changed": "{date} ми змінили наші умови використання та нашу політику конфіденційності. Що нового: чіткіші правила для відео з YouTube і більше подробиць про те, що показує лобі, що записує наш сервер і що зберігається під час підключення ШІ.",
+		"policy": "політикою конфіденційності"
 	}
 };

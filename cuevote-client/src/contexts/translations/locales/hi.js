@@ -73,8 +73,8 @@ export default {
 		"international": "अंतर्राष्ट्रीय",
 		"startWithCaptions": "कैप्शन के साथ शुरू करें",
 		"searchCountries": "देश खोजें...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "लॉबी में यह चैनल सभी को दिखता है।",
+		"showHost": "मेरा नाम भी दिखाएं (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "इस वीडियो को चलाते समय एक त्रुटि हुई।",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "खारिज करें"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "YouTube लोड करें?",
 		"accept": "स्वीकार करें",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "अपनी सहमति वापस लें",
+		"withdrawnTitle": "आपने अपनी सहमति वापस ले ली है।",
+		"withdrawnBody": "YouTube, Google साइन इन और Apple Music अब इस डिवाइस पर तब तक लोड नहीं होंगे, जब तक आप फिर से सहमति नहीं देते।",
+		"withdrawnAppleHost": "अगर आप किसी Apple Music चैनल के होस्ट हैं, तो उसे खोलने पर Apple का प्लेयर फिर भी लोड होगा।",
 		"later": "अभी नहीं",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "YouTube लोड करें",
+		"signInName": "चैनल में दूसरे लोगों को आपके सुझावों के साथ आपके खाते का नाम दिखता है।"
 	},
 	"join": {
 		"welcome": "{brand} में आपका स्वागत है",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "यह चैनल YouTube के वीडियो चलाता है",
+		"accept": "चैनल में शामिल हों",
 		"policy": "गोपनीयता नीति",
 		"checking": "चैनल की जाँच हो रही है…"
 	},
@@ -332,15 +332,15 @@ export default {
 		"youtube": "YouTube के साथ विकसित"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "YouTube को, जो Google की एक सेवा है, इस डिवाइस पर लोड होने की अनुमति दें।",
+		"optional": "(वैकल्पिक)",
+		"details": "अनुमति देने पर CueVote ये चीज़ें Google से लोड करता है: तस्वीरें, साइन इन बटन और जहाँ वीडियो चलते हैं, वहाँ प्लेयर। Google को आपका IP पता मिलता है, वह इस डिवाइस पर डेटा स्टोर कर सकता है और उसका इस्तेमाल आपके हिसाब से विज्ञापन दिखाने के लिए कर सकता है ({googlePolicy} देखें)। कतार के वीडियो अपने आप शुरू होते हैं।",
+		"googlePolicy": "Google की गोपनीयता नीति",
+		"withdraw": "आप अपनी सहमति कभी भी वापस ले सकते हैं: चैनल में सूची के अंत में या लॉबी में सबसे नीचे।",
+		"agreeByJoining": "शामिल होकर आप पुष्टि करते हैं कि आपकी उम्र 16 साल या उससे ज़्यादा है, और आप हमारी {terms} और हमारी {policy} से सहमत होते हैं।",
+		"agreeByAccepting": "स्वीकार करके आप पुष्टि करते हैं कि आपकी उम्र 16 साल या उससे ज़्यादा है, और आप हमारी {terms} और हमारी {policy} से सहमत होते हैं।",
+		"terms": "सेवा की शर्तों",
+		"changed": "हमने {date} को अपनी सेवा की शर्तों और अपनी गोपनीयता नीति में बदलाव किए। नया क्या है: YouTube वीडियो के लिए अधिक स्पष्ट नियम, और इस बारे में अधिक विस्तृत जानकारी कि लॉबी में क्या दिखता है, हमारा सर्वर क्या लॉग करता है और AI कनेक्शन क्या स्टोर करता है।",
+		"policy": "गोपनीयता नीति"
 	}
 };

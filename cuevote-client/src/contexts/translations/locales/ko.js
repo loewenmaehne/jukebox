@@ -73,8 +73,8 @@ export default {
 		"international": "국제",
 		"startWithCaptions": "자막과 함께 시작",
 		"searchCountries": "국가 검색...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "이 채널은 로비에서 모두에게 보입니다.",
+		"showHost": "내 이름도 표시(“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "이 동영상을 재생하는 중 오류가 발생했습니다.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "닫기"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "YouTube를 불러오시겠습니까?",
 		"accept": "동의",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "내 동의 철회",
+		"withdrawnTitle": "동의를 철회했습니다.",
+		"withdrawnBody": "다시 동의할 때까지 이 기기에서 YouTube, Google 로그인, Apple Music을 더 이상 불러오지 않습니다.",
+		"withdrawnAppleHost": "Apple Music 채널의 주최자라면, 그 채널을 열 때 Apple 플레이어는 여전히 불러옵니다.",
 		"later": "나중에",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "YouTube 불러오기",
+		"signInName": "채널에 있는 다른 사람들에게는 내가 신청한 항목 옆에 내 계정 이름이 보입니다."
 	},
 	"join": {
 		"welcome": "{brand}에 오신 것을 환영합니다",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "이 채널은 YouTube 동영상을 재생합니다",
+		"accept": "채널 참여하기",
 		"policy": "개인정보 처리방침",
 		"checking": "채널 확인 중…"
 	},
@@ -330,15 +330,15 @@ export default {
 		"youtube": "YouTube로 개발됨"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Google 서비스인 YouTube를 이 기기에서 불러오는 것을 허용합니다.",
+		"optional": "(선택)",
+		"details": "허용하면 CueVote가 이미지와 로그인 버튼, 그리고 동영상이 재생되는 곳에서는 플레이어를 Google에서 불러옵니다. Google은 귀하의 IP 주소를 받으며, 이 기기에 데이터를 저장하고 그 데이터를 개인 맞춤 광고에 사용할 수 있습니다({googlePolicy} 참고). 대기열의 동영상은 자동으로 시작됩니다.",
+		"googlePolicy": "Google 개인정보 처리방침",
+		"withdraw": "동의는 채널의 목록 맨 끝이나 로비 맨 아래에서 언제든지 철회할 수 있습니다.",
+		"agreeByJoining": "참여하면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
+		"agreeByAccepting": "“동의”를 누르면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
+		"terms": "서비스 약관",
+		"changed": "{date}에 CueVote의 서비스 약관과 개인정보 처리방침을 변경했습니다. 달라진 점: YouTube 동영상에 관한 규칙을 더 명확하게 정하고, 로비에 표시되는 내용, CueVote 서버에 기록되는 내용, AI 연결 시 저장되는 내용을 더 자세히 설명했습니다.",
+		"policy": "개인정보 처리방침"
 	}
 };

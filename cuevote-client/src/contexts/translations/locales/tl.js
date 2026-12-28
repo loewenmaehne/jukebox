@@ -73,8 +73,8 @@ export default {
 		"international": "Internasyonal",
 		"startWithCaptions": "Magsimula nang may Caption",
 		"searchCountries": "Maghanap ng bansa...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Nakikita ng lahat ang channel na ito sa lobby.",
+		"showHost": "Ipakita rin ang pangalan ko (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "I-dismiss"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "I-load ang YouTube?",
 		"accept": "Tanggapin",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Bawiin ang pahintulot ko",
+		"withdrawnTitle": "Binawi mo na ang iyong pahintulot.",
+		"withdrawnBody": "Hindi na maglo-load sa device na ito ang YouTube, ang pag-sign in gamit ang Google, at ang Apple Music hangga't hindi ka muling pumapayag.",
+		"withdrawnAppleHost": "Kung host ka ng isang Apple Music channel, maglo-load pa rin ang player ng Apple kapag binuksan mo ang channel.",
 		"later": "Sa susunod",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "I-load ang YouTube",
+		"signInName": "Nakikita ng iba sa channel ang pangalan ng account mo sa tabi ng iminumungkahi mo."
 	},
 	"join": {
 		"welcome": "Maligayang pagdating sa {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Nagpe-play ang channel na ito ng mga video mula sa YouTube",
+		"accept": "Sumali sa channel",
 		"policy": "Patakaran sa Privacy",
 		"checking": "Sinusuri ang channel…"
 	},
@@ -332,15 +332,15 @@ export default {
 		"youtube": "Binuo gamit ang YouTube"
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Pinapayagan kong mag-load sa device na ito ang YouTube, isang serbisyo ng Google.",
+		"optional": "(opsyonal)",
+		"details": "Kapag pinayagan mo ito, ilo-load ng CueVote mula sa Google ang mga larawan, ang button sa pag-sign in, at ang player kung saan may nagpe-play na video. Natatanggap ng Google ang iyong IP address, at maaari itong mag-store ng data sa device na ito at gamitin ang data para sa mga personalized na ad (tingnan ang {googlePolicy}). Kusang nagsisimula ang mga video sa pila.",
+		"googlePolicy": "Patakaran sa Privacy ng Google",
+		"withdraw": "Maaari mong bawiin ang iyong pahintulot anumang oras: sa dulo ng listahan sa isang channel, o sa ibaba ng lobby.",
+		"agreeByJoining": "Sa pagsali, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
+		"agreeByAccepting": "Sa pagtanggap, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
+		"terms": "Mga Tuntunin ng Serbisyo",
+		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mas malinaw na mga patakaran para sa mga video sa YouTube, at mas maraming detalye tungkol sa ipinapakita sa lobby, sa itinatala ng aming server, at sa iniimbak ng koneksyon sa AI.",
+		"policy": "Patakaran sa Privacy"
 	}
 };
