@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Demi keamanan Anda, aplikasi CueVote tidak membuka situs eksternal. Buka halaman ini di browser dan setujui di sana — setelah itu Anda akan diarahkan ke {host}.",
 		"requestedByNoHost": "Aplikasi native atau lokal meminta ini — lanjutkan hanya jika Anda sendiri yang memulainya.",
 		"title": "Hubungkan AI Anda",
-		"permissionDesc": "Asisten AI Anda akan dapat menyarankan lagu dan memberikan suara atas nama Anda di CueVote.",
+		"permissionDesc": "Asisten AI Anda akan dapat melihat kanal Anda, bergabung ke kanal, menyarankan lagu, dan memberikan suara atas nama Anda di CueVote. Di kanal Anda sendiri, asisten ini juga dapat melewati lagu dan menjeda pemutaran.",
 		"signInDesc": "Masuk agar asisten AI dapat bertindak untuk Anda di CueVote.",
 		"signedInAs": "Masuk sebagai {name}",
 		"allow": "Izinkan",

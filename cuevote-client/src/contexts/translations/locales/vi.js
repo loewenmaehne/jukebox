@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Vì sự an toàn của bạn, ứng dụng CueVote không mở các trang bên ngoài. Hãy mở trang này trong trình duyệt và cho phép ở đó — sau đó bạn sẽ được chuyển tới {host}.",
 		"requestedByNoHost": "Một ứng dụng gốc hoặc cục bộ đã yêu cầu điều này — chỉ tiếp tục nếu chính bạn bắt đầu.",
 		"title": "Kết nối AI của bạn",
-		"permissionDesc": "Trợ lý AI của bạn sẽ có thể đề xuất bài hát và bình chọn thay mặt bạn trên CueVote.",
+		"permissionDesc": "Trợ lý AI của bạn sẽ có thể xem danh sách kênh của bạn, tham gia kênh, đề xuất bài hát và bình chọn thay mặt bạn trên CueVote. Trong kênh của chính bạn, trợ lý còn có thể bỏ qua bài hát và tạm dừng phát.",
 		"signInDesc": "Đăng nhập để trợ lý AI có thể hành động thay bạn trên CueVote.",
 		"signedInAs": "Đã đăng nhập với tên {name}",
 		"allow": "Cho phép",

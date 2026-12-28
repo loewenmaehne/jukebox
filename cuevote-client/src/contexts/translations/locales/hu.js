@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "A biztonságod érdekében a CueVote alkalmazás nem nyit meg külső oldalakat. Nyisd meg ezt az oldalt a böngésződben, és ott hagyd jóvá — utána a(z) {host} címre kerülsz.",
 		"requestedByNoHost": "Egy natív vagy helyi alkalmazás kérte ezt — csak akkor folytasd, ha te magad indítottad.",
 		"title": "Csatlakoztasd az AI-odat",
-		"permissionDesc": "Az AI-asszisztensed a nevedben javasolhat dalokat és szavazhat a CueVote-on.",
+		"permissionDesc": "Az AI-asszisztensed láthatja a csatornáidat, és a nevedben csatlakozhat csatornákhoz, javasolhat dalokat és szavazhat a CueVote-on. A saját csatornáidon dalokat is kihagyhat, és szüneteltetheti a lejátszást.",
 		"signInDesc": "Jelentkezz be, hogy az AI-asszisztensed a nevedben járhasson el a CueVote-on.",
 		"signedInAs": "Bejelentkezve mint {name}",
 		"allow": "Engedélyezés",

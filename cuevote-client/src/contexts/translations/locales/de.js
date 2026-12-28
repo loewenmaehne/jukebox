@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "Zu deiner Sicherheit öffnet die CueVote-App keine fremden Seiten. Öffne diese Seite im Browser und bestätige dort — von dort geht es weiter zu {host}.",
 		"requestedByNoHost": "Eine native oder lokale App hat dies angefragt — fahre nur fort, wenn du es selbst gestartet hast.",
 		"title": "Mit deiner KI verbinden",
-		"permissionDesc": "Deine KI darf auf CueVote in deinem Namen Songs vorschlagen und abstimmen.",
+		"permissionDesc": "Deine KI darf auf CueVote deine Kanäle sehen und in deinem Namen Kanälen beitreten, Songs vorschlagen und abstimmen. In deinen eigenen Kanälen darf sie auch Songs überspringen und die Wiedergabe pausieren.",
 		"signInDesc": "Melde dich an, damit deine KI für dich auf CueVote handeln darf.",
 		"signedInAs": "Angemeldet als {name}",
 		"allow": "Erlauben",

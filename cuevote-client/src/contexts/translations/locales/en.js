@@ -24,7 +24,7 @@ export default {
 		"openInBrowserDesc": "For your safety the CueVote app does not open external sites. Open this page in your browser and approve it there — you will then be sent on to {host}.",
 		"requestedByNoHost": "A native or local app requested this — only continue if you started it yourself.",
 		"title": "Connect your AI",
-		"permissionDesc": "Your AI assistant will be able to suggest songs and vote in your name on CueVote.",
+		"permissionDesc": "Your AI assistant will be able to see your channels, join channels, suggest songs and vote in your name on CueVote. In your own channels it can also skip and pause.",
 		"signInDesc": "Sign in to let your AI assistant act for you on CueVote.",
 		"signedInAs": "Signed in as {name}",
 		"allow": "Allow",
