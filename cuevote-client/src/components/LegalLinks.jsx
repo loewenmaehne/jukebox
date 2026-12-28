@@ -17,15 +17,13 @@ import { Language } from "../contexts/LanguageContext";
 // of them side by side or one above the other never share a touch area.
 //
 // The lobby moves through the page with the arrow keys of a TV remote. It
-// rings the entry those have reached (`marked`), and hears which one the Tab
-// key has reached (`onReach`), so that Enter opens the right one.
-export function LegalLinks({ newTab = false, marked = null, onReach, className = "" }) {
+// rings the entry those have reached (`marked`).
+export function LegalLinks({ newTab = false, marked = null, className = "" }) {
 	const { t } = Language.useLanguage();
 	const { canWithdraw, withdrawConsent } = Consent.useConsent();
 
 	const entry = (name) => ({
 		className: `inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg px-2 text-center text-sm font-medium transition-colors duration-150 hover:text-ink active:text-ink ${marked === name ? "text-ink ring-2 ring-accent" : "text-ink-2"}`,
-		onFocus: onReach ? () => onReach(name) : undefined,
 	});
 	const terms = (
 		<>
@@ -52,6 +50,5 @@ export function LegalLinks({ newTab = false, marked = null, onReach, className =
 LegalLinks.propTypes = {
 	newTab: PropTypes.bool,
 	marked: PropTypes.oneOf(['terms', 'withdraw']),
-	onReach: PropTypes.func,
 	className: PropTypes.string,
 };

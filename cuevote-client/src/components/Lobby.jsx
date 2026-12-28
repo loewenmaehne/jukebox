@@ -445,6 +445,10 @@ export function Lobby() {
                 return; // Let user type in search
             }
 
+            // The arrow keys move the ring, the Tab key moves the browser's own
+            // focus. Enter belongs to the one that moved last.
+            if (e.key.startsWith('Arrow')) document.activeElement.blur();
+            else if (e.key === 'Enter' && document.activeElement.matches('a[href], button')) return;
             if (e.key.startsWith('Arrow') || e.key === 'Enter') setKeyboardFocus(true);
 
             // Total items on THIS page
@@ -1404,7 +1408,6 @@ export function Lobby() {
             <footer id="lobby-footer" className="mt-12 w-full max-w-5xl">
                 <LegalLinks
                     marked={isFocused(INDEX_TERMS) ? 'terms' : isFocused(INDEX_WITHDRAW) ? 'withdraw' : null}
-                    onReach={(entry) => setFocusedIndex(entry === 'terms' ? INDEX_TERMS : INDEX_WITHDRAW)}
                 />
             </footer>
 
@@ -1414,7 +1417,6 @@ export function Lobby() {
                     // without this consent. Left out where the server has none.
                     appleHost={isSignedIn(user) && appleMusic !== false}
                     marked={isFocused(INDEX_NOTE)}
-                    onReach={() => setFocusedIndex(INDEX_NOTE)}
                     onClose={closeWithdrawn}
                 />
             )}

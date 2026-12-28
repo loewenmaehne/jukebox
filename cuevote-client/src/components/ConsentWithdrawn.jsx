@@ -17,7 +17,7 @@ import { Language } from "../contexts/LanguageContext";
 // The page ends with a footer. The card says how much of the lower edge it
 // covers (--consent-note-h), and the lobby keeps that much room below the
 // footer, so that it can be scrolled clear of the card.
-export function ConsentWithdrawn({ appleHost = false, marked = false, onReach, onClose }) {
+export function ConsentWithdrawn({ appleHost = false, marked = false, onClose }) {
 	const { t } = Language.useLanguage();
 	const frame = useRef(null);
 	const [shown, setShown] = useState(false);
@@ -62,7 +62,6 @@ export function ConsentWithdrawn({ appleHost = false, marked = false, onReach, o
 					<button
 						type="button"
 						onClick={onClose}
-						onFocus={onReach}
 						aria-label={t('header.close')}
 						className={`cv-hit -mr-1.5 -mt-1.5 flex h-8 w-8 flex-none items-center justify-center rounded-lg transition-colors duration-150 hover:bg-raised hover:text-ink active:bg-raised active:text-ink ${marked ? "bg-raised text-ink ring-2 ring-accent" : "text-ink-2"}`}
 					>
@@ -77,6 +76,5 @@ export function ConsentWithdrawn({ appleHost = false, marked = false, onReach, o
 ConsentWithdrawn.propTypes = {
 	appleHost: PropTypes.bool,
 	marked: PropTypes.bool,
-	onReach: PropTypes.func,
 	onClose: PropTypes.func.isRequired,
 };
