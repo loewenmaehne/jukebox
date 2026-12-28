@@ -122,11 +122,11 @@ export function YouTubeBox({ ref, checked, onChange, optional = false, takesFocu
 							setAsked(false);
 						}}
 						aria-describedby={details}
-						className="peer h-5 w-5 scroll-my-6 cursor-pointer appearance-none rounded-md border-2 border-ink-2 outline-none transition-colors duration-150 checked:border-accent checked:bg-accent forced-colors:appearance-auto"
+						className="peer h-5 w-5 scroll-my-6 cursor-pointer appearance-none rounded-md border-2 border-ink-2 transition-colors focus-visible:outline-none duration-150 checked:border-accent checked:bg-accent forced-colors:appearance-auto"
 					/>
 					<Check size={14} strokeWidth={3.5} className="pointer-events-none absolute inset-0 m-auto text-accent-ink opacity-0 transition-opacity duration-150 peer-checked:opacity-100 forced-colors:hidden" aria-hidden="true" />
 				</span>
-				<span id={labelId} dir="auto" className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink">
+				<span id={labelId} dir="auto" className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink [overflow-wrap:anywhere]">
 					{t('consent.box')}{optional && <span className="text-ink-2"> {t('consent.optional')}</span>}
 				</span>
 			</label>

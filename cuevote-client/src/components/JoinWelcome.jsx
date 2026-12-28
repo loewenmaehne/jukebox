@@ -73,7 +73,7 @@ export function JoinWelcome({ provider, onJoin }) {
 							type="button"
 							disabled={!provider}
 							onClick={() => onJoin(allowed)}
-							className={`cv-btn h-auto min-h-12 w-full scroll-mb-28 py-2.5 text-base font-semibold ${provider ? `cv-btn-accent ${LIGHT_RING} shadow-[0_6px_18px_-6px_rgb(249_115_22/0.7)]` : "cv-btn-waiting"}`}
+							className={`cv-btn h-auto min-h-12 w-full scroll-mb-28 py-2.5 text-base font-semibold [overflow-wrap:anywhere] ${provider ? `cv-btn-accent ${LIGHT_RING} shadow-[0_6px_18px_-6px_rgb(249_115_22/0.7)]` : "cv-btn-waiting"}`}
 						>
 							<PlayCircle size={20} className="flex-none" aria-hidden="true" />
 							{t('join.accept')}
