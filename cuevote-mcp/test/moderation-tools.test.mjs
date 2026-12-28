@@ -69,6 +69,15 @@ const fake = http.createServer((req, res) => {
       { user_id: "guest:abc", user_tag: "P-55556666", reason: "spam, said a@b.example.test", report_id: null, created_at: 1 },
       { user_id: "owner-sub", user_tag: "P-0a1b2c3d", reason: null, report_id: 7, created_at: 2 },
     ] });
+    const [, roomId, action] = /^\/admin\/rooms\/([^/]+)\/(unlist|relist|close|reopen)$/.exec(req.url) ?? [];
+    if (roomId === "nowhere") return send(404, { error: "room_not_found" });
+    if (action) {
+      const takesOut = action === "unlist" || action === "close";
+      return send(200, {
+        ok: true, action, reason: takesOut ? JSON.parse(body).reason : null, at: takesOut ? KEPT_UNTIL : null,
+        ...(action === "close" && { left: 4 }), hiddenFromLobby: takesOut || roomId === "still-reported",
+      });
+    }
     return send(404, { error: "not_found" });
   });
 });
@@ -240,6 +249,47 @@ describe("ban tools", () => {
     assert.match(text, /P-55556666\s+guest/);
     assert.match(text, /P-0a1b2c3d\s+account/);
     assertPrivate(text);
+  });
+});
+
+describe("channel tools", () => {
+  const audited = () => readFileSync(process.env.CUEVOTE_AUDIT_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).at(-1);
+
+  it("takes one channel out of the lobby and puts it back", async () => {
+    const out = await call("unlist_channel", { roomId: "late-night-1", reason: "sexual" });
+    assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ["POST", "/admin/rooms/late-night-1/unlist", { reason: "sexual" }]);
+    assert.match(out.text, /late-night-1 is out of the lobby since 2027-01-19 12:30 UTC, reason: sexual\./);
+    assert.match(out.text, /node scripts\/operator\.js channel late-night-1 /);
+    assert.deepEqual([audited().action, audited().roomId, audited().reason], ["unlist_channel", "late-night-1", "sexual"]);
+
+    const back = await call("relist_channel", { roomId: "late-night-1" });
+    assert.deepEqual([calls[0].url, calls[0].body], ["/admin/rooms/late-night-1/relist", null]);
+    assert.ok(!back.text.includes("still out of the lobby"));
+    assert.match((await call("relist_channel", { roomId: "still-reported" })).text, /still out of the lobby: open reports/);
+  });
+
+  it("closes one channel only with confirm, and opens it again", async () => {
+    assert.equal((await call("close_channel", { roomId: "late-night-1", reason: "illegal", confirm: false })).isError, true);
+    assert.equal(calls.length, 0);
+    const closed = await call("close_channel", { roomId: "late-night-1", reason: "illegal", confirm: true });
+    assert.deepEqual([calls[0].url, calls[0].body], ["/admin/rooms/late-night-1/close", { reason: "illegal" }]);
+    assert.match(closed.text, /is closed since 2027-01-19 12:30 UTC, reason: illegal\. Connections that had to leave: 4\. .*operator\.js channel late-night-1 /);
+    assert.deepEqual([audited().action, audited().roomId, audited().reason, audited().left], ["close_channel", "late-night-1", "illegal", 4]);
+
+    assert.match((await call("reopen_channel", { roomId: "late-night-1" })).text, /late-night-1 is open\.$/);
+    assert.deepEqual([calls[0].url, calls[0].body], ["/admin/rooms/late-night-1/reopen", null]);
+    assert.equal(audited().action, "reopen_channel");
+  });
+
+  it("takes the server's reasons and no others, and says when there is no such channel", async () => {
+    const [, list] = readFileSync(new URL("../../cuevote-server/moderation.js", import.meta.url), "utf8").match(/REPORT_REASONS = Object\.freeze\((\[[^\]]+\])\)/);
+    const { tools } = await client.listTools();
+    for (const name of ["unlist_channel", "close_channel"]) {
+      assert.deepEqual(tools.find((tool) => tool.name === name).inputSchema.properties.reason.enum, JSON.parse(list.replaceAll("'", '"')));
+      assert.equal((await call(name, { roomId: "late-night-1", reason: "boring", confirm: true })).isError, true);
+      assert.equal(calls.length, 0);
+      assert.match((await call(name, { roomId: "nowhere", reason: "spam", confirm: true })).text, /room_not_found/);
+    }
   });
 });
 

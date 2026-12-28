@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 //
-// Reports and bans: what people reported in the app, and what the operator
-// decides. Backed by the server admin API (/admin/reports, /admin/bans).
+// Reports, bans and single channels: what people reported in the app, and what
+// the operator decides. Backed by the server admin API (/admin/reports,
+// /admin/bans, /admin/rooms/:id/unlist and the like).
 //
 // Reports carry text other people wrote (channel names, video titles, display
 // names, notes). It reaches the model that runs these tools, so every such
@@ -60,6 +61,16 @@ interface Ban {
   created_at: number;
 }
 
+// What a report can name, and so what the operator can decide about a channel
+// for (REPORT_REASONS in cuevote-server/moderation.js): the owner reads it in
+// their own language.
+const REASONS = ["illegal", "hateful", "sexual", "violent", "harassment", "spam", "other"] as const;
+
+// The owner of a channel hears of a decision from the operator. The address
+// and the mail are only on the server.
+const writeToOwner = (roomId: string): string =>
+  `Tell the owner why: on the server, node scripts/operator.js channel ${roomId} prints the address and the mail.`;
+
 // Anything shaped like an email address, in text people wrote.
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
 export const withoutEmails = (s: string): string => s.replace(EMAIL, "[email removed]");
@@ -71,6 +82,9 @@ const quoted = (s: string | null | undefined, max = 60): string => {
   const clean = withoutEmails(s);
   return JSON.stringify(clean.length > max ? `${clean.slice(0, max)}…` : clean);
 };
+
+const stillOut = (hidden: boolean): string =>
+  hidden ? " It is still out of the lobby: open reports, a ban of its owner or another decision keep it out." : "";
 
 // A pseudonym from the server (R-… or P-…), or a dash. Checked, so nothing
 // else can pass for one.
@@ -364,6 +378,90 @@ export function registerModerationTools(server: McpServer): void {
             "unban_user takes it. Reasons are your own notes.\n\n" +
             table(["person", "type", "since", "report", "reason"], rows),
         );
+      })(),
+  );
+
+  server.registerTool(
+    "unlist_channel",
+    {
+      title: "Take one channel out of the lobby",
+      description:
+        "Take a channel out of the lobby until relist_channel puts it back, for one of the " +
+        "reasons of a report. Nobody finds it in the lobby any more; everybody with the link " +
+        "can still join, and its owner keeps it under their own channels. Works whether or " +
+        "not the channel is in use, and holds after a restart. The owner is not told by the " +
+        "app: the operator writes to them. Reports about the channel stay open until " +
+        "resolve_report.",
+      inputSchema: { roomId: z.string().min(1).max(200), reason: z.enum(REASONS) },
+    },
+    ({ roomId, reason }) =>
+      guard(async () => {
+        const r = await adminClient.decideRoom(roomId, "unlist", reason);
+        const e = mapErr(r);
+        if (e) return e;
+        audit("unlist_channel", { roomId, reason });
+        return ok(`✓ ${roomId} is out of the lobby since ${when(r.json.at)}, reason: ${reason}. ${writeToOwner(roomId)}`);
+      })(),
+  );
+
+  server.registerTool(
+    "relist_channel",
+    {
+      title: "Put a channel back into the lobby",
+      description: "Take back unlist_channel. The channel stays out while reports, a ban of its owner or close_channel keep it out.",
+      inputSchema: { roomId: z.string().min(1).max(200) },
+    },
+    ({ roomId }) =>
+      guard(async () => {
+        const r = await adminClient.decideRoom(roomId, "relist");
+        const e = mapErr(r);
+        if (e) return e;
+        audit("relist_channel", { roomId });
+        return ok(`✓ unlist_channel no longer holds for ${roomId}.${stillOut(r.json.hiddenFromLobby)}`);
+      })(),
+  );
+
+  server.registerTool(
+    "close_channel",
+    {
+      title: "Close one channel for everybody",
+      description:
+        "Close a channel until reopen_channel opens it, for one of the reasons of a report. " +
+        "Everybody in it leaves at once and nobody can join any more, not its owner and not " +
+        "people with the link: they read \"This channel is closed.\" It also leaves the lobby. " +
+        "Nothing of it is deleted. Works whether or not the channel is in use, and holds " +
+        "after a restart. The owner is not told why by the app: the operator writes to them. " +
+        "Requires confirm:true.",
+      inputSchema: { roomId: z.string().min(1).max(200), reason: z.enum(REASONS), confirm: z.boolean() },
+    },
+    ({ roomId, reason, confirm }) =>
+      guard(async () => {
+        if (!confirm) return fail("Refusing to close: pass confirm:true to proceed.");
+        const r = await adminClient.decideRoom(roomId, "close", reason);
+        const e = mapErr(r);
+        if (e) return e;
+        audit("close_channel", { roomId, reason, left: r.json.left });
+        return ok(
+          `✓ ${roomId} is closed since ${when(r.json.at)}, reason: ${reason}. ` +
+            `Connections that had to leave: ${r.json.left}. ${writeToOwner(roomId)}`,
+        );
+      })(),
+  );
+
+  server.registerTool(
+    "reopen_channel",
+    {
+      title: "Open a closed channel again",
+      description: "Take back close_channel: people can join again, and everything in the channel is as it was.",
+      inputSchema: { roomId: z.string().min(1).max(200) },
+    },
+    ({ roomId }) =>
+      guard(async () => {
+        const r = await adminClient.decideRoom(roomId, "reopen");
+        const e = mapErr(r);
+        if (e) return e;
+        audit("reopen_channel", { roomId });
+        return ok(`✓ ${roomId} is open.${stillOut(r.json.hiddenFromLobby)}`);
       })(),
   );
 

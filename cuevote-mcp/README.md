@@ -25,6 +25,7 @@ pure read-only console without ever touching the live server.
 | **Read-only ops** — `list_rooms`, `get_room`, `find_user`, `platform_stats`, `db_health` | stdio | read access to `cuevote.db` (defaults to the sibling server DB) |
 | **Live ops / moderation** — `list_active_rooms`, `get_live_room`, `skip_track`, `ban_video`, `approve_suggestion`, `delete_room`, `gdpr_delete_user`, `run_maintenance`, … | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **Reports and bans** — `list_reports`, `get_report`, `resolve_report`, `dismiss_unverified_reports`, `ban_user`, `unban_user`, `list_bans`, `list_ban_markers`, `lift_ban_marker` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
+| **One channel** — `unlist_channel`, `relist_channel`, `close_channel`, `reopen_channel` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **AI DJ** — `cv_list_rooms`, `cv_join_room`, `cv_now_playing`, `cv_get_queue`, `cv_suggest`, `cv_vote`, `cv_skip`, `cv_play_pause` | stdio (single-user via session token) **or** HTTP (multi-user via OAuth) | a `CUEVOTE_SESSION_TOKEN`, or the public OAuth deploy |
 
 ## Install & build
@@ -124,6 +125,11 @@ is gated on the YouTube quota review. Users then add
   pages with `limit` and `offset`. The server keeps at most 2000 open reports
   from guests and new accounts and refuses more; after a flood,
   `dismiss_unverified_reports` (`confirm: true`, audit-logged) closes them all.
+- `unlist_channel` takes one channel out of the lobby, `close_channel`
+  (`confirm: true`) closes it for everybody. Both take one of the reasons of a
+  report, delete nothing and have their way back. The app does not tell the
+  owner about them: you do, with the mail that `scripts/operator.js` prints on
+  the server (section 10 of `DEPLOYMENT.md`).
 - When someone deletes their account, open reports about them stay until you
   decide them, at most 30 days. `gdpr_delete_user` says how many.
 - A ban outlives the deletion of the banned account as a marker: a keyed hash
