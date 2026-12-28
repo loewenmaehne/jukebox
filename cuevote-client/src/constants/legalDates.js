@@ -2,7 +2,9 @@
 // Copyright (c) 2026 Julian Zienert
 
 // The day each tab of the legal page last changed. A release that changes a
-// text sets its date to the day it goes live.
+// text sets its date to the day it goes live. With a new date of the terms or
+// the privacy policy every visitor is asked once again, and reads what is new:
+// write that into `consent.changed`.
 export const LEGAL_DATES = {
 	terms: '2026-12-28',
 	privacy: '2026-12-28',

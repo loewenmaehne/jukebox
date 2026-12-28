@@ -107,6 +107,12 @@ ACTIVE_CHANNEL_DAYS=60
 # APPLE_MUSIC_PRIVATE_KEY_PATH=/etc/cuevote/AuthKey_FGHIJ67890.p8
 ```
 
+The file holds keys, so only the server user may read it (the server does the
+same for its database by itself):
+```bash
+chmod 600 .env
+```
+
 > **MCP ops server (optional):** rather than setting `ADMIN_TOKEN` by hand, run
 > `./setup-mcp.sh` from the repo root after deploying — it generates the token,
 > builds the MCP, sets the admin keys in `cuevote-mcp/.env` (every other line

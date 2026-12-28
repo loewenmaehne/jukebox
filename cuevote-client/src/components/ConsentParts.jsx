@@ -77,7 +77,7 @@ export function AgreeLine({ words, className = "" }) {
 				text={t(words === 'join' ? 'consent.agreeByJoining' : 'consent.agreeByAccepting')}
 				links={{
 					terms: { href: '/legal?tab=terms', label: t('consent.terms') },
-					policy: { href: '/legal?tab=privacy', label: t('join.policy') },
+					policy: { href: '/legal?tab=privacy', label: t('consent.policy') },
 				}}
 			/>
 		</p>

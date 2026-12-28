@@ -454,6 +454,7 @@ export default {
 		"agreeByJoining": "Mit dem Mitmachen bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"agreeByAccepting": "Mit dem Akzeptieren bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"terms": "Nutzungsbedingungen",
-		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: Regeln für Programme in privaten Kanälen, klarere Regeln für YouTube-Videos und mehr dazu, was die Lobby zeigt, was unser Server aufzeichnet und was eine KI-Verbindung speichert."
+		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: Regeln für Programme in privaten Kanälen, klarere Regeln für YouTube-Videos und mehr dazu, was die Lobby zeigt, was unser Server aufzeichnet und was eine KI-Verbindung speichert.",
+		"policy": "Datenschutzerklärung"
 	}
 };
