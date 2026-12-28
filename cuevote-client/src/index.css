@@ -168,6 +168,13 @@ button,
   .cv-btn-ghost {
     @apply text-ink-2 hover:bg-raised hover:text-ink;
   }
+
+  /* A button that waits, for a box to be ticked or for an answer: grey like
+     a quiet one and not dimmed, so that its words stay readable. A press on
+     one that waits for a box points at the box (ConsentParts.jsx). */
+  .cv-btn-waiting {
+    @apply border border-line bg-raised text-ink-2 active:scale-100 disabled:opacity-100;
+  }
 }
 
 /* Fallback: If on mobile, ensure at least 24px top padding if env() returns 0px (broken support) */
