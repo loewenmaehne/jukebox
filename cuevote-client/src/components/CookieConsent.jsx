@@ -21,6 +21,13 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	const card = useRef(null);
 	const box = useRef(null);
 
+	// Closed, the card hands the focus back to the button that opened it.
+	const [opener] = useState(() => document.activeElement);
+	useEffect(() => () => {
+		const isNowhere = !document.activeElement || document.activeElement === document.body;
+		if (isNowhere && opener?.isConnected && opener.matches('button, a[href]')) opener.focus({ preventScroll: true });
+	}, [opener]);
+
 	// With the focus nowhere, an arrow key leads to the box. The page behind
 	// has arrow keys of its own (Lobby.jsx): while the card is open they do
 	// not move anything behind it. A field somebody writes in and a button
@@ -28,11 +35,13 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	useEffect(() => {
 		const onKey = (event) => {
 			if (document.activeElement && document.activeElement !== document.body) return;
-			if (stepFocus(card.current, event, card.current?.querySelector('input'))) event.stopPropagation();
+			if (event.key === 'Escape') onLater();
+			else if (!stepFocus(card.current, event, card.current?.querySelector('input'))) return;
+			event.stopPropagation();
 		};
 		window.addEventListener('keydown', onKey, true);
 		return () => window.removeEventListener('keydown', onKey, true);
-	}, []);
+	}, [onLater]);
 
 	return (
 		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 motion-reduce:animate-none md:bottom-4 md:left-auto md:right-6 md:w-[25rem] md:max-w-[calc(100vw-3rem)]">
@@ -46,7 +55,8 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 				aria-labelledby={title}
 				onKeyDown={(event) => {
 					event.stopPropagation();
-					stepFocus(card.current, event, card.current?.querySelector('input'));
+					if (event.key === 'Escape') onLater();
+					else stepFocus(card.current, event, card.current?.querySelector('input'));
 				}}
 				className="max-h-screen space-y-2.5 overflow-y-auto overscroll-contain rounded-t-2xl border border-line bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-[379px]:px-3 shadow-2xl shadow-black/50 supports-[height:100dvh]:max-h-[100dvh] md:max-h-[calc(100vh-2rem)] md:space-y-3 md:rounded-2xl md:p-5"
 			>
