@@ -20,7 +20,7 @@ export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 		>
 			<div className={isCard ? 'space-y-4' : 'max-w-3xl mx-auto flex items-center gap-3'}>
 				<p className={`${isCard ? 'text-sm' : 'flex-1 text-xs'} leading-snug text-ink-2`}>
-					{t('appleMusic.contentNotice')}{' '}
+					{t('appleMusic.contentNotice')} {t('consent.withdraw')}{' '}
 					<a href="/legal?tab=privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 transition-colors duration-150 hover:text-ink">
 						{t('join.policy')}
 					</a>

@@ -89,24 +89,20 @@ export default {
 		"ipBlockDismiss": "Κλείσιμο"
 	},
 	"cookie": {
-		"title": "Απόρρητο & Αναπαραγωγή",
-		"description": "Για την αναπαραγωγή μουσικής, πρέπει να φορτώσουμε το YouTube Player. Αυτό συνδέεται με διακομιστές της Google.",
-		"policy": "Διαβάστε την Πολιτική Απορρήτου",
-		"accept": "Αποδοχή & Αναπαραγωγή",
-		"youtubeConsent": "Χρειαζόμαστε τη συγκατάθεσή σας για τη φόρτωση του YouTube Player. Παρακαλούμε αποδεχτείτε τα cookies παρακάτω.",
-		"signInDescription": "Για σύνδεση με Google φορτώνουμε τη σύνδεση της Google, η οποία συνδέεται στους διακομιστές της Google. Η ίδια συγκατάθεση φορτώνει επίσης το πρόγραμμα αναπαραγωγής YouTube στα κανάλια YouTube.",
-		"signInAccept": "Αποδοχή",
+		"title": "Load YouTube?",
+		"accept": "Αποδοχή",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Όχι τώρα",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Καλώς ήρθατε στο {brand}",
-		"youtubeTitle": "Ενεργοποίηση ήχου και βίντεο",
-		"youtubeBody": "Για να παίζουμε μουσική από το YouTube και να συμμετέχετε στη λίστα αναπαραγωγής, χρειάζεται να χρησιμοποιούμε cookies.",
-		"accept": "Ενεργοποίηση και συμμετοχή στο πάρτι",
-		"agree": "Συμμετέχοντας, αποδέχεστε την {policy} μας.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Πολιτική Απορρήτου",
 		"checking": "Έλεγχος καναλιού…"
 	},
@@ -336,5 +332,16 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Αναπτύχθηκε με το YouTube"
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

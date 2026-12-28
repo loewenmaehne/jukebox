@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React from 'react';
+import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { Music, PlayCircle } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
+import { AgreeLine, YouTubeBox } from './ConsentParts';
 import { Spinner } from './Spinner';
 
 // The first screen of a YouTube channel for someone who has not agreed yet:
-// what the channel loads from YouTube and the button to agree and join.
+// the box that lets YouTube load, and the button to agree and join.
 // `provider` is null while the channel is checked; an Apple Music channel then
-// opens without this screen.
-export function JoinWelcome({ provider, onAccept }) {
+// opens without this screen. `optional`: the button works with an empty box
+// (App.jsx). `onJoin` hears whether the box is ticked.
+export function JoinWelcome({ provider, optional = false, onJoin }) {
 	const { t } = Language.useLanguage();
 	const [welcomeBefore, welcomeAfter = ''] = t('join.welcome').split('{brand}');
-	const [agreeBefore, agreeAfter = ''] = t('join.agree').split('{policy}');
+	const [allowed, setAllowed] = useState(false);
 
 	return (
 		<div className="flex h-[100dvh] select-none flex-col items-center justify-center bg-page p-6 text-ink">
@@ -28,9 +31,9 @@ export function JoinWelcome({ provider, onAccept }) {
 				<div className="space-y-6 rounded-2xl border border-accent bg-card p-6 ring-2 ring-accent/50 sm:p-8">
 					<Music className="mx-auto h-8 w-8 text-accent" strokeWidth={1.75} aria-hidden="true" />
 					{provider ? (
-						<div className="space-y-2">
+						<div className="space-y-4">
 							<h2 className="text-xl font-semibold">{t('join.youtubeTitle')}</h2>
-							<p className="text-[15px] leading-relaxed text-ink-2">{t('join.youtubeBody')}</p>
+							<YouTubeBox checked={allowed} onChange={setAllowed} optional={optional} />
 						</div>
 					) : (
 						<p className="flex items-center justify-center gap-2 text-sm text-ink-2" role="status">
@@ -39,18 +42,22 @@ export function JoinWelcome({ provider, onAccept }) {
 						</p>
 					)}
 					<button
-						onClick={onAccept}
-						disabled={!provider}
+						onClick={() => onJoin(allowed)}
+						disabled={!provider || !(allowed || optional)}
 						className="cv-btn cv-btn-accent h-auto min-h-12 w-full py-2.5 text-base font-semibold shadow-[0_6px_18px_-6px_rgb(249_115_22/0.7)] disabled:shadow-none"
 					>
 						<PlayCircle size={20} className="flex-none" aria-hidden="true" />
 						{t('join.accept')}
 					</button>
-					<p className="text-xs leading-relaxed text-ink-3">
-						{agreeBefore}<a href="/legal?tab=privacy" target="_blank" rel="noopener noreferrer" className="text-ink-2 underline underline-offset-2 hover:text-ink">{t('join.policy')}</a>{agreeAfter}
-					</p>
+					<AgreeLine words="join" />
 				</div>
 			</div>
 		</div>
 	);
 }
+
+JoinWelcome.propTypes = {
+	provider: PropTypes.string,
+	optional: PropTypes.bool,
+	onJoin: PropTypes.func,
+};

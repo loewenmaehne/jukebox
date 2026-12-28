@@ -6,6 +6,7 @@ import { Consent } from './contexts/ConsentContext';
 import { useWebSocketContext } from './hooks/useWebSocketContext';
 import { JoinWelcome } from './components/JoinWelcome';
 import { RoomSkeleton } from './components/Skeletons';
+import { deviceDetection } from './utils/deviceDetection';
 
 const RoomBody = lazy(() => import('./RoomBody'));
 
@@ -43,15 +44,20 @@ function useRoomProvider(roomId, needed) {
 
 function App() {
   const { roomId } = useParams();
-  const { hasConsent, giveConsent } = Consent.useConsent();
+  const { hasConsent, hasAgreed, giveConsent, agree } = Consent.useConsent();
+  // The browser of a phone or tablet shows the list and no player. YouTube is
+  // not needed to vote and suggest there, only for the pictures: the visitor
+  // may leave its box empty and still take part.
+  const isListOnly = deviceDetection.isMobileWebBrowser();
+  const isReady = hasConsent || (isListOnly && hasAgreed);
   // With the YouTube consent the room opens at once, as before. An Apple Music
   // channel opens without a consent screen: a guest loads nothing from Apple
   // until they turn its cover art and previews on inside the channel.
-  const provider = useRoomProvider(roomId, !hasConsent);
+  const provider = useRoomProvider(roomId, !isReady);
 
-  if (!hasConsent) {
+  if (!isReady) {
     if (provider === undefined) return <JoinWelcome provider={null} />;
-    if (provider !== 'apple') return <JoinWelcome provider="youtube" onAccept={giveConsent} />;
+    if (provider !== 'apple') return <JoinWelcome provider="youtube" optional={isListOnly} onJoin={(withYouTube) => (withYouTube ? giveConsent() : agree())} />;
   }
 
   return (

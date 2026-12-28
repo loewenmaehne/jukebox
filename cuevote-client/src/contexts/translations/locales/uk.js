@@ -89,24 +89,20 @@ export default {
 		"ipBlockDismiss": "Закрити"
 	},
 	"cookie": {
-		"title": "Конфіденційність та відтворення",
-		"description": "Щоб відтворити музику, нам потрібно завантажити плеєр YouTube. При цьому встановлюється з'єднання із серверами Google.",
-		"policy": "Читайте нашу Політику конфіденційності",
-		"accept": "Прийняти й увімкнути музику",
-		"youtubeConsent": "Нам потрібна ваша згода для завантаження плеєра YouTube. Будь ласка, прийміть файли cookie нижче.",
-		"signInDescription": "Для входу через Google ми завантажуємо вхід Google, який підключається до серверів Google. Ця ж згода завантажує й плеєр YouTube у каналах YouTube.",
-		"signInAccept": "Прийняти",
+		"title": "Load YouTube?",
+		"accept": "Прийняти",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Не зараз",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Ласкаво просимо до {brand}",
-		"youtubeTitle": "Увімкнути звук і відео",
-		"youtubeBody": "Щоб відтворювати музику з YouTube і брати участь у плейлисті, нам потрібно використовувати файли cookie.",
-		"accept": "Увімкнути й приєднатися до вечірки",
-		"agree": "Приєднуючись, ви погоджуєтеся з документом «{policy}».",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Політика конфіденційності",
 		"checking": "Перевіряємо канал…"
 	},
@@ -340,5 +336,16 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Розроблено з YouTube"
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

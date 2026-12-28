@@ -89,24 +89,20 @@ export default {
 		"ipBlockDismiss": "닫기"
 	},
 	"cookie": {
-		"title": "개인정보 및 재생",
-		"description": "음악을 재생하려면 YouTube 플레이어를 로드해야 합니다. 이는 Google 서버에 연결됩니다.",
-		"policy": "개인정보 처리방침 읽기",
-		"accept": "수락 및 음악 재생",
-		"youtubeConsent": "YouTube 플레이어를 로드하려면 귀하의 동의가 필요합니다. 아래 쿠키를 수락하십시오.",
-		"signInDescription": "Google로 로그인하려면 Google 로그인을 불러옵니다. 이때 Google 서버에 연결됩니다. 같은 동의로 YouTube 채널에서는 YouTube 플레이어도 불러옵니다.",
-		"signInAccept": "동의",
+		"title": "Load YouTube?",
+		"accept": "동의",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "나중에",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "{brand}에 오신 것을 환영합니다",
-		"youtubeTitle": "오디오 및 비디오 사용",
-		"youtubeBody": "YouTube에서 음악을 재생하고 재생목록에 참여하려면 쿠키를 사용해야 합니다.",
-		"accept": "사용하고 파티 참여하기",
-		"agree": "참여하면 {policy}에 동의하는 것으로 간주됩니다.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "개인정보 처리방침",
 		"checking": "채널 확인 중…"
 	},
@@ -334,5 +330,16 @@ export default {
 	},
 	"attribution": {
 		"youtube": "YouTube로 개발됨"
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

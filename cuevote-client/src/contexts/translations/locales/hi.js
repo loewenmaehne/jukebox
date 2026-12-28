@@ -89,24 +89,20 @@ export default {
 		"ipBlockDismiss": "खारिज करें"
 	},
 	"cookie": {
-		"title": "गोपनीयता और प्लेबैक",
-		"description": "संगीत चलाने के लिए, हमें YouTube प्लेयर लोड करना होगा। यह Google के सर्वर से कनेक्ट होता है।",
-		"policy": "हमारी गोपनीयता नीति पढ़ें",
-		"accept": "स्वीकार करें और संगीत चलाएं",
-		"youtubeConsent": "YouTube प्लेयर लोड करने के लिए हमें आपकी सहमति की आवश्यकता है। कृपया नीचे कुकीज़ स्वीकार करें।",
-		"signInDescription": "Google से साइन इन करने के लिए हम Google साइन-इन लोड करते हैं, जो Google के सर्वर से जुड़ता है। यही सहमति YouTube चैनलों में YouTube प्लेयर भी लोड करती है।",
-		"signInAccept": "स्वीकार करें",
+		"title": "Load YouTube?",
+		"accept": "स्वीकार करें",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "अभी नहीं",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "{brand} में आपका स्वागत है",
-		"youtubeTitle": "ऑडियो और वीडियो चालू करें",
-		"youtubeBody": "YouTube से संगीत चलाने और प्लेलिस्ट में भाग लेने के लिए हमें कुकीज़ का उपयोग करना होगा।",
-		"accept": "चालू करें और पार्टी में शामिल हों",
-		"agree": "शामिल होकर, आप हमारी {policy} से सहमत होते हैं।",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "गोपनीयता नीति",
 		"checking": "चैनल की जाँच हो रही है…"
 	},
@@ -336,5 +332,16 @@ export default {
 	},
 	"attribution": {
 		"youtube": "YouTube के साथ विकसित"
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

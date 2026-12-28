@@ -1,47 +1,27 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import React from 'react';
-import { Cookie } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
+import { YouTubeDetails } from './ConsentParts';
 
+// In place of the player, for someone who takes part without YouTube (App.jsx)
+// and opens a preview. They have agreed to the terms when they joined, so the
+// button asks for YouTube alone. An Apple Music channel shows this place for a
+// moment while it opens, to people who have agreed to nothing: it stays empty.
 export function CookieBlockedPlaceholder() {
 	const { t } = Language.useLanguage();
-	const { giveConsent } = Consent.useConsent();
+	const { hasAgreed, giveConsent } = Consent.useConsent();
+	if (!hasAgreed) return null;
 
 	return (
-		<div className="w-full h-full flex items-center justify-center bg-black relative overflow-hidden">
-			{/* Background Gradient similar to CookieConsent */}
-			<div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-purple-500/5 pointer-events-none" />
-
-			<div className="bg-[#111] border border-white/10 p-8 rounded-2xl shadow-2xl shadow-black/50 backdrop-blur-xl relative max-w-md w-full mx-4 text-center">
-				<div className="flex flex-col items-center gap-4">
-					<div className="p-4 rounded-full bg-orange-500/10 text-orange-500">
-						<Cookie size={32} />
-					</div>
-
-					<div className="space-y-3">
-						<h3 className="text-white font-bold text-xl">{t('cookie.title')}</h3>
-						<div className="text-neutral-400 text-sm leading-relaxed max-w-xs mx-auto">
-							<p>{t('cookie.description')}</p>
-							<p className="mt-2 text-xs text-neutral-500">
-								{t('cookie.youtubeConsent')}
-								<br />
-								<a href="/legal?tab=privacy" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-400 underline underline-offset-2 mt-1 inline-block">
-									{t('cookie.policy')}
-								</a>
-							</p>
-						</div>
-
-						<button
-							onClick={giveConsent}
-							className="mt-4 px-8 py-3 rounded-xl bg-white text-black font-bold text-sm hover:bg-neutral-200 transition-colors shadow-lg active:scale-95 transform duration-100 flex items-center gap-2 mx-auto"
-						>
-							<Cookie size={18} className="text-orange-600" />
-							{t('cookie.accept')}
-						</button>
-					</div>
-				</div>
+		<div className="flex h-full w-full items-center justify-center overflow-y-auto bg-black p-4">
+			<div className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-card p-6 text-center">
+				<h3 className="text-xl font-semibold text-ink">{t('cookie.title')}</h3>
+				<YouTubeDetails />
+				<button type="button" onClick={giveConsent} className="cv-btn cv-btn-accent h-11 font-semibold">
+					{t('cookie.load')}
+				</button>
 			</div>
 		</div>
 	);

@@ -89,24 +89,20 @@ export default {
 		"ipBlockDismiss": "Schließen"
 	},
 	"cookie": {
-		"title": "Datenschutz & Wiedergabe",
-		"description": "Um Musik abzuspielen, müssen wir den YouTube-Player laden. Dies stellt eine Verbindung zu Google-Servern her.",
-		"policy": "Datenschutzerklärung lesen",
-		"accept": "Akzeptieren & Musik abspielen",
-		"youtubeConsent": "Wir benötigen deine Zustimmung, um den YouTube-Player zu laden. Bitte akzeptiere unten die Cookies.",
-		"signInDescription": "Für die Anmeldung mit Google laden wir die Google-Anmeldung. Dabei wird eine Verbindung zu Googles Servern hergestellt. Dieselbe Zustimmung lädt in YouTube-Kanälen auch den YouTube-Player.",
-		"signInAccept": "Akzeptieren",
+		"title": "YouTube laden?",
+		"accept": "Akzeptieren",
 		"withdraw": "Meine Zustimmung widerrufen",
 		"withdrawnTitle": "Deine Zustimmung ist widerrufen.",
-		"withdrawnBody": "YouTube und Apple Music werden auf diesem Gerät nicht mehr geladen, bis du sie wieder akzeptierst.",
-		"withdrawnAppleHost": "Hostest du einen Apple-Music-Kanal, wird der Player von Apple weiterhin geladen, wenn du den Kanal öffnest."
+		"withdrawnBody": "YouTube, die Google-Anmeldung und Apple Music laden auf diesem Gerät erst wieder, wenn du erneut zustimmst.",
+		"withdrawnAppleHost": "Hostest du einen Apple-Music-Kanal, lädt der Player von Apple weiterhin, wenn du den Kanal öffnest.",
+		"later": "Jetzt nicht",
+		"load": "YouTube laden",
+		"signInName": "Andere im Kanal sehen den Namen deines Kontos bei allem, was du vorschlägst."
 	},
 	"join": {
 		"welcome": "Willkommen bei {brand}",
-		"youtubeTitle": "Audio & Video aktivieren",
-		"youtubeBody": "Um Musik von YouTube abzuspielen und bei der Playlist mitzumachen, brauchen wir Cookies.",
-		"accept": "Aktivieren & mitfeiern",
-		"agree": "Mit dem Beitritt stimmst du unserer {policy} zu.",
+		"youtubeTitle": "Dieser Kanal spielt Videos von YouTube",
+		"accept": "Mitmachen",
 		"policy": "Datenschutzerklärung",
 		"checking": "Kanal wird geprüft…"
 	},
@@ -336,5 +332,16 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Entwickelt mit YouTube"
+	},
+	"consent": {
+		"box": "YouTube, ein Dienst von Google, darf auf diesem Gerät laden.",
+		"optional": "(freiwillig)",
+		"details": "CueVote lädt dann Bilder, die Anmeldung und dort, wo Videos laufen, den Player von Google. Google bekommt deine IP-Adresse, kann Daten auf diesem Gerät speichern und sie für personalisierte Werbung nutzen (siehe die {googlePolicy}). Videos in der Warteschlange starten von selbst.",
+		"googlePolicy": "Datenschutzerklärung von Google",
+		"withdraw": "Du kannst deine Zustimmung jederzeit widerrufen: am Ende der Liste in einem Kanal oder ganz unten in der Lobby.",
+		"agreeByJoining": "Mit dem Mitmachen bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
+		"agreeByAccepting": "Mit dem Akzeptieren bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
+		"terms": "Nutzungsbedingungen",
+		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: klarere Regeln für YouTube-Videos und mehr dazu, was die Lobby zeigt, was unser Server aufzeichnet und was eine KI-Verbindung speichert."
 	}
 };

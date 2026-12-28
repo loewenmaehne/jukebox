@@ -89,24 +89,20 @@ export default {
 		"ipBlockDismiss": "閉じる"
 	},
 	"cookie": {
-		"title": "プライバシーと再生",
-		"description": "音楽を再生するには、YouTubeプレーヤーを読み込む必要があります。これはGoogleのサーバーに接続します。",
-		"policy": "プライバシーポリシーを読む",
-		"accept": "同意して音楽を再生",
-		"youtubeConsent": "YouTubeプレーヤーを読み込むには、お客様の同意が必要です。以下でCookieを許可してください。",
-		"signInDescription": "Googleでログインするために、Googleのログイン機能を読み込みます。これによりGoogleのサーバーに接続します。同じ同意により、YouTubeチャンネルではYouTubeプレーヤーも読み込まれます。",
-		"signInAccept": "同意する",
+		"title": "Load YouTube?",
+		"accept": "同意する",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "あとで",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "{brand}へようこそ",
-		"youtubeTitle": "オーディオとビデオを有効にする",
-		"youtubeBody": "YouTubeの音楽を再生してプレイリストに参加するには、Cookieを使用する必要があります。",
-		"accept": "有効にしてパーティーに参加",
-		"agree": "参加すると、{policy}に同意したものとみなされます。",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "プライバシーポリシー",
 		"checking": "チャンネルを確認しています…"
 	},
@@ -334,5 +330,16 @@ export default {
 	},
 	"attribution": {
 		"youtube": "YouTube と共に開発"
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

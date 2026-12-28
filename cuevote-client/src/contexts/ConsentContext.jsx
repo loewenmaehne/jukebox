@@ -2,18 +2,23 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useContext, useState, useEffect, useRef } from 'react';
 import { ConsentContext } from './ConsentContextValue.js';
-import { APPLE_CONSENT, YOUTUBE_CONSENT, forgetWithdrawn, isWithdrawal, justWithdrawn, withdrawConsent } from '../utils/consent';
+import { AGREEMENT, APPLE_CONSENT, YOUTUBE_CONSENT, forgetWithdrawn, isOnRecord, isWithdrawal, justWithdrawn, knowsOlderTexts, putOnRecord, withdrawConsent } from '../utils/consent';
+
+// "Not now" on the card of the start page: it stays away until the tab closes.
+const LATER = 'cuevote_consent_later';
 
 // Single export with inline functions so bundler cannot reorder and cause TDZ.
 export const Consent = {
 	ConsentProvider({ children }) {
-		const [hasConsent, setHasConsent] = useState(() => {
-			return localStorage.getItem(YOUTUBE_CONSENT) === "true";
-		});
+		const [hasConsent, setHasConsent] = useState(() => isOnRecord(YOUTUBE_CONSENT));
+		// The terms and the privacy policy: apart from the consent, which is not
+		// needed everywhere to take part (App.jsx).
+		const [hasAgreed, setHasAgreed] = useState(() => isOnRecord(AGREEMENT));
+		const [isReturning] = useState(knowsOlderTexts);
 		// Withdrawn a moment ago: the start page says so, and does not ask anew
 		// on its own (signing in and a channel still do).
 		const [withdrawn, setWithdrawn] = useState(justWithdrawn);
-		const asksOnItsOwn = useRef(!withdrawn);
+		const asksOnItsOwn = useRef(!withdrawn && !sessionStorage.getItem(LATER));
 		useEffect(forgetWithdrawn, []);
 		const closeWithdrawn = () => setWithdrawn(false);
 		useEffect(() => {
@@ -28,8 +33,15 @@ export const Consent = {
 				return () => clearTimeout(timer);
 			}
 		}, [hasConsent]);
+		const agree = () => {
+			putOnRecord(AGREEMENT);
+			setHasAgreed(true);
+		};
+		// Every card that asks for it says next to its button what else a press
+		// on it means: agreeing to the terms and the privacy policy.
 		const giveConsent = () => {
-			localStorage.setItem(YOUTUBE_CONSENT, "true");
+			agree();
+			putOnRecord(YOUTUBE_CONSENT);
 			setHasConsent(true);
 			setShowBanner(false);
 		};
@@ -39,18 +51,21 @@ export const Consent = {
 			setConsentRequested(true);
 			setShowBanner(true);
 		};
+		const postponeConsent = () => {
+			sessionStorage.setItem(LATER, '1');
+			setShowBanner(false);
+			setConsentRequested(false);
+		};
 		// Apple Music channels load cover art and, for the host, MusicKit from
 		// Apple. Their own consent: agreeing to YouTube and Google says nothing
 		// about Apple, and agreeing in an Apple channel nothing about YouTube.
-		const [hasAppleConsent, setHasAppleConsent] = useState(() => {
-			return localStorage.getItem(APPLE_CONSENT) === "true";
-		});
+		const [hasAppleConsent, setHasAppleConsent] = useState(() => isOnRecord(APPLE_CONSENT));
 		const giveAppleConsent = () => {
-			localStorage.setItem(APPLE_CONSENT, "true");
+			putOnRecord(APPLE_CONSENT);
 			setHasAppleConsent(true);
 		};
 		return (
-			<ConsentContext.Provider value={{ hasConsent, showBanner, giveConsent, askForConsent, consentRequested, setShowBanner, hasAppleConsent, giveAppleConsent, withdrawConsent, withdrawn, closeWithdrawn }}>
+			<ConsentContext.Provider value={{ hasConsent, hasAgreed, isReturning, agree, showBanner, giveConsent, askForConsent, postponeConsent, consentRequested, setShowBanner, hasAppleConsent, giveAppleConsent, withdrawConsent, withdrawn, closeWithdrawn }}>
 				{children}
 			</ConsentContext.Provider>
 		);

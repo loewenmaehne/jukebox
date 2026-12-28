@@ -89,24 +89,20 @@ export default {
 		"ipBlockDismiss": "關閉"
 	},
 	"cookie": {
-		"title": "隱私與播放",
-		"description": "為了播放音樂，我們需要載入 YouTube 播放器。這將連接到 Google 伺服器。",
-		"policy": "閱讀我們的隱私政策",
-		"accept": "接受並播放音樂",
-		"youtubeConsent": "我們需要你的同意才能載入 YouTube 播放器。請在下方接受 Cookie。",
-		"signInDescription": "為了使用 Google 登入，我們會載入 Google 登入，這會連線到 Google 的伺服器。同一項同意也會在 YouTube 頻道中載入 YouTube 播放器。",
-		"signInAccept": "接受",
+		"title": "Load YouTube?",
+		"accept": "接受",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it."
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "暫不",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "歡迎來到 {brand}",
-		"youtubeTitle": "啟用音訊和影片",
-		"youtubeBody": "要播放來自 YouTube 的音樂並參與播放清單，我們需要使用 Cookie。",
-		"accept": "啟用並加入派對",
-		"agree": "加入即表示你同意我們的{policy}。",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "隱私政策",
 		"checking": "正在檢查頻道…"
 	},
@@ -334,5 +330,16 @@ export default {
 	},
 	"attribution": {
 		"youtube": "基於 YouTube 開發"
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };
