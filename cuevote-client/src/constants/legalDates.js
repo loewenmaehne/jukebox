@@ -16,6 +16,7 @@ export const LEGAL_DATES = {
 // them changed. Kept with every agreement and consent (utils/consent.js).
 export const TEXTS_VERSION = LEGAL_DATES.terms > LEGAL_DATES.privacy ? LEGAL_DATES.terms : LEGAL_DATES.privacy;
 
-/** Such a date in the words of a language. */
+/** Such a date in the words of a language. Serbian is written in Latin script
+ *  here, and digits stay Latin in every language, as everywhere else in the app. */
 export const inWords = (date, language) =>
-	new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+	new Intl.DateTimeFormat(language === 'sr' ? 'sr-Latn' : language, { dateStyle: 'long', timeZone: 'UTC', numberingSystem: 'latn' }).format(new Date(date));
