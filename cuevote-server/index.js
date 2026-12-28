@@ -684,10 +684,6 @@ wss.on("connection", (ws, req) => {
                     ws.user = null;
                     return;
                 }
-                case "STATE_ACK": {
-                    logger.info(`[SERVER TRACE] Client ${ws.id} ACKNOWLEDGED state for room: ${parsedMessage.payload.roomId}`);
-                    return;
-                }
                 case "JOIN_ROOM": {
                     const joinResult = schemas.JoinRoomPayload.safeParse(parsedMessage.payload);
                     if (!joinResult.success) {
