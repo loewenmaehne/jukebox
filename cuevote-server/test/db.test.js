@@ -61,6 +61,15 @@ describe('Database Module', () => {
       const user = db.getUser('test-user-1');
       assert.equal(user.name, 'Updated Name');
     });
+
+    it('follows the address of an account, and never takes one that another holds', () => {
+      const signIn = (email) => db.upsertUser({ id: 'moved', email, name: 'Moved', picture: null }).email;
+      assert.equal(signIn('before@example.com'), 'before@example.com');
+      assert.equal(signIn('after@example.com'), 'after@example.com', 'changed at Google');
+      assert.equal(db.getUserByEmail('before@example.com'), undefined);
+      assert.equal(signIn('test@example.com'), 'after@example.com', 'test-user-1 holds it');
+      assert.equal(db.getUserByEmail('test@example.com').id, 'test-user-1');
+    });
   });
 
   describe('Session Management', () => {

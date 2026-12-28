@@ -165,6 +165,9 @@ module.exports = {
       INSERT INTO users (id, email, name, picture)
       VALUES (@id, @email, @name, @picture)
       ON CONFLICT(id) DO UPDATE SET
+        -- We write to this address, and it can change at Google. No two accounts
+        -- hold the same one: what another account still has is not taken over.
+        email = CASE WHEN EXISTS (SELECT 1 FROM users WHERE email = @email AND id <> @id) THEN email ELSE @email END,
         name = @name,
         picture = @picture
     `);
