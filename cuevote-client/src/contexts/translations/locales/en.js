@@ -334,13 +334,14 @@ export default {
 	"consent": {
 		"box": "YouTube, a service of Google, may load on this device.",
 		"optional": "(optional)",
-		"details": "If you allow it, CueVote loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"details": "If you allow it, CueVote loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}).",
 		"googlePolicy": "Google Privacy Policy",
 		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
 		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"terms": "Terms of Service",
 		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"policy": "Privacy Policy",
+		"autoplay": "Videos in the queue start by themselves."
 	}
 };

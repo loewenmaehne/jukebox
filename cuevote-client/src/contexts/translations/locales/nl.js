@@ -334,13 +334,14 @@ export default {
 	"consent": {
 		"box": "YouTube, een dienst van Google, mag op dit apparaat laden.",
 		"optional": "(niet verplicht)",
-		"details": "Als je het toestaat, laadt CueVote afbeeldingen, de inlogknop en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres, kan gegevens op dit apparaat opslaan en die gebruiken voor gepersonaliseerde advertenties (zie het {googlePolicy}). Video's in de wachtrij starten vanzelf.",
+		"details": "Als je het toestaat, laadt CueVote afbeeldingen, de inlogknop en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres, kan gegevens op dit apparaat opslaan en die gebruiken voor gepersonaliseerde advertenties (zie het {googlePolicy}).",
 		"googlePolicy": "privacybeleid van Google",
 		"withdraw": "Je kunt je toestemming altijd intrekken: aan het einde van de lijst in een kanaal, of onderaan de lobby.",
 		"agreeByJoining": "Door mee te doen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"agreeByAccepting": "Door te accepteren bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"terms": "algemene voorwaarden",
 		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: duidelijkere regels voor YouTube-video's, en meer uitleg over wat de lobby toont, wat onze server vastlegt en wat een AI-verbinding opslaat.",
-		"policy": "privacybeleid"
+		"policy": "privacybeleid",
+		"autoplay": "Video's in de wachtrij starten vanzelf."
 	}
 };

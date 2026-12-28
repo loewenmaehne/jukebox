@@ -334,13 +334,14 @@ export default {
 	"consent": {
 		"box": "Pinapayagan kong mag-load sa device na ito ang YouTube, isang serbisyo ng Google.",
 		"optional": "(opsyonal)",
-		"details": "Kapag pinayagan mo ito, ilo-load ng CueVote mula sa Google ang mga larawan, ang button sa pag-sign in, at ang player kung saan may nagpe-play na video. Natatanggap ng Google ang iyong IP address, at maaari itong mag-store ng data sa device na ito at gamitin ang data para sa mga personalized na ad (tingnan ang {googlePolicy}). Kusang nagsisimula ang mga video sa pila.",
+		"details": "Kapag pinayagan mo ito, ilo-load ng CueVote mula sa Google ang mga larawan, ang button sa pag-sign in, at ang player kung saan may nagpe-play na video. Natatanggap ng Google ang iyong IP address, at maaari itong mag-store ng data sa device na ito at gamitin ang data para sa mga personalized na ad (tingnan ang {googlePolicy}).",
 		"googlePolicy": "Patakaran sa Privacy ng Google",
 		"withdraw": "Maaari mong bawiin ang iyong pahintulot anumang oras: sa dulo ng listahan sa isang channel, o sa ibaba ng lobby.",
 		"agreeByJoining": "Sa pagsali, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"agreeByAccepting": "Sa pagtanggap, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"terms": "Mga Tuntunin ng Serbisyo",
 		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mas malinaw na mga patakaran para sa mga video sa YouTube, at mas maraming detalye tungkol sa ipinapakita sa lobby, sa itinatala ng aming server, at sa iniimbak ng koneksyon sa AI.",
-		"policy": "Patakaran sa Privacy"
+		"policy": "Patakaran sa Privacy",
+		"autoplay": "Kusang nagsisimula ang mga video sa pila."
 	}
 };

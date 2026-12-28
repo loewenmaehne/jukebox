@@ -17,10 +17,6 @@ export const SMALL_PRINT = "text-xs leading-[1.4] text-ink-2 sm:text-[0.8125rem]
 export const LIGHT_RING = "focus-visible:outline-ink";
 // One of its lines, in the direction of its own language, the dot on that side.
 const LINE = "ms-4 list-disc marker:text-ink-3";
-// The text about Google holds two things: what Google gets, up to the bracket
-// that names its policy, and after that bracket the sentence that videos start
-// by themselves. So in all languages, with ")." as well as "）。" and ")।".
-const AFTER_POLICY = /^(.*\{googlePolicy\}[^()（）]*[)）][.。।]?)\s*(\S.*)$/su;
 
 // A text with links in it: each {name} becomes the link that `links` holds
 // for it.
@@ -39,18 +35,15 @@ function WithLinks({ text, links }) {
  */
 export function YouTubeDetails({ id, className = "" }) {
 	const { t } = Language.useLanguage();
-	const details = t('consent.details');
-	// A text without that bracket stays one line.
-	const [, google = details, autoplay] = details.match(AFTER_POLICY) || [];
 	return (
 		<ul id={id} className={`space-y-1 text-start ${SMALL_PRINT} ${className}`}>
 			<li dir="auto" className={LINE}>
 				<WithLinks
-					text={google}
+					text={t('consent.details')}
 					links={{ googlePolicy: { href: 'https://policies.google.com/privacy', label: t('consent.googlePolicy') } }}
 				/>
 			</li>
-			{autoplay && <li dir="auto" className={LINE}>{autoplay}</li>}
+			<li dir="auto" className={LINE}>{t('consent.autoplay')}</li>
 			<li dir="auto" className={LINE}>{t('consent.withdraw')}</li>
 		</ul>
 	);

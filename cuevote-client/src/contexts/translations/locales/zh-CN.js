@@ -332,13 +332,14 @@ export default {
 	"consent": {
 		"box": "我允许此设备加载 YouTube（Google 的一项服务）。",
 		"optional": "（可选）",
-		"details": "允许后，CueVote 会从 Google 加载图片、登录按钮，以及播放器（仅限播放视频的地方）。Google 会获得你的 IP 地址，可以在此设备上存储数据，并可将这些数据用于个性化广告（见 {googlePolicy}）。队列中的视频会自动开始播放。",
+		"details": "允许后，CueVote 会从 Google 加载图片、登录按钮，以及播放器（仅限播放视频的地方）。Google 会获得你的 IP 地址，可以在此设备上存储数据，并可将这些数据用于个性化广告（见 {googlePolicy}）。",
 		"googlePolicy": "Google 隐私政策",
 		"withdraw": "你可以随时撤回同意：在频道内列表的末尾，或在大厅页面的底部。",
 		"agreeByJoining": "加入即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"agreeByAccepting": "接受即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"terms": "服务条款",
 		"changed": "我们于{date}更改了服务条款和隐私政策。更新内容：YouTube 视频的规则更加清晰，并更详细地说明了大厅显示什么、我们的服务器记录什么、AI 连接存储什么。",
-		"policy": "隐私政策"
+		"policy": "隐私政策",
+		"autoplay": "队列中的视频会自动开始播放。"
 	}
 };

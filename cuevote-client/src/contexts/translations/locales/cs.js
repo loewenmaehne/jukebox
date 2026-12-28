@@ -338,13 +338,14 @@ export default {
 	"consent": {
 		"box": "YouTube, služba společnosti Google, se na tomto zařízení smí načítat.",
 		"optional": "(nepovinné)",
-		"details": "Pokud to povolíte, CueVote od Googlu načte obrázky, tlačítko pro přihlášení a tam, kde se přehrávají videa, i přehrávač. Google získá vaši IP adresu, může na tomto zařízení ukládat data a používat je pro personalizovanou reklamu (viz {googlePolicy}). Videa ve frontě se spouštějí sama.",
+		"details": "Pokud to povolíte, CueVote od Googlu načte obrázky, tlačítko pro přihlášení a tam, kde se přehrávají videa, i přehrávač. Google získá vaši IP adresu, může na tomto zařízení ukládat data a používat je pro personalizovanou reklamu (viz {googlePolicy}).",
 		"googlePolicy": "zásady ochrany soukromí Google",
 		"withdraw": "Svůj souhlas můžete kdykoli odvolat: na konci seznamu v kanálu nebo úplně dole v lobby.",
 		"agreeByJoining": "Připojením ke kanálu potvrzujete, že je vám alespoň 16 let, a souhlasíte s našimi {terms} a s našimi {policy}.",
 		"agreeByAccepting": "Přijetím potvrzujete, že je vám alespoň 16 let, a souhlasíte s našimi {terms} a s našimi {policy}.",
 		"terms": "podmínkami používání",
 		"changed": "Dne {date} jsme změnili své podmínky používání a zásady ochrany osobních údajů. Novinky: jasnější pravidla pro videa z YouTube a více podrobností o tom, co ukazuje lobby, co zaznamenává náš server a co se ukládá při připojení AI.",
-		"policy": "zásadami ochrany osobních údajů"
+		"policy": "zásadami ochrany osobních údajů",
+		"autoplay": "Videa ve frontě se spouštějí sama."
 	}
 };

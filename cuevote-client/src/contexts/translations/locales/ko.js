@@ -332,13 +332,14 @@ export default {
 	"consent": {
 		"box": "Google 서비스인 YouTube를 이 기기에서 불러오는 것을 허용합니다.",
 		"optional": "(선택)",
-		"details": "허용하면 CueVote가 이미지와 로그인 버튼, 그리고 동영상이 재생되는 곳에서는 플레이어를 Google에서 불러옵니다. Google은 귀하의 IP 주소를 받으며, 이 기기에 데이터를 저장하고 그 데이터를 개인 맞춤 광고에 사용할 수 있습니다({googlePolicy} 참고). 대기열의 동영상은 자동으로 시작됩니다.",
+		"details": "허용하면 CueVote가 이미지와 로그인 버튼, 그리고 동영상이 재생되는 곳에서는 플레이어를 Google에서 불러옵니다. Google은 귀하의 IP 주소를 받으며, 이 기기에 데이터를 저장하고 그 데이터를 개인 맞춤 광고에 사용할 수 있습니다({googlePolicy} 참고).",
 		"googlePolicy": "Google 개인정보 처리방침",
 		"withdraw": "동의는 채널의 목록 맨 끝이나 로비 맨 아래에서 언제든지 철회할 수 있습니다.",
 		"agreeByJoining": "참여하면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"agreeByAccepting": "“동의”를 누르면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"terms": "서비스 약관",
 		"changed": "{date}에 CueVote의 서비스 약관과 개인정보 처리방침을 변경했습니다. 달라진 점: YouTube 동영상에 관한 규칙을 더 명확하게 정하고, 로비에 표시되는 내용, CueVote 서버에 기록되는 내용, AI 연결 시 저장되는 내용을 더 자세히 설명했습니다.",
-		"policy": "개인정보 처리방침"
+		"policy": "개인정보 처리방침",
+		"autoplay": "대기열의 동영상은 자동으로 시작됩니다."
 	}
 };

@@ -334,13 +334,14 @@ export default {
 	"consent": {
 		"box": "Bir Google hizmeti olan YouTube'un bu cihazda yüklenmesine izin veriyorum.",
 		"optional": "(isteğe bağlı)",
-		"details": "İzin verirseniz CueVote görselleri, giriş düğmesini ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google IP adresinizi alır, bu cihazda veri depolayabilir ve bu verileri kişiselleştirilmiş reklamlar için kullanabilir (bkz. {googlePolicy}). Kuyruktaki videolar kendiliğinden başlar.",
+		"details": "İzin verirseniz CueVote görselleri, giriş düğmesini ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google IP adresinizi alır, bu cihazda veri depolayabilir ve bu verileri kişiselleştirilmiş reklamlar için kullanabilir (bkz. {googlePolicy}).",
 		"googlePolicy": "Google Gizlilik Politikası",
 		"withdraw": "Rızanızı istediğiniz zaman geri alabilirsiniz: bir kanalda listenin sonunda veya lobinin en altında.",
 		"agreeByJoining": "Katılarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"agreeByAccepting": "“Kabul et” düğmesine basarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"terms": "Hizmet Şartları",
 		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: YouTube videoları için daha açık kurallar ve lobide nelerin göründüğü, sunucumuzun neleri kaydettiği ve bir yapay zekâ bağlantısının neleri sakladığı hakkında daha fazla ayrıntı.",
-		"policy": "Gizlilik Politikası"
+		"policy": "Gizlilik Politikası",
+		"autoplay": "Kuyruktaki videolar kendiliğinden başlar."
 	}
 };

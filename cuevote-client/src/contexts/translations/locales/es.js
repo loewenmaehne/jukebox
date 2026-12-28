@@ -336,13 +336,14 @@ export default {
 	"consent": {
 		"box": "Permito que YouTube, un servicio de Google, se cargue en este dispositivo.",
 		"optional": "(opcional)",
-		"details": "Si lo permites, CueVote carga desde Google imágenes, el botón para iniciar sesión y, donde se reproducen videos, el reproductor. Google recibe tu dirección IP, puede guardar datos en este dispositivo y puede usarlos para anuncios personalizados (consulta la {googlePolicy}). Los videos de la cola empiezan por sí solos.",
+		"details": "Si lo permites, CueVote carga desde Google imágenes, el botón para iniciar sesión y, donde se reproducen videos, el reproductor. Google recibe tu dirección IP, puede guardar datos en este dispositivo y puede usarlos para anuncios personalizados (consulta la {googlePolicy}).",
 		"googlePolicy": "política de privacidad de Google",
 		"withdraw": "Puedes retirar tu consentimiento en cualquier momento: al final de la lista de un canal o en la parte inferior del lobby.",
 		"agreeByJoining": "Al unirte, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"agreeByAccepting": "Al aceptar, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"terms": "condiciones del servicio",
 		"changed": "El {date} cambiamos nuestras condiciones del servicio y nuestra política de privacidad. Novedades: reglas más claras para los videos de YouTube y más detalles sobre lo que muestra el lobby, lo que registra nuestro servidor y lo que guarda una conexión con una IA.",
-		"policy": "política de privacidad"
+		"policy": "política de privacidad",
+		"autoplay": "Los videos de la cola empiezan por sí solos."
 	}
 };

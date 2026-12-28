@@ -336,13 +336,14 @@ export default {
 	"consent": {
 		"box": "YouTube, usluga tvrtke Google, smije se učitavati na ovom uređaju.",
 		"optional": "(neobavezno)",
-		"details": "Ako to dopustite, CueVote s Googlea učitava slike, gumb za prijavu i, ondje gdje se reproduciraju videozapisi, player. Google dobiva vašu IP adresu, može pohranjivati podatke na ovom uređaju i upotrebljavati ih za personalizirane oglase (pogledajte {googlePolicy}). Videozapisi iz reda pokreću se sami.",
+		"details": "Ako to dopustite, CueVote s Googlea učitava slike, gumb za prijavu i, ondje gdje se reproduciraju videozapisi, player. Google dobiva vašu IP adresu, može pohranjivati podatke na ovom uređaju i upotrebljavati ih za personalizirane oglase (pogledajte {googlePolicy}).",
 		"googlePolicy": "Googleova pravila o privatnosti",
 		"withdraw": "Svoju privolu možete povući u svakom trenutku: na kraju popisa u kanalu ili na dnu predvorja.",
 		"agreeByJoining": "Pridruživanjem kanalu potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"agreeByAccepting": "Prihvaćanjem potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"terms": "uvjetima korištenja",
 		"changed": "Dana {date} promijenili smo svoje uvjete korištenja i svoja pravila privatnosti. Novo: jasnija pravila za videozapise s YouTubea i više pojedinosti o tome što prikazuje predvorje, što bilježi naš poslužitelj i što se pohranjuje pri povezivanju AI-ja.",
-		"policy": "pravilima privatnosti"
+		"policy": "pravilima privatnosti",
+		"autoplay": "Videozapisi iz reda pokreću se sami."
 	}
 };
