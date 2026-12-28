@@ -250,13 +250,15 @@ function withoutGuest(track) {
 //
 // `viewer` is who looks (viewerOf), `roomOwnerId` the room's owner
 // (metadata.owner_id): a delta carries no `ownerId`. What waits for approval
-// and what is banned goes to the owner alone, who decides on it.
+// and what is banned goes to the owner alone, who decides on it, and so does
+// why the channel is not in the lobby.
 function projectState(state, viewer, roomOwnerId) {
     if (!state || typeof state !== 'object') return state;
     const out = { ...state };
     if (!viewer.id || viewer.id !== roomOwnerId) {
         delete out.pendingSuggestions;
         delete out.bannedVideos;
+        delete out.lobbyNotice;
     }
     if ('currentTrack' in out) out.currentTrack = projectTrack(out.currentTrack, viewer);
     for (const key of TRACK_COLLECTIONS) {
@@ -414,6 +416,7 @@ class Room {
             // an account can turn it on per room.
             requireLogin: !!(metadata.require_login),
             bannedVideos: [], // List of banned videos { videoId, title, artist, ... }
+            lobbyNotice: this.lobbyNotice(),
         };
 
         // Start the Room Timer
@@ -3032,6 +3035,26 @@ class Room {
         this.ejectUser(person.id);
         ws.send(JSON.stringify({ type: "PARTICIPANT_REMOVED", payload: moderation.nameFields(person.id, person.name) }));
         this.sendRemovedList(ws);
+    }
+
+    // Why this channel is not in the lobby (moderation.js), for its owner.
+    lobbyNotice() {
+        return moderation.lobbyNotice({ ...this.metadata, id: this.id, name: this.name });
+    }
+
+    refreshLobbyNotice() {
+        const lobbyNotice = this.lobbyNotice();
+        if (JSON.stringify(lobbyNotice) !== JSON.stringify(this.state.lobbyNotice)) this.updateState({ lobbyNotice });
+    }
+
+    // The operator closed this channel: everybody in it hears that and leaves.
+    closeForAll() {
+        const { code, message } = moderation.closedRefusal();
+        for (const client of [...this.clients]) {
+            if (client.readyState === 1) client.send(JSON.stringify({ type: "error", code, message }));
+            this.removeClient(client);
+        }
+        this.destroy();
     }
 
     // Every socket of one person leaves this channel.

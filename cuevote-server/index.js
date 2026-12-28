@@ -116,8 +116,13 @@ const GOOGLE_IOS_CLIENT_ID = process.env.GOOGLE_IOS_CLIENT_ID;
 const VALID_GOOGLE_CLIENT_IDS = [GOOGLE_CLIENT_ID, GOOGLE_IOS_CLIENT_ID].filter(Boolean);
 
 // The account as its owner sees it after sign-in: an account without a
-// confirmed address (db.upsertUser) shows none rather than the placeholder.
-const ownAccountView = (user) => (user && db.isPlaceholderEmail(user.email) ? { ...user, email: null } : user);
+// confirmed address (db.upsertUser) shows none rather than the placeholder, and
+// one whose name nobody else sees (content-filter.js publicName) hears it.
+const ownAccountView = (user) => user && {
+    ...user,
+    ...(db.isPlaceholderEmail(user.email) && { email: null }),
+    ...(isObjectionable(user.name) && { name_hidden: true }),
+};
 
 async function verifyGoogleToken(token) {
     try {
@@ -237,7 +242,7 @@ function wakeRoom(roomId) {
         logger.error({ err: e }, 'DB Lookup failed');
         return null;
     }
-    if (!row) return null;
+    if (!row || row.closed_at) return null;
     logger.info(`Waking up idle room: ${row.name} (${row.id})`);
     const room = new Room(row.id, row.name, YOUTUBE_API_KEY, row);
     rooms.set(row.id, room);
@@ -780,9 +785,15 @@ wss.on("connection", (ws, req) => {
                         return;
                     }
 
-                    // Removed by the owner: kept out, with or without the
-                    // password.
+                    // Closed by the operator, for the owner and people with
+                    // the link too, or removed by the owner: kept out, with or
+                    // without the password.
                     const keptOut = () => {
+                        if (db.isRoomClosed(target.id)) {
+                            const { code, message } = moderation.closedRefusal();
+                            ws.send(JSON.stringify({ type: "error", code, message }));
+                            return true;
+                        }
                         if (!ws.user || ws.user.id === target.ownerId || !db.isRemovedFromRoom(target.id, ws.user.id)) return false;
                         ws.send(JSON.stringify({ type: "error", code: "REMOVED_FROM_ROOM", message: "The host removed you from this channel." }));
                         return true;
@@ -825,7 +836,8 @@ wss.on("connection", (ws, req) => {
                             ws.send(JSON.stringify(passwordRefusal(check)));
                             return;
                         }
-                        // Removed, or signed in as someone who is, meanwhile.
+                        // Closed or removed meanwhile, or signed in as
+                        // someone who is removed.
                         if (keptOut()) return;
                     }
 
@@ -988,9 +1000,9 @@ wss.on("connection", (ws, req) => {
                     // 1. Get from Memory (Active)
                     for (const room of rooms.values()) {
                         if (room.deleted) continue;
-                        // Reported by several people, or its owner banned:
-                        // out of the lobby until the operator decides. The
-                        // owner still sees it among their own channels.
+                        // Reported by several people, its owner banned, or
+                        // taken out or closed by the operator. The owner still
+                        // sees it among their own channels.
                         if (!showMyChannels && moderation.isHiddenFromLobby(room.id)) continue;
                         // Named before the word filter existed.
                         if (!showMyChannels && isObjectionable(room.name)) continue;
@@ -1055,7 +1067,7 @@ wss.on("connection", (ws, req) => {
                     });
 
                     // Patch active rooms with protection status
-                    const dbOwners = new Map(dbRooms.map(r => [r.id, r.owner_id]));
+                    const rows = new Map(dbRooms.map(r => [r.id, r]));
                     for (const roomItem of roomList) {
                         const activeRoom = rooms.get(roomItem.id);
                         if (activeRoom && activeRoom.metadata.password) {
@@ -1064,8 +1076,14 @@ wss.on("connection", (ws, req) => {
                         // Only a yes or no for the person asking, so the lobby
                         // can leave "Report" off their own channels. The card
                         // never names the owner.
-                        const ownerId = activeRoom ? activeRoom.metadata.owner_id : dbOwners.get(roomItem.id);
+                        const ownerId = activeRoom ? activeRoom.metadata.owner_id : rows.get(roomItem.id)?.owner_id;
                         roomItem.isMine = !!ws.user?.id && ownerId === ws.user.id;
+                        // Why others do not find it: only for the owner, and
+                        // only in the list of their own channels.
+                        if (showMyChannels && roomItem.isMine) {
+                            const notice = activeRoom ? activeRoom.lobbyNotice() : moderation.lobbyNotice(rows.get(roomItem.id));
+                            if (notice) roomItem.lobbyNotice = notice;
+                        }
                         // "Hosted by <account name>" from before the filter.
                         if (isObjectionable(roomItem.description)) roomItem.description = null;
                     }

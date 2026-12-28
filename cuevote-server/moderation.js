@@ -20,6 +20,7 @@ const logger = require('./logger');
 const guest = require('./guest');
 const { BUDGETS, createTokenBuckets } = require('./limits');
 const { AUTO_DJ } = require('./queue-order');
+const { isObjectionable } = require('./content-filter');
 
 // Raise when the terms change in a way people must accept again.
 const TERMS_VERSION = 1;
@@ -72,6 +73,7 @@ const FULL_NOTICE_GAP_MS = 60 * 60 * 1000;
 
 const ctx = { rooms: new Map(), clients: new Set() };
 let refreshTimer = null;
+let keepsFresh = false;
 
 function fail(code, message) {
     return { ok: false, code, message };
@@ -81,35 +83,37 @@ function fail(code, message) {
 function init({ rooms, clients }) {
     if (rooms) ctx.rooms = rooms;
     if (clients) ctx.clients = clients;
+    keepsFresh = true;
     refresh();
-    if (!refreshTimer) {
-        // The daily cleanup runs on another connection (db-worker.js) and may
-        // drop expired bans; pick that up without a restart.
-        refreshTimer = setInterval(refresh, REFRESH_MS);
-        refreshTimer.unref();
-    }
 }
 
 // ---- Bans and channels out of the lobby (kept in memory, read on every vote)
 
 let banned = null;
-// roomId -> until when (seconds) it stays out of the lobby.
+// roomId -> { until, reasons }: until when (seconds) it stays out of the
+// lobby, and what the reports that took it out name. No reasons when a person
+// decided it.
 let hidden = null;
 
-/** Channels the reports take out of the lobby, with the time they come back. */
+/**
+ * Channels the reports take out of the lobby, with the time they come back.
+ * The reasons are those of the reports it took, not of every one there is:
+ * their owner reads them (lobbyNotice), and more would tell how many reported.
+ */
 function hiddenByReports(rows, nowSeconds) {
-    const reporters = new Map();
-    const until = new Map();
+    const reasons = new Map(); // roomId -> reporter -> reason
+    const out = new Map();
     for (const row of rows) {
-        let seen = reporters.get(row.room_id);
-        if (!seen) reporters.set(row.room_id, (seen = new Set()));
-        if (seen.size >= LOBBY_HIDE_WEIGHT) continue;
-        seen.add(row.reporter);
+        let seen = reasons.get(row.room_id);
+        if (!seen) reasons.set(row.room_id, (seen = new Map()));
+        if (seen.size >= LOBBY_HIDE_WEIGHT || seen.has(row.reporter)) continue;
+        seen.set(row.reporter, row.reason);
         if (seen.size === LOBBY_HIDE_WEIGHT && row.created_at + LOBBY_HIDE_MAX_S > nowSeconds) {
-            until.set(row.room_id, row.created_at + LOBBY_HIDE_MAX_S);
+            const given = new Set(seen.values());
+            out.set(row.room_id, { until: row.created_at + LOBBY_HIDE_MAX_S, reasons: REPORT_REASONS.filter((reason) => given.has(reason)) });
         }
     }
-    return until;
+    return out;
 }
 
 function refresh() {
@@ -120,13 +124,33 @@ function refresh() {
         const bannedReporters = new Set(bans.map((b) => db.reporterKey(b.user_id)));
         const lobbyReports = db.openLobbyReports(LOBBY_MAX_DISMISSED).filter((row) => !bannedReporters.has(row.reporter));
         const next = hiddenByReports(lobbyReports, Math.floor(Date.now() / 1000));
-        for (const roomId of db.roomsOfBannedOwners()) next.set(roomId, Infinity);
+        for (const roomId of [...db.roomsOfBannedOwners(), ...db.roomsTakenOut()]) next.set(roomId, { until: Infinity, reasons: null });
         hidden = next;
     } catch (err) {
         logger.error({ err }, '[Moderation] Could not load bans and reports');
         banned = banned || new Set();
         hidden = hidden || new Map();
     }
+    for (const room of ctx.rooms.values()) {
+        try {
+            room.refreshLobbyNotice();
+        } catch (err) {
+            logger.error({ err }, `[Moderation] Could not tell the owner of ${room.id} about the lobby`);
+        }
+    }
+    if (keepsFresh) refreshLater();
+}
+
+/**
+ * The next refresh: within an hour, because the daily cleanup runs on another
+ * connection (db-worker.js) and may drop expired bans, and as soon as reports
+ * no longer keep a channel out of the lobby, so that its owner's notice goes.
+ */
+function refreshLater() {
+    const back = Math.min(...[...hidden.values()].map((out) => out.until)) * 1000 - Date.now();
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(refresh, Math.max(1000, Math.min(REFRESH_MS, back + 1000)));
+    refreshTimer.unref();
 }
 
 function isBanned(userId) {
@@ -134,11 +158,33 @@ function isBanned(userId) {
     return !!userId && banned.has(userId);
 }
 
-/** Whether a channel is out of the public lobby: reported, or its owner banned. */
+/**
+ * Whether a channel is out of the public lobby: reported, taken out or closed
+ * by the operator, or its owner banned.
+ */
 function isHiddenFromLobby(roomId) {
     if (!hidden) refresh();
-    const until = hidden.get(roomId);
-    return until !== undefined && until > Date.now() / 1000;
+    const out = hidden.get(roomId);
+    return out !== undefined && out.until > Date.now() / 1000;
+}
+
+/**
+ * Why software keeps a channel out of the lobby, for its owner and nobody
+ * else: a word in its name, or reports, with the reasons they gave. Null for a
+ * channel that is in the lobby or never listed there, and when a person
+ * decided it: the operator writes to the owner about that. Takes the channel's
+ * row, or a loaded channel's metadata.
+ */
+function lobbyNotice({ id, name, is_public: isPublic, password }) {
+    if (!isPublic && !password) return null;
+    const out = isHiddenFromLobby(id) ? hidden.get(id) : null;
+    if (out && !out.reasons) return null;
+    if (isObjectionable(name)) return { kind: 'name' };
+    return out && { kind: 'reports', reasons: out.reasons };
+}
+
+function closedRefusal() {
+    return fail('ROOM_CLOSED', 'This channel is closed.');
 }
 
 const BANNED_MESSAGE = 'Your account can no longer take part in CueVote. If you think this is a mistake, write to abuse@cuevote.com.';
@@ -748,6 +794,8 @@ module.exports = {
     isBanned,
     bannedRefusal,
     isHiddenFromLobby,
+    lobbyNotice,
+    closedRefusal,
     banUser,
     hasBan,
     unbanUser,

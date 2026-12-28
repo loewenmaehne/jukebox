@@ -792,7 +792,7 @@ module.exports = {
   // whatever the reason, and fewer than `maxDismissed` about any channel.
   // Oldest first.
   openLobbyReports: (maxDismissed = Infinity) => db.prepare(`
-    SELECT r.room_id, r.reporter, r.created_at FROM reports r
+    SELECT r.room_id, r.reporter, r.reason, r.created_at FROM reports r
     WHERE r.status = 'open' AND r.kind = 'room' AND r.room_id IS NOT NULL AND r.reporter_established = 1
       AND NOT EXISTS (
         SELECT 1 FROM report_dismissals d
@@ -1102,6 +1102,25 @@ module.exports = {
   // Channels whose owner is banned: they leave the lobby with their owner.
   roomsOfBannedOwners: () => db.prepare(
     'SELECT id FROM rooms WHERE owner_id IN (SELECT user_id FROM user_bans)',
+  ).all().map(r => r.id),
+
+  // The operator's decision about one channel (migration 017): out of the
+  // lobby, or closed for everybody. Without a reason it is taken back. Made a
+  // second time, it takes the new reason and keeps the date, since when it
+  // holds. Returns what holds now, or null when there is no such channel.
+  setRoomUnlisted: (roomId, reason = null) => db.prepare(`
+    UPDATE rooms SET unlisted_reason = @reason,
+      unlisted_at = CASE WHEN @reason IS NULL THEN NULL ELSE COALESCE(unlisted_at, unixepoch()) END
+    WHERE id = @roomId RETURNING unlisted_reason AS reason, unlisted_at AS at
+  `).get({ roomId, reason }) || null,
+  setRoomClosed: (roomId, reason = null) => db.prepare(`
+    UPDATE rooms SET closed_reason = @reason,
+      closed_at = CASE WHEN @reason IS NULL THEN NULL ELSE COALESCE(closed_at, unixepoch()) END
+    WHERE id = @roomId RETURNING closed_reason AS reason, closed_at AS at
+  `).get({ roomId, reason }) || null,
+  isRoomClosed: (roomId) => !!db.prepare('SELECT 1 FROM rooms WHERE id = ? AND closed_at IS NOT NULL').get(roomId),
+  roomsTakenOut: () => db.prepare(
+    'SELECT id FROM rooms WHERE unlisted_at IS NOT NULL OR closed_at IS NOT NULL',
   ).all().map(r => r.id),
 
   listBlocks: (blockerId) => db.prepare(

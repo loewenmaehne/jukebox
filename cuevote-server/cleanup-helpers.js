@@ -208,12 +208,17 @@ function deleteRooms(db, roomIds) {
   return gone;
 }
 
+// A channel the operator closed is idle because nobody gets in. It stays at
+// least six months, so that its owner can still object.
+const CLOSED_ROOM_KEEP_S = 184 * 24 * 60 * 60;
+
 /**
  * Deletes empty channels: a week old, and idle for a week. Idle matters,
  * because history rows only appear when a track finishes or is skipped, so a
  * channel whose owner prepares a queue without playing it through (or who
  * cleared the library) has none. Going by the history alone would delete a
- * channel in use, with its saved state (CASCADE). Call it in a transaction.
+ * channel in use, with its saved state (CASCADE). A closed one waits longer
+ * (CLOSED_ROOM_KEEP_S). Call it in a transaction.
  */
 function deleteEmptyRooms(db, nowSeconds) {
   const weekAgo = nowSeconds - 7 * 24 * 60 * 60;
@@ -221,8 +226,9 @@ function deleteEmptyRooms(db, nowSeconds) {
     SELECT id FROM rooms
     WHERE created_at < ?
       AND COALESCE(last_active_at, 0) < ?
+      AND (closed_at IS NULL OR closed_at < ?)
       AND id NOT IN (SELECT DISTINCT room_id FROM room_history)
-  `).all(weekAgo, weekAgo);
+  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S);
   return deleteRooms(db, empty.map((room) => room.id)).rooms;
 }
 

@@ -30,6 +30,7 @@ export function participationErrorKey(code) {
 		case 'APPLE_MUSIC_CATALOG_ERROR': return 'errors.appleMusicCatalogError';
 		case 'BANNED': return 'errors.banned';
 		case 'REMOVED_FROM_ROOM': return 'errors.removedFromRoom';
+		case 'ROOM_CLOSED': return 'errors.roomClosed';
 		case 'REPORT_LIMIT': return 'errors.reportLimit';
 		case 'REPORTS_OPEN': return 'errors.reportsOpen';
 		case 'REPORTS_FULL': return 'errors.reportsFull';

@@ -155,6 +155,37 @@ function deleteRoom(rooms, roomId) {
     return { ok: true, dbChanges: result.changes, wasActive: !!room };
 }
 
+// What the operator decides about one channel, with the way back. A decision
+// names one of the reasons for a report: the owner is told it, in their language.
+const ROOM_DECISIONS = {
+    unlist: { set: db.setRoomUnlisted, needsReason: true },
+    relist: { set: db.setRoomUnlisted },
+    close: { set: db.setRoomClosed, needsReason: true },
+    reopen: { set: db.setRoomClosed },
+};
+
+// Takes a channel out of the lobby or closes it for everybody, or takes that
+// back. Works on the stored channel, so that it need not be loaded and the
+// decision survives a restart. Nothing of the channel is deleted.
+function decideRoom(rooms, roomId, action, body) {
+    const { set, needsReason } = ROOM_DECISIONS[action];
+    if (needsReason && !moderation.REPORT_REASONS.includes(body.reason)) {
+        return { status: 400, json: { error: 'unknown_reason', message: `reason is one of: ${moderation.REPORT_REASONS.join(', ')}` } };
+    }
+    const decision = set(roomId, needsReason ? body.reason : null);
+    if (!decision) return { status: 404, json: { error: 'room_not_found' } };
+    const room = action === 'close' ? rooms.get(roomId) : null;
+    const left = room ? room.clients.size : 0;
+    if (room) {
+        // From here on nobody gets in (JOIN_ROOM). Whoever is inside leaves.
+        rooms.delete(roomId);
+        room.closeForAll();
+    }
+    moderation.refresh();
+    logger.info(`[Moderation] Channel ${roomId}: ${action}${needsReason ? ` (${body.reason})` : ''}.`);
+    return { status: 200, json: { ok: true, action, ...decision, ...(action === 'close' && { left }), hiddenFromLobby: moderation.isHiddenFromLobby(roomId) } };
+}
+
 // Erases an account (or the traces of a guest id) as DELETE_ACCOUNT does
 // (gdpr.eraseAccount). Null when nothing was there under that id: no account
 // row and nothing about it in the database, and no open socket. Open reports
@@ -332,6 +363,12 @@ async function handle(req, res, { rooms, clients }, secrets) {
                 metadata: safeMeta(meta),
                 snapshot: sanitizeState(db.loadRoomState(roomId)),
             });
+        }
+
+        // POST /admin/rooms/:id/unlist|relist|close|reopen → loaded or not
+        if (parts.length === 4 && M === 'POST' && Object.hasOwn(ROOM_DECISIONS, parts[3])) {
+            const { status, json } = decideRoom(rooms, roomId, parts[3], await readBody(req));
+            return sendJson(res, status, json);
         }
 
         // POST /admin/rooms/:id/:action → live moderation

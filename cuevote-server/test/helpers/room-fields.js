@@ -19,7 +19,7 @@ const EVERYBODY = [
 ];
 
 const FIELDS = {
-  owner: [...EVERYBODY, 'ownerId', 'pendingSuggestions', 'bannedVideos'],
+  owner: [...EVERYBODY, 'ownerId', 'pendingSuggestions', 'bannedVideos', 'lobbyNotice'],
   member: EVERYBODY, // has an account
   guest: EVERYBODY, // has none
   visitor: EVERYBODY, // never signed in
