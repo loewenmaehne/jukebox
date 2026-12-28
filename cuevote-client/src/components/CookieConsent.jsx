@@ -4,14 +4,12 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Language } from "../contexts/LanguageContext";
 import { AgreeLine, LIGHT_RING, SMALL_PRINT, TermsChanged, YouTubeBox } from "./ConsentParts";
-import { stepFocus } from "../utils/arrowFocus";
+import { isFocusNowhere, isOnTop, stepFocus } from "../utils/arrowFocus";
 import { deviceDetection } from "../utils/deviceDetection";
 
 // Both buttons of the card: one size in one row, whatever their words. A long
 // word breaks before it makes its button the wider one.
 const BUTTON = "cv-btn h-auto min-h-11 min-w-0 px-2 py-2 [overflow-wrap:anywhere]";
-
-const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;
 
 // `forSignIn`: a sign-in button has opened the card, in a room too, because an
 // Apple channel has no welcome screen that asks for it.
@@ -33,9 +31,11 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	// has arrow keys of its own (Lobby.jsx): while the card is open they do
 	// not move anything behind it. A field somebody writes in and a button
 	// that Tab has reached keep their keys. The button that opened the card
-	// has no use for Escape: a finger's press may leave the focus on it.
+	// has no use for Escape: a finger's press may leave the focus on it. Under
+	// a dialog the card is out of reach: nobody ticks a box they do not see.
 	useEffect(() => {
 		const onKey = (event) => {
+			if (!isOnTop(card.current)) return;
 			const isNowhere = isFocusNowhere();
 			if (event.key === 'Escape' && (isNowhere || document.activeElement === opener)) onLater();
 			else if (!isNowhere || !stepFocus(card.current, event, card.current?.querySelector('input'))) return;
