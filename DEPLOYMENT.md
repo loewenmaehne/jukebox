@@ -641,6 +641,41 @@ release:
    itself, the variable is missing or the server has not been restarted since.
 4. Close the test report (`list_reports`, `resolve_report`).
 
+**A decision about a person or a channel has to reach them.** Once its reports
+are decided, a channel is back in the lobby. To keep one out, there are two
+commands, each with its way back, as tools of the MCP server and in the admin
+API (`POST /admin/rooms/<id>/…` with `{"reason": "…"}`, one of the reasons of a
+report):
+
+| Command | Effect | Back with |
+|---|---|---|
+| `unlist_channel` (`unlist`) | not in the lobby; everybody with the link still gets in | `relist_channel` (`relist`) |
+| `close_channel` (`close`) | everybody in it leaves, and nobody gets in, not its owner either | `reopen_channel` (`reopen`) |
+
+Neither deletes anything. Both work for channels that nobody has open, and hold
+after a restart. An unused channel that is closed stays for 184 days before the
+daily clean-up may remove it.
+
+When software keeps a channel out of the lobby, because of reports or a word in
+its name, the app tells the owner by itself. What a person decided, you tell
+them by mail. The AI tools show no names, addresses or notes, so there is a
+command on the server for that. It only reads the database, sends nothing and
+writes no log:
+
+```bash
+cd /var/www/cuevote/cuevote-server
+node scripts/operator.js ban P-1a2b3c4d     # or the number of the report
+node scripts/operator.js channel <channel id>
+node scripts/operator.js report 17
+node scripts/operator.js account            # asks for a mail address
+```
+
+`ban` and `channel` print the address and the mail in English and Dutch, with
+the date, the reason and the name filled in; what you saw, you write yourself.
+`report` shows who and what a report is about, never who sent it. `account`
+finds the account of somebody who asks for its deletion by mail, and prints the
+call that deletes it.
+
 **Migrations do not roll back.** The new server applies its migrations when it
 starts (step 5), and a rollback runs the previous code on the database as the
 new version left it. Migrations only add tables and columns, so the previous
@@ -670,8 +705,14 @@ row ties to them wait for the normal retention (30 days once decided, 90 days
 open). So keep a rollback past 013 short: until the next forward deploy, those
 rows stay.
 
-Once 013 has run on the server, never edit it again: a change goes into a new
-migration.
+For migration 017 (one channel out of the lobby, or closed), a rollback leaves
+the decisions in the database, and the old code does not know them: such a
+channel is in the lobby again, a closed one opens for everybody, and the old
+clean-up deletes a closed one that was never used after a week. The next start
+of a version with 017 applies them again.
+
+Once 013 or 017 has run on the server, never edit it again: a change goes into a
+new migration.
 
 Consequences worth knowing:
 
