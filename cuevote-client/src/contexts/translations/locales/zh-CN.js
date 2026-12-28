@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "搜索频道...",
 		"connecting": "连接服务器中...",
 		"createChannel": "创建频道",
-		"acceptCookies": "接受 Cookie",
 		"loginToCreate": "登录以创建",
 		"noChannelsFound": "未找到频道",
 		"live": "直播",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "视频语言",
 		"international": "国际",
 		"startWithCaptions": "启用字幕开始",
-		"searchCountries": "搜索国家..."
+		"searchCountries": "搜索国家...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "播放此视频时发生错误。",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "关闭"
 	},
 	"cookie": {
-		"title": "隐私与播放",
-		"description": "为了播放音乐，我们需要加载 YouTube 播放器。这将连接到 Google 服务器。",
-		"policy": "阅读我们的隐私政策",
-		"accept": "接受并播放音乐",
-		"youtubeConsent": "我们需要你的同意才能加载 YouTube 播放器。请在下方接受 Cookie。",
-		"signInDescription": "为了使用 Google 登录，我们会加载 Google 登录，这会连接到 Google 的服务器。同一项同意也会在 YouTube 频道中加载 YouTube 播放器。",
-		"signInAccept": "接受"
+		"title": "Load YouTube?",
+		"accept": "接受",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "暂不",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "欢迎来到 {brand}",
-		"youtubeTitle": "启用音频和视频",
-		"youtubeBody": "要播放来自 YouTube 的音乐并参与播放列表，我们需要使用 Cookie。",
-		"accept": "启用并加入派对",
-		"agree": "加入即表示你同意我们的{policy}。",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "隐私政策",
 		"checking": "正在检查频道…"
 	},
 	"header": {
 		"profileSettings": "个人资料与设置",
 		"signIn": "通过 Google 登录",
-		"acceptCookies": "接受 Cookie 以登录",
 		"legal": "法律信息",
 		"player": "播放器",
 		"playlist": "播放列表",
@@ -439,5 +439,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "开始时间距今超过 60 天。请选择更早的日期。",
 			"PROGRAMME_BAD_CUT": "有一个片段在开始前就结束了。请修正它的时间。"
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

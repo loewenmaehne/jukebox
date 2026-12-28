@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Csatornák keresése...",
 		"connecting": "Csatlakozás a szerverhez...",
 		"createChannel": "Csatorna Létrehozása",
-		"acceptCookies": "Sütik Elfogadása",
 		"loginToCreate": "Jelentkezz be a létrehozáshoz",
 		"noChannelsFound": "Nem található csatorna ehhez",
 		"live": "Élő",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Videó nyelve",
 		"international": "Nemzetközi",
 		"startWithCaptions": "Indítás felirattal",
-		"searchCountries": "Országok keresése..."
+		"searchCountries": "Országok keresése...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "Bezárás"
 	},
 	"cookie": {
-		"title": "Adatvédelem és Lejátszás",
-		"description": "A zene lejátszásához be kell töltenünk a YouTube lejátszót. Ez csatlakozik a Google szervereihez.",
-		"policy": "Olvasd el adatvédelmi irányelveinket",
-		"accept": "Elfogadás és Zenelejátszás",
-		"youtubeConsent": "A YouTube lejátszó betöltéséhez a hozzájárulásod szükséges. Kérjük, fogadd el a sütiket alább.",
-		"signInDescription": "A Google-bejelentkezéshez betöltjük a Google bejelentkezését, amely a Google szervereihez kapcsolódik. Ugyanez a hozzájárulás a YouTube-csatornákon a YouTube-lejátszót is betölti.",
-		"signInAccept": "Elfogadom"
+		"title": "Load YouTube?",
+		"accept": "Elfogadom",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Most nem",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Üdvözöl a {brand}",
-		"youtubeTitle": "Hang és videó engedélyezése",
-		"youtubeBody": "Ahhoz, hogy zenét játszhassunk a YouTube-ról, és részt vehess a lejátszási listában, sütiket kell használnunk.",
-		"accept": "Engedélyezés és csatlakozás a bulihoz",
-		"agree": "A csatlakozással elfogadod a következőt: {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Adatvédelmi irányelvek",
 		"checking": "Csatorna ellenőrzése…"
 	},
 	"header": {
 		"profileSettings": "Profil és Beállítások",
 		"signIn": "Bejelentkezés Google-lel",
-		"acceptCookies": "A bejelentkezéshez fogadd el a sütiket",
 		"legal": "Jogi Információk",
 		"player": "Lejátszó",
 		"playlist": "Lejátszási Lista",
@@ -444,5 +444,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "A kezdés több mint 60 nap múlva van. Válassz korábbi dátumot.",
 			"PROGRAMME_BAD_CUT": "Egy részlet véget ér, mielőtt elkezdődne. Javítsd ki az időpontjait."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

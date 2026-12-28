@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Szukaj kanałów...",
 		"connecting": "Łączenie z serwerem...",
 		"createChannel": "Utwórz kanał",
-		"acceptCookies": "Akceptuj pliki cookie",
 		"loginToCreate": "Zaloguj się, aby utworzyć",
 		"noChannelsFound": "Nie znaleziono kanałów dla",
 		"live": "Na żywo",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Język wideo",
 		"international": "Międzynarodowy",
 		"startWithCaptions": "Rozpocznij z napisami",
-		"searchCountries": "Szukaj krajów..."
+		"searchCountries": "Szukaj krajów...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Wystąpił błąd podczas odtwarzania tego wideo.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "Zamknij"
 	},
 	"cookie": {
-		"title": "Prywatność i Odtwarzanie",
-		"description": "Aby odtwarzać muzykę, musimy załadować odtwarzacz YouTube. Łączy się to z serwerami Google.",
-		"policy": "Przeczytaj nasze Zasady ochrony prywatności",
-		"accept": "Zaakceptuj i Odtwarzaj",
-		"youtubeConsent": "Potrzebujemy Twojej zgody na załadowanie odtwarzacza YouTube. Zaakceptuj pliki cookie poniżej.",
-		"signInDescription": "Aby zalogować się przez Google, wczytujemy logowanie Google, które łączy się z serwerami Google. Ta sama zgoda wczytuje też odtwarzacz YouTube na kanałach YouTube.",
-		"signInAccept": "Akceptuję"
+		"title": "Load YouTube?",
+		"accept": "Akceptuję",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Nie teraz",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Witamy w {brand}",
-		"youtubeTitle": "Włącz dźwięk i wideo",
-		"youtubeBody": "Aby odtwarzać muzykę z YouTube i współtworzyć playlistę, musimy używać plików cookie.",
-		"accept": "Włącz i dołącz do imprezy",
-		"agree": "Dołączając, akceptujesz nasze {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Zasady ochrony prywatności",
 		"checking": "Sprawdzanie kanału…"
 	},
 	"header": {
 		"profileSettings": "Profil i ustawienia",
 		"signIn": "Zaloguj się przez Google",
-		"acceptCookies": "Zaakceptuj pliki cookie, aby się zalogować",
 		"legal": "Informacje prawne",
 		"player": "Odtwarzacz",
 		"playlist": "Playlista",
@@ -454,5 +454,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "Początek wypada za ponad 60 dni. Wybierz wcześniejszą datę.",
 			"PROGRAMME_BAD_CUT": "Jeden fragment kończy się, zanim się zacznie. Popraw jego czasy."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

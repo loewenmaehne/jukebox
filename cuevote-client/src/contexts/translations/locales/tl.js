@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Maghanap ng channel...",
 		"connecting": "Kumokonekta...",
 		"createChannel": "Gumawa ng Channel",
-		"acceptCookies": "Tanggapin ang Cookies",
 		"loginToCreate": "Mag-login upang Gumawa",
 		"noChannelsFound": "Walang channel na nahanap",
 		"live": "Live",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Wika ng Video",
 		"international": "Internasyonal",
 		"startWithCaptions": "Magsimula nang may Caption",
-		"searchCountries": "Maghanap ng bansa..."
+		"searchCountries": "Maghanap ng bansa...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "I-dismiss"
 	},
 	"cookie": {
-		"title": "Privacy at Playback",
-		"description": "Upang magpatugtog ng musika, kailangan naming i-load ang YouTube Player. Kumokonekta ito sa mga server ng Google.",
-		"policy": "Basahin ang aming Patakaran sa Privacy",
-		"accept": "Tanggapin at Magpatugtog ng Musika",
-		"youtubeConsent": "Kailangan namin ang iyong pahintulot upang i-load ang YouTube Player. Mangyaring tanggapin ang cookies sa ibaba.",
-		"signInDescription": "Para makapag-sign in gamit ang Google, nilo-load namin ang sign-in ng Google, na kumokonekta sa mga server ng Google. Ang parehong pahintulot ay naglo-load din ng YouTube player sa mga YouTube channel.",
-		"signInAccept": "Tanggapin"
+		"title": "Load YouTube?",
+		"accept": "Tanggapin",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Sa susunod",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Maligayang pagdating sa {brand}",
-		"youtubeTitle": "I-enable ang Audio at Video",
-		"youtubeBody": "Para makapagpatugtog ng musika mula sa YouTube at makasali sa playlist, kailangan naming gumamit ng cookies.",
-		"accept": "I-enable at Sumali sa Party",
-		"agree": "Sa pagsali, sumasang-ayon ka sa aming {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Patakaran sa Privacy",
 		"checking": "Sinusuri ang channel…"
 	},
 	"header": {
 		"profileSettings": "Profile at Mga Setting",
 		"signIn": "Mag-sign in gamit ang Google",
-		"acceptCookies": "Tanggapin ang cookies upang mag-sign in",
 		"legal": "Legal na Impormasyon",
 		"player": "Player",
 		"playlist": "Playlist",
@@ -444,5 +444,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "Mahigit 60 araw pa bago ang simula. Pumili ng mas maagang petsa.",
 			"PROGRAMME_BAD_CUT": "May bahaging natatapos bago ito magsimula. Itama ang mga oras nito."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { useNavigate, Link } from "react-router-dom";
-import { Users, Sparkles, UserRound, AlertCircle, CircleAlert, X, LogOut, Search, Lock, Globe, Scale, ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Users, Sparkles, UserRound, AlertCircle, CircleAlert, X, LogOut, Search, Lock, Globe, ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
 import { useWebSocketContext } from "../hooks/useWebSocketContext";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { useJoinRetry, JOIN_REFUSALS } from "../hooks/useJoinRetry";
@@ -22,6 +22,9 @@ import { LoadingScreen } from './LoadingScreen';
 import { StatusBar } from './PlayerStatus';
 import { textDirection } from './programmeFormat';
 import { SegmentedControl } from './SegmentedControl';
+import { Toggle } from './Toggle';
+import { LegalLinks } from './LegalLinks';
+import { ConsentWithdrawn } from './ConsentWithdrawn';
 import { displayName, isSignedIn } from '../utils/participation';
 import { programmeErrorKey } from '../utils/programme';
 import { DEVELOPER_TOKEN_URL } from '../utils/musicKit';
@@ -47,10 +50,17 @@ function useLocalizedCountries(uiLanguage) {
     }, [uiLanguage]);
 }
 
+// Where the arrow keys can stand below the grid (see focusedIndex): on the
+// two entries of the footer, and under them on the note that the consent is
+// withdrawn, while it is open.
+const INDEX_TERMS = -20;
+const INDEX_WITHDRAW = -21;
+const INDEX_NOTE = -22;
+
 export function Lobby() {
     const navigate = useNavigate();
     const { sendMessage, subscribe, lastMessage, isConnected, lastError, lastErrorCode, user, handleLoginSuccess, handleLogout, clearMessage, state, reconnectAttempt, forceReconnect, roomChangeWaits, forgetJoin } = useWebSocketContext();
-    const { hasConsent, showBanner } = Consent.useConsent();
+    const { hasConsent, showBanner, askForConsent, hasAppleConsent, withdrawConsent, withdrawn, closeWithdrawn } = Consent.useConsent();
     const { t, language, setLanguage } = Language.useLanguage();
     const localizedCountries = useLocalizedCountries(language);
     const [rooms, setRooms] = useState([]);
@@ -158,21 +168,38 @@ export function Lobby() {
     const [languageFlagOpen, setLanguageFlagOpen] = useState(false);
     const [createFlagSearch, setCreateFlagSearch] = useState("");
     const [provider, setProvider] = useState('youtube');
-    const [appleMusicAvailable, setAppleMusicAvailable] = useState(false);
+    // The lobby names the host only if they say so. Off again with every
+    // opening of the dialog.
+    const [showHost, setShowHost] = useState(false);
+    // Whether the server has Apple Music: null until it has answered.
+    const [appleMusic, setAppleMusic] = useState(null);
+    const appleMusicAvailable = appleMusic === true;
+
+    // The start page says once that the consent is withdrawn. Never beside the
+    // consent card: once that is asked for, or a consent is given again, it
+    // no longer holds and does not come back.
+    const noteOpen = withdrawn && !showBanner && !hasConsent && !hasAppleConsent;
+    // The footer offers to withdraw only while there is a consent.
+    const canWithdraw = hasConsent || hasAppleConsent;
+    useEffect(() => {
+        if (withdrawn && !noteOpen) closeWithdrawn();
+    }, [withdrawn, noteOpen, closeWithdrawn]);
 
     // Apple Music rooms exist only where the server has a MusicKit key. Its token
     // route answers JSON then; anything else (404, an HTML fallback) means no.
+    // Asked for the create dialog, and for the note above: its line about the
+    // host of an Apple Music channel is left out where there are none.
     useEffect(() => {
-        if (!isCreatingRoom || appleMusicAvailable) return undefined;
+        if (!(isCreatingRoom || noteOpen) || appleMusicAvailable) return undefined;
         let cancelled = false;
         fetch(DEVELOPER_TOKEN_URL, { method: 'HEAD', cache: 'no-store' })
             .then((res) => {
                 const isJson = (res.headers.get('content-type') || '').includes('application/json');
-                if (!cancelled) setAppleMusicAvailable(res.ok && isJson);
+                if (!cancelled) setAppleMusic(res.ok && isJson);
             })
             .catch(() => { /* stays YouTube-only */ });
         return () => { cancelled = true; };
-    }, [isCreatingRoom, appleMusicAvailable]);
+    }, [isCreatingRoom, noteOpen, appleMusicAvailable]);
 
     // Joining State (Password)
     const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -189,7 +216,9 @@ export function Lobby() {
 
     // View State
     const [channelType, setChannelType] = useState('public'); // 'public' | 'private'
-    const [focusedIndex, setFocusedIndex] = useState(0);
+    // With the note open the arrow keys start on it: Enter closes it, and the
+    // page is free.
+    const [focusedIndex, setFocusedIndex] = useState(noteOpen ? INDEX_NOTE : 0);
     // The focus ring belongs to the arrow keys (a TV remote, a keyboard). With a
     // mouse or a finger the card under it is marked by its hover and pressed
     // looks, and nothing is ringed before anyone has pointed at anything.
@@ -345,8 +374,9 @@ export function Lobby() {
 
     const handleCreateRoomClick = () => {
         if (!isSignedIn(user)) {
+            // Signing in needs Google's script: ask for it first.
             if (!hasConsent) {
-                alert(t('lobby.acceptCookies'));
+                askForConsent();
             } else {
                 alert(t('lobby.loginToCreate'));
             }
@@ -355,6 +385,7 @@ export function Lobby() {
         setIsCreatingRoom(true);
         setIsPrivate(true);
         setCreatePassword("");
+        setShowHost(false);
     };
 
     const handleRoomClick = (room) => {
@@ -452,12 +483,17 @@ export function Lobby() {
                     document.getElementById('channel-search')?.focus();
                     setFocusedIndex(-3);
                 }
+                // Footer: Terms -> Withdraw (only while there is a consent)
+                else if (focusedIndex === INDEX_TERMS && canWithdraw) setFocusedIndex(INDEX_WITHDRAW);
                 else if (focusedIndex >= 0) setFocusedIndex(prev => Math.min(prev + 1, totalItems - 1));
             } else if (e.key === 'ArrowLeft') {
                 e.preventDefault();
                 // Header Navigation
                 if (focusedIndex === INDEX_PROFILE) setFocusedIndex(INDEX_LANGUAGE);
                 else if (focusedIndex === INDEX_LANGUAGE) { /* Stop at Language (Leftmost) */ }
+
+                // Footer: Withdraw -> Terms
+                else if (focusedIndex === INDEX_WITHDRAW) setFocusedIndex(INDEX_TERMS);
 
                 // Filter Navigation
                 else if (focusedIndex === -1) setFocusedIndex(-2); // Private -> Public
@@ -474,7 +510,14 @@ export function Lobby() {
                 else if (focusedIndex === -3) { // Search -> Filters (handled in Input block mostly, but if focusedIndex is stuck)
                     setFocusedIndex(-1);
                 }
+                // Footer -> Note, the last stop
+                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+                    if (noteOpen) setFocusedIndex(INDEX_NOTE);
+                }
+                else if (focusedIndex === INDEX_NOTE) { /* stay */ }
                 else if (focusedIndex < 0) setFocusedIndex(0); // Filters -> Grid Start
+                // Last row of the grid -> Footer
+                else if (Math.floor(focusedIndex / columns) >= Math.floor(Math.max(totalItems - 1, 0) / columns)) setFocusedIndex(INDEX_TERMS);
                 else {
                     setFocusedIndex(prev => {
                         return Math.min(prev + columns, totalItems - 1);
@@ -484,6 +527,10 @@ export function Lobby() {
                 e.preventDefault();
                 // Search -> Header
                 if (focusedIndex === -3) setFocusedIndex(INDEX_PROFILE);
+
+                // Note -> Footer -> Grid End
+                else if (focusedIndex === INDEX_NOTE) setFocusedIndex(INDEX_TERMS);
+                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) setFocusedIndex(Math.max(totalItems - 1, 0));
 
                 // Filters -> Search
                 else if (focusedIndex === -1 || focusedIndex === -2 || focusedIndex === -4) {
@@ -520,6 +567,9 @@ export function Lobby() {
                 else if (focusedIndex === -2) setChannelType('public');
                 else if (focusedIndex === -1) setChannelType('private');
                 else if (focusedIndex === -4) setChannelType('my_channels');
+                else if (focusedIndex === INDEX_TERMS) navigate('/legal');
+                else if (focusedIndex === INDEX_WITHDRAW) { if (canWithdraw) withdrawConsent(); }
+                else if (focusedIndex === INDEX_NOTE) closeWithdrawn();
                 else if (focusedIndex >= 0 && focusedIndex < totalItems) {
                     if (focusedIndex === 0) {
                         // Create Room (Index 0)
@@ -548,12 +598,17 @@ export function Lobby() {
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visibleRooms, columns, focusedIndex, isCreatingRoom, showPasswordModal, navigate, showCreateButton, user, languageMenuOpen, languageMenuIndex, language, setLanguage, showProfileModal, showDeleteConfirm]);
+    }, [visibleRooms, columns, focusedIndex, isCreatingRoom, showPasswordModal, navigate, showCreateButton, user, languageMenuOpen, languageMenuIndex, language, setLanguage, showProfileModal, showDeleteConfirm, canWithdraw, noteOpen, withdrawConsent, closeWithdrawn]);
 
-    // Reset focused index when filtered rooms change
+    // Reset focused index when filtered rooms change. The note keeps the focus
+    // it starts with, also when the list arrives; the grid has it once the note
+    // is closed.
     useEffect(() => {
-        setFocusedIndex(0);
+        setFocusedIndex(prev => (prev === INDEX_NOTE ? prev : 0));
     }, [visibleRooms.length, currentPage]);
+    useEffect(() => {
+        setFocusedIndex(prev => (noteOpen ? INDEX_NOTE : prev === INDEX_NOTE ? 0 : prev));
+    }, [noteOpen]);
 
     // Detect scrolling to prevent accidental mouse selection
     useEffect(() => {
@@ -597,6 +652,8 @@ export function Lobby() {
             document.getElementById('lobby-language-switcher')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else if (focusedIndex === INDEX_PROFILE) {
             document.getElementById('lobby-profile-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+            document.getElementById('lobby-footer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [focusedIndex]);
@@ -646,6 +703,14 @@ export function Lobby() {
         if (message.type === "error" && JOIN_REFUSALS.includes(message.code)) handleJoinRefusalRef.current(message);
     }), [subscribe, handleJoinRefusalRef]);
 
+    // The create dialog. The lobby lists public channels, and private ones
+    // with a password: everyone sees those, and their host may add their name.
+    // A private channel without a password is not listed, so nothing is asked.
+    // The name as the server writes it (hostLine in its index.js).
+    const hostName = [...(user?.name || '').trim()].slice(0, 100).join('');
+    const isListed = !isPrivate || createPassword !== '';
+    const canShowHost = isListed && hostName !== '';
+
     const submitCreateRoom = (e) => {
         e.preventDefault();
         if (!newRoomName.trim()) return;
@@ -661,7 +726,8 @@ export function Lobby() {
             type: "CREATE_ROOM",
             payload: {
                 name: newRoomName,
-                description: `Hosted by ${user.name}`,
+                // The server writes the host's line itself, or none.
+                showHost: canShowHost && showHost,
                 color: "from-gray-700 to-black",
                 isPrivate,
                 ...(isPrivate ? { password: createPassword } : {}),
@@ -674,6 +740,7 @@ export function Lobby() {
         setProvider('youtube');
         setIsPrivate(true);
         setCreatePassword("");
+        setShowHost(false);
         setLanguageFlag('international');
         setLanguageFlagOpen(false);
         setCreateFlagSearch("");
@@ -699,7 +766,7 @@ export function Lobby() {
         if (keyboardFocus) setKeyboardFocus(false);
         if (focusedIndex !== index) setFocusedIndex(index);
     };
-    const createLabel = isSignedIn(user) ? t('lobby.createChannel') : (!hasConsent ? t('lobby.acceptCookies') : t('lobby.loginToCreate'));
+    const createLabel = isSignedIn(user) ? t('lobby.createChannel') : t('lobby.loginToCreate');
     // "Everywhere": on a phone a quiet line icon, so that the cards keep the
     // eye; from a tablet up the blue globe, a little light on the black page.
     const worldMark = (size, className = '') => (
@@ -711,15 +778,16 @@ export function Lobby() {
     const tabClass = (active, index) =>
         `cv-hit flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 sm:flex-none ${active ? 'bg-raised text-ink' : 'text-ink-2 hover:text-ink'} ${isFocused(index) ? 'relative z-10 text-ink ring-2 ring-accent' : ''}`;
     const avatar = (size) => <Avatar picture={user.picture} name={displayName(user, t)} className={size} />;
-    // A channel is created with the line "Hosted by <name>"; say it in the
-    // reader's language. Anything else a channel carries there shows as it is.
+    // A channel whose host wants to be named carries the line "Hosted by
+    // <name>"; say it in the reader's language. Anything else a channel carries
+    // there shows as it is. Most channels carry none ('' or null).
     const hostLine = (description) => {
         const host = /^Hosted by (.+)$/.exec(description || '');
         return host ? t('lobby.hostedBy', { name: host[1] }) : description;
     };
 
     return (
-        <div className="min-h-screen bg-page text-ink flex flex-col items-center px-4 sm:px-8 pt-[calc(1.5rem+env(safe-area-inset-top))] sm:pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        <div className="min-h-screen bg-page text-ink flex flex-col items-center px-4 sm:px-8 pt-[calc(1.5rem+env(safe-area-inset-top))] sm:pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+max(env(safe-area-inset-bottom),var(--consent-note-h,0px)))]">
 
 
             <header className="relative z-50 mb-8 flex w-full max-w-5xl items-center justify-between gap-2 sm:mb-10 sm:gap-4">
@@ -800,7 +868,6 @@ export function Lobby() {
                                     id="lobby-auth-button"
                                     onClick={performLogin}
                                     className={`cv-btn cv-btn-quiet rounded-full ${disabled && !isFocused(INDEX_PROFILE) ? 'opacity-60' : ''} ${isFocused(INDEX_PROFILE) ? 'ring-2 ring-accent' : ''}`}
-                                    title={disabled ? t('lobby.acceptCookies') : ""}
                                 >
                                     <GoogleGIcon className="h-4 w-4" />
                                     {t('lobby.signInGoogle')}
@@ -943,6 +1010,7 @@ export function Lobby() {
                             // If create button is shown, first room is index 1.
                             // If not, first room is index 0.
                             const actualIndex = showCreateButton ? i + 1 : i;
+                            const host = hostLine(channel.description);
                             const hasThumbnail = channel.currentTrack?.thumbnail && hasConsent && !failedThumbnails.has(channel.currentTrack.thumbnail);
 
                             return (
@@ -995,9 +1063,10 @@ export function Lobby() {
                                             <h3 dir="auto" className="cv-bidi line-clamp-2 break-words text-base font-semibold leading-snug text-ink sm:text-lg sm:leading-6">
                                                 {channel.name}
                                             </h3>
-                                            {/* One line, and none on a phone, where the card has no room
-                                                for it: the name and the source label keep theirs. */}
-                                            <p dir="auto" className="cv-bidi mt-0.5 line-clamp-1 text-sm text-ink-2 max-sm:hidden">{hostLine(channel.description)}</p>
+                                            {/* The host, where they chose to be named: one line, and none
+                                                on a phone, where the card has no room for it. Most cards
+                                                have none, and the name stands right above the numbers. */}
+                                            {host && <p dir="auto" className="cv-bidi mt-0.5 line-clamp-1 text-sm text-ink-2 max-sm:hidden">{host}</p>}
 
                                             <div className="mt-2 flex items-center justify-between gap-2 text-xs font-medium text-ink-2 sm:mt-3">
                                                 <div className="flex items-center gap-1.5 tabular-nums">
@@ -1053,7 +1122,10 @@ export function Lobby() {
             {/* Create Room Modal */}
             {
                 isCreatingRoom && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                    // On a screen lower than the dialog (a phone with its keyboard
+                    // open, large text) the layer scrolls: nothing is cut off.
+                    <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+                      <div className="flex min-h-full items-center justify-center p-4">
                         <div className="bg-card border border-line rounded-2xl w-full max-w-md p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
                             <div className="flex justify-between items-center mb-6">
                                 <h3 className="text-xl font-semibold text-ink">{t('lobby.createNewChannel')}</h3>
@@ -1190,9 +1262,30 @@ export function Lobby() {
                                         </div>
                                     )}
 
+                                    {/* What the lobby shows of a listed channel: the channel
+                                        itself, and the host's name only if they turn it on. The
+                                        words on the switch are the line as the lobby will say it;
+                                        the name keeps its own writing direction (U+2068, U+2069).
+                                        It opens with the first letter of a password; the dialog
+                                        grows instead of jumping. */}
+                                    <div className={`!mt-0 grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${isListed ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                                        <div className="min-h-0 overflow-hidden" inert={!isListed}>
+                                            <p className="mb-1.5 pt-4 text-sm font-medium text-ink-2">{t('lobby.listedNote')}</p>
+                                            {hostName !== '' && (
+                                                // With very large text the switch goes under the words.
+                                                <div className="flex flex-wrap items-center justify-end gap-x-3 rounded-xl border border-line bg-page py-2 pl-4 pr-3">
+                                                    <label id="create-host-label" htmlFor="create-host" className="min-w-0 flex-1 basis-36 cursor-pointer py-1 text-sm text-ink [overflow-wrap:anywhere]">
+                                                        {t('lobby.showHost', { line: t('lobby.hostedBy', { name: `\u2068${hostName}\u2069` }) })}
+                                                    </label>
+                                                    <Toggle id="create-host" on={showHost} onChange={setShowHost} labelledBy="create-host-label" />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
                                 </div>
 
-                                <div className="flex justify-end gap-3 pt-4 border-t border-line mt-6">
+                                <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-line mt-6">
                                     <button
                                         type="button"
                                         onClick={() => setIsCreatingRoom(false)}
@@ -1210,6 +1303,7 @@ export function Lobby() {
                                 </div>
                             </form>
                         </div>
+                      </div>
                     </div >
                 )
             }
@@ -1343,12 +1437,23 @@ export function Lobby() {
                 )
             }
 
-            <footer className="mt-12 flex w-full max-w-5xl justify-center border-t border-line py-6">
-                <Link to="/legal" className="cv-hit flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors duration-150 hover:text-ink">
-                    <Scale size={16} />
-                    <span>{t('lobby.terms')}</span>
-                </Link>
+            <footer id="lobby-footer" className="mt-12 w-full max-w-5xl">
+                <LegalLinks
+                    marked={isFocused(INDEX_TERMS) ? 'terms' : isFocused(INDEX_WITHDRAW) ? 'withdraw' : null}
+                    onReach={(entry) => setFocusedIndex(entry === 'terms' ? INDEX_TERMS : INDEX_WITHDRAW)}
+                />
             </footer>
+
+            {noteOpen && (
+                <ConsentWithdrawn
+                    // For the host of an Apple Music channel Apple's player loads
+                    // without this consent. Left out where the server has none.
+                    appleHost={isSignedIn(user) && appleMusic !== false}
+                    marked={isFocused(INDEX_NOTE)}
+                    onReach={() => setFocusedIndex(INDEX_NOTE)}
+                    onClose={closeWithdrawn}
+                />
+            )}
         </div >
     );
 }

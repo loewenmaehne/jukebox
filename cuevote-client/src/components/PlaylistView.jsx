@@ -9,6 +9,7 @@ import { Track } from "./Track";
 import { ChannelLibrary } from "./ChannelLibrary";
 import { ReorderList } from "./ReorderList";
 import { BlockGroup, ListHeading } from "./ProgrammeList";
+import { LegalLinks } from "./LegalLinks";
 
 export function PlaylistView({
     history,
@@ -251,6 +252,11 @@ export function PlaylistView({
                                 </div>
                             )
                         )}
+
+                        {/* The last line of the list, also of an empty one: the terms,
+                            and the way to withdraw a consent. Inside the list, above
+                            the room its padding keeps free for "Back to now". */}
+                        <LegalLinks newTab />
                     </div>
                 </div>
             )}

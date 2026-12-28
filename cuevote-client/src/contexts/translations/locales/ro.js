@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Caută canale...",
 		"connecting": "Se conectează la server...",
 		"createChannel": "Creează Canal",
-		"acceptCookies": "Acceptă Cookie-uri",
 		"loginToCreate": "Autentifică-te pentru a crea",
 		"noChannelsFound": "Nu s-au găsit canale pentru",
 		"live": "Live",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Limba video",
 		"international": "Internațional",
 		"startWithCaptions": "Pornește cu subtitrări",
-		"searchCountries": "Caută țări..."
+		"searchCountries": "Caută țări...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "Închide"
 	},
 	"cookie": {
-		"title": "Confidențialitate și Redare",
-		"description": "Pentru a reda muzică, trebuie să încărcăm playerul YouTube. Acesta se conectează la serverele Google.",
-		"policy": "Citește Politica noastră de Confidențialitate",
-		"accept": "Acceptă și Redă Muzica",
-		"youtubeConsent": "Avem nevoie de consimțământul tău pentru a încărca playerul YouTube. Te rugăm să accepți cookie-urile de mai jos.",
-		"signInDescription": "Pentru conectarea cu Google încărcăm autentificarea Google, care se conectează la serverele Google. Același consimțământ încarcă și playerul YouTube în canalele YouTube.",
-		"signInAccept": "Accept"
+		"title": "Load YouTube?",
+		"accept": "Accept",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Nu acum",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Bine ai venit pe {brand}",
-		"youtubeTitle": "Activează audio și video",
-		"youtubeBody": "Pentru a reda muzică de pe YouTube și a participa la lista de redare, trebuie să folosim cookie-uri.",
-		"accept": "Activează și intră la petrecere",
-		"agree": "Alăturându-te, ești de acord cu {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Politica noastră de Confidențialitate",
 		"checking": "Se verifică canalul…"
 	},
 	"header": {
 		"profileSettings": "Profil și Setări",
 		"signIn": "Autentificare cu Google",
-		"acceptCookies": "Acceptă cookie-uri pentru autentificare",
 		"legal": "Informații Legale",
 		"player": "Player",
 		"playlist": "Listă de Redare",
@@ -449,5 +449,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "Începutul este peste mai mult de 60 de zile. Alege o dată mai devreme.",
 			"PROGRAMME_BAD_CUT": "Un fragment se termină înainte să înceapă. Corectează-i timpii."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

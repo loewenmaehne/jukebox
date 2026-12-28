@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Zoek kanalen...",
 		"connecting": "Verbinden met server...",
 		"createChannel": "Kanaal Maken",
-		"acceptCookies": "Cookies Accepteren",
 		"loginToCreate": "Log in om te Maken",
 		"noChannelsFound": "Geen kanalen gevonden voor",
 		"live": "Live",
@@ -73,7 +72,9 @@ export default {
 		"terms": "Voorwaarden & Juridisch",
 		"videoLanguage": "Videotaal",
 		"international": "Internationaal",
-		"searchCountries": "Zoek landen..."
+		"searchCountries": "Zoek landen...",
+		"listedNote": "Iedereen ziet dit kanaal in de lobby.",
+		"showHost": "Ook mijn naam tonen (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",
@@ -87,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Sluiten"
 	},
 	"cookie": {
-		"title": "Privacy & Afspelen",
-		"description": "Om muziek af te spelen, moeten we de YouTube-speler laden. Dit maakt verbinding met Google-servers.",
-		"policy": "Lees ons privacybeleid",
-		"accept": "Accepteren & Muziek luisteren",
-		"youtubeConsent": "We hebben je toestemming nodig om de YouTube-speler te laden. Accepteer hieronder cookies.",
-		"signInDescription": "Om in te loggen met Google laden we de inlogfunctie van Google. Dit maakt verbinding met de servers van Google. Met dezelfde toestemming laden we in YouTube-kanalen ook de YouTube-speler.",
-		"signInAccept": "Accepteren"
+		"title": "YouTube laden?",
+		"accept": "Accepteren",
+		"withdraw": "Mijn toestemming intrekken",
+		"withdrawnTitle": "Je toestemming is ingetrokken.",
+		"withdrawnBody": "YouTube, inloggen met Google en Apple Music worden op dit apparaat niet meer geladen, tot je weer toestemming geeft.",
+		"withdrawnAppleHost": "Ben je host van een Apple Music-kanaal, dan wordt de speler van Apple nog wel geladen als je dat kanaal opent.",
+		"later": "Niet nu",
+		"load": "YouTube laden",
+		"signInName": "Anderen in een kanaal zien de naam van je account bij wat je voorstelt."
 	},
 	"join": {
 		"welcome": "Welkom bij {brand}",
-		"youtubeTitle": "Audio & video inschakelen",
-		"youtubeBody": "Om muziek van YouTube af te spelen en mee te doen aan de afspeellijst, hebben we cookies nodig.",
-		"accept": "Inschakelen & meedoen",
-		"agree": "Door mee te doen ga je akkoord met ons {policy}.",
+		"youtubeTitle": "Dit kanaal speelt video's van YouTube",
+		"accept": "Meedoen",
 		"policy": "privacybeleid",
 		"checking": "Kanaal wordt gecontroleerd…"
 	},
@@ -111,7 +112,6 @@ export default {
 		"features": "Functies",
 		"profileSettings": "Profiel & Instellingen",
 		"signIn": "Inloggen met Google",
-		"acceptCookies": "Accepteer cookies om in te loggen",
 		"legal": "Juridische Informatie",
 		"player": "Speler",
 		"playlist": "Afspeellijst",
@@ -444,5 +444,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "De begintijd ligt meer dan 60 dagen vooruit. Kies een eerdere datum.",
 			"PROGRAMME_BAD_CUT": "Een fragment eindigt voordat het begint. Corrigeer de tijden."
 		}
+	},
+	"consent": {
+		"box": "YouTube, een dienst van Google, mag op dit apparaat laden.",
+		"optional": "(niet verplicht)",
+		"details": "CueVote laadt dan afbeeldingen, de inlogknop en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres, kan gegevens op dit apparaat opslaan en die gebruiken voor gepersonaliseerde advertenties (zie het {googlePolicy}). Video's in de wachtrij starten vanzelf.",
+		"googlePolicy": "privacybeleid van Google",
+		"withdraw": "Je kunt je toestemming altijd intrekken: aan het einde van de lijst in een kanaal, of onderaan de lobby.",
+		"agreeByJoining": "Door mee te doen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
+		"agreeByAccepting": "Door te accepteren bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
+		"terms": "algemene voorwaarden",
+		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: duidelijkere regels voor YouTube-video's, en meer uitleg over wat de lobby toont, wat onze server vastlegt en wat een AI-verbinding opslaat."
 	}
 };

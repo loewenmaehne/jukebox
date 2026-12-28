@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "بحث عن قنوات...",
 		"connecting": "جارٍ الاتصال بالخادم...",
 		"createChannel": "إنشاء قناة",
-		"acceptCookies": "قبول ملفات تعريف الارتباط",
 		"loginToCreate": "تسجيل الدخول للإنشاء",
 		"noChannelsFound": "لم يتم العثور على قنوات لـ",
 		"live": "مباشر",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "لغة الفيديو",
 		"international": "دولي",
 		"startWithCaptions": "ابدأ بالترجمة",
-		"searchCountries": "البحث عن دول..."
+		"searchCountries": "البحث عن دول...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "حدث خطأ أثناء تشغيل هذا الفيديو.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "إغلاق"
 	},
 	"cookie": {
-		"title": "الخصوصية والتشغيل",
-		"description": "لتشغيل الموسيقى، نحتاج إلى تحميل مشغل YouTube. هذا يتصل بخوادم Google.",
-		"policy": "اقرأ سياسة الخصوصية الخاصة بنا",
-		"accept": "قبول وتشغيل الموسيقى",
-		"youtubeConsent": "نحتاج إلى موافقتك لتحميل مشغل YouTube. يرجى قبول ملفات تعريف الارتباط أدناه.",
-		"signInDescription": "لتسجيل الدخول باستخدام Google، نحمّل خدمة تسجيل الدخول من Google، وهي تتصل بخوادم Google. وتُحمِّل الموافقة نفسها أيضًا مشغّل YouTube في قنوات YouTube.",
-		"signInAccept": "قبول"
+		"title": "Load YouTube?",
+		"accept": "قبول",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "ليس الآن",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "مرحبًا بك في {brand}",
-		"youtubeTitle": "تفعيل الصوت والفيديو",
-		"youtubeBody": "لتشغيل الموسيقى من YouTube والمشاركة في قائمة التشغيل، نحتاج إلى استخدام ملفات تعريف الارتباط.",
-		"accept": "تفعيل والانضمام إلى الحفلة",
-		"agree": "بانضمامك، فإنك توافق على {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "سياسة الخصوصية الخاصة بنا",
 		"checking": "جارٍ التحقق من القناة…"
 	},
 	"header": {
 		"profileSettings": "الملف الشخصي والإعدادات",
 		"signIn": "تسجيل الدخول باستخدام Google",
-		"acceptCookies": "قبول ملفات تعريف الارتباط لتسجيل الدخول",
 		"legal": "معلومات قانونية",
 		"player": "المشغّل",
 		"playlist": "قائمة التشغيل",
@@ -464,5 +464,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "وقت البدء بعد أكثر من 60 يومًا. اختر تاريخًا أبكر.",
 			"PROGRAMME_BAD_CUT": "أحد الأجزاء ينتهي قبل أن يبدأ. صحّح أوقاته."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

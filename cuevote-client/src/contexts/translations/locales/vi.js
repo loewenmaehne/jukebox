@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Tìm kênh...",
 		"connecting": "Đang kết nối...",
 		"createChannel": "Tạo Kênh",
-		"acceptCookies": "Chấp nhận Cookie",
 		"loginToCreate": "Đăng nhập để tạo",
 		"noChannelsFound": "Không tìm thấy kênh",
 		"live": "Trực tiếp",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Ngôn ngữ video",
 		"international": "Quốc tế",
 		"startWithCaptions": "Bắt đầu với phụ đề",
-		"searchCountries": "Tìm quốc gia..."
+		"searchCountries": "Tìm quốc gia...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "Đóng"
 	},
 	"cookie": {
-		"title": "Quyền riêng tư & Phát lại",
-		"description": "Để phát nhạc, chúng tôi cần tải trình phát YouTube. Điều này kết nối với máy chủ của Google.",
-		"policy": "Đọc Chính sách bảo mật của chúng tôi",
-		"accept": "Chấp nhận & Phát nhạc",
-		"youtubeConsent": "Chúng tôi cần sự đồng ý của bạn để tải trình phát YouTube. Vui lòng chấp nhận cookie bên dưới.",
-		"signInDescription": "Để đăng nhập bằng Google, chúng tôi tải trang đăng nhập của Google, vốn kết nối với máy chủ của Google. Sự đồng ý này cũng tải trình phát YouTube trong các kênh YouTube.",
-		"signInAccept": "Chấp nhận"
+		"title": "Load YouTube?",
+		"accept": "Chấp nhận",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Để sau",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Chào mừng đến với {brand}",
-		"youtubeTitle": "Bật âm thanh & video",
-		"youtubeBody": "Để phát nhạc từ YouTube và tham gia danh sách phát, chúng tôi cần sử dụng cookie.",
-		"accept": "Bật & tham gia bữa tiệc",
-		"agree": "Khi tham gia, bạn đồng ý với {policy} của chúng tôi.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Chính sách bảo mật",
 		"checking": "Đang kiểm tra kênh…"
 	},
 	"header": {
 		"profileSettings": "Hồ sơ & Cài đặt",
 		"signIn": "Đăng nhập với Google",
-		"acceptCookies": "Chấp nhận cookie để đăng nhập",
 		"legal": "Thông tin pháp lý",
 		"player": "Trình phát",
 		"playlist": "Danh sách phát",
@@ -439,5 +439,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "Giờ bắt đầu còn hơn 60 ngày nữa. Hãy chọn ngày sớm hơn.",
 			"PROGRAMME_BAD_CUT": "Một đoạn kết thúc trước khi bắt đầu. Hãy sửa thời gian của đoạn đó."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

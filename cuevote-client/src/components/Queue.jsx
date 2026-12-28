@@ -6,6 +6,7 @@ import { Track } from "./Track";
 import { Language } from '../contexts/LanguageContext';
 import { ReorderList } from './ReorderList';
 import { BlockGroup, BlockLine, ListHeading } from './ProgrammeList';
+import { LegalLinks } from './LegalLinks';
 
 // The room's list: the block of the programme, if there is one for this
 // viewer, then the titles of the queue that wait. `block` is programmeBlock()
@@ -91,6 +92,11 @@ export function Queue({
       {!isMinimized && visibleTracks.length === 0 && !blockRuns && (
         <p className="px-3 text-[15px] leading-5 text-ink-2">{t('playlist.queueEmpty')}</p>
       )}
+
+      {/* The last line of the list, also of an empty one: the terms, and the
+          way to withdraw a consent. Here and not in a menu of the header,
+          which would lie over the player. */}
+      {!isMinimized && <LegalLinks newTab className="!mt-6" />}
     </div>
   );
 }

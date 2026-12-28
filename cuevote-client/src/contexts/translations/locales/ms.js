@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Cari saluran...",
 		"connecting": "Menyambung...",
 		"createChannel": "Cipta Saluran",
-		"acceptCookies": "Terima Kuki",
 		"loginToCreate": "Log masuk untuk Cipta",
 		"noChannelsFound": "Tiada saluran dijumpai",
 		"live": "Langsung",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Bahasa Video",
 		"international": "Antarabangsa",
 		"startWithCaptions": "Mula dengan sari kata",
-		"searchCountries": "Cari negara..."
+		"searchCountries": "Cari negara...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "Tutup"
 	},
 	"cookie": {
-		"title": "Privasi & Main Balik",
-		"description": "Untuk memainkan muzik, kami perlu memuatkan Pemain YouTube. Ini bersambung ke pelayan Google.",
-		"policy": "Baca Dasar Privasi kami",
-		"accept": "Terima & Mainkan Muzik",
-		"youtubeConsent": "Kami memerlukan persetujuan anda untuk memuatkan Pemain YouTube. Sila terima kuki di bawah.",
-		"signInDescription": "Untuk log masuk dengan Google, kami memuatkan log masuk Google, yang bersambung ke pelayan Google. Persetujuan yang sama juga memuatkan pemain YouTube dalam saluran YouTube.",
-		"signInAccept": "Terima"
+		"title": "Load YouTube?",
+		"accept": "Terima",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Nanti dulu",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Selamat datang ke {brand}",
-		"youtubeTitle": "Dayakan Audio & Video",
-		"youtubeBody": "Untuk memainkan muzik dari YouTube dan menyertai senarai main, kami perlu menggunakan kuki.",
-		"accept": "Dayakan & Sertai Parti",
-		"agree": "Dengan menyertai, anda bersetuju dengan {policy} kami.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Dasar Privasi",
 		"checking": "Menyemak saluran…"
 	},
 	"header": {
 		"profileSettings": "Profil & Tetapan",
 		"signIn": "Log masuk dengan Google",
-		"acceptCookies": "Terima kuki untuk log masuk",
 		"legal": "Info Undang-undang",
 		"player": "Pemain",
 		"playlist": "Senarai Main",
@@ -439,5 +439,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "Masa mula lebih daripada 60 hari lagi. Pilih tarikh yang lebih awal.",
 			"PROGRAMME_BAD_CUT": "Satu bahagian tamat sebelum ia bermula. Betulkan masanya."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Rechercher des chaînes...",
 		"connecting": "Connexion au serveur...",
 		"createChannel": "Créer une Chaîne",
-		"acceptCookies": "Accepter les Cookies",
 		"loginToCreate": "Se connecter pour créer",
 		"noChannelsFound": "Aucune chaîne trouvée pour",
 		"live": "En direct",
@@ -73,7 +72,9 @@ export default {
 		"terms": "Conditions & Légal",
 		"videoLanguage": "Langue vidéo",
 		"international": "International",
-		"searchCountries": "Rechercher des pays..."
+		"searchCountries": "Rechercher des pays...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Une erreur est survenue lors de la lecture.",
@@ -87,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Fermer"
 	},
 	"cookie": {
-		"title": "Confidentialité & Lecture",
-		"description": "Pour lire la musique, nous devons charger le lecteur YouTube. Cela se connecte aux serveurs de Google.",
-		"policy": "Lire notre politique de confidentialité",
-		"accept": "Accepter & Lire la musique",
-		"youtubeConsent": "Nous avons besoin de votre consentement pour charger le lecteur YouTube. Veuillez accepter les cookies ci-dessous.",
-		"signInDescription": "Pour vous connecter avec Google, nous chargeons la connexion Google, qui se connecte aux serveurs de Google. Le même consentement charge aussi le lecteur YouTube dans les chaînes YouTube.",
-		"signInAccept": "Accepter"
+		"title": "Load YouTube?",
+		"accept": "Accepter",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Plus tard",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Bienvenue sur {brand}",
-		"youtubeTitle": "Activer l'audio et la vidéo",
-		"youtubeBody": "Pour lire la musique depuis YouTube et participer à la playlist, nous devons utiliser des cookies.",
-		"accept": "Activer et rejoindre la fête",
-		"agree": "En rejoignant, vous acceptez notre {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "politique de confidentialité",
 		"checking": "Vérification de la chaîne…"
 	},
@@ -111,7 +112,6 @@ export default {
 		"features": "Fonctionnalités",
 		"profileSettings": "Profil & Paramètres",
 		"signIn": "Se connecter avec Google",
-		"acceptCookies": "Accepter les cookies pour se connecter",
 		"legal": "Informations Légales",
 		"player": "Lecteur",
 		"playlist": "Playlist",
@@ -449,5 +449,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "L'heure de début est dans plus de 60 jours. Choisissez une date antérieure.",
 			"PROGRAMME_BAD_CUT": "Un extrait se termine avant de commencer. Corrigez ses temps."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

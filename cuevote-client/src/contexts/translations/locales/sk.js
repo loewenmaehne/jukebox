@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Hľadať kanály...",
 		"connecting": "Pripájanie k serveru...",
 		"createChannel": "Vytvoriť Kanál",
-		"acceptCookies": "Prijať Cookies",
 		"loginToCreate": "Prihláste sa pre vytvorenie",
 		"noChannelsFound": "Neboli nájdené žiadne kanály pre",
 		"live": "Naživo",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Jazyk videa",
 		"international": "Medzinárodný",
 		"startWithCaptions": "Spustiť s titulkami",
-		"searchCountries": "Hľadať krajiny..."
+		"searchCountries": "Hľadať krajiny...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Pri prehrávaní tohto videa sa vyskytla chyba.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "Zavrieť"
 	},
 	"cookie": {
-		"title": "Súkromie a prehrávanie",
-		"description": "Na prehrávanie hudby musíme načítať prehrávač YouTube. Toto sa pripája k serverom Google.",
-		"policy": "Prečítajte si naše Zásady ochrany osobných údajov",
-		"accept": "Prijať a prehrať hudbu",
-		"youtubeConsent": "Potrebujeme váš súhlas na načítanie prehrávača YouTube. Prijmite súbory cookie nižšie.",
-		"signInDescription": "Na prihlásenie cez Google načítame prihlásenie Google, ktoré sa pripája k serverom Googlu. Rovnaký súhlas načítava v kanáloch YouTube aj prehrávač YouTube.",
-		"signInAccept": "Prijať"
+		"title": "Load YouTube?",
+		"accept": "Prijať",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Teraz nie",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Vitajte v {brand}",
-		"youtubeTitle": "Povoliť zvuk a video",
-		"youtubeBody": "Aby sme mohli prehrávať hudbu z YouTube a vy ste sa mohli podieľať na zozname skladieb, potrebujeme používať cookies.",
-		"accept": "Povoliť a pridať sa k párty",
-		"agree": "Pripojením prijímate naše {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "Zásady ochrany osobných údajov",
 		"checking": "Kontrola kanála…"
 	},
 	"header": {
 		"profileSettings": "Profil a Nastavenia",
 		"signIn": "Prihlásiť cez Google",
-		"acceptCookies": "Prijať cookies pre prihlásenie",
 		"legal": "Právne Informácie",
 		"player": "Prehrávač",
 		"playlist": "Zoznam Skladieb",
@@ -454,5 +454,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "Začiatok je o viac ako 60 dní. Zvoľte skorší dátum.",
 			"PROGRAMME_BAD_CUT": "Jeden úsek končí skôr, ako začne. Opravte jeho časy."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };

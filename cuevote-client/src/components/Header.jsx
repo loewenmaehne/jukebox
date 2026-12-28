@@ -386,7 +386,7 @@ export function Header({
         <button
           onClick={() => performLogin()}
           className={`cv-hit flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full border border-line bg-raised transition-[opacity,transform] duration-150 ease-cv ${disabled ? 'opacity-50' : 'active:scale-90'}`}
-          title={disabled ? t('header.acceptCookies') : t('header.signIn')}
+          title={t('header.signIn')}
         >
           <GoogleGIcon className="w-4 h-4" />
         </button>

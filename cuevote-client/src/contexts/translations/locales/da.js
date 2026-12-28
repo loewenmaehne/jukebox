@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Søg kanaler...",
 		"connecting": "Forbinder til server...",
 		"createChannel": "Opret kanal",
-		"acceptCookies": "Accepter cookies",
 		"loginToCreate": "Log ind for at oprette",
 		"noChannelsFound": "Ingen kanaler fundet for",
 		"live": "Live",
@@ -73,7 +72,9 @@ export default {
 		"videoLanguage": "Videosprog",
 		"international": "Internationalt",
 		"startWithCaptions": "Start med undertekster",
-		"searchCountries": "Søg lande..."
+		"searchCountries": "Søg lande...",
+		"listedNote": "Everyone sees this channel in the lobby.",
+		"showHost": "Also show my name (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Der opstod en fejl under afspilning af denne video.",
@@ -87,27 +88,26 @@ export default {
 		"ipBlockDismiss": "Luk"
 	},
 	"cookie": {
-		"title": "Privatliv & Afspilning",
-		"description": "For at afspille musik skal vi indlæse YouTube-afspilleren. Dette opretter forbindelse til Googles servere.",
-		"policy": "Læs vores fortrolighedspolitik",
-		"accept": "Accepter & Spil musik",
-		"youtubeConsent": "Vi har brug for dit samtykke til at indlæse YouTube-afspilleren. Accepter cookies nedenfor.",
-		"signInDescription": "For at logge ind med Google indlæser vi Googles login, som forbinder til Googles servere. Det samme samtykke indlæser også YouTube-afspilleren i YouTube-kanaler.",
-		"signInAccept": "Accepter"
+		"title": "Load YouTube?",
+		"accept": "Accepter",
+		"withdraw": "Withdraw my consent",
+		"withdrawnTitle": "Your consent is withdrawn.",
+		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"later": "Ikke nu",
+		"load": "Load YouTube",
+		"signInName": "Others in a channel see the name of your account next to what you suggest."
 	},
 	"join": {
 		"welcome": "Velkommen til {brand}",
-		"youtubeTitle": "Aktivér lyd og video",
-		"youtubeBody": "For at afspille musik fra YouTube og være med i spillelisten skal vi bruge cookies.",
-		"accept": "Aktivér og deltag i festen",
-		"agree": "Ved at deltage accepterer du vores {policy}.",
+		"youtubeTitle": "This channel plays videos from YouTube",
+		"accept": "Join channel",
 		"policy": "fortrolighedspolitik",
 		"checking": "Tjekker kanalen…"
 	},
 	"header": {
 		"profileSettings": "Profil & Indstillinger",
 		"signIn": "Log ind med Google",
-		"acceptCookies": "Accepter cookies for at logge ind",
 		"legal": "Juridisk information",
 		"player": "Afspiller",
 		"playlist": "Spilleliste",
@@ -444,5 +444,16 @@ export default {
 			"PROGRAMME_TOO_FAR": "Starttiden ligger mere end 60 dage ude i fremtiden. Vælg en tidligere dato.",
 			"PROGRAMME_BAD_CUT": "Et udsnit slutter, før det begynder. Ret dets tider."
 		}
+	},
+	"consent": {
+		"box": "YouTube, a service of Google, may load on this device.",
+		"optional": "(optional)",
+		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
+		"googlePolicy": "Google Privacy Policy",
+		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
+		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"terms": "Terms of Service",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores."
 	}
 };
