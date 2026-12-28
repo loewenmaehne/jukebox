@@ -17,13 +17,20 @@ const OURS = /^cuevote_/;
 /** Puts it on record: when, and to which version of our texts (GDPR Art. 7(1)). */
 export const putOnRecord = (key) => localStorage.setItem(key, JSON.stringify({ version: TEXTS_VERSION, at: new Date().toISOString() }));
 
-// Until December 2026 only the word "true" was stored. The card that asked for
-// it had no box to tick and did not say that a consent can be withdrawn. It
-// counts no more: the visitor is asked once again.
-const isOutdated = (key) => localStorage.getItem(key) === 'true';
-export const isOnRecord = (key) => !!localStorage.getItem(key) && !isOutdated(key);
-/** Someone who agreed to our texts before they changed: they are told what is new. */
-export const knowsOlderTexts = () => isOutdated(YOUTUBE_CONSENT);
+// The version of our texts it was given for. Until December 2026 only the word
+// "true" was stored, by a card that had no box to tick and did not say that a
+// consent can be withdrawn: that is older than any version.
+const versionOf = (key) => {
+	try {
+		return JSON.parse(localStorage.getItem(key))?.version || '';
+	} catch {
+		return '';
+	}
+};
+/** Whether it was given for the texts of today. After a change the visitor is asked once again. */
+export const isOnRecord = (key) => versionOf(key) >= TEXTS_VERSION;
+/** Someone who agreed to our texts before they changed: they are told what is new (Digital Services Act Art. 14(2)). */
+export const knowsOlderTexts = () => !isOnRecord(AGREEMENT) && [AGREEMENT, YOUTUBE_CONSENT].some((key) => !!localStorage.getItem(key));
 
 const dropAll = (store) => {
 	for (const key of Object.keys(store)) if (!OURS.test(key)) store.removeItem(key);

@@ -14,7 +14,8 @@ export const Consent = {
 		// The terms and the privacy policy: apart from the consent, which is not
 		// needed everywhere to take part (App.jsx).
 		const [hasAgreed, setHasAgreed] = useState(() => isOnRecord(AGREEMENT));
-		const [isReturning] = useState(knowsOlderTexts);
+		const [knewOlderTexts] = useState(knowsOlderTexts);
+		const isReturning = knewOlderTexts && !hasAgreed;
 		// Withdrawn a moment ago: the start page says so, and does not ask anew
 		// on its own (signing in and a channel still do).
 		const [withdrawn, setWithdrawn] = useState(justWithdrawn);
