@@ -159,7 +159,7 @@ function buildLicenseTextsSection(allEntries) {
 		const { copyright, text } = readLicense(entry);
 		const key = text.replace(/\s+/g, ' ').toLowerCase();
 		if (!shared.has(key)) shared.set(key, { license: entry.license, text, packages: [] });
-		const who = copyright.join(' / ') || `no copyright line of its own${entry.publisher ? `, by ${entry.publisher}` : ''}`;
+		const who = copyright.join(' / ') || (/copyright \(c\)\s*(\d{4}|:)/i.test(text) ? 'the copyright lines stand in the license text' : `no copyright line of its own${entry.publisher ? `, by ${entry.publisher}` : ''}`);
 		shared.get(key).packages.push(`${entry.name} ${entry.version}: ${who}`);
 	}
 	const groups = [...shared.values()].sort((a, b) => a.license.localeCompare(b.license) || b.packages.length - a.packages.length);
