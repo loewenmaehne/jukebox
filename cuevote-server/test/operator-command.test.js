@@ -148,12 +148,24 @@ We hebben je kanaal “Late Night” op 2 januari 2026 uit de lobby gehaald. Het
     assert.deepEqual([status, stderr], [0, 'Mail address: ']);
     assert.match(stdout, new RegExp(`Pseudonym: +${db.personTag('g-owner')}\n`));
     assert.match(stdout, /Channels: +3\n/);
-    assert.match(stdout, /curl -X POST -H "Authorization: Bearer \$ADMIN_TOKEN" http:\/\/127\.0\.0\.1:8081\/admin\/users\/g-owner\/gdpr-delete\n/);
+    const tag = db.personTag('g-owner');
+    assert.ok(stdout.includes(`curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://127.0.0.1:8081/admin/users/${tag}/gdpr-delete\n`));
+    assert.ok(stdout.includes(`gdpr_delete_user of cuevote-mcp, person: ${tag}\n`));
+    assert.ok(!stdout.includes('g-owner'), 'no account id in the history of the shell');
     for (const typed of ['nobody@example.test\n', '\n', '']) {
       const missing = run(['account'], { typed });
       assert.deepEqual([missing.status, missing.stdout, missing.stderr], [1, '', 'Mail address: No account has this address.\n'], 'the address is not repeated');
     }
     assert.equal(run(['account', 'owner@example.test']).status, 1);
+
+    // The server makes the key of the pseudonyms when it first needs one.
+    const key = raw.prepare("SELECT * FROM server_config WHERE key = 'report_key_secret'").get();
+    raw.prepare("DELETE FROM server_config WHERE key = 'report_key_secret'").run();
+    const early = run(['account'], { typed: 'owner@example.test\n' }).stdout;
+    raw.prepare('INSERT INTO server_config (key, value) VALUES (?, ?)').run(key.key, key.value);
+    assert.match(early, /Pseudonym: +none yet\n/);
+    assert.match(early, /\/admin\/users\/g-owner\/gdpr-delete$/m);
+    assert.ok(!early.includes('gdpr_delete_user'));
   });
 
   it('changes nothing, and says plainly what it could not find', () => {

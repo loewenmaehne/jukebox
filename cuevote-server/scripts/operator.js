@@ -167,7 +167,10 @@ async function sayAccount() {
   const channels = db.prepare('SELECT COUNT(*) FROM rooms WHERE owner_id = ?').pluck().get(user.id);
   say(`Since:        ${datesOf(user.created_at)[0]}`, `Channels:     ${channels}`);
   say('', 'To delete the account with all its data, once the person has proved that the address is theirs:');
-  say(`curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://127.0.0.1:${process.env.ADMIN_PORT || 8081}/admin/users/${encodeURIComponent(user.id)}/gdpr-delete`);
+  // By pseudonym, so that the shell's history keeps no account id.
+  const person = personTag(user.id) ?? encodeURIComponent(user.id);
+  say(`curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://127.0.0.1:${process.env.ADMIN_PORT || 8081}/admin/users/${person}/gdpr-delete`);
+  if (personTag(user.id)) say(`Or the tool gdpr_delete_user of cuevote-mcp, person: ${person}`);
 }
 
 const COMMANDS = { ban: [sayBan, 1], channel: [sayChannel, 1], report: [sayReport, 1], account: [sayAccount, 0] };
