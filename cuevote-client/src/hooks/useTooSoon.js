@@ -3,32 +3,57 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 // Nobody reads a question and answers it in less than this.
-const MOMENT_MS = 500;
+const MOMENT_MS = 800;
+
+const isIn = (rect, { clientX, clientY }) => clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
 
 /**
  * For whatever asks for a consent: a press in the moment it comes up was meant
  * for what was there before (the second half of a double click, a tap on its
- * way), and is no consent. Returns a function that says whether that moment is
- * still on.
+ * way), and is no consent. Returns a function that says, for the event of a
+ * press, whether that moment is still on.
  *
- * `canBeCovered`: windows open and close over it. A press right after another
- * one then counts as the second half of a double click that closed one.
+ * `button`, for one that gives the consent with a single press: a press beside
+ * it may have closed a window that lay over it, so it has just come up again.
+ * `place`, what the button lies in: with its size the button moves, maybe
+ * under a finger. A press then only counts where the button was before, too.
  */
-export function useTooSoon({ canBeCovered = false } = {}) {
-	const moment = useRef(0);
+export function useTooSoon({ button, place } = {}) {
+	const cameAt = useRef(0);
+	const moved = useRef({ at: -MOMENT_MS, from: null });
 
 	useEffect(() => {
-		let last = performance.now();
-		moment.current = last;
-		if (!canBeCovered) return undefined;
-		const onPress = () => {
-			moment.current = last;
-			last = performance.now();
+		const comeUp = () => {
+			cameAt.current = performance.now();
 		};
-		// Not "pointerdown": scrolling begins with one too.
-		window.addEventListener('pointerup', onPress, true);
-		return () => window.removeEventListener('pointerup', onPress, true);
-	}, [canBeCovered]);
+		comeUp();
+		const element = button?.current;
+		if (!element) return undefined;
 
-	return useCallback(() => performance.now() - moment.current < MOMENT_MS, []);
+		// Not "pointerdown": scrolling begins with one too.
+		const onPress = ({ target }) => {
+			if (!element.contains(target)) comeUp();
+		};
+		window.addEventListener('pointerup', onPress, true);
+
+		let last = element.getBoundingClientRect();
+		const observer = new ResizeObserver(() => {
+			const next = element.getBoundingClientRect();
+			if (next.top !== last.top || next.left !== last.left) moved.current = { at: performance.now(), from: last };
+			last = next;
+		});
+		if (place?.current) observer.observe(place.current);
+
+		return () => {
+			window.removeEventListener('pointerup', onPress, true);
+			observer.disconnect();
+		};
+	}, [button, place]);
+
+	return useCallback((event) => {
+		const now = performance.now();
+		if (now - cameAt.current < MOMENT_MS) return true;
+		// A key presses what has the focus, wherever it lies (detail 0).
+		return !!event?.detail && now - moved.current.at < MOMENT_MS && !isIn(moved.current.from, event);
+	}, []);
 }

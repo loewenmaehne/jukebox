@@ -19,7 +19,8 @@ export function CookieBlockedPlaceholder() {
 	const { t } = Language.useLanguage();
 	const { hasAgreed, giveConsent } = Consent.useConsent();
 	const button = useRef(null);
-	const isTooSoon = useTooSoon({ canBeCovered: true });
+	const place = useRef(null);
+	const isTooSoon = useTooSoon({ button, place });
 
 	// A TV remote: with the focus nowhere, an arrow key leads to the button
 	// and does not press it. The button never takes the focus by itself: the
@@ -45,14 +46,14 @@ export function CookieBlockedPlaceholder() {
 	if (!hasAgreed) return null;
 
 	return (
-		<div className="cv-place h-full w-full overflow-y-auto overscroll-contain bg-black">
+		<div ref={place} className="cv-place h-full w-full overflow-y-auto overscroll-contain bg-black">
 			<div className="cv-place-pad">
 				<div className="cv-place-note">
 					<div className="cv-place-text">
 						<h3 dir="auto" className="text-base font-semibold leading-snug text-ink">{t('cookie.title')}</h3>
 						<YouTubeDetails />
 					</div>
-					<button ref={button} type="button" onClick={() => isTooSoon() || giveConsent()} className={`cv-btn cv-btn-accent cv-hit font-semibold ${LIGHT_RING}`}>
+					<button ref={button} type="button" onClick={(event) => isTooSoon(event) || giveConsent()} className={`cv-btn cv-btn-accent cv-hit font-semibold ${LIGHT_RING}`}>
 						{t('cookie.load')}
 					</button>
 				</div>

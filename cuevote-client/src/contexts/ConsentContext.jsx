@@ -63,8 +63,9 @@ export const Consent = {
 				window.location.reload();
 			};
 			// Withdrawn in another tab, or before "Back" brought this page out of
-			// the browser's memory just as it was left.
-			const onStorage = (event) => { if (isWithdrawal(event)) loadAnew(); };
+			// the browser's memory just as it was left. A page that has loaded
+			// nothing of theirs stays, with what somebody writes in it.
+			const onStorage = (event) => { if (isWithdrawal(event) && loadedFor.current.size > 0) loadAnew(); };
 			const onPageShow = ({ persisted }) => {
 				if (persisted && [...loadedFor.current].some((key) => !isOnRecord(key))) loadAnew();
 			};

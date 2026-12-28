@@ -16,8 +16,18 @@ const LATER = 'cuevote_consent_later';
 // the scripts of YouTube, Google and Apple, such as the sign-in to Apple Music.
 const OURS = /^cuevote_/;
 
+// A full store takes nothing more. What the visitor has said still holds in
+// this page then, and the next one asks again.
+const keep = (store, key, value) => {
+	try {
+		store.setItem(key, value);
+	} catch {
+		/* full */
+	}
+};
+
 /** Puts it on record: when, and to which version of our texts (GDPR Art. 7(1)). */
-export const putOnRecord = (key) => localStorage.setItem(key, JSON.stringify({ version: TEXTS_VERSION, at: new Date().toISOString() }));
+export const putOnRecord = (key) => keep(localStorage, key, JSON.stringify({ version: TEXTS_VERSION, at: new Date().toISOString() }));
 
 // The version of our texts it was given for. Until December 2026 only the word
 // "true" was stored, by a card that had no box to tick and did not say that a
@@ -44,6 +54,8 @@ const dropAll = (store) => {
  * page goes. The other tabs load anew by themselves (isWithdrawal).
  */
 export function withdrawConsent() {
+	localStorage.removeItem(YOUTUBE_CONSENT);
+	localStorage.removeItem(APPLE_CONSENT);
 	dropAll(localStorage);
 	dropAll(sessionStorage);
 	for (const cookie of document.cookie.split('; ')) {
@@ -51,16 +63,14 @@ export function withdrawConsent() {
 		if (!name || OURS.test(name)) continue;
 		for (const domain of ['', `; domain=${window.location.hostname}`]) document.cookie = `${name}=; max-age=0; path=/${domain}`;
 	}
-	sessionStorage.setItem(WITHDRAWN, '1');
-	localStorage.removeItem(YOUTUBE_CONSENT);
-	localStorage.removeItem(APPLE_CONSENT);
+	keep(sessionStorage, WITHDRAWN, '1');
 	window.location.assign('/');
 }
 
 /** Whether another tab has just withdrawn a consent this one may still use. */
 export const isWithdrawal = ({ key, oldValue, newValue }) => [YOUTUBE_CONSENT, APPLE_CONSENT].includes(key) && !!oldValue && !newValue;
 
-export const askLater = () => sessionStorage.setItem(LATER, '1');
+export const askLater = () => keep(sessionStorage, LATER, '1');
 export const asksLater = () => sessionStorage.getItem(LATER) === '1';
 
 export const justWithdrawn = () => sessionStorage.getItem(WITHDRAWN) === '1';

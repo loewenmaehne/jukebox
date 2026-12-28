@@ -3251,7 +3251,7 @@ function RoomBody() {
               onVisibilityChange={handleVisibilityChange}
               isOwner={isOwner}
               // A running block goes by the clock: nobody moves its position.
-              onSeek={programmeEntry ? undefined : handleSeek}
+              onSeek={playerConsent && !programmeEntry ? handleSeek : undefined}
               onHeightChange={handleControlsHeightChange}
               canShowControls={canShowControls}
               // A block waits for this device's Play: the bar stays shown.
