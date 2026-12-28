@@ -15,7 +15,10 @@ CREATE TABLE reports (
   room_id TEXT,
   room_name TEXT,
   video_id TEXT,
+  -- The title, and when YouTube or Apple gave it (as videos.fetched_at). It goes
+  -- when it is too old to keep, whatever the report's status; the id stays.
   video_title TEXT,
+  video_title_at INTEGER,
   target_user TEXT,
   target_name TEXT,
   reporter TEXT NOT NULL,

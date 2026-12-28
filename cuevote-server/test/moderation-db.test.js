@@ -332,7 +332,7 @@ describe('moderation storage', () => {
 
     it('runs on the write worker\'s connection too', () => {
       const { kept } = seed();
-      assert.deepEqual(purgeModerationData(raw), { decided: 1, open: 1, deletedTargets: 1, guestBans: 1, banMarkers: 0, blockMarkers: 0, removalMarkers: 0, dismissals: 0 });
+      assert.deepEqual(purgeModerationData(raw), { decided: 1, open: 1, deletedTargets: 1, guestBans: 1, banMarkers: 0, blockMarkers: 0, removalMarkers: 0, dismissals: 0, titles: 0 });
       check(kept);
     });
   });

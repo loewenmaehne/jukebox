@@ -759,12 +759,12 @@ module.exports = {
         if (count('reporter_established = 0') >= unverified) return refused('unverified');
       }
       const info = db.prepare(`
-        INSERT INTO reports (kind, reason, note, target_key, room_id, room_name, video_id, video_title,
+        INSERT INTO reports (kind, reason, note, target_key, room_id, room_name, video_id, video_title, video_title_at,
           target_user, target_name, reporter, reporter_is_guest, reporter_established)
-        VALUES (@kind, @reason, @note, @target_key, @room_id, @room_name, @video_id, @video_title,
+        VALUES (@kind, @reason, @note, @target_key, @room_id, @room_name, @video_id, @video_title, @video_title_at,
           @target_user, @target_name, @reporter, @reporter_is_guest, @reporter_established)
       `).run({
-        note: null, room_id: null, room_name: null, video_id: null, video_title: null,
+        note: null, room_id: null, room_name: null, video_id: null, video_title: null, video_title_at: null,
         target_user: null, target_name: null, reporter_is_guest: 0, reporter_established: 0, ...report,
       });
       return { id: Number(info.lastInsertRowid), duplicate: false, quiet: false, full: null };
@@ -1150,7 +1150,7 @@ module.exports = {
 
   cleanupModerationData: () => {
     const removed = purgeModerationData(db);
-    logger.info(`[DB Cleanup] Moderation retention - decided reports: ${removed.decided}, stale open reports: ${removed.open}, reports about deleted accounts: ${removed.deletedTargets}, guest bans: ${removed.guestBans}, expired ban markers: ${removed.banMarkers}, expired block markers: ${removed.blockMarkers}, expired removal markers: ${removed.removalMarkers}, ended dismissal quiet times: ${removed.dismissals}.`);
+    logger.info(`[DB Cleanup] Moderation retention - decided reports: ${removed.decided}, stale open reports: ${removed.open}, reports about deleted accounts: ${removed.deletedTargets}, guest bans: ${removed.guestBans}, expired ban markers: ${removed.banMarkers}, expired block markers: ${removed.blockMarkers}, expired removal markers: ${removed.removalMarkers}, ended dismissal quiet times: ${removed.dismissals}, old video titles in reports: ${removed.titles}.`);
     return removed;
   },
 

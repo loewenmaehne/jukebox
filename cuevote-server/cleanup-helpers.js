@@ -248,9 +248,11 @@ const MODERATION_RETENTION_DAYS = Object.freeze({
 });
 
 /**
- * Deletes moderation data past its retention. Takes the database handle,
- * because the daily cleanup runs on two connections: db.js and the write
- * worker (db-worker.js). Returns how many rows went, per kind.
+ * Deletes moderation data past its retention, and takes the titles of videos
+ * out of the reports that stay once they are too old to keep (YT_METADATA_FIELDS):
+ * open or decided, with the video id left. Takes the database handle, because
+ * the daily cleanup runs on two connections: db.js and the write worker
+ * (db-worker.js). Returns how many rows went, per kind, and how many titles.
  */
 function purgeModerationData(db, nowSeconds = Math.floor(Date.now() / 1000)) {
   const daysAgo = (days) => nowSeconds - days * 24 * 60 * 60;
@@ -279,7 +281,12 @@ function purgeModerationData(db, nowSeconds = Math.floor(Date.now() / 1000)) {
   const dismissals = db.prepare(
     'DELETE FROM report_dismissals WHERE until <= ?',
   ).run(nowSeconds).changes;
-  return { decided, open, deletedTargets, guestBans, banMarkers, blockMarkers, removalMarkers, dismissals };
+  // Counted from when YouTube or Apple gave the title, not from the report. A
+  // title of unknown age goes with the next cleanup.
+  const titles = db.prepare(
+    'UPDATE reports SET video_title = NULL, video_title_at = NULL WHERE video_title IS NOT NULL AND COALESCE(video_title_at, 0) < ?',
+  ).run(nowSeconds - MAX_METADATA_AGE_S).changes;
+  return { decided, open, deletedTargets, guestBans, banMarkers, blockMarkers, removalMarkers, dismissals, titles };
 }
 
 module.exports = {

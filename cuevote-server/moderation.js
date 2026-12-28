@@ -450,6 +450,8 @@ function reportTarget(ws, data) {
             room_name: room.name,
             video_id: track.videoId || null,
             video_title: track.title || null,
+            // The title goes 28 days after that (purgeModerationData).
+            video_title_at: track.title ? track.fetched_at || 0 : null,
             target_user: person ? person.id : null,
             target_name: person ? person.name : null,
         },

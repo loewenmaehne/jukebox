@@ -295,6 +295,37 @@ describe('a title', () => {
     });
   }
 
+  // A report keeps a copy of the title it is about.
+  for (const [where, cleanUp] of [
+    ['db.js', async () => db.runDailyCleanup()],
+    ['the worker', async (isDone) => {
+      dbAsync.runDailyCleanup();
+      await waitFor(isDone, { what: 'the clean-up' });
+    }],
+  ]) {
+    it(`goes after 28 days from a report, open or decided, by the clean-up in ${where}`, async () => {
+      const moderation = require('../moderation');
+      const room = load(newRoomId(), everywhere([song(1, 28.1), song(2, 27.9), undated(song(3, 0))]));
+      moderation.init({ rooms: new Map([[room.id, room]]) });
+      const file = (reporter) => [1, 2, 3].map((n) => {
+        const ws = { ...socket({ id: `guest:${where}-${reporter}`, isGuest: true }), roomId: room.id };
+        assert.deepEqual(moderation.fileReport(ws, { kind: 'track', trackId: `s-${n}`, reason: 'sexual' }), { ok: true, duplicate: false, reviewed: false });
+        return raw.prepare('SELECT MAX(id) FROM reports').pluck().get();
+      });
+      const [open, decided] = [file('a'), file('b')];
+      db.resolveReports({ id: decided[0], status: 'resolved', scope: 'report' });
+      for (const id of decided.slice(1)) db.resolveReports({ id, status: 'dismissed', scope: 'report' });
+      const shown = (ids) => ids.map((id) => [db.getReport(id).video_title, db.getReport(id).video_id]);
+      const before = [1, 2, 3].map((n) => [`Song ${n}`, videoId(n)]);
+      assert.deepEqual([shown(open), shown(decided)], [before, before]);
+
+      await cleanUp(() => db.getReport(decided[2]).video_title === null);
+      // Counted from when YouTube gave the title, though the reports are new.
+      const after = [[null, videoId(1)], ['Song 2', videoId(2)], [null, videoId(3)]];
+      assert.deepEqual([shown(open), shown(decided)], [after, after]);
+    });
+  }
+
   describe('goes after 28 days from the lobby', () => {
     const { language, duration, ...shown } = told(1);
     const preview = (id) => JSON.parse(db.getRoom(id).lobby_preview);

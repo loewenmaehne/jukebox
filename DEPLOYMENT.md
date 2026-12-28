@@ -86,7 +86,9 @@ ACTIVE_CHANNEL_DAYS=60
 # ADMIN_PORT=8081
 # ADMIN_HOST=127.0.0.1
 #
-# Report notification (off by default). When set, a new report sends one POST
+# Report notification. Set it at the release and try it out (section 10,
+# "Reports need somebody who hears of them"): while it is unset, the server
+# tells nobody that a report came in. A new report sends one POST
 # with JSON {event: "report", id, kind, reason, openReports, hiddenFromLobby,
 # text}. At most one message a minute: reports that arrive within that minute
 # are sent together as {event: "reports", count, hiddenFromLobby, text}. When
@@ -621,6 +623,22 @@ from a dead server:
 A rollback restores the server, not the branch: `origin/main` still points at the
 bad commit, and the next run of this script will deploy it again. Revert or fix
 main before re-running.
+
+**Reports need somebody who hears of them.** People can report from the day this
+version is live, and the app promises them a review. The server sends the
+operator a message only when `REPORT_WEBHOOK_URL` is set (section 3): without it
+a report waits in the database and nobody notices. So this belongs to the
+release:
+
+1. Put `REPORT_WEBHOOK_URL` into `cuevote-server/.env` on the server, before the
+   deploy that brings reports.
+2. After the deploy, open the site in a private window and report one of your
+   own channels without signing in.
+3. A message has to arrive within a minute. If none does, look for `[Report]` in
+   the server's log: it says that the webhook answered with an error, could not
+   be reached, or that the URL is not valid. If the log has only the report
+   itself, the variable is missing or the server has not been restarted since.
+4. Close the test report (`list_reports`, `resolve_report`).
 
 **Migrations do not roll back.** The new server applies its migrations when it
 starts (step 5), and a rollback runs the previous code on the database as the
