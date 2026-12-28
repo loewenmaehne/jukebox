@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Language } from '../contexts/LanguageContext';
 import { useTooSoon } from '../hooks/useTooSoon';
@@ -14,7 +14,8 @@ import { useTooSoon } from '../hooks/useTooSoon';
  */
 export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 	const { t } = Language.useLanguage();
-	const isTooSoon = useTooSoon({ canBeCovered: true });
+	const button = useRef(null);
+	const isTooSoon = useTooSoon({ button });
 	const isCard = layout === 'card';
 
 	return (
@@ -31,8 +32,9 @@ export function AppleContentNotice({ onAccept, layout = 'bar' }) {
 					</a>
 				</p>
 				<button
+					ref={button}
 					type="button"
-					onClick={() => isTooSoon() || onAccept()}
+					onClick={(event) => isTooSoon(event) || onAccept()}
 					className="cv-btn cv-btn-accent cv-hit h-auto min-h-9 max-w-full shrink-0 py-1.5 font-semibold"
 				>
 					{t('appleMusic.contentAccept')}
