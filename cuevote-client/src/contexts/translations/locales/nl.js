@@ -340,6 +340,7 @@ export default {
 		"agreeByJoining": "Door mee te doen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"agreeByAccepting": "Door te accepteren bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"terms": "algemene voorwaarden",
-		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: duidelijkere regels voor YouTube-video's, en meer uitleg over wat de lobby toont, wat onze server vastlegt en wat een AI-verbinding opslaat."
+		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: duidelijkere regels voor YouTube-video's, en meer uitleg over wat de lobby toont, wat onze server vastlegt en wat een AI-verbinding opslaat.",
+		"policy": "privacybeleid"
 	}
 };
