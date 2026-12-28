@@ -448,7 +448,7 @@ export default {
 	"consent": {
 		"box": "YouTube, ein Dienst von Google, darf auf diesem Gerät laden.",
 		"optional": "(freiwillig)",
-		"details": "CueVote lädt dann Bilder, die Anmeldung und dort, wo Videos laufen, den Player von Google. Google bekommt deine IP-Adresse, kann Daten auf diesem Gerät speichern und sie für personalisierte Werbung nutzen (siehe die {googlePolicy}). Videos in der Warteschlange starten von selbst.",
+		"details": "Wenn du es erlaubst, lädt CueVote Bilder, die Anmeldung und dort, wo Videos laufen, den Player von Google. Google bekommt deine IP-Adresse, kann Daten auf diesem Gerät speichern und sie für personalisierte Werbung nutzen (siehe die {googlePolicy}). Videos in der Warteschlange starten von selbst.",
 		"googlePolicy": "Datenschutzerklärung von Google",
 		"withdraw": "Du kannst deine Zustimmung jederzeit widerrufen: am Ende der Liste in einem Kanal oder ganz unten in der Lobby.",
 		"agreeByJoining": "Mit dem Mitmachen bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",

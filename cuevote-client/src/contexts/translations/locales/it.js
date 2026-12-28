@@ -73,8 +73,8 @@ export default {
 		"international": "Internazionale",
 		"startWithCaptions": "Avvia con sottotitoli",
 		"searchCountries": "Cerca paesi...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Tutti vedono questo canale nella lobby.",
+		"showHost": "Mostra anche il mio nome (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Si è verificato un errore durante la riproduzione.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Chiudi"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Caricare YouTube?",
 		"accept": "Accetta",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Revoca il mio consenso",
+		"withdrawnTitle": "Il tuo consenso è stato revocato.",
+		"withdrawnBody": "YouTube, Apple Music e l'accesso con Google non vengono più caricati su questo dispositivo finché non accetti di nuovo.",
+		"withdrawnAppleHost": "Se sei l'host di un canale Apple Music, il player di Apple viene comunque caricato quando apri il canale.",
 		"later": "Non ora",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Carica YouTube",
+		"signInName": "In un canale gli altri vedono il nome del tuo account accanto a ciò che suggerisci."
 	},
 	"join": {
 		"welcome": "Benvenuto su {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Questo canale riproduce video di YouTube",
+		"accept": "Entra nel canale",
 		"policy": "Privacy Policy",
 		"checking": "Verifica del canale…"
 	},
@@ -451,15 +451,15 @@ export default {
 		}
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for programmes in private channels, clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Consento che YouTube, un servizio di Google, venga caricato su questo dispositivo.",
+		"optional": "(facoltativo)",
+		"details": "Se lo consenti, CueVote carica da Google immagini, il pulsante di accesso e, dove si riproducono video, il player. Google riceve il tuo indirizzo IP, può salvare dati su questo dispositivo e può usarli per annunci personalizzati (vedi le {googlePolicy}). I video in coda partono da soli.",
+		"googlePolicy": "norme sulla privacy di Google",
+		"withdraw": "Puoi revocare il tuo consenso in qualsiasi momento: alla fine della lista in un canale o in fondo alla lobby.",
+		"agreeByJoining": "Entrando nel canale, confermi di avere almeno 16 anni e ti dichiari d'accordo con i nostri {terms} e la nostra {policy}.",
+		"agreeByAccepting": "Accettando, confermi di avere almeno 16 anni e ti dichiari d'accordo con i nostri {terms} e la nostra {policy}.",
+		"terms": "termini di servizio",
+		"changed": "In data {date} abbiamo modificato i nostri termini di servizio e la nostra privacy policy. Novità: regole per i programmi nei canali privati, regole più chiare per i video di YouTube e più dettagli su ciò che mostra la lobby, su ciò che registra il nostro server e su ciò che viene salvato quando si collega un'IA.",
+		"policy": "privacy policy"
 	}
 };

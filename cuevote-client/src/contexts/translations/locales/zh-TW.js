@@ -73,8 +73,8 @@ export default {
 		"international": "國際",
 		"startWithCaptions": "啟用字幕開始",
 		"searchCountries": "搜尋國家...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "所有人都能在大廳看到此頻道。",
+		"showHost": "同時顯示我的名字（「{line}」）"
 	},
 	"player": {
 		"errorGeneric": "播放此影片時發生錯誤。",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "關閉"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "要載入 YouTube 嗎？",
 		"accept": "接受",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "撤回我的同意",
+		"withdrawnTitle": "你已撤回同意。",
+		"withdrawnBody": "在你再次同意之前，此裝置不會再載入 YouTube、Google 登入和 Apple Music。",
+		"withdrawnAppleHost": "如果你主持 Apple Music 頻道，開啟該頻道時仍會載入 Apple 的播放器。",
 		"later": "暫不",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "載入 YouTube",
+		"signInName": "頻道裡的其他人會在你點的歌旁邊看到你的帳號名稱。"
 	},
 	"join": {
 		"welcome": "歡迎來到 {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "此頻道播放來自 YouTube 的影片",
+		"accept": "加入頻道",
 		"policy": "隱私政策",
 		"checking": "正在檢查頻道…"
 	},
@@ -441,15 +441,15 @@ export default {
 		}
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for programmes in private channels, clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "我允許此裝置載入 YouTube（Google 的一項服務）。",
+		"optional": "（非必選）",
+		"details": "允許後，CueVote 會從 Google 載入圖片、登入按鈕，以及播放器（僅限播放影片的地方）。Google 會取得你的 IP 位址，可以在此裝置上儲存資料，並可將這些資料用於個人化廣告（請見 {googlePolicy}）。佇列中的影片會自動開始播放。",
+		"googlePolicy": "Google 隱私政策",
+		"withdraw": "你可以隨時撤回同意：在頻道內清單的最後，或在大廳頁面的最下方。",
+		"agreeByJoining": "加入即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
+		"agreeByAccepting": "接受即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
+		"terms": "服務條款",
+		"changed": "我們於{date}變更了服務條款和隱私政策。更新內容：新增私密頻道節目單的規則，YouTube 影片的規則更加清楚，並更詳細地說明了大廳顯示什麼、我們的伺服器記錄什麼、AI 連線儲存什麼。",
+		"policy": "隱私政策"
 	}
 };

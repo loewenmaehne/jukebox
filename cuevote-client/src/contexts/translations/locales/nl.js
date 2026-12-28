@@ -448,7 +448,7 @@ export default {
 	"consent": {
 		"box": "YouTube, een dienst van Google, mag op dit apparaat laden.",
 		"optional": "(niet verplicht)",
-		"details": "CueVote laadt dan afbeeldingen, de inlogknop en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres, kan gegevens op dit apparaat opslaan en die gebruiken voor gepersonaliseerde advertenties (zie het {googlePolicy}). Video's in de wachtrij starten vanzelf.",
+		"details": "Als je het toestaat, laadt CueVote afbeeldingen, de inlogknop en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres, kan gegevens op dit apparaat opslaan en die gebruiken voor gepersonaliseerde advertenties (zie het {googlePolicy}). Video's in de wachtrij starten vanzelf.",
 		"googlePolicy": "privacybeleid van Google",
 		"withdraw": "Je kunt je toestemming altijd intrekken: aan het einde van de lijst in een kanaal, of onderaan de lobby.",
 		"agreeByJoining": "Door mee te doen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",

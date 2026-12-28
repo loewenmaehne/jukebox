@@ -73,8 +73,8 @@ export default {
 		"international": "インターナショナル",
 		"startWithCaptions": "字幕付きで開始",
 		"searchCountries": "国を検索...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "このチャンネルはロビーで全員に表示されます。",
+		"showHost": "自分の名前も表示する（「{line}」）"
 	},
 	"player": {
 		"errorGeneric": "この動画の再生中にエラーが発生しました。",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "閉じる"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "YouTube を読み込みますか？",
 		"accept": "同意する",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "同意を撤回する",
+		"withdrawnTitle": "同意を撤回しました。",
+		"withdrawnBody": "もう一度同意するまで、このデバイスでは YouTube、Google ログイン、Apple Music は読み込まれません。",
+		"withdrawnAppleHost": "あなたが主催する Apple Music チャンネルを開くときは、Apple のプレーヤーがこれまでどおり読み込まれます。",
 		"later": "あとで",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "YouTube を読み込む",
+		"signInName": "チャンネルにいるほかの人には、あなたのリクエストの横にアカウント名が表示されます。"
 	},
 	"join": {
 		"welcome": "{brand}へようこそ",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "このチャンネルは YouTube の動画を再生します",
+		"accept": "チャンネルに参加する",
 		"policy": "プライバシーポリシー",
 		"checking": "チャンネルを確認しています…"
 	},
@@ -441,15 +441,15 @@ export default {
 		}
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for programmes in private channels, clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Google のサービスである YouTube を、このデバイスで読み込むことを許可します。",
+		"optional": "(任意)",
+		"details": "許可すると、CueVote は画像、ログインボタン、そして動画を再生する場所ではプレーヤーを、Google から読み込みます。Google にはあなたの IP アドレスが伝わります。また、Google はこのデバイスにデータを保存し、そのデータをパーソナライズド広告に利用することができます（{googlePolicy}を参照）。キューの動画は自動で再生されます。",
+		"googlePolicy": "Google のプライバシーポリシー",
+		"withdraw": "同意は、チャンネル内のリストの最後、またはロビーのいちばん下から、いつでも撤回できます。",
+		"agreeByJoining": "チャンネルに参加すると、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
+		"agreeByAccepting": "「同意する」を押すと、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
+		"terms": "利用規約",
+		"changed": "{date}に、CueVote の利用規約とプライバシーポリシーを変更しました。変更点：プライベートチャンネルのプログラムに関するルールを加え、YouTube 動画に関するルールをより明確にし、ロビーに表示される内容、CueVote のサーバーが記録する内容、AI 連携で保存される内容をより詳しく説明しています。",
+		"policy": "プライバシーポリシー"
 	}
 };

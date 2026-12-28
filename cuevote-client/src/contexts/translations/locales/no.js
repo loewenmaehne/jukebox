@@ -73,8 +73,8 @@ export default {
 		"international": "Internasjonalt",
 		"startWithCaptions": "Start med teksting",
 		"searchCountries": "Søk land...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Alle kan se denne kanalen i lobbyen.",
+		"showHost": "Vis også navnet mitt («{line}»)"
 	},
 	"player": {
 		"errorGeneric": "Det oppstod en feil under avspilling av denne videoen.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Lukk"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Laste inn YouTube?",
 		"accept": "Godta",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Trekk tilbake samtykket mitt",
+		"withdrawnTitle": "Samtykket ditt er trukket tilbake.",
+		"withdrawnBody": "YouTube, Google-innlogging og Apple Music lastes ikke lenger inn på denne enheten før du gir samtykke igjen.",
+		"withdrawnAppleHost": "Hvis du er vert for en Apple Music-kanal, lastes Apples spiller fortsatt inn når du åpner kanalen.",
 		"later": "Ikke nå",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Last inn YouTube",
+		"signInName": "Andre i en kanal ser navnet på kontoen din ved siden av det du foreslår."
 	},
 	"join": {
 		"welcome": "Velkommen til {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Denne kanalen spiller videoer fra YouTube",
+		"accept": "Bli med i kanalen",
 		"policy": "personvernregler",
 		"checking": "Sjekker kanalen…"
 	},
@@ -446,15 +446,15 @@ export default {
 		}
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for programmes in private channels, clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Jeg tillater at YouTube, en tjeneste fra Google, lastes inn på denne enheten.",
+		"optional": "(valgfritt)",
+		"details": "Hvis du tillater det, laster CueVote inn bilder og innloggingsknappen fra Google og, der videoer spilles av, også spilleren. Google får IP-adressen din, kan lagre data på denne enheten og kan bruke dem til persontilpassede annonser (se {googlePolicy}). Videoer i køen starter av seg selv.",
+		"googlePolicy": "Googles personvernregler",
+		"withdraw": "Du kan når som helst trekke tilbake samtykket ditt: på slutten av listen i en kanal eller nederst i lobbyen.",
+		"agreeByJoining": "Ved å bli med bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
+		"agreeByAccepting": "Ved å godta bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
+		"terms": "tjenestevilkår",
+		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for programmer i private kanaler, tydeligere regler for YouTube-videoer og mer informasjon om hva lobbyen viser, hva serveren vår logger, og hva en AI-tilkobling lagrer.",
+		"policy": "personvernregler"
 	}
 };

@@ -73,8 +73,8 @@ export default {
 		"international": "Međunarodno",
 		"startWithCaptions": "Pokreni sa titlovima",
 		"searchCountries": "Pretraži zemlje...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Svi vide ovaj kanal u lobiju.",
+		"showHost": "Prikaži i moje ime („{line}“)"
 	},
 	"player": {
 		"errorGeneric": "Došlo je do greške pri reprodukovanju ovog videa.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Zatvori"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Učitati YouTube?",
 		"accept": "Prihvati",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Opozovi moj pristanak",
+		"withdrawnTitle": "Vaš pristanak je opozvan.",
+		"withdrawnBody": "YouTube, Apple Music i prijava putem Google-a više se ne učitavaju na ovom uređaju dok ponovo ne date pristanak.",
+		"withdrawnAppleHost": "Ako ste domaćin Apple Music kanala, Apple plejer se ipak učitava kada otvorite kanal.",
 		"later": "Ne sada",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Učitaj YouTube",
+		"signInName": "Drugi u kanalu vide ime vašeg naloga pored onoga što predložite."
 	},
 	"join": {
 		"welcome": "Dobro došli na {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Ovaj kanal pušta video snimke sa YouTube-a",
+		"accept": "Pridruži se kanalu",
 		"policy": "Pravila privatnosti",
 		"checking": "Provera kanala…"
 	},
@@ -451,15 +451,15 @@ export default {
 		}
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for programmes in private channels, clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "YouTube, usluga kompanije Google, sme da se učitava na ovom uređaju.",
+		"optional": "(nije obavezno)",
+		"details": "Ako to dozvolite, CueVote sa Google-a učitava slike, dugme za prijavu i, tamo gde se puštaju video snimci, plejer. Google dobija vašu IP adresu, može da čuva podatke na ovom uređaju i da ih koristi za personalizovane oglase (pogledajte {googlePolicy}). Video snimci iz reda pokreću se sami.",
+		"googlePolicy": "Google-ovu politiku privatnosti",
+		"withdraw": "Svoj pristanak možete da opozovete u svakom trenutku: na kraju liste u kanalu ili na dnu lobija.",
+		"agreeByJoining": "Pridruživanjem kanalu potvrđujete da imate 16 ili više godina i slažete se sa našim {terms} i našim {policy}.",
+		"agreeByAccepting": "Prihvatanjem potvrđujete da imate 16 ili više godina i slažete se sa našim {terms} i našim {policy}.",
+		"terms": "uslovima korišćenja",
+		"changed": "Izmenili smo svoje uslove korišćenja i svoja pravila privatnosti ({date}). Novo: pravila za programe u privatnim kanalima, jasnija pravila za video snimke sa YouTube-a i više detalja o tome šta prikazuje lobi, šta beleži naš server i šta se čuva pri povezivanju sa AI.",
+		"policy": "pravilima privatnosti"
 	}
 };

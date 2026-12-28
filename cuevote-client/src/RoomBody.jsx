@@ -146,7 +146,7 @@ function RoomBody() {
   const [showSettings, setShowSettings] = useState(false);
   // const [hasConsent, setHasConsent] = useState(() => !!localStorage.getItem("cuevote_cookie_consent"));
   const consent = Consent.useConsent();
-  const { hasConsent, hasAppleConsent, giveAppleConsent } = consent;
+  const { hasConsent, hasAgreed, hasAppleConsent, giveAppleConsent } = consent;
   const { t, language } = Language.useLanguage();
 
   // console.log("App Component MOUNTED, Room:", activeRoomId);
@@ -3093,7 +3093,8 @@ function RoomBody() {
             {!showPendingPage && !showBannedPage && !isAppleRoom && (
               <div className={previewTrack ? "absolute inset-0.5" : "absolute inset-0"}>
                 {!playerConsent ? (
-                  CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="w-full h-full flex items-center justify-center bg-black text-neutral-500">Loading…</div>
+                  // Whether the channel plays YouTube at all is in its first state.
+                  !serverState ? null : CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="w-full h-full flex items-center justify-center bg-black text-neutral-500">Loading…</div>
                 ) : (
                   <>
                     <div style={{ display: (currentTrack || previewTrack) ? 'block' : 'none', width: '100%', height: '100%' }}>
@@ -3227,10 +3228,14 @@ function RoomBody() {
             )}
           </div>
         ) : (
-          !isAnyPlaylistView && !showPendingPage && !programmeOpen && playerConsent && (
+          !isAnyPlaylistView && !showPendingPage && !programmeOpen && (playerConsent || hasAgreed) && (
+            // Without YouTube (App.jsx) nothing plays here: the bar still says
+            // what is on and opens the list. Of its buttons for the player only
+            // the host's Play and Pause stay, which are for the whole channel;
+            // in a running block they are for this device alone.
             <PlaybackControls
               isPlaying={showsPause}
-              onPlayPause={handlePlayPause}
+              onPlayPause={playerConsent || (isOwner && !programmeEntry) ? handlePlayPause : undefined}
               progress={progress}
               currentTrack={currentTrack}
               activeChannel={activeChannel}
@@ -3242,7 +3247,7 @@ function RoomBody() {
               onQueueToggle={() => setIsQueueMinimized(prev => !prev)}
               upcomingCount={upcomingCount}
               isCinemaMode={isCinemaMode}
-              onToggleCinemaMode={() => setIsCinemaMode(!isCinemaMode)}
+              onToggleCinemaMode={playerConsent || isCinemaMode ? () => setIsCinemaMode(!isCinemaMode) : undefined}
               onVisibilityChange={handleVisibilityChange}
               isOwner={isOwner}
               // A running block goes by the clock: nobody moves its position.
@@ -3252,7 +3257,7 @@ function RoomBody() {
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
               docked={isPhoneLayout}
-              showVolume={showVolume}
+              showVolume={showVolume && playerConsent}
             />
           )
         )

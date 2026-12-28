@@ -73,8 +73,8 @@ export default {
 		"international": "Quốc tế",
 		"startWithCaptions": "Bắt đầu với phụ đề",
 		"searchCountries": "Tìm quốc gia...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Mọi người đều thấy kênh này trong sảnh chờ.",
+		"showHost": "Hiển thị cả tên của tôi (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Đóng"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Tải YouTube?",
 		"accept": "Chấp nhận",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Rút lại sự đồng ý của tôi",
+		"withdrawnTitle": "Bạn đã rút lại sự đồng ý.",
+		"withdrawnBody": "YouTube, Apple Music và tính năng đăng nhập với Google sẽ không còn được tải trên thiết bị này cho đến khi bạn đồng ý lần nữa.",
+		"withdrawnAppleHost": "Nếu bạn là người tổ chức một kênh Apple Music, trình phát của Apple vẫn được tải khi bạn mở kênh đó.",
 		"later": "Để sau",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Tải YouTube",
+		"signInName": "Những người khác trong kênh thấy tên tài khoản của bạn bên cạnh những gì bạn đề xuất."
 	},
 	"join": {
 		"welcome": "Chào mừng đến với {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Kênh này phát video từ YouTube",
+		"accept": "Tham gia kênh",
 		"policy": "Chính sách bảo mật",
 		"checking": "Đang kiểm tra kênh…"
 	},
@@ -441,15 +441,15 @@ export default {
 		}
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for programmes in private channels, clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Tôi cho phép tải YouTube, một dịch vụ của Google, trên thiết bị này.",
+		"optional": "(không bắt buộc)",
+		"details": "Nếu bạn cho phép, CueVote tải hình ảnh, nút đăng nhập và trình phát (ở những nơi phát video) từ Google. Google nhận được địa chỉ IP của bạn, có thể lưu dữ liệu trên thiết bị này và dùng dữ liệu đó cho quảng cáo được cá nhân hóa (xem {googlePolicy}). Các video trong hàng đợi tự động bắt đầu phát.",
+		"googlePolicy": "Chính sách bảo mật của Google",
+		"withdraw": "Bạn có thể rút lại sự đồng ý bất cứ lúc nào: ở cuối danh sách trong kênh hoặc ở cuối trang sảnh chờ.",
+		"agreeByJoining": "Khi tham gia, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
+		"agreeByAccepting": "Khi chấp nhận, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
+		"terms": "Điều khoản dịch vụ",
+		"changed": "Chúng tôi đã thay đổi Điều khoản dịch vụ và Chính sách bảo mật của mình vào ngày {date}. Điểm mới: quy định về chương trình trong các kênh riêng tư, quy định rõ hơn về video YouTube, và thông tin chi tiết hơn về những gì hiển thị trong sảnh chờ, những gì máy chủ của chúng tôi ghi lại và những gì kết nối AI lưu trữ.",
+		"policy": "Chính sách bảo mật"
 	}
 };

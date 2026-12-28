@@ -10,9 +10,9 @@ import { Spinner } from './Spinner';
 // The first screen of a YouTube channel for someone who has not agreed yet:
 // the box that lets YouTube load, and the button to agree and join.
 // `provider` is null while the channel is checked; an Apple Music channel then
-// opens without this screen. `optional`: the button works with an empty box
-// (App.jsx). `onJoin` hears whether the box is ticked.
-export function JoinWelcome({ provider, optional = false, onJoin }) {
+// opens without this screen. The button works with an empty box, too:
+// `onJoin` hears whether it is ticked (App.jsx).
+export function JoinWelcome({ provider, onJoin }) {
 	const { t } = Language.useLanguage();
 	const [welcomeBefore, welcomeAfter = ''] = t('join.welcome').split('{brand}');
 	const [allowed, setAllowed] = useState(false);
@@ -33,7 +33,7 @@ export function JoinWelcome({ provider, optional = false, onJoin }) {
 					{provider ? (
 						<div className="space-y-4">
 							<h2 className="text-xl font-semibold">{t('join.youtubeTitle')}</h2>
-							<YouTubeBox checked={allowed} onChange={setAllowed} optional={optional} />
+							<YouTubeBox checked={allowed} onChange={setAllowed} optional />
 						</div>
 					) : (
 						<p className="flex items-center justify-center gap-2 text-sm text-ink-2" role="status">
@@ -43,7 +43,7 @@ export function JoinWelcome({ provider, optional = false, onJoin }) {
 					)}
 					<button
 						onClick={() => onJoin(allowed)}
-						disabled={!provider || !(allowed || optional)}
+						disabled={!provider}
 						className="cv-btn cv-btn-accent h-auto min-h-12 w-full py-2.5 text-base font-semibold shadow-[0_6px_18px_-6px_rgb(249_115_22/0.7)] disabled:shadow-none"
 					>
 						<PlayCircle size={20} className="flex-none" aria-hidden="true" />
@@ -58,6 +58,5 @@ export function JoinWelcome({ provider, optional = false, onJoin }) {
 
 JoinWelcome.propTypes = {
 	provider: PropTypes.string,
-	optional: PropTypes.bool,
 	onJoin: PropTypes.func,
 };

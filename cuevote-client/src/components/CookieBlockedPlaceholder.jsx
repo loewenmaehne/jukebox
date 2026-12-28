@@ -5,10 +5,11 @@ import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
 import { YouTubeDetails } from './ConsentParts';
 
-// In place of the player, for someone who takes part without YouTube (App.jsx)
-// and opens a preview. They have agreed to the terms when they joined, so the
-// button asks for YouTube alone. An Apple Music channel shows this place for a
-// moment while it opens, to people who have agreed to nothing: it stays empty.
+// In place of the player, for someone who takes part without YouTube (App.jsx):
+// in the channel, and where a preview opens. They have agreed to the terms when
+// they joined, so the button asks for YouTube alone. An Apple Music channel
+// shows this place for a moment while it opens, to people who have agreed to
+// nothing: it stays empty.
 export function CookieBlockedPlaceholder() {
 	const { t } = Language.useLanguage();
 	const { hasAgreed, giveConsent } = Consent.useConsent();

@@ -73,8 +73,8 @@ export default {
 		"international": "Antarabangsa",
 		"startWithCaptions": "Mula dengan sari kata",
 		"searchCountries": "Cari negara...",
-		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"listedNote": "Semua orang boleh melihat saluran ini di lobi.",
+		"showHost": "Tunjukkan nama saya juga (“{line}”)"
 	},
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",
@@ -88,20 +88,20 @@ export default {
 		"ipBlockDismiss": "Tutup"
 	},
 	"cookie": {
-		"title": "Load YouTube?",
+		"title": "Muatkan YouTube?",
 		"accept": "Terima",
-		"withdraw": "Withdraw my consent",
-		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
-		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
+		"withdraw": "Tarik balik persetujuan saya",
+		"withdrawnTitle": "Anda telah menarik balik persetujuan anda.",
+		"withdrawnBody": "YouTube, Apple Music dan log masuk Google tidak lagi dimuatkan pada peranti ini sehingga anda bersetuju semula.",
+		"withdrawnAppleHost": "Jika anda hos saluran Apple Music, pemain Apple masih dimuatkan apabila anda membuka saluran itu.",
 		"later": "Nanti dulu",
-		"load": "Load YouTube",
-		"signInName": "Others in a channel see the name of your account next to what you suggest."
+		"load": "Muatkan YouTube",
+		"signInName": "Orang lain dalam saluran boleh melihat nama akaun anda di sebelah cadangan anda."
 	},
 	"join": {
 		"welcome": "Selamat datang ke {brand}",
-		"youtubeTitle": "This channel plays videos from YouTube",
-		"accept": "Join channel",
+		"youtubeTitle": "Saluran ini memainkan video daripada YouTube",
+		"accept": "Sertai saluran",
 		"policy": "Dasar Privasi",
 		"checking": "Menyemak saluran…"
 	},
@@ -441,15 +441,15 @@ export default {
 		}
 	},
 	"consent": {
-		"box": "YouTube, a service of Google, may load on this device.",
-		"optional": "(optional)",
-		"details": "CueVote then loads pictures, the sign-in button and, where videos play, the player from Google. Google receives your IP address, can store data on this device and can use it for personalized ads (see the {googlePolicy}). Videos in the queue start by themselves.",
-		"googlePolicy": "Google Privacy Policy",
-		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
-		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
-		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for programmes in private channels, clearer rules for YouTube videos, and more detail on what the lobby shows, what our server logs and what an AI connection stores.",
-		"policy": "Privacy Policy"
+		"box": "Saya membenarkan YouTube, perkhidmatan Google, dimuatkan pada peranti ini.",
+		"optional": "(pilihan)",
+		"details": "Jika dibenarkan, CueVote memuatkan gambar, butang log masuk dan pemain (di tempat video dimainkan) daripada Google. Google menerima alamat IP anda, boleh menyimpan data pada peranti ini dan boleh menggunakan data itu untuk iklan diperibadikan (lihat {googlePolicy}). Video dalam barisan bermula dengan sendirinya.",
+		"googlePolicy": "Dasar Privasi Google",
+		"withdraw": "Anda boleh menarik balik persetujuan anda pada bila-bila masa: di hujung senarai dalam saluran, atau di bahagian bawah lobi.",
+		"agreeByJoining": "Dengan menyertai saluran, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
+		"agreeByAccepting": "Dengan memilih “Terima”, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
+		"terms": "Terma Perkhidmatan",
+		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk atur cara dalam saluran peribadi, peraturan yang lebih jelas untuk video YouTube, dan lebih banyak butiran tentang apa yang dipaparkan di lobi, apa yang dicatat oleh pelayan kami dan apa yang disimpan oleh sambungan AI.",
+		"policy": "Dasar Privasi"
 	}
 };
