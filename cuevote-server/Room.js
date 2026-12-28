@@ -1652,7 +1652,7 @@ class Room {
             case "FETCH_SUGGESTIONS": {
                 const r = schemas.FetchSuggestionsPayload.safeParse(message.payload);
                 if (!r.success) break;
-                this.handleFetchSuggestions(ws, r.data);
+                this.handleFetchSuggestions(ws, r.data).catch((err) => logger.error({ err }, '[Suggestions] Failed'));
                 break;
             }
         }
