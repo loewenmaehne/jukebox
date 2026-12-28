@@ -18,6 +18,12 @@ function GoogleSignIn({ opener, onSuccess }) {
 	return null;
 }
 
+// Where the card comes without a click. A room asks on its own first screen.
+// The page with the terms and the privacy policy loads nothing that needs a
+// consent, and whoever reads there what they are asked to agree to has the
+// whole page for it.
+const asksOnItsOwn = (pathname) => !/^\/(room|legal)(\/|$)/.test(pathname);
+
 const refObject = PropTypes.shape({ current: PropTypes.any });
 GoogleSignIn.propTypes = {
 	opener: refObject.isRequired,
@@ -51,8 +57,7 @@ export function ConditionalGoogleOAuthProvider({ children }) {
 					<GoogleSignIn opener={opener} onSuccess={onSuccess} />
 				</GoogleOAuthProvider>
 			)}
-			{/* In a room only when asked for there. */}
-			{showBanner && (!pathname.startsWith('/room/') || forSignIn) && <CookieConsent onAccept={giveConsent} onLater={postponeConsent} forSignIn={forSignIn} />}
+			{showBanner && (asksOnItsOwn(pathname) || forSignIn) && <CookieConsent onAccept={giveConsent} onLater={postponeConsent} forSignIn={forSignIn} />}
 		</GoogleSignInContext.Provider>
 	);
 }
