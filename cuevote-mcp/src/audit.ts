@@ -14,9 +14,12 @@ import { config } from "./config.js";
 const MAX_BYTES = Number(process.env.CUEVOTE_AUDIT_MAX_BYTES || 10 * 1024 * 1024);
 const KEEP = Number(process.env.CUEVOTE_AUDIT_KEEP || 5);
 // An entry names an account and what it did: only the service itself may read
-// the log. A log made before keeps its old permissions, so set them once here.
+// the log. Files made before keep their old permissions, the rotated ones too,
+// so set them once here.
 const OWNER_ONLY = 0o600;
-try { chmodSync(config.auditLog, OWNER_ONLY); } catch { /* no log yet */ }
+for (const suffix of ["", ...Array.from({ length: KEEP }, (_, i) => `.${i + 1}`)]) {
+  try { chmodSync(config.auditLog + suffix, OWNER_ONLY); } catch { /* not there */ }
+}
 
 function rotateIfNeeded(): void {
   let size: number;
