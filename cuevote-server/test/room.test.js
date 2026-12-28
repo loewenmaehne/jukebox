@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-const { describe, it, before, after } = require('node:test');
+const { describe, it, before, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
@@ -2426,12 +2426,17 @@ describe('Room', () => {
 
       const owner = ownerWs();
       owner.country = 'nl';
+      const info = mock.method(require('../logger'), 'info', () => {});
       room.addClient(owner);
       assert.equal(room.metadata.apple_storefront, 'nl');
       assert.equal(room.state.appleStorefront, 'nl', 'guests get it for previews');
 
       await room.handleMessage(owner, { type: 'APPLE_STOREFRONT', payload: 'be' });
       assert.equal(room.state.appleStorefront, 'be');
+      const lines = info.mock.calls.map((call) => String(call.arguments[0])).filter((line) => /storefront/i.test(line));
+      info.mock.restore();
+      assert.equal(lines.length, 2);
+      assert.ok(lines.every((line) => !/\b(nl|be)\b/i.test(line)), 'the log never names the country');
       room.destroy();
     });
 

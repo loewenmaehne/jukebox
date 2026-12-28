@@ -18,15 +18,17 @@ const permissions = (file) => (statSync(file).mode & 0o777).toString(8);
 // Before the import: config and the limits read the environment once.
 process.env.CUEVOTE_AUDIT_LOG = log;
 process.env.CUEVOTE_AUDIT_MAX_BYTES = "200";
-writeFileSync(log, "from before\n");
-chmodSync(log, 0o644);
+for (const file of [log, `${log}.1`, `${log}.5`]) {
+  writeFileSync(file, "from before\n");
+  chmodSync(file, 0o644);
+}
 const { audit } = await import("../dist/audit.js");
 
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("the audit log", () => {
-  it("is closed to others when it was made before", () => {
-    assert.equal(permissions(log), "600");
+  it("is closed to others when it was made before, and so are the rotated ones", () => {
+    for (const file of [log, `${log}.1`, `${log}.5`]) assert.equal(permissions(file), "600");
   });
 
   it("stays closed to others after a rotation", () => {

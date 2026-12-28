@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-// Generate NOTICES.md in the repo root from `license-checker` output for both
-// cuevote-client and cuevote-server. Runs license-checker via npx so no
-// pre-installation is required.
+// Generate NOTICES.md in the repo root from `license-checker` output for
+// cuevote-client, cuevote-server and cuevote-mcp. Runs license-checker via npx
+// so no pre-installation is required.
 //
 // Re-run with: node scripts/build-notices.mjs
 
@@ -24,6 +24,11 @@ const PROJECTS = [
 		heading: 'Backend (`cuevote-server`)',
 		dir: join(ROOT, 'cuevote-server'),
 		selfPackages: ['cuevote-server'],
+	},
+	{
+		heading: 'AI connection (`cuevote-mcp`)',
+		dir: join(ROOT, 'cuevote-mcp'),
+		selfPackages: ['cuevote-mcp'],
 	},
 ];
 
@@ -62,6 +67,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 const DUAL_LICENSE_CHOICES = {
 	'(BSD-2-Clause OR MIT OR Apache-2.0)': 'MIT',
 	'(MIT OR WTFPL)': 'MIT',
+	'(MPL-2.0 OR Apache-2.0)': 'Apache-2.0',
 };
 
 function runLicenseChecker(dir) {
@@ -176,9 +182,8 @@ function buildDualLicenseNote(allEntries) {
 		'The following packages offer a choice of licenses. CueVote elects the indicated license:',
 		'',
 	);
-	for (const e of duals) {
-		lines.push(`- \`${e.name}@${e.version}\` — offered as \`${e.rawLicense}\`, used under **${e.license}**`);
-	}
+	// Once each, also when two of the projects use it.
+	lines.push(...new Set(duals.map((e) => `- \`${e.name}@${e.version}\` — offered as \`${e.rawLicense}\`, used under **${e.license}**`)));
 	lines.push('');
 	return lines.join('\n');
 }

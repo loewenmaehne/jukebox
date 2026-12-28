@@ -1566,7 +1566,8 @@ class Room {
             logger.error(`[Room ${this.id}] Failed to store the Apple storefront: ${e && e.message}`);
         }
         this.updateState({ appleStorefront: storefront });
-        logger.info(`[Room ${this.id}] Apple Music storefront: ${storefront}${guessed ? " (the owner's country, until their player reports the account)" : ''}`);
+        // Which one stays out of the log: it is the owner's country.
+        logger.info(`[Room ${this.id}] Apple Music storefront set${guessed ? " from the owner's connection, until their player reports the account" : ''}`);
         if (previous) {
             this.recheckAppleQueue().catch(e => logger.error(`[Room ${this.id}] Re-checking the queue failed: ${e && e.message}`));
         }
@@ -1594,7 +1595,7 @@ class Room {
         const pendingSuggestions = (this.state.pendingSuggestions || []).map(update).filter(Boolean);
         const dropped = (this.state.queue.length - queue.length) + ((this.state.pendingSuggestions || []).length - pendingSuggestions.length);
         this.updateState({ queue, pendingSuggestions });
-        logger.info(`[Room ${this.id}] Queue checked in storefront ${this.metadata.apple_storefront}: ${dropped} not available there.`);
+        logger.info(`[Room ${this.id}] Queue checked in the new storefront: ${dropped} not available there.`);
     }
 
     // Same contract as checkVideoAvailability, for Apple keys: a key maps to

@@ -4,7 +4,7 @@ require('dotenv').config();
 const logger = require('./logger');
 logger.info("Server starting...");
 process.on('uncaughtException', (error) => {
-    logger.error('Uncaught Exception:', error);
+    logger.error({ err: error }, 'Uncaught Exception');
     // In production, crash so the process manager can restart cleanly.
     if (process.env.NODE_ENV === 'production') {
         try {
@@ -738,10 +738,6 @@ wss.on("connection", (ws, req) => {
                     ws.user = null;
                     return;
                 }
-                case "STATE_ACK": {
-                    logger.info(`[SERVER TRACE] Client ${ws.id} ACKNOWLEDGED state for room: ${parsedMessage.payload.roomId}`);
-                    return;
-                }
                 case "JOIN_ROOM": {
                     const joinResult = schemas.JoinRoomPayload.safeParse(parsedMessage.payload);
                     if (!joinResult.success) {
@@ -1124,7 +1120,7 @@ wss.on("connection", (ws, req) => {
             }
 
         } catch (error) {
-            logger.error("Failed to handle message:", error);
+            logger.error({ err: error }, 'Failed to handle message');
         }
     });
 
