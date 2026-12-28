@@ -61,7 +61,9 @@ describe("the page's words for the server's answers", () => {
 
   it('offers the reasons for a report that the server takes, each with a text', async () => {
     const { REPORT_REASONS } = await load('constants/safety.js');
-    assert.deepEqual(REPORT_REASONS, require('../moderation').REPORT_REASONS);
+    // Read, not loaded: moderation.js opens the database in this folder.
+    const [, inUse] = source('moderation.js').match(/^const REPORT_REASONS = Object\.freeze\((\[.*\])\);$/m);
+    assert.deepEqual(REPORT_REASONS, JSON.parse(inUse.replaceAll("'", '"')));
     const { ReportPayload } = require('../schemas');
     for (const reason of REPORT_REASONS) {
       assert.ok(ReportPayload.safeParse({ kind: 'room', roomId: 'r1', reason }).success, reason);
