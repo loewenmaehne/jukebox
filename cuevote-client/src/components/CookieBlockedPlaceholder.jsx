@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
 import { LIGHT_RING, YouTubeDetails } from './ConsentParts';
+import { useTooSoon } from '../hooks/useTooSoon';
 import { deviceDetection } from '../utils/deviceDetection';
 
 // In the place of the player, for someone who takes part without YouTube: in
@@ -18,6 +19,7 @@ export function CookieBlockedPlaceholder() {
 	const { t } = Language.useLanguage();
 	const { hasAgreed, giveConsent } = Consent.useConsent();
 	const button = useRef(null);
+	const isTooSoon = useTooSoon({ canBeCovered: true });
 
 	// A TV remote: with the focus nowhere, an arrow key leads to the button
 	// and does not press it. The button never takes the focus by itself: the
@@ -50,7 +52,7 @@ export function CookieBlockedPlaceholder() {
 						<h3 dir="auto" className="text-base font-semibold leading-snug text-ink">{t('cookie.title')}</h3>
 						<YouTubeDetails />
 					</div>
-					<button ref={button} type="button" onClick={giveConsent} className={`cv-btn cv-btn-accent cv-hit font-semibold ${LIGHT_RING}`}>
+					<button ref={button} type="button" onClick={() => isTooSoon() || giveConsent()} className={`cv-btn cv-btn-accent cv-hit font-semibold ${LIGHT_RING}`}>
 						{t('cookie.load')}
 					</button>
 				</div>

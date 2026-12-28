@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { Consent } from "../contexts/ConsentContext";
 import { Language } from "../contexts/LanguageContext";
 import { LEGAL_DATES, inWords } from "../constants/legalDates";
+import { useTooSoon } from "../hooks/useTooSoon";
 import { mayTakeFocus, showsFocus } from "../utils/arrowFocus";
 
 // The small print of the cards that ask, grey on the card at 7:1. 12 px on a
@@ -73,6 +74,7 @@ export function YouTubeBox({ ref, checked, onChange, optional = false, takesFocu
 	const input = useRef(null);
 	const [ringed, setRinged] = useState(false);
 	const [asked, setAsked] = useState(false);
+	const isTooSoon = useTooSoon();
 
 	useImperativeHandle(ref, () => ({
 		ask() {
@@ -86,6 +88,7 @@ export function YouTubeBox({ ref, checked, onChange, optional = false, takesFocu
 	}, [takesFocus]);
 
 	const tick = (value) => {
+		if (isTooSoon()) return;
 		setAsked(false);
 		onChange(value);
 	};
