@@ -3,7 +3,7 @@
 //
 // Append-only audit log for every write action issued through the MCP server,
 // and for the OAuth events that decide who gets to issue one.
-import { appendFileSync, renameSync, statSync, unlinkSync } from "node:fs";
+import { appendFileSync, chmodSync, renameSync, statSync, unlinkSync } from "node:fs";
 import { config } from "./config.js";
 
 // Nothing rotates this file — pm2-logrotate only handles PM2's own stdout and
@@ -13,6 +13,10 @@ import { config } from "./config.js";
 // bounded window is the right trade.
 const MAX_BYTES = Number(process.env.CUEVOTE_AUDIT_MAX_BYTES || 10 * 1024 * 1024);
 const KEEP = Number(process.env.CUEVOTE_AUDIT_KEEP || 5);
+// An entry names an account and what it did: only the service itself may read
+// the log. A log made before keeps its old permissions, so set them once here.
+const OWNER_ONLY = 0o600;
+try { chmodSync(config.auditLog, OWNER_ONLY); } catch { /* no log yet */ }
 
 function rotateIfNeeded(): void {
   let size: number;
@@ -34,7 +38,7 @@ export function audit(action: string, detail: Record<string, unknown> = {}): voi
   try {
     rotateIfNeeded();
     const line = JSON.stringify({ ts: new Date().toISOString(), action, ...detail }) + "\n";
-    appendFileSync(config.auditLog, line);
+    appendFileSync(config.auditLog, line, { mode: OWNER_ONLY });
   } catch (err) {
     // Never let auditing break a tool call; surface on stderr only.
     console.error("[audit] failed to write:", err);
