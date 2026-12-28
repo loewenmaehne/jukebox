@@ -3,7 +3,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Language } from "../contexts/LanguageContext";
-import { useLocation } from "react-router-dom";
 import { AgreeLine, LIGHT_RING, SMALL_PRINT, TermsChanged, YouTubeBox } from "./ConsentParts";
 import { stepFocus } from "../utils/arrowFocus";
 import { deviceDetection } from "../utils/deviceDetection";
@@ -12,11 +11,10 @@ import { deviceDetection } from "../utils/deviceDetection";
 // word breaks before it makes its button the wider one.
 const BUTTON = "cv-btn h-auto min-h-11 min-w-0 px-2 py-2 [overflow-wrap:anywhere]";
 
-// In a room only when asked for by a sign-in button (`forSignIn`): an Apple
-// channel has no welcome screen that asks for it.
+// `forSignIn`: a sign-in button has opened the card, in a room too, because an
+// Apple channel has no welcome screen that asks for it.
 export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	const { t } = Language.useLanguage();
-	const location = useLocation();
 	const [allowed, setAllowed] = useState(false);
 	const title = useId();
 	const boxLabel = useId();
@@ -35,8 +33,6 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 		window.addEventListener('keydown', onKey, true);
 		return () => window.removeEventListener('keydown', onKey, true);
 	}, []);
-
-	if (location.pathname.startsWith("/room/") && !forSignIn) return null;
 
 	return (
 		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 motion-reduce:animate-none md:bottom-4 md:left-auto md:right-6 md:w-[25rem] md:max-w-[calc(100vw-3rem)]">
