@@ -36,10 +36,11 @@ export function stepFocus(element, event, first = null) {
 
 export const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;
 
-/** Whether nothing lies over the middle of this element, as a dialog or a page on top of it does. */
-export function isOnTop(element) {
+/** Whether something lies over the middle of this element, as a dialog or a page on top of it does. */
+export function isCovered(element) {
 	const box = element?.getBoundingClientRect();
-	return !!box?.width && element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+	const top = box?.width ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null;
+	return !!top && !element.contains(top);
 }
 
 /** Whether the browser rings this element: keys have moved the focus, not a finger or the mouse. */
