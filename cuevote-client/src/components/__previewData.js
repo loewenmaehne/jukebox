@@ -18,16 +18,22 @@
 //
 // And for the texts, at the place they come from (the language's t()):
 //
-//   ?long         the footer's entries, the note that the consent is withdrawn
-//                 and the create dialog's line about the host at twice their
-//                 length, as a language with long words has them
+//   ?long         the texts that ask for a consent, the footer's entries, the
+//                 note that the consent is withdrawn and the create dialog's
+//                 line about the host at twice their length, as a language
+//                 with long words has them
 const PARAMS = new URLSearchParams(window.location.search);
 export const STATES = ['demo', 'worst', 'empty', 'one', 'many'];
 // The switch shows only when the address asks for a dataset.
 export const SHOW_SWITCH = PARAMS.has('data');
 export const DATA = STATES.includes(PARAMS.get('data')) ? PARAMS.get('data') : 'demo';
 
-const LONG_TEXTS = new Set(['lobby.terms', 'cookie.withdraw', 'cookie.withdrawnTitle', 'cookie.withdrawnBody', 'cookie.withdrawnAppleHost', 'lobby.listedNote', 'lobby.showHost']);
+const LONG_TEXTS = new Set([
+	'lobby.terms', 'cookie.withdraw', 'cookie.withdrawnTitle', 'cookie.withdrawnBody', 'cookie.withdrawnAppleHost', 'lobby.listedNote', 'lobby.showHost',
+	'cookie.title', 'cookie.signInName', 'cookie.later', 'cookie.accept', 'cookie.load', 'join.youtubeTitle', 'join.accept',
+	'consent.box', 'consent.details', 'consent.withdraw', 'consent.changed', 'consent.agreeByJoining', 'consent.agreeByAccepting',
+	'appleMusic.contentNotice', 'appleMusic.contentAccept',
+]);
 export const withLongTexts = (t) => (PARAMS.has('long')
 	? (key, params) => (LONG_TEXTS.has(key) ? `${t(key, params)} ${t(key, params)}` : t(key, params))
 	: t);

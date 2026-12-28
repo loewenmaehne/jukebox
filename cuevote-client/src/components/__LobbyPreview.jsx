@@ -18,8 +18,11 @@
 //   ?withdrawn   right after "Withdraw my consent": nothing is accepted, and
 //                the page says so. Pressing it in the footer leads here too,
 //                without deleting anything.
-//   ?banner      the consent card is open; "Sign in with Google" without a
-//                consent opens it as well. It takes the place of ?withdrawn.
+//   ?banner      the consent card is open (=signin: as a sign-in button asks
+//                for it; "Sign in with Google" without a consent opens that
+//                one as well). It takes the place of ?withdrawn.
+//   ?returning   someone who agreed to the texts before they changed: the
+//                card says what is new
 //   ?hosts=...   all: every channel names its host; none: no channel does
 //                (default: a few do, as in a real lobby)
 //   ?conn=...    the connection: connecting, or problem (it does not come: the
@@ -197,14 +200,19 @@ export default function LobbyPreview() {
 		return { youtube, apple: given === 'apple' };
 	});
 	const [withdrawn, setWithdrawn] = useState(params.has('withdrawn'));
-	const [banner, setBanner] = useState(params.has('banner') ? 'open' : '');
+	const [banner, setBanner] = useState(params.get('banner') === 'signin' ? 'for sign-in' : params.has('banner') ? 'open' : '');
 	const consent = useMemo(() => ({
 		...outerConsent,
 		hasConsent: accepted.youtube,
+		// The terms: agreed to with the consent, as on the real page.
+		hasAgreed: accepted.youtube,
+		isReturning: params.has('returning'),
+		agree: () => {},
 		hasAppleConsent: accepted.apple,
 		canWithdraw: accepted.youtube || accepted.apple,
 		showBanner: !!banner,
 		askForConsent: () => setBanner('for sign-in'),
+		postponeConsent: () => setBanner(''),
 		giveConsent: () => {
 			setAccepted((current) => ({ ...current, youtube: true }));
 			setBanner('');
@@ -217,7 +225,7 @@ export default function LobbyPreview() {
 		},
 		withdrawn,
 		closeWithdrawn: () => setWithdrawn(false),
-	}), [outerConsent, accepted, withdrawn, banner]);
+	}), [outerConsent, accepted, withdrawn, banner, params]);
 	const language = Language.useLanguage();
 	const longLanguage = useMemo(() => ({ ...language, t: withLongTexts(language.t) }), [language]);
 
@@ -246,7 +254,7 @@ export default function LobbyPreview() {
 			<ConsentContext.Provider value={consent}>
 				<WebSocketContext.Provider value={socket}>
 					<Lobby />
-					{banner && <CookieConsent onAccept={consent.giveConsent} forSignIn={banner === 'for sign-in'} />}
+					{banner && <CookieConsent onAccept={consent.giveConsent} onLater={consent.postponeConsent} forSignIn={banner === 'for sign-in'} />}
 					<DataToggle many="200 channels" />
 				</WebSocketContext.Provider>
 			</ConsentContext.Provider>
