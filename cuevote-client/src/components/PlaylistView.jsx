@@ -250,10 +250,11 @@ export function PlaylistView({
             {/* Back to Now Button - only in playlist tab.
                 When the Android app footer is present, bottom-20 lifts this clear of
                 AppPromoFooter (~52px tall) — keep in sync if that footer's height changes.
-                The margin keeps it clear of the room's bar at the bottom of a phone. */}
+                The margin keeps it clear of the room's bar at the bottom of a phone.
+                It lies under the consent card (z-[100]), or it would hide that card's buttons. */}
             {!isLibrary && showJumpToNow && currentTrack && !disableFloatingUI && createPortal(
                 <div
-                    className={`fixed ${appFooterPresent ? 'bottom-20' : 'bottom-6'} right-4 z-[100] animate-fadeIn sm:right-8`}
+                    className={`fixed ${appFooterPresent ? 'bottom-20' : 'bottom-6'} right-4 z-[90] animate-fadeIn sm:right-8`}
                     style={{ marginBottom: 'var(--bottom-bar-h, 0px)' }}
                 >
                     <button
