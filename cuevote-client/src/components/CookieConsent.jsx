@@ -11,6 +11,8 @@ import { deviceDetection } from "../utils/deviceDetection";
 // word breaks before it makes its button the wider one.
 const BUTTON = "cv-btn h-auto min-h-11 min-w-0 px-2 py-2 [overflow-wrap:anywhere]";
 
+const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;
+
 // `forSignIn`: a sign-in button has opened the card, in a room too, because an
 // Apple channel has no welcome screen that asks for it.
 export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
@@ -22,26 +24,26 @@ export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	const box = useRef(null);
 
 	// Closed, the card hands the focus back to the button that opened it.
-	const [opener] = useState(() => document.activeElement);
+	const [opener] = useState(() => (document.activeElement?.matches('button, a[href]') ? document.activeElement : null));
 	useEffect(() => () => {
-		const isNowhere = !document.activeElement || document.activeElement === document.body;
-		if (isNowhere && opener?.isConnected && opener.matches('button, a[href]')) opener.focus({ preventScroll: true });
+		if (isFocusNowhere() && opener?.isConnected) opener.focus({ preventScroll: true });
 	}, [opener]);
 
 	// With the focus nowhere, an arrow key leads to the box. The page behind
 	// has arrow keys of its own (Lobby.jsx): while the card is open they do
 	// not move anything behind it. A field somebody writes in and a button
-	// that Tab has reached keep their keys.
+	// that Tab has reached keep their keys. The button that opened the card
+	// has no use for Escape: a finger's press may leave the focus on it.
 	useEffect(() => {
 		const onKey = (event) => {
-			if (document.activeElement && document.activeElement !== document.body) return;
-			if (event.key === 'Escape') onLater();
-			else if (!stepFocus(card.current, event, card.current?.querySelector('input'))) return;
+			const isNowhere = isFocusNowhere();
+			if (event.key === 'Escape' && (isNowhere || document.activeElement === opener)) onLater();
+			else if (!isNowhere || !stepFocus(card.current, event, card.current?.querySelector('input'))) return;
 			event.stopPropagation();
 		};
 		window.addEventListener('keydown', onKey, true);
 		return () => window.removeEventListener('keydown', onKey, true);
-	}, [onLater]);
+	}, [onLater, opener]);
 
 	return (
 		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 motion-reduce:animate-none md:bottom-4 md:left-auto md:right-6 md:w-[25rem] md:max-w-[calc(100vw-3rem)]">
