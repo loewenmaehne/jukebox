@@ -273,13 +273,13 @@ button,
      the note. With the note in it, it is as high as the note needs: the box
      of a preview (RoomBody.jsx, PrelistenOverlay.jsx) where there is room for
      that under the header, the player above the open list (RoomBody.jsx)
-     within what it may take there anyway. */
+     where the list keeps room for its first tracks. */
   .aspect-video:has(> .cv-place) {
     min-height: max(200px, min(18rem, 100% - 7rem));
   }
 
   .cv-above-list:has(> .absolute > .cv-place) {
-    min-height: min(16rem, 60vh);
+    min-height: max(200px, min(16rem, 100vh - 26rem));
   }
 
   /* The same for the note of an Apple Music channel in its preview window
