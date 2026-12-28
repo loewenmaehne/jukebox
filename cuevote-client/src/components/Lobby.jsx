@@ -21,7 +21,7 @@ import { Avatar } from './Avatar';
 import { LoadingScreen } from './LoadingScreen';
 import { BusyLabel } from './Spinner';
 import { SegmentedControl } from './SegmentedControl';
-import { displayName, isSignedIn, participationErrorKey, serverText } from '../utils/participation';
+import { displayName, isSignedIn, lobbyNoticeText, participationErrorKey, serverText } from '../utils/participation';
 import { useSafety } from '../hooks/useSafety';
 import { TextWithName } from './TextWithName';
 import { leaveSheets, useAnySheetOpen, useSheetHistory } from '../hooks/useSheetHistory';
@@ -677,8 +677,9 @@ export function Lobby() {
         else setPasswordError(refusal.code === "PASSWORD_REQUIRED" ? "wrong" : serverText(refusal, t));
     });
     useEffect(() => subscribe((message) => {
-        // Somebody the owner removed is told so here, too.
-        if (message.type === "error" && (JOIN_REFUSALS.includes(message.code) || message.code === "REMOVED_FROM_ROOM")) handleJoinRefusalRef.current(message);
+        // Somebody the owner removed is told so here, too, and that a channel
+        // is closed.
+        if (message.type === "error" && [...JOIN_REFUSALS, "REMOVED_FROM_ROOM", "ROOM_CLOSED"].includes(message.code)) handleJoinRefusalRef.current(message);
     }), [subscribe, handleJoinRefusalRef]);
 
     const waitForChannel = useCallback((waiting) => {
@@ -955,6 +956,11 @@ export function Lobby() {
                         )}
                     </div>
                 </div>
+
+                {/* Why others do not find one of these channels. */}
+                {channelType === 'my_channels' && !showConnectingOverlay && filteredRooms.filter((room) => room.lobbyNotice).map((room) => (
+                    <p key={room.id} dir="auto" className="cv-bidi mb-4 max-w-3xl text-sm leading-relaxed text-ink-2">{lobbyNoticeText(room.name, room.lobbyNotice, t)}</p>
+                ))}
 
                 {showConnectingOverlay || !hasList ? (
                     <LoadingScreen embedded isOnline={isOnline} message={t('lobby.connecting')} reconnectAttempt={reconnectAttempt} onForceReconnect={forceReconnect} />
@@ -1362,6 +1368,7 @@ export function Lobby() {
                                 <Avatar picture={user?.picture} name={displayName(user, t)} className="mb-4 h-20 w-20" textClassName="text-3xl" />
                                 <h3 className="text-xl font-semibold text-ink">{displayName(user, t)}</h3>
                                 <p className="text-sm text-ink-2">{user?.email}</p>
+                                {user?.name_hidden && <p dir="auto" className="cv-bidi mt-3 text-sm leading-relaxed text-ink-2">{t('safety.nameHidden')}</p>}
                             </div>
 
                             {!showDeleteConfirm ? (

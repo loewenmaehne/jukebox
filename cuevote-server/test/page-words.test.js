@@ -69,6 +69,16 @@ describe("the page's words for the server's answers", () => {
     }
   });
 
+  it('tells an owner why a channel is not in the lobby, with the name and the reasons', () => {
+    const t = (key, params = {}) => english(key).replace(/\{(\w+)\}/g, (gap, param) => params[param] ?? gap);
+    const says = (notice) => page.lobbyNoticeText('Late {reasons}', notice, t);
+    assert.match(says({ kind: 'name' }), /^Your channel “Late \{reasons\}” is not in the lobby\. .* its name contains a word /);
+    assert.match(
+      says({ kind: 'reports', reasons: ['illegal', 'spam'] }),
+      /^Your channel “Late \{reasons\}” is not in the lobby right now\. .* Reasons given: Breaks the law \(for example copyright infringement\); Spam or scam\. /,
+    );
+  });
+
   it('knows its own messages from an announcement of the operator', () => {
     const own = ['index.js', 'Room.js']
       .flatMap((file) => [...source(file).matchAll(/type: ?["']info["'],\s*message: ?["']([^"']+)["']/g)])

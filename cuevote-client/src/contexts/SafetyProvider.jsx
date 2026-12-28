@@ -40,9 +40,9 @@ const REPORT_TIMEOUT_MS = 15000;
 
 // Errors that answer nothing this sends: a join the server is too busy for goes
 // again by itself and shows no error (useJoinRetry), the host removes this
-// person meanwhile, or the server is going to restart. The answer still comes,
-// or the connection ends.
-const NO_ANSWER = ["SERVER_BUSY", "REMOVED_FROM_ROOM", "SERVER_RESTARTING"];
+// person or the operator closes the channel meanwhile, or the server is going
+// to restart. The answer still comes, or the connection ends.
+const NO_ANSWER = ["SERVER_BUSY", "REMOVED_FROM_ROOM", "ROOM_CLOSED", "SERVER_RESTARTING"];
 
 const storedBlocks = () => {
 	const list = readLocal(BLOCKS_KEY, []);

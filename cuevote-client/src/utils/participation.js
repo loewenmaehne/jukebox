@@ -171,3 +171,15 @@ export function personLabel(item, t) {
 	if (item.nameNotKept) return t('safety.nameNotKept');
 	return item.guestTag ? `${t('track.guest')} ${item.guestTag}` : t('track.guest');
 }
+
+/**
+ * Why a channel is not in the lobby, in the reader's language. The server says
+ * it to the owner alone (lobbyNotice in moderation.js); nobody learns who
+ * reported it or how many did.
+ */
+export function lobbyNoticeText(name, notice, t) {
+	if (notice.kind === 'name') return t('safety.lobbyName', { name });
+	// Between the reasons no comma: some have one of their own.
+	const reasons = notice.reasons.map((reason) => t(`safety.reason.${reason}`)).join('; ');
+	return t('safety.lobbyReports', { name, reasons });
+}

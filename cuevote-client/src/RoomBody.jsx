@@ -26,7 +26,7 @@ import { PlaylistView } from "./components/PlaylistView";
 import { PrelistenOverlay } from "./components/PrelistenOverlay";
 import { AppPromoFooter } from "./components/AppPromoFooter";
 import { SettingsView } from "./components/SettingsView";
-import { canParticipate, isAnnouncement, serverText } from "./utils/participation";
+import { canParticipate, isAnnouncement, lobbyNoticeText, serverText } from "./utils/participation";
 import { useJoinRetry, JOIN_REFUSALS } from "./hooks/useJoinRetry";
 import { useLatestRef } from "./hooks/useLatestRef";
 import { useMediaQuery } from "./hooks/useMediaQuery";
@@ -229,6 +229,7 @@ function RoomBody() {
     autoApproveKnown = true,
     autoRefill = false,
     bannedVideos = [], // Added this
+    lobbyNotice = null, // Only the owner gets it: why the channel is not in the lobby
     captionsEnabled = false,
     requireLogin = false,
     provider = 'youtube',
@@ -672,8 +673,8 @@ function RoomBody() {
     // If Suggest Bar is open, suppress global toasts (errors/messages shown inline)
     if (showSuggestRef.current) return;
 
-    // The page for removed people says that one itself.
-    if (lastError && lastErrorCode !== "REMOVED_FROM_ROOM") {
+    // The page for whoever is kept out says those itself.
+    if (lastError && lastErrorCode !== "REMOVED_FROM_ROOM" && lastErrorCode !== "ROOM_CLOSED") {
       setToast({ message: serverText({ code: lastErrorCode, message: lastError }, t), type: "error" });
     }
   }, [lastError, lastErrorCode, lastErrorTimestamp, showSuggestRef, t]);
@@ -781,6 +782,9 @@ function RoomBody() {
   const [ipBlockDetected, setIpBlockDetected] = useState(false);
   const [roomNotFound, setRoomNotFound] = useState(false);
   const [removedFromRoom, setRemovedFromRoom] = useState(false);
+  const [roomClosed, setRoomClosed] = useState(false);
+  // The lobby notice that was closed here: another one shows again.
+  const [closedNotice, setClosedNotice] = useState(null);
   const [controlsVisible, setControlsVisible] = useState(true); // Track footer visibility
   const [isWindowTooSmall, setIsWindowTooSmall] = useState(false);
 
@@ -1822,13 +1826,15 @@ function RoomBody() {
   });
 
   // Watch for Room Not Found Error, and for the owner having removed this
-  // person: the server has already taken them out. Not through `lastMessage`:
-  // the answer to a report they sent right before can follow at once.
+  // person or the operator having closed the channel: the server has already
+  // taken them out. Not through `lastMessage`: the answer to a report they sent
+  // right before can follow at once.
   useEffect(() => subscribe((message) => {
     if (message.type !== "error") return;
     if (message.code === "ROOM_NOT_FOUND") setRoomNotFound(true);
-    if (message.code === "REMOVED_FROM_ROOM") {
-      setRemovedFromRoom(true);
+    if (message.code === "REMOVED_FROM_ROOM" || message.code === "ROOM_CLOSED") {
+      if (message.code === "ROOM_CLOSED") setRoomClosed(true);
+      else setRemovedFromRoom(true);
       // What was open over the room is off the screen with it.
       setShowSuggest(false);
       setShowQRModal(false);
@@ -1839,6 +1845,7 @@ function RoomBody() {
   useEffect(() => {
     setRoomNotFound(false);
     setRemovedFromRoom(false);
+    setRoomClosed(false);
   }, [activeRoomId]);
 
   const trackShownAtRef = useRef(0);
@@ -1883,21 +1890,24 @@ function RoomBody() {
     }
   };
 
-  if (removedFromRoom) {
+  if (removedFromRoom || roomClosed) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-page px-6 py-8 text-center text-ink">
         {/* The answer to a report that was on its way. */}
         {toast && <Toast shown={toast} message={toast.message} type={toast.type} onClose={dismissToast} />}
         <h2 dir="auto" className="mb-2 text-2xl font-semibold">{t('safety.removedTitle')}</h2>
-        <p dir="auto" className="mb-8 max-w-sm text-sm leading-relaxed text-ink-2">{t('safety.removedBody')}</p>
+        <p dir="auto" className="mb-8 max-w-sm text-sm leading-relaxed text-ink-2">{roomClosed ? t('errors.roomClosed') : t('safety.removedBody')}</p>
         <div className="flex max-w-full flex-wrap justify-center gap-3">
-          {/* Its songs can no longer be reported from here; the channel can. */}
-          <button
-            onClick={() => safety.openReport({ kind: "room", roomId: activeRoomId, name: serverState && !isStaleState ? activeChannel : null })}
-            className="cv-btn cv-btn-quiet h-auto min-h-11 py-2"
-          >
-            <Flag size={18} className="flex-none" /> {t('safety.reportChannel')}
-          </button>
+          {/* Its songs can no longer be reported from here; the channel can,
+              while it is open. */}
+          {!roomClosed && (
+            <button
+              onClick={() => safety.openReport({ kind: "room", roomId: activeRoomId, name: serverState && !isStaleState ? activeChannel : null })}
+              className="cv-btn cv-btn-quiet h-auto min-h-11 py-2"
+            >
+              <Flag size={18} className="flex-none" /> {t('safety.reportChannel')}
+            </button>
+          )}
           <button onClick={() => navigate("/")} className="cv-btn cv-btn-quiet h-auto min-h-11 py-2">
             <ArrowLeft size={18} className="flex-none" /> {t('app.goToLobby')}
           </button>
@@ -2211,6 +2221,11 @@ function RoomBody() {
             waitingRequests={requestsWait && !requestsFit ? pendingSuggestions.length : 0}
           />
           {connectionBar}
+          {lobbyNotice && closedNotice !== JSON.stringify(lobbyNotice) && (
+            <StatusBar action={<StatusBarButton onClick={() => setClosedNotice(JSON.stringify(lobbyNotice))}>{t('header.close')}</StatusBarButton>}>
+              <span dir="auto" className="cv-bidi">{lobbyNoticeText(activeChannel, lobbyNotice, t)}</span>
+            </StatusBar>
+          )}
           {showSuggest && !isPhoneLayout && (
             <div className="px-4 pb-3">
               {suggestForm(false)}

@@ -599,6 +599,7 @@ export function Header({
                 <Avatar picture={user?.picture} name={displayName(user, t)} className="mb-4 h-20 w-20" textClassName="text-3xl" />
                 <h3 className="text-xl font-semibold text-ink">{displayName(user, t)}</h3>
                 <p className="text-sm text-ink-2">{user?.email}</p>
+                {user?.name_hidden && <p dir="auto" className="cv-bidi mt-3 text-sm leading-relaxed text-ink-2">{t('safety.nameHidden')}</p>}
               </div>
 
               {!showDeleteConfirm ? (
