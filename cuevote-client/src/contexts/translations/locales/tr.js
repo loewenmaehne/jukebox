@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Kanal ara...",
 		"connecting": "Sunucuya bağlanıyor...",
 		"createChannel": "Kanal Oluştur",
-		"acceptCookies": "Çerezleri Kabul Et",
 		"loginToCreate": "Oluşturmak İçin Giriş Yap",
 		"noChannelsFound": "Kanal bulunamadı:",
 		"live": "Canlı",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil & Ayarlar",
 		"signIn": "Google ile Giriş Yap",
-		"acceptCookies": "Giriş yapmak için çerezleri kabul et",
 		"legal": "Yasal Bilgiler",
 		"player": "Oynatıcı",
 		"playlist": "Oynatma Listesi",

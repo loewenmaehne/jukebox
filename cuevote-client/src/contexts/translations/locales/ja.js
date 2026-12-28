@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "チャンネルを検索...",
 		"connecting": "サーバーに接続中...",
 		"createChannel": "チャンネル作成",
-		"acceptCookies": "Cookieを許可",
 		"loginToCreate": "ログインして作成",
 		"noChannelsFound": "チャンネルが見つかりません:",
 		"live": "ライブ",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "プロフィール設定",
 		"signIn": "Googleでログイン",
-		"acceptCookies": "Cookieを許可してログイン",
 		"legal": "法的情報",
 		"player": "プレーヤー",
 		"playlist": "プレイリスト",

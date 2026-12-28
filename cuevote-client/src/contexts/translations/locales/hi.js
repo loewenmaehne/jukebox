@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "चैनल खोजें...",
 		"connecting": "सर्वर से कनेक्ट हो रहा है...",
 		"createChannel": "चैनल बनाएं",
-		"acceptCookies": "कुकीज़ स्वीकार करें",
 		"loginToCreate": "बनाने के लिए लॉग इन करें",
 		"noChannelsFound": "कोई चैनल नहीं मिला",
 		"live": "लाइव",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "प्रोफ़ाइल और सेटिंग्स",
 		"signIn": "Google के साथ साइन इन करें",
-		"acceptCookies": "साइन इन करने के लिए कुकीज़ स्वीकार करें",
 		"legal": "कानूनी जानकारी",
 		"player": "प्लेयर",
 		"playlist": "प्लेलिस्ट",

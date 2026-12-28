@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Traži kanale...",
 		"connecting": "Povezivanje...",
 		"createChannel": "Stvori Kanal",
-		"acceptCookies": "Prihvati Kolačiće",
 		"loginToCreate": "Prijavi se za stvaranje",
 		"noChannelsFound": "Nema pronađenih kanala za",
 		"live": "Uživo",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil i Postavke",
 		"signIn": "Prijavi se putem Googlea",
-		"acceptCookies": "Prihvatite kolačiće za prijavu",
 		"legal": "Pravne Informacije",
 		"player": "Reprodukcija",
 		"playlist": "Popis Pjesama",

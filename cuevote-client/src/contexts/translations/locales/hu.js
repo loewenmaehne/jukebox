@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Csatornák keresése...",
 		"connecting": "Csatlakozás a szerverhez...",
 		"createChannel": "Csatorna Létrehozása",
-		"acceptCookies": "Sütik Elfogadása",
 		"loginToCreate": "Jelentkezz be a létrehozáshoz",
 		"noChannelsFound": "Nem található csatorna ehhez",
 		"live": "Élő",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil és Beállítások",
 		"signIn": "Bejelentkezés Google-lel",
-		"acceptCookies": "A bejelentkezéshez fogadd el a sütiket",
 		"legal": "Jogi Információk",
 		"player": "Lejátszó",
 		"playlist": "Lejátszási Lista",

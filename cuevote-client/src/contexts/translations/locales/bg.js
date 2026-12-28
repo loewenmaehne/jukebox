@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Търсене на канали...",
 		"connecting": "Свързване със сървъра...",
 		"createChannel": "Създай канал",
-		"acceptCookies": "Приеми бисквитки",
 		"loginToCreate": "Влез, за да създадеш",
 		"noChannelsFound": "Няма намерени канали за",
 		"live": "На живо",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Профил и настройки",
 		"signIn": "Вход с Google",
-		"acceptCookies": "Приемете бисквитки за вход",
 		"legal": "Правна информация",
 		"player": "Плейър",
 		"playlist": "Плейлист",

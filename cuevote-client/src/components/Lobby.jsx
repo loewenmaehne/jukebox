@@ -56,7 +56,7 @@ const INDEX_NOTE = -22;
 export function Lobby() {
     const navigate = useNavigate();
     const { sendMessage, subscribe, lastMessage, isConnected, lastError, lastErrorCode, user, handleLoginSuccess, handleLogout, clearMessage, state, reconnectAttempt, forceReconnect } = useWebSocketContext();
-    const { hasConsent, showBanner, hasAppleConsent, withdrawConsent, withdrawn, closeWithdrawn } = Consent.useConsent();
+    const { hasConsent, showBanner, askForConsent, hasAppleConsent, withdrawConsent, withdrawn, closeWithdrawn } = Consent.useConsent();
     const { t, language, setLanguage } = Language.useLanguage();
     const localizedCountries = useLocalizedCountries(language);
     const [rooms, setRooms] = useState([]);
@@ -362,8 +362,9 @@ export function Lobby() {
 
     const handleCreateRoomClick = () => {
         if (!isSignedIn(user)) {
+            // Signing in needs Google's script: ask for it first.
             if (!hasConsent) {
-                alert(t('lobby.acceptCookies'));
+                askForConsent();
             } else {
                 alert(t('lobby.loginToCreate'));
             }
@@ -746,7 +747,7 @@ export function Lobby() {
         if (keyboardFocus) setKeyboardFocus(false);
         if (focusedIndex !== index) setFocusedIndex(index);
     };
-    const createLabel = isSignedIn(user) ? t('lobby.createChannel') : (!hasConsent ? t('lobby.acceptCookies') : t('lobby.loginToCreate'));
+    const createLabel = isSignedIn(user) ? t('lobby.createChannel') : t('lobby.loginToCreate');
     // "Everywhere": on a phone a quiet line icon, so that the cards keep the
     // eye; from a tablet up the blue globe, a little light on the black page.
     const worldMark = (size, className = '') => (
@@ -848,7 +849,6 @@ export function Lobby() {
                                     id="lobby-auth-button"
                                     onClick={performLogin}
                                     className={`cv-btn cv-btn-quiet rounded-full ${disabled && !isFocused(INDEX_PROFILE) ? 'opacity-60' : ''} ${isFocused(INDEX_PROFILE) ? 'ring-2 ring-accent' : ''}`}
-                                    title={disabled ? t('lobby.acceptCookies') : ""}
                                 >
                                     <GoogleGIcon className="h-4 w-4" />
                                     {t('lobby.signInGoogle')}

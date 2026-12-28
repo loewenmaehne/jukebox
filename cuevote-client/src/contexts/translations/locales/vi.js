@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Tìm kênh...",
 		"connecting": "Đang kết nối...",
 		"createChannel": "Tạo Kênh",
-		"acceptCookies": "Chấp nhận Cookie",
 		"loginToCreate": "Đăng nhập để tạo",
 		"noChannelsFound": "Không tìm thấy kênh",
 		"live": "Trực tiếp",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Hồ sơ & Cài đặt",
 		"signIn": "Đăng nhập với Google",
-		"acceptCookies": "Chấp nhận cookie để đăng nhập",
 		"legal": "Thông tin pháp lý",
 		"player": "Trình phát",
 		"playlist": "Danh sách phát",

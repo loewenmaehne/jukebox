@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Cari saluran...",
 		"connecting": "Menyambung...",
 		"createChannel": "Cipta Saluran",
-		"acceptCookies": "Terima Kuki",
 		"loginToCreate": "Log masuk untuk Cipta",
 		"noChannelsFound": "Tiada saluran dijumpai",
 		"live": "Langsung",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil & Tetapan",
 		"signIn": "Log masuk dengan Google",
-		"acceptCookies": "Terima kuki untuk log masuk",
 		"legal": "Info Undang-undang",
 		"player": "Pemain",
 		"playlist": "Senarai Main",

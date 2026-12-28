@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "بحث عن قنوات...",
 		"connecting": "جارٍ الاتصال بالخادم...",
 		"createChannel": "إنشاء قناة",
-		"acceptCookies": "قبول ملفات تعريف الارتباط",
 		"loginToCreate": "تسجيل الدخول للإنشاء",
 		"noChannelsFound": "لم يتم العثور على قنوات لـ",
 		"live": "مباشر",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "الملف الشخصي والإعدادات",
 		"signIn": "تسجيل الدخول باستخدام Google",
-		"acceptCookies": "قبول ملفات تعريف الارتباط لتسجيل الدخول",
 		"legal": "معلومات قانونية",
 		"player": "المشغّل",
 		"playlist": "قائمة التشغيل",

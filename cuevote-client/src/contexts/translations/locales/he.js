@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "חפש ערוצים...",
 		"connecting": "מתחבר לשרת...",
 		"createChannel": "צור ערוץ",
-		"acceptCookies": "קבל עוגיות",
 		"loginToCreate": "התחבר ליצירה",
 		"noChannelsFound": "לא נמצאו ערוצים עבור",
 		"live": "בשידור חי",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "פרופיל והגדרות",
 		"signIn": "התחבר עם Google",
-		"acceptCookies": "קבל עוגיות כדי להתחבר",
 		"legal": "מידע משפטי",
 		"player": "נגן",
 		"playlist": "פלייליסט",

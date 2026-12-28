@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Hledat kanály...",
 		"connecting": "Připojování k serveru...",
 		"createChannel": "Vytvořit Kanál",
-		"acceptCookies": "Přijmout Cookies",
 		"loginToCreate": "Přihlaste se pro vytvoření",
 		"noChannelsFound": "Nebyly nalezeny žádné kanály pro",
 		"live": "Živě",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil a Nastavení",
 		"signIn": "Přihlásit přes Google",
-		"acceptCookies": "Přijmout cookies pro přihlášení",
 		"legal": "Právní Informace",
 		"player": "Přehrávač",
 		"playlist": "Seznam Skladeb",

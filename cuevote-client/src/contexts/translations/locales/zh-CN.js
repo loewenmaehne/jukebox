@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "搜索频道...",
 		"connecting": "连接服务器中...",
 		"createChannel": "创建频道",
-		"acceptCookies": "接受 Cookie",
 		"loginToCreate": "登录以创建",
 		"noChannelsFound": "未找到频道",
 		"live": "直播",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "个人资料与设置",
 		"signIn": "通过 Google 登录",
-		"acceptCookies": "接受 Cookie 以登录",
 		"legal": "法律信息",
 		"player": "播放器",
 		"playlist": "播放列表",

@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Pretraži kanale...",
 		"connecting": "Povezivanje...",
 		"createChannel": "Napravi Kanal",
-		"acceptCookies": "Prihvati Kolačiće",
 		"loginToCreate": "Prijavite se da napravite kanal",
 		"noChannelsFound": "Nema pronađenih kanala za",
 		"live": "Uživo",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil i Podešavanja",
 		"signIn": "Prijavi se putem Google-a",
-		"acceptCookies": "Prihvatite kolačiće za prijavu",
 		"legal": "Pravne Informacije",
 		"player": "Plejer",
 		"playlist": "Plejlista",

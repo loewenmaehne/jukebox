@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Αναζήτηση καναλιών...",
 		"connecting": "Σύνδεση με διακομιστή...",
 		"createChannel": "Δημιουργία Καναλιού",
-		"acceptCookies": "Αποδοχή Cookies",
 		"loginToCreate": "Συνδεθείτε για Δημιουργία",
 		"noChannelsFound": "Δεν βρέθηκαν κανάλια για",
 		"live": "Ζωντανά",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Προφίλ & Ρυθμίσεις",
 		"signIn": "Σύνδεση με Google",
-		"acceptCookies": "Αποδεχτείτε cookies για σύνδεση",
 		"legal": "Νομικές Πληροφορίες",
 		"player": "Αναπαραγωγή",
 		"playlist": "Λίστα Αναπαραγωγής",

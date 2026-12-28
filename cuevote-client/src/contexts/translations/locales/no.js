@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Søk i kanaler...",
 		"connecting": "Kobler til server...",
 		"createChannel": "Opprett kanal",
-		"acceptCookies": "Godta informasjonskapsler",
 		"loginToCreate": "Logg inn for å opprette",
 		"noChannelsFound": "Ingen kanaler funnet for",
 		"live": "Live",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil og innstillinger",
 		"signIn": "Logg inn med Google",
-		"acceptCookies": "Godta informasjonskapsler for å logge inn",
 		"legal": "Juridisk informasjon",
 		"player": "Avspiller",
 		"playlist": "Spilleliste",

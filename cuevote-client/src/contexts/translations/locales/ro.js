@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Caută canale...",
 		"connecting": "Se conectează la server...",
 		"createChannel": "Creează Canal",
-		"acceptCookies": "Acceptă Cookie-uri",
 		"loginToCreate": "Autentifică-te pentru a crea",
 		"noChannelsFound": "Nu s-au găsit canale pentru",
 		"live": "Live",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profil și Setări",
 		"signIn": "Autentificare cu Google",
-		"acceptCookies": "Acceptă cookie-uri pentru autentificare",
 		"legal": "Informații Legale",
 		"player": "Player",
 		"playlist": "Listă de Redare",

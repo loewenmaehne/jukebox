@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Maghanap ng channel...",
 		"connecting": "Kumokonekta...",
 		"createChannel": "Gumawa ng Channel",
-		"acceptCookies": "Tanggapin ang Cookies",
 		"loginToCreate": "Mag-login upang Gumawa",
 		"noChannelsFound": "Walang channel na nahanap",
 		"live": "Live",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profile at Mga Setting",
 		"signIn": "Mag-sign in gamit ang Google",
-		"acceptCookies": "Tanggapin ang cookies upang mag-sign in",
 		"legal": "Legal na Impormasyon",
 		"player": "Player",
 		"playlist": "Playlist",

@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "ค้นหาช่อง...",
 		"connecting": "กำลังเชื่อมต่อเซิร์ฟเวอร์...",
 		"createChannel": "สร้างช่อง",
-		"acceptCookies": "ยอมรับคุกกี้",
 		"loginToCreate": "เข้าสู่ระบบเพื่อสร้าง",
 		"noChannelsFound": "ไม่พบช่อง",
 		"live": "สด",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "โปรไฟล์และการตั้งค่า",
 		"signIn": "เข้าสู่ระบบด้วย Google",
-		"acceptCookies": "ยอมรับคุกกี้เพื่อเข้าสู่ระบบ",
 		"legal": "ข้อมูลทางกฎหมาย",
 		"player": "เครื่องเล่น",
 		"playlist": "เพลย์ลิสต์",

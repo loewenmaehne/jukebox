@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "搜尋頻道...",
 		"connecting": "連線伺服器中...",
 		"createChannel": "建立頻道",
-		"acceptCookies": "接受 Cookie",
 		"loginToCreate": "登入以建立",
 		"noChannelsFound": "未找到頻道",
 		"live": "直播",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "個人資料與設定",
 		"signIn": "透過 Google 登入",
-		"acceptCookies": "接受 Cookie 以登入",
 		"legal": "法律資訊",
 		"player": "播放器",
 		"playlist": "播放清單",

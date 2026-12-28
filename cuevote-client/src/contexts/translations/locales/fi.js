@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "Etsi kanavia...",
 		"connecting": "Yhdistetään palvelimeen...",
 		"createChannel": "Luo kanava",
-		"acceptCookies": "Hyväksy evästeet",
 		"loginToCreate": "Kirjaudu luodaksesi",
 		"noChannelsFound": "Kanavia ei löytynyt haulla",
 		"live": "Live",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "Profiili & Asetukset",
 		"signIn": "Kirjaudu Googlella",
-		"acceptCookies": "Hyväksy evästeet kirjautuaksesi",
 		"legal": "Oikeudelliset tiedot",
 		"player": "Soitin",
 		"playlist": "Soittolista",

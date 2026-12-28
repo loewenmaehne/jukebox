@@ -43,7 +43,6 @@ export default {
 		"searchPlaceholder": "채널 검색...",
 		"connecting": "서버 연결 중...",
 		"createChannel": "채널 만들기",
-		"acceptCookies": "쿠키 허용",
 		"loginToCreate": "로그인하여 만들기",
 		"noChannelsFound": "채널을 찾을 수 없음:",
 		"live": "라이브",
@@ -109,7 +108,6 @@ export default {
 	"header": {
 		"profileSettings": "프로필 및 설정",
 		"signIn": "Google로 로그인",
-		"acceptCookies": "로그인하려면 쿠키 허용",
 		"legal": "법적 정보",
 		"player": "플레이어",
 		"playlist": "재생목록",
