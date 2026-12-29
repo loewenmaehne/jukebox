@@ -16,15 +16,18 @@
 //
 // The videos table notes which videos were looked at (migrations/015).
 
+const isForKids = (item) => !!item.status && item.status.madeForKids === true;
+const isLive = (item) => ['live', 'upcoming'].includes(item.snippet && item.snippet.liveBroadcastContent);
+
 /** Why a video of YouTube's answer never plays here, or null if it may. */
 function refusalOf(item) {
     const status = item.status || {};
     const rating = (item.contentDetails && item.contentDetails.contentRating) || {};
     if (status.embeddable === false) return 'not_embeddable';
     if (rating.ytRating === 'ytAgeRestricted') return 'age_restricted';
-    if (status.madeForKids === true) return 'made_for_kids';
-    if (['live', 'upcoming'].includes(item.snippet && item.snippet.liveBroadcastContent)) return 'live';
+    if (isForKids(item)) return 'made_for_kids';
+    if (isLive(item)) return 'live';
     return null;
 }
 
-module.exports = { refusalOf };
+module.exports = { isForKids, isLive, refusalOf };

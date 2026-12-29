@@ -24,9 +24,15 @@ const item = (title, channelTitle, rules = PLAYS, snippet = {}) => ({
 });
 
 describe('the same song in another upload', () => {
+  const upload = (title, channel, n, rules) => ({ id: `upload${n}`, ...item(title, channel, rules) });
+  const video = (title, channel) => ({ id: 'video', ...item(title, channel, AGE_LIMIT) });
+  const named = (other) => other && `${other.snippet.title} | ${other.snippet.channelTitle}`;
+
   // Titles and channels as they are on YouTube.
   const uploads = [
     ['Rihanna - Needed Me (Lyrics)', 'Cakes & Eclairs'],
+    ['Needed Me', 'Rihanna Karaoke'],
+    ['Rihanna - Needed Me', 'Rihanna HD'],
     ['Needed Me (W&W Remix)', 'Rihanna - Topic'],
     ['Umbrella', 'Rihanna - Topic'],
     ['Needed Me', 'Rihanna - Topic'],
@@ -38,12 +44,14 @@ describe('the same song in another upload', () => {
     ['Ich tu dir weh (Radio Edit)', 'Rammstein - Topic'],
     ['Deutschland (RMX By Richard Z. Kruspe)', 'Rammstein - Topic'],
     ['Deutschland (Live in Mexico City)', 'Rammstein - Topic'],
+    ['Deutschland', 'The World Of Rammstein - Topic'],
     ['Dedication to My Ex (Tribute Version)', 'Tribute Stars - Topic'],
     ['Dedication To My Ex (Miss That)', 'Lloyd - Topic'],
     ['S&M (Dave Aude Club)', 'Rihanna - Topic'],
     ['Closer (Precursor)', 'Nine Inch Nails - Topic'],
     ['Closer To God', 'Nine Inch Nails - Topic'],
     ['Closer', 'Nine Inch Nails - Topic'],
+    ['...', 'Black Sabbath - Topic'],
     ['Paranoid', 'Black Sabbath - Topic'],
     ['Black Sabbath', 'Black Sabbath - Topic'],
     ['Unholy', 'Sam Smith - Topic'],
@@ -52,44 +60,98 @@ describe('the same song in another upload', () => {
     ['DDU-DU DDU-DU', 'BLACKPINK - Topic'],
     ['Titanium (feat. Sia)', 'David Guetta - Topic'],
     ['アイドル', 'YOASOBI - Topic'],
-  ].map(([title, channel], n) => ({ id: `upload${n}`, ...item(title, channel) }));
+    ['Purple Rain', 'Prince - Topic'],
+    ['Smile', 'Lady Gaga - Topic'],
+    ['El Farsante', 'Ozuna - Topic'],
+    ['El Farsante (Remix)', 'Ozuna - Topic'],
+    ['Come To Daddy (Pappy Mix)', 'Aphex Twin - Topic'],
+    ['スパークル (movie ver.)', 'RADWIMPS - Topic'],
+    ['봄날', 'BTS - Topic'],
+    ['EARFQUAKE', 'Tyler, The Creator - Topic'],
+    ['FUCK YOU', 'CeeLo Green - Topic'],
+    ['Nxde', '(G)I-DLE - Topic'],
+    ['TiK ToK', 'Kesha - Topic'],
+    ['Highway to Hell', 'AC/DC - Topic'],
+    ['Smack My Bitch Up (Bonus Track)', 'The Prodigy - Topic'],
+    ['3', 'Britney Spears - Topic'],
+    ['Hurt, Pt. II', 'Arcade - Topic'],
+    ['KICK BACK', 'Kenshi Yonezu - Topic'],
+    ['Mein Block', 'Sido - Topic'],
+    ['0815', 'Farid Bang - Topic'],
+    ['Live Forever (Live)', 'Oasis - Topic'],
+    ['Live Forever (Remastered 2014)', 'Oasis - Topic'],
+  ].map(([title, channel], n) => upload(title, channel, n));
 
-  const found = (title, channel, items = uploads) => {
-    const other = otherVersion({ id: 'video', ...item(title, channel, AGE_LIMIT) }, items);
-    return other && `${other.snippet.title} | ${other.snippet.channelTitle}`;
-  };
+  const found = (title, channel, items = uploads) => named(otherVersion(video(title, channel), items));
 
   it('is found by the name of the song, on a channel of the artist', () => {
     for (const [title, channel, expected] of [
       ['Rihanna - Needed Me', 'RihannaVEVO', 'Needed Me | Rihanna - Topic'],
+      ['Rihanna - Needed Me', 'A Record Label', 'Needed Me | Rihanna - Topic'],
+      ['Rihanna - Needed Me', 'Cakes & Eclairs', 'Needed Me | Rihanna - Topic'],
+      ['Needed Me - Rihanna', 'RihannaVEVO', 'Needed Me | Rihanna - Topic'],
+      ['Needed Me | ANTI', 'RihannaVEVO', 'Needed Me | Rihanna - Topic'],
+      ['Needed Me by Rihanna', 'A Record Label', 'Needed Me | Rihanna - Topic'],
+      ['Rihanna Needed Me Official Video HD', 'RihannaVEVO', 'Needed Me | Rihanna - Topic'],
       ['Rihanna - Bitch Better Have My Money (Explicit)', 'RihannaVEVO', 'Bitch Better Have My Money | Rihanna - Topic'],
+      ['Rihanna — B**** Better Have My Money', 'RihannaVEVO', 'Bitch Better Have My Money | Rihanna - Topic'],
       ['Kanye West - Famous', 'KanyeWestVEVO', 'Famous | Kanye West - Topic'],
       ['Famous', 'KanyeWestVEVO', 'Famous | Kanye West - Topic'],
       ['Rammstein - Ich Tu Dir Weh (Official 4K Video)', 'Rammstein Official', 'Ich tu dir weh (Radio Edit) | Rammstein - Topic'],
+      ['Ich Tu Dir Weh', 'Rammstein Official', 'Ich tu dir weh (Radio Edit) | Rammstein - Topic'],
       ['Lloyd - Dedication To My Ex (Miss That) (Lyric Video) ft. André 3000, Lil Wayne', 'LloydVEVO', 'Dedication To My Ex (Miss That) | Lloyd - Topic'],
       ["Nine Inch Nails: Closer (Director's Cut)", 'Nine Inch Nails', 'Closer | Nine Inch Nails - Topic'],
       ['Black Sabbath - Black Sabbath', 'Black Sabbath', 'Black Sabbath | Black Sabbath - Topic'],
       ['Sam Smith, Kim Petras - Unholy (Official Music Video)', 'SamSmithWorldVEVO', 'Unholy | Sam Smith - Topic'],
-      ['Needed Me - Rihanna', 'RihannaVEVO', 'Needed Me | Rihanna - Topic'],
-      ['Rihanna - Needed Me', 'A Record Label', 'Needed Me | Rihanna - Topic'],
       ['3 a.m. (Explicit) by Eminem | Eminem', 'EminemMusic', '3 a.m. | Eminem - Topic'],
       ["BLACKPINK - 'Kill This Love' M/V", 'BLACKPINK', 'Kill This Love | BLACKPINK - Topic'],
       ["BLACKPINK - '뚜두뚜두 (DDU-DU DDU-DU)' M/V", 'BLACKPINK', 'DDU-DU DDU-DU | BLACKPINK - Topic'],
+      ["BTS (방탄소년단) '봄날 (Spring Day)' Official MV", 'HYBE LABELS', '봄날 | BTS - Topic'],
       ['David Guetta ft. Sia - Titanium (Official Video)', 'David Guetta', 'Titanium (feat. Sia) | David Guetta - Topic'],
       ['YOASOBI「アイドル」 Official Music Video', 'Ayase / YOASOBI', 'アイドル | YOASOBI - Topic'],
+      ['米津玄師 - KICK BACK', 'Kenshi Yonezu  米津玄師', 'KICK BACK | Kenshi Yonezu - Topic'],
+      ['EARFQUAKE | Tyler, The Creator', 'A Record Label', 'EARFQUAKE | Tyler, The Creator - Topic'],
+      ['CeeLo Green - F**k You (Official Video)', 'CeeLo Green', 'FUCK YOU | CeeLo Green - Topic'],
+      ["(G)I-DLE - 'Nxde' Official Music Video", 'i-dle (아이들)', 'Nxde | (G)I-DLE - Topic'],
+      ['Ke$ha - TiK ToK', 'KeshaVEVO', 'TiK ToK | Kesha - Topic'],
+      ['AC/DC - Highway to Hell (Official Video)', 'AC/DC', 'Highway to Hell | AC/DC - Topic'],
+      ['Prodigy – Smack My Bitch Up', 'A Record Label', 'Smack My Bitch Up (Bonus Track) | The Prodigy - Topic'],
+      ['Britney Spears - 3', 'BritneySpearsVEVO', '3 | Britney Spears - Topic'],
+      ['Arcade // Hurt Part 2', 'Arcade', 'Hurt, Pt. II | Arcade - Topic'],
+      ['Sido - Mein Block (Official HD Video) | Maske | Aggro Berlin', 'Aggro.TV', 'Mein Block | Sido - Topic'],
+      ['Kollegah & Farid Bang - 0815', 'Selfmade Records', '0815 | Farid Bang - Topic'],
+      ['Oasis - Live Forever', 'Oasis', 'Live Forever (Remastered 2014) | Oasis - Topic'],
     ]) assert.equal(found(title, channel), expected, title);
   });
 
   it('is no remix, no live take and no other song', () => {
-    assert.equal(found('Rammstein - Deutschland (Official Video)', 'Rammstein Official'), null);
-    assert.equal(found('Rihanna - S&M', 'RihannaVEVO'), null);
-    assert.equal(found('Rihanna - Diamonds', 'RihannaVEVO'), null);
-    assert.equal(found('Rihanna - Needed Me Tonight', 'RihannaVEVO'), null);
-    // They have a song of their own name.
-    assert.equal(found('Black Sabbath - Iron Man (Official Video)', 'Black Sabbath'), null);
-    assert.equal(found('Iron Man (Black Sabbath)', 'Black Sabbath'), null);
-    assert.equal(found('Black Sabbath - ???', 'Black Sabbath'), null);
+    for (const [title, channel] of [
+      ['Rammstein - Deutschland (Official Video)', 'Rammstein Official'],
+      ['Rihanna - S&M', 'RihannaVEVO'],
+      ['Rihanna - Diamonds', 'RihannaVEVO'],
+      ['Rihanna - Needed Me Tonight', 'RihannaVEVO'],
+      ['Aphex Twin - Come To Daddy', 'Aphex Twin'],
+      // One word of its name.
+      ['Lady Gaga, Bruno Mars - Die With A Smile', 'LadyGagaVEVO'],
+      // The album is called like another song.
+      ['Prince - When Doves Cry (Purple Rain)', 'Prince'],
+      ['Prince - When Doves Cry | Purple Rain', 'Prince'],
+      // Both are from the same film.
+      ['RADWIMPS - 前前前世 (movie ver.)', 'radwimpsstaff'],
+      // They have a song of their own name.
+      ['Black Sabbath - Iron Man (Official Video)', 'Black Sabbath'],
+      ['Iron Man (Black Sabbath)', 'Black Sabbath'],
+      ['Black Sabbath - ???', 'Black Sabbath'],
+    ]) assert.equal(found(title, channel), null, title);
+  });
+
+  it('stays the recording it was: a remix is no way out of the original, nor the other way round', () => {
     assert.equal(found('Rammstein - Deutschland (Live in Mexico City)', 'Rammstein Official'), 'Deutschland (Live in Mexico City) | Rammstein - Topic');
+    assert.equal(found('Ozuna x Romeo Santos - El Farsante (Remix) | Official Video', 'Ozuna'), 'El Farsante (Remix) | Ozuna - Topic');
+    assert.equal(found('Ozuna - El Farsante', 'Ozuna'), 'El Farsante | Ozuna - Topic');
+    for (const kind of ['Live', 'Acoustic', 'Slowed + Reverb', 'Official Live Video', 'Demo Version', 'Cover']) {
+      for (const title of [`Rihanna - Needed Me (${kind})`, `Rihanna - Needed Me | ${kind}`]) assert.equal(found(title, 'RihannaVEVO'), null, title);
+    }
   });
 
   it('plays here itself and is music', () => {
@@ -99,16 +161,29 @@ describe('the same song in another upload', () => {
     assert.equal(only(PLAYS, { liveBroadcastContent: 'upcoming' }), null);
     assert.equal(only(PLAYS, { categoryId: '24' }), null);
     assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', []), null);
+    assert.equal(otherVersion(video('Rihanna - Needed Me', 'RihannaVEVO'), [{ ...item('Needed Me', 'Rihanna - Topic'), id: 'video' }]), null);
+  });
+
+  it('is rather one that no country is left out of', () => {
+    const inSomeCountries = { ...PLAYS, contentDetails: { ...PLAYS.contentDetails, regionRestriction: { blocked: ['DE'] } } };
+    const items = [upload('Needed Me', 'Rihanna - Topic', 1, inSomeCountries), upload('Needed Me', 'Rihanna', 2), upload('Needed Me', 'Rihanna - Topic', 3)];
+    assert.equal(otherVersion(video('Needed Me', 'RihannaVEVO'), items).id, 'upload2');
+    assert.equal(otherVersion(video('Needed Me', 'RihannaVEVO'), items.slice(0, 1)).id, 'upload1');
   });
 
   it('is searched for by artist and song', () => {
-    const words = (title, channel) => songSearch(item(title, channel));
-    assert.equal(words('Lloyd - Dedication To My Ex (Miss That) (Lyric Video) ft. André 3000, Lil Wayne', 'LloydVEVO'), 'Lloyd Dedication To My Ex');
-    assert.equal(words('David Guetta ft. Sia - Titanium (Official Video)', 'David Guetta'), 'David Guetta Titanium');
-    assert.equal(words('Boef - Habiba prod. Monsif', 'Boef'), 'Boef Habiba');
-    assert.equal(words('Needed Me', 'Rihanna'), 'Rihanna Needed Me');
-    assert.equal(words('Rihanna - Needed Me', 'A Record Label'), 'Rihanna Needed Me');
-    assert.equal(words('(Explicit)', 'Rihanna'), 'Rihanna (Explicit)');
+    for (const [title, channel, expected] of [
+      ['Lloyd - Dedication To My Ex (Miss That) (Lyric Video) ft. André 3000, Lil Wayne', 'LloydVEVO', 'Lloyd Dedication To My Ex'],
+      ['David Guetta ft. Sia - Titanium (Official Video)', 'David Guetta', 'David Guetta Titanium'],
+      ['Boef - Habiba prod. Monsif', 'Boef', 'Boef Habiba'],
+      ['Needed Me | Rihanna', 'Rihanna', 'Rihanna Needed Me'],
+      ['Needed Me', 'Rihanna', 'Rihanna Needed Me'],
+      ['Rihanna Needed Me', 'Rihanna', 'Rihanna Needed Me'],
+      ['Rihanna - Needed Me', 'A Record Label', 'Rihanna Needed Me'],
+      ['Needed Me by Rihanna', 'A Record Label', 'Needed Me by Rihanna'],
+      ['Full Video: Tum Hi Ho | Arijit Singh', 'T-Series', 'Tum Hi Ho Arijit Singh'],
+      ['(Explicit)', 'Rihanna', 'Rihanna (Explicit)'],
+    ]) assert.equal(songSearch(item(title, channel)), expected);
   });
 });
 
