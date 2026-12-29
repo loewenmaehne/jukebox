@@ -305,6 +305,22 @@ export function Lobby() {
         setShowDeleteConfirm(false);
     }, [user]);
 
+    // What was typed for a new channel is the account's too: name and password
+    // do not wait for whoever signs in next on this device.
+    const accountId = isSignedIn(user) ? user.id : null;
+    useEffect(() => {
+        setIsCreatingRoom(false);
+        setNewRoomName("");
+        setNameRefused(false);
+        setCreateError(null);
+        setCreatePassword("");
+        setShowHost(false);
+        setProvider('youtube');
+        setLanguageFlag('international');
+        setLanguageFlagOpen(false);
+        setCreateFlagSearch("");
+    }, [accountId]);
+
     // Handle Messages
     useEffect(() => {
         if (isConnected) {
@@ -428,6 +444,7 @@ export function Lobby() {
         setIsCreatingRoom(true);
         setCreateError(null);
         setIsPrivate(true);
+        setLanguageFlag('international');
         setCreatePassword("");
         setShowHost(false);
         // The dialog may have closed (Cancel, X, Escape or Back) while its
