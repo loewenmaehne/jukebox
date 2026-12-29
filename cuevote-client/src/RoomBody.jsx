@@ -552,6 +552,10 @@ function RoomBody() {
       room?.toggleAttribute('data-tight', false);
       // One pixel can be rounding.
       room?.toggleAttribute('data-tight', up && room.scrollHeight > room.clientHeight + 1);
+      // In the lowest windows the field scrolls with the room instead of lying
+      // over the player (cv-suggest-bar): it comes into view once the room has
+      // its new height.
+      if (up) requestAnimationFrame(() => document.activeElement?.scrollIntoView({ block: 'nearest' }));
     };
     fit();
     viewport.addEventListener('resize', fit);
