@@ -301,7 +301,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
                 className={`keep-open cv-btn ${isSearching ? "cv-btn-waiting cursor-not-allowed" : "cv-btn-quiet"} cv-hit h-auto min-h-8 max-w-full px-3 py-1`}
               >
                 {/* The ring takes the place of the glass, so the label stays where it is. */}
-                {isSearching ? <Spinner className="h-4 w-4" /> : <Search size={16} className="flex-none" aria-hidden="true" />}
+                {isSearching ? <Spinner className="h-[16px] w-[16px]" /> : <Search size={16} className="flex-none" aria-hidden="true" />}
                 {t('suggest.otherVersion')}
               </button>
             )}

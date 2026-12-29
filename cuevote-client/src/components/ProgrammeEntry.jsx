@@ -338,7 +338,7 @@ export function ProgrammeEntry({
 				>
 					{/* The ring takes the place of the glass, so the label stays where it is. */}
 					{otherVersion
-						? <Spinner className={compact ? 'h-[18px] w-[18px]' : 'h-3.5 w-3.5'} />
+						? <Spinner className={compact ? 'h-[18px] w-[18px]' : 'h-[14px] w-[14px]'} />
 						: <Search size={compact ? 18 : 14} className="flex-none" aria-hidden="true" />}
 					{t('suggest.otherVersion')}
 				</button>
