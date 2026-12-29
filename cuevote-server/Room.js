@@ -6,7 +6,7 @@ const db = require("./db");
 const dbAsync = require("./db-async");
 const logger = require("./logger");
 const schemas = require("./schemas");
-const { sortUpcoming, compareUpcoming, withoutParticipants, AUTO_DJ } = require("./queue-order");
+const { sortUpcoming, sortDuringBlock, withoutParticipants, AUTO_DJ } = require("./queue-order");
 const { MAX_METADATA_AGE_S, scrubPersonFromTrack } = require("./cleanup-helpers");
 const { keptSettings } = require("./room-settings");
 const { MAX_WAITING, withOneMore, MAX_PER_PERSON, stillWaits } = require("./review-list");
@@ -607,7 +607,7 @@ class Room {
                 // owner, leaves what is still to come, also when the state was
                 // saved before that and the server stopped without another
                 // save. (A ban cleans the states of sleeping rooms as well.)
-                const cleaned = withoutParticipants(this.state.queue, this.state.pendingSuggestions, (id) => takenOut.has(id) || moderation.isBanned(id));
+                const cleaned = withoutParticipants(this.state.queue, this.state.pendingSuggestions, (id) => takenOut.has(id) || moderation.isBanned(id), this.isProgrammePlaying());
                 if (cleaned) {
                     this.state.queue = cleaned.queue;
                     this.state.pendingSuggestions = cleaned.pendingSuggestions;
@@ -2049,14 +2049,9 @@ class Room {
     }
 
     // The queue in its order. Its head is the playing track and keeps its
-    // place. During a block the head keeps it only if the block interrupted
-    // it (then it has a start time); a title added during the block is
-    // ranked with the others.
+    // place; during a block see queue-order.sortDuringBlock.
     sortQueue(queue) {
-        if (this.isProgrammePlaying() && queue.length > 0 && queue[0].startedAt == null) {
-            return [...queue].sort(compareUpcoming);
-        }
-        return sortUpcoming(queue);
+        return this.isProgrammePlaying() ? sortDuringBlock(queue) : sortUpcoming(queue);
     }
 
     // Until when a running block keeps guests from adding titles to the
@@ -4072,10 +4067,11 @@ class Room {
 
     // Someone shut out of this channel, or of CueVote: their upcoming entries
     // and pending suggestions leave, and their votes on what is still to come
-    // are taken back. What plays now plays on. Returns the entries removed.
+    // are taken back. What plays now plays on; a track a programme block
+    // interrupted is still to come. Returns the entries removed.
     purgeParticipant(userId) {
         if (!userId) return 0;
-        const next = withoutParticipants(this.state.queue, this.state.pendingSuggestions, (id) => id === userId);
+        const next = withoutParticipants(this.state.queue, this.state.pendingSuggestions, (id) => id === userId, this.isProgrammePlaying());
         if (!next) return 0;
         this.updateState({ queue: next.queue, pendingSuggestions: next.pendingSuggestions });
         return next.removed;

@@ -153,7 +153,7 @@ function scrubUserFromState(stateJson, userId, guestTag) {
  * A ban reaches a room that is not loaded: takes the people `isGone(id)` names
  * out of what is still to come in a persisted room_state JSON blob, by the
  * same rule as a loaded room (queue-order.withoutParticipants). What plays
- * now stays.
+ * now stays; a track a programme block interrupted is still to come.
  *
  * @returns {{ json: string, changed: boolean, removed: number }}
  */
@@ -165,7 +165,8 @@ function purgeParticipantsFromState(stateJson, isGone) {
     return { json: stateJson, changed: false, removed: 0 };
   }
   if (!state || typeof state !== 'object') return { json: stateJson, changed: false, removed: 0 };
-  const next = withoutParticipants(state.queue, state.pendingSuggestions, isGone);
+  const duringBlock = !!(state.currentTrack && state.currentTrack.programmeId);
+  const next = withoutParticipants(state.queue, state.pendingSuggestions, isGone, duringBlock);
   if (!next) return { json: stateJson, changed: false, removed: 0 };
   state.queue = next.queue;
   if (Array.isArray(state.pendingSuggestions)) state.pendingSuggestions = next.pendingSuggestions;
