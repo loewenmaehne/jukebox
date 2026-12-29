@@ -535,7 +535,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     youtube[3] = SOUND;
     assert.equal((await words()).message, 'Added');
     assert.deepEqual(queued(room), [[id(3), 'Needed Me']]);
-    assert.equal(searches.length, 1);
+    assert.equal(searches.length, 2, 'the same words search again after no answer');
   });
 
   it('is turned away when the words find no other upload of the artist, or only one the host has banned', async () => {
@@ -766,6 +766,8 @@ describe('a music video that YouTube shows only on its own site', () => {
     onLookup = () => { if (asked.length === 2) throw new Error('down'); };
     const answer = await suggest(load(), person(), 'needed me');
     assert.deepEqual([answer.code, answer.otherVersionOf], ['AGE_RESTRICTED', link(1)]);
+    onLookup = () => {};
+    assert.equal((await suggest(load(), person(), 'needed me')).message, 'Added', 'the same words search again');
   });
 
   it('is offered to the host of a programme only for a music video, and to its guests not at all', async () => {

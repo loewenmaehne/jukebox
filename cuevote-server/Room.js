@@ -3013,8 +3013,10 @@ class Room {
                         if (replaceable && !urlMatch) {
                             const others = [db.getSearchTermVideo(videoLink(videoId)), ...hits].filter(id => id && id !== videoId);
                             const inTime = AbortSignal.timeout(Math.max(0, now + SUGGESTION_TIMEOUT_MS - Date.now()));
-                            other = await this.otherVersionAmong(videoData, others, inTime)
-                                .catch((err) => logger.error("Other hits of the search not checked:", err));
+                            other = await this.otherVersionAmong(videoData, others, inTime).catch((err) => {
+                                logger.error({ err }, "Other hits of the search not checked");
+                                db.forgetSearchTerm(query); // The same words search again.
+                            });
                             if (this.destroyed) return;
                             if (!speaksFor(ws, who)) return endSuggestion(ws);
                         }
@@ -3172,7 +3174,7 @@ class Room {
             if (!listens()) return null;
             return other ? { videoId: other.id } : none;
         } catch (err) {
-            logger.error("Search for another version failed:", err);
+            logger.error({ err }, "Search for another version failed");
             return listens() ? { refusal: { message: "Server could not verify video details." } } : null;
         }
     }
