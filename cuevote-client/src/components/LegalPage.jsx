@@ -40,7 +40,8 @@ export function LegalPage() {
     }, [activeTab]);
 
     // A link such as /legal?tab=privacy#delete-account lands on that section
-    // (app stores link there for account deletion).
+    // (app stores link there for account deletion, the app itself to
+    // /legal#content-rules).
     const [hashTarget] = useState(() => window.location.hash.slice(1));
     useEffect(() => {
         if (!content || !hashTarget) return;
@@ -50,6 +51,14 @@ export function LegalPage() {
     if (!content) {
         return <SpinnerScreen />;
     }
+
+    // Such a link lands below the note on which language is binding: the
+    // section it lands on repeats it.
+    const landingNote = (section) => section.id && section.id === hashTarget && currentLang !== 'en' && (
+        <div lang={currentLang} className="p-4 rounded-lg bg-neutral-800 border border-neutral-700 text-sm text-neutral-400 mb-6 italic">
+            {content.disclaimer}
+        </div>
+    );
 
     const tabs = [
         { id: 'terms', label: content.tabs.terms.label, icon: Scale, desc: content.tabs.terms.desc },
@@ -166,7 +175,8 @@ export function LegalPage() {
                                         </p>
 
                                         {content.terms.sections.map((section, idx) => (
-                                            <div key={idx} className="mb-6">
+                                            <div key={idx} id={section.id} className="mb-6 scroll-mt-32">
+                                                {landingNote(section)}
                                                 <h3>{section.title}</h3>
                                                 {section.content && <p dangerouslySetInnerHTML={dangerousHtml(section.content)} />}
                                                 {section.list && (
@@ -190,13 +200,7 @@ export function LegalPage() {
 
                                         {content.privacy.sections.map((section, idx) => (
                                             <div key={idx} id={section.id} className="mb-6 scroll-mt-32">
-                                                {/* Such a link lands below the note on which language
-                                                    is binding: the section it lands on repeats it. */}
-                                                {section.id && section.id === hashTarget && currentLang !== 'en' && (
-                                                    <div lang={currentLang} className="p-4 rounded-lg bg-neutral-800 border border-neutral-700 text-sm text-neutral-400 mb-6 italic">
-                                                        {content.disclaimer}
-                                                    </div>
-                                                )}
+                                                {landingNote(section)}
                                                 <h3>{section.title}</h3>
                                                 {section.content && <p dangerouslySetInnerHTML={dangerousHtml(section.content)} />}
                                                 {section.intro && <p>{section.intro}</p>}

@@ -20,6 +20,9 @@ import { personLabel, suggesterLabel } from "../../utils/participation";
 const listRow = "flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl bg-page px-3.5 py-2";
 const listButton = "cv-btn cv-btn-quiet h-auto min-h-9 flex-none px-3 py-1.5";
 
+// Section 6 of the terms: the rules, how to report and block, whom to write to.
+const CONTENT_RULES = "/legal#content-rules";
+
 // Side by side while both labels fit, else stacked with the main action on
 // top (the row that holds them wraps in reverse): long labels and large text
 // wrap instead of being cut off.
@@ -234,7 +237,7 @@ export function TermsSheet({ open, outdated, failed, onAccept, onClose, fallback
 					<p dir="auto" className="cv-bidi">{t("safety.termsConsequences")}</p>
 					<p dir="auto" className="cv-bidi">{t("safety.termsTools")}</p>
 					<a
-						href="/legal"
+						href={CONTENT_RULES}
 						target="_blank"
 						rel="noopener"
 						className="inline-block text-ink underline decoration-ink-3 underline-offset-4 transition-colors duration-150 hover:decoration-ink"
@@ -290,7 +293,7 @@ export function RoomMenuSheet({ open, isOwner, onReport, onBlocked, onClose, onR
 			<div className="-mx-2 flex flex-col">
 				{!isOwner && <MenuRow icon={Flag} label={t("safety.reportChannel")} onClick={onReport} />}
 				<MenuRow icon={UserX} label={t("safety.blockedPeople")} onClick={onBlocked} />
-				<MenuRow icon={Scale} label={t("safety.rulesContact")} href="/legal" />
+				<MenuRow icon={Scale} label={t("safety.rulesContact")} href={CONTENT_RULES} />
 			</div>
 			<p className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-xs leading-relaxed text-ink-3">
 				<Mail size={14} className="mt-0.5 flex-none" aria-hidden="true" />

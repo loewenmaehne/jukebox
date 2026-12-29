@@ -59,6 +59,7 @@ describe('the legal texts', () => {
       }
     }
     assert.ok(nl.privacy.sections.some((section) => section.id === 'delete-account'), 'the app stores link there');
+    assert.ok(nl.terms.sections.some((section) => section.id === 'content-rules'), 'the sheets with the rules link there');
   });
 
   it('name the same links, periods and numbers in Dutch as in English', () => {
