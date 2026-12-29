@@ -415,6 +415,7 @@ export default {
 		"blockedEmpty": "Non hai bloccato nessuno. Per bloccare qualcuno, apri un brano che ha aggiunto e tocca Blocca.",
 		"blockedDeviceNote": "Non hai effettuato l'accesso, quindi questa lista resta solo su questo dispositivo.",
 		"nameNotKept": "Nome non più conservato",
+		"nameNotShown": "Nome non visibile",
 		"unblock": "Sblocca",
 		"rulesContact": "Regole e contatti",
 		"contactLine": "Un problema con un canale o una persona? Scrivi ad",

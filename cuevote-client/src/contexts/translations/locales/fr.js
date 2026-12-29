@@ -415,6 +415,7 @@ export default {
 		"blockedEmpty": "Vous n'avez bloqué personne. Pour bloquer quelqu'un, ouvrez un titre ajouté par cette personne et appuyez sur Bloquer.",
 		"blockedDeviceNote": "Aucun compte n'est connecté, cette liste est donc conservée uniquement sur cet appareil.",
 		"nameNotKept": "Le nom n'est plus conservé",
+		"nameNotShown": "Le nom n'est pas visible",
 		"unblock": "Débloquer",
 		"rulesContact": "Règles et contact",
 		"contactLine": "Un problème avec une chaîne ou une personne ? Écrivez à",

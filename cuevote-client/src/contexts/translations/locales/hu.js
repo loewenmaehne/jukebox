@@ -413,6 +413,7 @@ export default {
 		"blockedEmpty": "Senkit sem tiltottál le. Ha le szeretnél tiltani valakit, nyiss meg egy általa hozzáadott dalt, és koppints a Letiltás gombra.",
 		"blockedDeviceNote": "Nem vagy bejelentkezve, ezért ez a lista csak ezen az eszközön marad meg.",
 		"nameNotKept": "A név már nincs tárolva",
+		"nameNotShown": "A név nem látható",
 		"unblock": "Feloldás",
 		"rulesContact": "Szabályok és kapcsolat",
 		"contactLine": "Probléma van egy csatornával vagy egy személlyel? Írj ide:",

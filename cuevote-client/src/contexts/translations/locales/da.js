@@ -413,6 +413,7 @@ export default {
 		"blockedEmpty": "Du har ikke blokeret nogen. Hvis du vil blokere nogen, skal du åbne en sang, de har tilføjet, og trykke på Blokér.",
 		"blockedDeviceNote": "Du er ikke logget ind, så listen gemmes kun på denne enhed.",
 		"nameNotKept": "Navnet er ikke længere gemt",
+		"nameNotShown": "Navnet vises ikke",
 		"unblock": "Ophæv blokering",
 		"rulesContact": "Regler og kontakt",
 		"contactLine": "Et problem med en kanal eller en person? Skriv til",

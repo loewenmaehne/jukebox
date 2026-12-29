@@ -413,6 +413,7 @@ export default {
 		"blockedEmpty": "Et ole estänyt ketään. Jos haluat estää jonkun, avaa hänen lisäämänsä kappale ja napauta Estä.",
 		"blockedDeviceNote": "Et ole kirjautunut sisään, joten tämä lista säilyy vain tällä laitteella.",
 		"nameNotKept": "Nimeä ei enää säilytetä",
+		"nameNotShown": "Nimeä ei näytetä",
 		"unblock": "Poista esto",
 		"rulesContact": "Säännöt ja yhteystiedot",
 		"contactLine": "Ongelma kanavan tai henkilön kanssa? Kirjoita osoitteeseen",

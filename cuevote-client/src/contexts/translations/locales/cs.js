@@ -417,6 +417,7 @@ export default {
 		"blockedEmpty": "Nikoho jste nezablokovali. Pokud chcete někoho zablokovat, otevřete skladbu, kterou tato osoba přidala, a klepněte na „Zablokovat“.",
 		"blockedDeviceNote": "Nejste přihlášeni, proto se tento seznam ukládá jen v tomto zařízení.",
 		"nameNotKept": "Jméno už není uloženo",
+		"nameNotShown": "Jméno se nezobrazuje",
 		"unblock": "Odblokovat",
 		"rulesContact": "Pravidla a kontakt",
 		"contactLine": "Problém s kanálem nebo osobou? Napište na",

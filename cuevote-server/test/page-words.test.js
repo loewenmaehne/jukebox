@@ -89,6 +89,15 @@ describe("the page's words for the server's answers", () => {
     );
   });
 
+  it('calls somebody a guest in a list only when they are one', () => {
+    // The four shapes of nameFields in moderation.js.
+    const says = (item) => page.personLabel(item, english);
+    assert.equal(says({ name: 'Mia' }), 'Mia');
+    assert.equal(says({ name: null, guestTag: 'AB12' }), 'Guest AB12');
+    assert.equal(says({ name: null, nameNotKept: true }), 'Name no longer stored');
+    assert.equal(says({ name: null }), 'Name not shown');
+  });
+
   it('knows its own messages from an announcement of the operator', () => {
     const own = ['index.js', 'Room.js']
       .flatMap((file) => [...source(file).matchAll(/type: ?["']info["'],\s*message: ?["']([^"']+)["']/g)])

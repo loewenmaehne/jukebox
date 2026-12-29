@@ -415,6 +415,7 @@ export default {
 		"blockedEmpty": "Nu ai blocat pe nimeni. Ca să blochezi pe cineva, deschide o melodie adăugată de acea persoană și atinge „Blochează”.",
 		"blockedDeviceNote": "Nu te-ai autentificat, așa că această listă rămâne doar pe acest dispozitiv.",
 		"nameNotKept": "Numele nu mai este păstrat",
+		"nameNotShown": "Numele nu este vizibil",
 		"unblock": "Deblochează",
 		"rulesContact": "Reguli și contact",
 		"contactLine": "Ai o problemă cu un canal sau cu o persoană? Scrie la",

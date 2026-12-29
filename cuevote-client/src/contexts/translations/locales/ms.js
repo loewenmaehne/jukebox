@@ -411,6 +411,7 @@ export default {
 		"blockedEmpty": "Anda belum menyekat sesiapa. Untuk menyekat seseorang, buka lagu yang ditambahkannya dan ketik Sekat.",
 		"blockedDeviceNote": "Anda belum log masuk, jadi senarai ini hanya disimpan pada peranti ini.",
 		"nameNotKept": "Nama tidak lagi disimpan",
+		"nameNotShown": "Nama tidak dipaparkan",
 		"unblock": "Nyahsekat",
 		"rulesContact": "Peraturan dan hubungi kami",
 		"contactLine": "Ada masalah dengan saluran atau seseorang? Hantar e-mel ke",

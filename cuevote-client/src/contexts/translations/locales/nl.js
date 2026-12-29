@@ -413,6 +413,7 @@ export default {
 		"blockedEmpty": "Je hebt niemand geblokkeerd. Wil je iemand blokkeren? Open een nummer dat die persoon heeft toegevoegd en tik op Blokkeren.",
 		"blockedDeviceNote": "Je bent niet ingelogd. Daarom staat deze lijst alleen op dit apparaat.",
 		"nameNotKept": "Naam niet meer bewaard",
+		"nameNotShown": "Naam niet zichtbaar",
 		"unblock": "Deblokkeren",
 		"rulesContact": "Regels en contact",
 		"contactLine": "Een probleem met een kanaal of een persoon? Mail naar",

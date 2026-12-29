@@ -417,6 +417,7 @@ export default {
 		"blockedEmpty": "Nie masz zablokowanych osób. Aby kogoś zablokować, otwórz utwór dodany przez tę osobę i dotknij „Zablokuj”.",
 		"blockedDeviceNote": "Bez zalogowania ta lista jest przechowywana tylko na tym urządzeniu.",
 		"nameNotKept": "Nazwa nie jest już przechowywana",
+		"nameNotShown": "Nazwa nie jest widoczna",
 		"unblock": "Odblokuj",
 		"rulesContact": "Zasady i kontakt",
 		"contactLine": "Problem z kanałem lub osobą? Napisz na",
