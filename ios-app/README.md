@@ -31,11 +31,11 @@ That origin then counts as trusted. Release builds ignore it.
 ## UI tests
 
 `CueVoteUITests` starts the app in English on a simulator in any
-language. The page
-alert, text size and Try again tests serve their own page; Try again is
-reached through `CUEVOTE_DEBUG_STOP_PAGE`, a debug-only hook that stops
-WebKit's page process. The lobby, share sheet and channel tests need a local
-CueVote with a public channel `uitest`:
+language. The tests of a page alert, the text size, Try again, an empty page
+and a server error serve their own page; Try again is reached through
+`CUEVOTE_DEBUG_STOP_PAGE`, a debug-only hook that stops WebKit's page process.
+The lobby, share sheet and channel tests need a local CueVote with a public
+channel `uitest`:
 
 1. Start the server in a scratch folder (it keeps `cuevote.db` there), then
    add the channel:
@@ -56,6 +56,13 @@ CueVote with a public channel `uitest`:
   frame. Requests that open a sheet (sign-in, share) need a tap first;
   popups need one too (WebKit's popup blocker is on).
 - After a network drop the page reconnects its socket and stays in the
-  channel; nothing reloads unless a page failed to load.
+  channel. The app loads the page again only when it did not come, when
+  WebKit's page process stopped, or when the page stays empty (`#root` without
+  content after ten seconds). The second time within a minute it shows "Try
+  again" instead. An error page of the server shows as "CueVote can't be
+  reached".
+- YouTube plays in its privacy-enhanced mode, without personalized ads
+  (`PLAYER_HOST` in `cuevote-client/src/RoomBody.jsx`). `PrivacyInfo.xcprivacy`
+  and the answers in App Store Connect say "no tracking" because of that.
 - No background modes and no Picture in Picture: YouTube does not play on
   when the app leaves the screen.

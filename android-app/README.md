@@ -59,6 +59,10 @@ Then build the APK:
 Sign every release with the same key: Android only installs an update that
 carries the signature of the version before it.
 
+Versions up to 1.0.8 had the app ID `com.cuevote.wrapper`. Android installs
+this app (`com.cuevote.app`) beside such a version instead of updating it, so
+the notes of its first release have to say that the old app can be removed.
+
 Sign in with Google needs an **Android** OAuth client in the same Google Cloud
 project as the web client, with package name `com.cuevote.app` and the SHA-1
 of the signing key. The app asks for tokens issued to the web client ID,
