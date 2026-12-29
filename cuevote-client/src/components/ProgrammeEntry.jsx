@@ -382,7 +382,7 @@ export function ProgrammeEntry({
 			{info?.artist && <span dir="auto" className="cv-bidi min-w-0 truncate">{info.artist}</span>}
 			{/* The phone has no column for the part: it stands here. */}
 			{compact && part && (
-				<span className="flex flex-none items-center gap-1 text-xs tabular-nums text-ink-3">
+				<span className="flex max-w-full flex-none items-center gap-1 text-xs tabular-nums text-ink-3">
 					<Scissors size={12} aria-hidden="true" />
 					{part}
 				</span>
@@ -493,7 +493,7 @@ export function ProgrammeEntry({
 						{offer}
 						<CutFields cut={cut} compact name={name} describedBy={titleId} />
 						{duration && <p dir={textDirection(language)} className="text-[13px] leading-5 text-ink-3">{t('programme.videoLength', { length: formatTime(duration) })}</p>}
-						<div className="flex items-center gap-2">
+						<div className="flex flex-wrap items-center gap-2">
 							<RowButton label={t('programme.moveUp')} aria-describedby={titleId} disabled={index === 0} className="h-10 w-11 border border-line" onClick={(event) => onMove(-1, event.currentTarget)}>
 								<ArrowUp size={18} aria-hidden="true" />
 							</RowButton>
