@@ -324,7 +324,7 @@ export function ProgrammeEntry({
 	// sentence that takes the button's place: its region is there before. The
 	// focus stays in this place (data-offer, ProgrammePage).
 	const offer = !editable || !onFindOther || !info?.mayHaveOther ? null : (
-		<div role="status" className={compact ? undefined : `flex ${OFFER_COLUMNS} items-center`}>
+		<div role="status" className={`flex items-center ${compact ? 'min-h-11' : OFFER_COLUMNS}`}>
 			{otherVersion && otherVersion !== 'searching' ? (
 				<p data-offer tabIndex={-1} dir={textDirection(language)} className="min-w-0 text-balance text-[13px] leading-5 text-ink-2">{otherVersion}</p>
 			) : (
