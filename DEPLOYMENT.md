@@ -490,6 +490,11 @@ work without any of this.
    Server-to-Server Notification Endpoint to
    `https://your-domain.com/api/apple/server-notifications` (for CueVote:
    `https://cuevote.com/api/apple/server-notifications`) and save.
+7. Same place → Services → Sign in with Apple for Email Communication →
+   Configure → Email Sources: add the address, or the domain, that mail to
+   account holders is sent from. Whoever hides their address gets a relay
+   address of Apple, and Apple returns mail to it from any sender that is not
+   listed there. The table shows whether the sender passes SPF.
 
 Apple's notifications: `account-delete` (the person deleted their Apple
 account) erases the CueVote account of that Apple ID as a deletion in the app
