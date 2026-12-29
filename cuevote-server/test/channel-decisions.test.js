@@ -203,9 +203,12 @@ describe('the migrations', () => {
     for (const [version, name] of [[12, '012_x.sql'], [15, '015_x.sql'], [16, '016_x.sql']]) done.run(version, name);
     const versions = () => live.prepare('SELECT version FROM schema_version ORDER BY version').pluck().all();
     const { runMigrations } = require('../migrator');
+    const files = fs.readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql')).map((name) => parseInt(name, 10));
+    const all = [...new Set([...files, 12, 15, 16])].sort((a, b) => a - b);
+    assert.ok([13, 17, 18].every((version) => all.includes(version)));
     for (let i = 0; i < 2; i++) { // a restart changes nothing
       runMigrations(live);
-      assert.deepEqual(versions(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17]);
+      assert.deepEqual(versions(), all);
     }
     const row = live.prepare('SELECT unlisted_reason, unlisted_at, closed_reason, closed_at FROM rooms').get();
     assert.deepEqual(row, { unlisted_reason: null, unlisted_at: null, closed_reason: null, closed_at: null });

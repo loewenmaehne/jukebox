@@ -741,10 +741,11 @@ For migration 017 (one channel out of the lobby, or closed), a rollback leaves
 the decisions in the database, and the old code does not know them: such a
 channel is in the lobby again, a closed one opens for everybody, and the old
 clean-up deletes a closed one that was never used after a week. The next start
-of a version with 017 applies them again.
+of a version with 017 applies them again. The same goes for migration 018 (one
+video or song blocked in every channel): the old code plays it again.
 
-Once 013 or 017 has run on the server, never edit it again: a change goes into a
-new migration.
+Once 013, 017 or 018 has run on the server, never edit it again: a change goes
+into a new migration.
 
 Consequences worth knowing:
 
