@@ -305,7 +305,8 @@ export function RemovedSheet({ open, items, failed, onLetBackIn, onClose, onReop
 	const { t, language } = Language.useLanguage();
 	const date = (seconds) => {
 		try {
-			return new Intl.DateTimeFormat(language, { day: "numeric", month: "short" }).format(new Date(seconds * 1000));
+			// Serbian is written in Latin script here; a bare "sr" formats in Cyrillic.
+			return new Intl.DateTimeFormat(language === "sr" ? "sr-Latn" : language, { day: "numeric", month: "short", numberingSystem: "latn" }).format(new Date(seconds * 1000));
 		} catch {
 			return "";
 		}
