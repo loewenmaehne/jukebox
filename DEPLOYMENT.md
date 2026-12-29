@@ -12,7 +12,7 @@ sudo apt update && sudo apt upgrade -y
 ```
 
 ### Install Core Dependencies
-Use `curl` to set up the Node.js 18+ repository (Debian 12/Bookworm example):
+Use `curl` to set up the Node.js 20 repository (Debian 12/Bookworm example):
 ```bash
 sudo apt install -y curl git build-essential python3 nginx
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
