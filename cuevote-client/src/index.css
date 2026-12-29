@@ -209,6 +209,13 @@ button,
     container-type: size;
   }
 
+  /* While somebody types on a small phone, the header makes way (data-tight in
+     RoomBody.jsx) and the place begins at the top of the screen. In the iPhone
+     app that is under the status bar: the note begins below it. */
+  [data-tight] .cv-place {
+    padding-top: var(--sat);
+  }
+
   .cv-place-pad {
     @apply flex min-h-full p-2 sm:p-4;
   }
