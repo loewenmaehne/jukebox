@@ -432,23 +432,24 @@ function ProgrammeEditor({ programme, onSave, onFindOther, onItsWay, replaced, u
 	// What came of the search for another version of a video, by its id.
 	const [otherVersions, setOtherVersions] = useState({});
 	const replaceVideo = useLatestRef(editor.replaceVideo);
+	const pressedRow = useRef(null); // with the keyboard
 	const findOther = async (videoId, button) => {
 		const now = (state) => setOtherVersions(all => ({ ...all, [videoId]: state }));
-		const row = button.closest('[role=listitem]');
-		const hadFocus = document.activeElement === button;
+		pressedRow.current = button.matches(':focus-visible') ? button.closest('[role=listitem]') : null;
 		now('searching');
 		const { videoId: other, message, none } = await onFindOther(videoId);
 		now(message);
 		// Any reason but "there is none" may be over soon: the button comes back.
 		if (message && !none) setTimeout(now, 5000);
-		// The same one: YouTube lets it play by now, and the room looks again.
 		// Once the page is closed, its list has gone out.
-		if (other && other !== videoId && page.current) replaceVideo.current(videoId, other);
-		// The focus went with the button: the next one in the row takes over.
-		if (hadFocus) requestAnimationFrame(() => {
-			if (document.activeElement === document.body) row.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
-		});
+		if (other && page.current) replaceVideo.current(videoId, other);
 	};
+	// The focus went with the button or with the sentence in its place: it goes
+	// on in the same place of the row, or in the first field of the new video.
+	useEffect(() => {
+		if (document.activeElement !== document.body) return;
+		pressedRow.current?.querySelector('[data-offer], input')?.focus({ preventScroll: true });
+	}, [otherVersions]);
 
 	// Links wait in the field, and the block has no room for them.
 	const note = found > 0 && room === 0 ? 'full' : linkNote;
@@ -753,7 +754,7 @@ function ProgrammeEditor({ programme, onSave, onFindOther, onItsWay, replaced, u
 											onRemove={() => remove(row.key)}
 											onCut={(cut) => editor.setCut(row.key, cut)}
 											onHold={(cut, before) => editor.holdCut(row.key, cut, before)}
-											onFindOther={(event) => findOther(row.videoId, event.currentTarget)}
+											onFindOther={programme ? (event) => findOther(row.videoId, event.currentTarget) : undefined}
 											otherVersion={otherVersions[row.videoId]}
 										/>
 									))}

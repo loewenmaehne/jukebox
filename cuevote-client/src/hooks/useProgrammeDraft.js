@@ -505,11 +505,16 @@ export function useProgrammeDraft(programme, save, { delay = 700, editable = tru
 				...videoIds.map(videoId => ({ key: newKey(), videoId, start: 0, end: null })),
 			].slice(0, PROGRAMME_LIMITS.items),
 		})),
-		// Another version of the same song has other times: it plays whole.
-		replaceVideo: (videoId, other) => change(d => ({
-			...d,
-			entries: d.entries.map(entry => (entry.videoId === videoId ? { key: entry.key, videoId: other, start: 0, end: null } : entry)),
-		})),
+		// Another version of the same song has other times: it plays whole. The
+		// answer comes when it comes: by then the host may have taken the video
+		// out, or deleted the block, and neither comes back for it.
+		replaceVideo: (videoId, other) => {
+			if (!programme || !latestRef.current.entries.some(entry => entry.videoId === videoId)) return;
+			change(d => ({
+				...d,
+				entries: d.entries.map(entry => (entry.videoId === videoId ? { key: entry.key, videoId: other, start: 0, end: null } : entry)),
+			}));
+		},
 		remove: (key) => change(d => ({ ...d, entries: d.entries.filter(entry => entry.key !== key) })),
 		move: (key, delta) => change(d => {
 			const from = d.entries.findIndex(entry => entry.key === key);

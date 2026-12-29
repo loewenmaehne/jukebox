@@ -95,10 +95,19 @@ function useCut(entry, duration, onCut, onHold) {
 	const before = useRef(null);
 	const typedAt = useRef(-Infinity);
 	const leaving = useRef(0);
+	// Another version of the song has come into this row: it plays whole.
+	const [videoId, setVideoId] = useState(entry.videoId);
+	if (videoId !== entry.videoId) {
+		setVideoId(entry.videoId);
+		setFrom('');
+		setTo('');
+	}
 
 	const type = (field, raw) => {
 		const at = performance.now();
-		if (at - typedAt.current > TYPING_PAUSE_MS) before.current = { start: entry.start, end: entry.end ?? null };
+		if (at - typedAt.current > TYPING_PAUSE_MS || before.current.videoId !== entry.videoId) {
+			before.current = { videoId: entry.videoId, start: entry.start, end: entry.end ?? null };
+		}
 		typedAt.current = at;
 		const text = maskTime(raw);
 		const nextFrom = field === 'from' ? text : from;
@@ -262,8 +271,9 @@ RowButton.propTypes = {
  * `checking`: YouTube has yet to answer for this video. One without an answer
  * that nobody waits for is not checked yet: its plan has not reached the room.
  * `onFindOther` looks for another version of a music video that YouTube shows
- * only on its own site. `otherVersion` is what came of it so far: 'searching',
- * or the sentence that says why there is none.
+ * only on its own site; there is none while the room has no such plan.
+ * `otherVersion` is what came of it so far: 'searching', or the sentence that
+ * says why there is none.
  * `compact` is the phone: no still, the part and the row's buttons open under
  * the row with a tap, as in the room's playlist.
  */
@@ -311,18 +321,20 @@ export function ProgrammeEntry({
 	// button is as low as the row's other controls, on a phone as tall and as
 	// wide as the fields under it. A label too long for its place takes a
 	// second line, and the row keeps its height. A screen reader says the
-	// sentence that takes the button's place: its region is there before.
-	const offer = !editable || !info?.mayHaveOther ? null : (
+	// sentence that takes the button's place: its region is there before. The
+	// focus stays in this place (data-offer, ProgrammePage).
+	const offer = !editable || !onFindOther || !info?.mayHaveOther ? null : (
 		<div role="status" className={compact ? undefined : `flex ${OFFER_COLUMNS} items-center`}>
 			{otherVersion && otherVersion !== 'searching' ? (
-				<p dir={textDirection(language)} className="min-w-0 text-balance text-[13px] leading-5 text-ink-2">{otherVersion}</p>
+				<p data-offer tabIndex={-1} dir={textDirection(language)} className="min-w-0 text-balance text-[13px] leading-5 text-ink-2">{otherVersion}</p>
 			) : (
 				<button
 					type="button"
+					data-offer
 					aria-describedby={titleId}
-					disabled={!!otherVersion}
-					onClick={onFindOther}
-					className={`cv-btn h-auto ${otherVersion ? 'cv-btn-waiting' : 'cv-btn-quiet'} ${compact ? 'min-h-11 w-full py-1' : 'cv-hit min-h-8 max-w-full gap-1.5 rounded-lg px-3 py-[3px] text-[13px] leading-4 [@media(pointer:coarse)]:min-h-10'}`}
+					aria-disabled={!!otherVersion}
+					onClick={otherVersion ? undefined : onFindOther}
+					className={`cv-btn h-auto ${otherVersion ? 'cv-btn-waiting cursor-not-allowed' : 'cv-btn-quiet'} ${compact ? 'min-h-11 w-full py-1' : 'cv-hit min-h-8 max-w-full gap-1.5 rounded-lg px-3 py-[3px] text-[13px] leading-4 [@media(pointer:coarse)]:min-h-10'}`}
 				>
 					{/* The ring takes the place of the glass, so the label stays where it is. */}
 					{otherVersion

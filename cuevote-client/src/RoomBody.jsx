@@ -2400,22 +2400,39 @@ function RoomBody() {
   }, [user, requireLogin, sendMessage, clearError, t]);
 
   // The programme's editor asks for another version of a music video (Room.js,
-  // findOtherVersion).
+  // findOtherVersion). Several at once may be more than one person can search
+  // for: the room says when to ask again. No answer comes over a line that
+  // has gone down, or once this room was left.
+  const versionsAsked = useRef(new Set());
+  useEffect(() => {
+    if (!isConnected) return undefined;
+    const asked = versionsAsked.current;
+    return () => asked.forEach(giveUp => giveUp());
+  }, [isConnected]);
   const findOtherVersion = useCallback((videoId) => new Promise((resolve) => {
-    let stop;
-    const timer = setTimeout(() => answer({ message: t('app.takingTooLong') }), 20000);
+    let timer;
+    const ask = () => {
+      sendMessage({ type: 'PROGRAMME_OTHER_VERSION', payload: { videoId } });
+      timer = setTimeout(() => answer({ message: t('app.takingTooLong') }), 20000);
+    };
+    const stop = subscribe(({ type, payload }) => {
+      if (type !== 'OTHER_VERSION' || payload.of !== videoId) return;
+      const { refusal, videoId: other } = payload;
+      clearTimeout(timer);
+      if (refusal?.code === 'SEARCH_RATE_LIMITED') timer = setTimeout(ask, refusal.retryAfter * 1000);
+      else answer(refusal ? { message: refusalText(refusal.code, refusal.message), none: refusal.code === 'NO_OTHER_VERSION' } : { videoId: other });
+    });
     const answer = (result) => {
       clearTimeout(timer);
       stop();
+      versionsAsked.current.delete(giveUp);
       resolve(result);
     };
-    stop = subscribe(({ type, payload }) => {
-      if (type !== 'OTHER_VERSION' || payload.of !== videoId) return;
-      const { refusal, videoId: other } = payload;
-      answer(refusal ? { message: refusalText(refusal.code, refusal.message), none: refusal.code === 'NO_OTHER_VERSION' } : { videoId: other });
-    });
-    sendMessage({ type: 'PROGRAMME_OTHER_VERSION', payload: { videoId } });
-  }), [subscribe, sendMessage, refusalText, t]);
+    const giveUp = () => answer({ message: t('app.noInternet') });
+    versionsAsked.current.add(giveUp);
+    if (isConnected) ask();
+    else giveUp();
+  }), [subscribe, sendMessage, refusalText, isConnected, t]);
 
   const handleLibraryAdd = useCallback((videoId) => {
     // Re-suggest by link, which the server resolves without a search. Apple
