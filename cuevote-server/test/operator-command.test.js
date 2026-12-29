@@ -167,7 +167,7 @@ We hebben je programma “Quiz” in het kanaal “Late Four” op 3 januari 202
     raw.prepare('UPDATE blocked_videos SET created_at = ?').run(JANUARY);
     const unknown = run(['video', key]);
     assert.deepEqual([unknown.status, unknown.stderr], [0, '']);
-    assert.match(unknown.stdout, /^Video: +title no longer stored \(lmnopqrstuv\)\nBlocked since 2 January 2026, reason: illegal\nNo report names somebody who added it\.\n/);
+    assert.match(unknown.stdout, /^Video: +title no longer stored \(lmnopqrstuv\)\nBlocked since 2 January 2026, reason: illegal\nNo report names somebody who added it\. The answer to the block named whoever had it: add those pseudonyms\.\n/);
     assert.match(mails(unknown.stdout).english, /^Subject: “\[title\]” on CueVote\n\nWe removed “\[title\]” from CueVote on /);
 
     // Two reports about one person, and one about the Auto-DJ, which came later.
@@ -179,6 +179,13 @@ We hebben je programma “Quiz” in het kanaal “Late Four” op 3 januari 202
     const { stdout } = run(['video', key]);
     assert.match(stdout, new RegExp(`Added by somebody whom report #${first} is about\nPseudonym: +${db.personTag('g-singer')}\nName: +Person singer\nMail address: singer@example\\.test\n`));
     assert.equal(stdout.match(/Added by/g).length, 1);
+
+    // Whoever had it, as the answer to the block named them. One deleted the account since.
+    const named = run(['video', key, db.personTag('g-other'), db.personTag('g-singer'), 'P-00000000']);
+    assert.equal(named.status, 0);
+    assert.match(named.stdout, new RegExp(`\nP-00000000: no such account, or deleted since\nSomebody who had it in a queue or a programme\nPseudonym: +${db.personTag('g-other')}\nName: +Person other\nMail address: other@example\\.test\nAdded by somebody whom report #${first} is about\nPseudonym: +${db.personTag('g-singer')}\n`));
+    assert.equal(named.stdout.match(/Mail address/g).length, 2, 'each person once');
+    assert.deepEqual(mails(named.stdout), mails(stdout));
     const { english, dutch } = mails(stdout);
     assert.equal(english, `Subject: “A [31m Song” on CueVote
 

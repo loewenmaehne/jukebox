@@ -176,7 +176,7 @@ describe("the operator's tools name nobody", { skip }, () => {
     await works("relist_channel", live);
     await works("reopen_channel", { roomId: ASLEEP });
 
-    assert.match(await works("block_video", { video: "https://youtu.be/vvvvvvvvva1", reason: "illegal", confirm: true }), /vvvvvvvvva1 is blocked in every channel, reason: illegal\. It left 1 channel\(s\)/);
+    assert.match(await works("block_video", { video: "https://youtu.be/vvvvvvvvva1", reason: "illegal", confirm: true }), new RegExp(`vvvvvvvvva1 is blocked in every channel, reason: illegal\\. It left 1 channel\\(s\\).* video vvvvvvvvva1 ${tagOf(OWNER)} prints`));
     assert.match(await works("list_blocked_videos"), /vvvvvvvvva1 +20\d\d-.* +illegal/);
     await works("unblock_video", { video: "vvvvvvvvva1" });
 

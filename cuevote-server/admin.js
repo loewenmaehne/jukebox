@@ -227,7 +227,9 @@ function decideVideo(action, body) {
     if (!moderation.REPORT_REASONS.includes(body.reason)) {
         return { status: 400, json: { error: 'unknown_reason', message: `reason is one of: ${moderation.REPORT_REASONS.join(', ')}` } };
     }
-    return { status: 200, json: { ok: true, action, video: key, reason: body.reason, channels: moderation.blockVideo(key, body.reason) } };
+    const { channels, people } = moderation.blockVideo(key, body.reason);
+    // Pseudonyms only, as everywhere here: scripts/operator.js knows the address.
+    return { status: 200, json: { ok: true, action, video: key, reason: body.reason, channels, people: people.map(db.personTag) } };
 }
 
 // Whom a path names: by id, or by the pseudonym (P-…) that the AI tools and

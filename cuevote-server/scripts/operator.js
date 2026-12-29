@@ -8,7 +8,8 @@
 //   node scripts/operator.js ban P-1a2b3c4d    who is banned, and the mail to them (or a report's number)
 //   node scripts/operator.js channel <id>      whose channel it is, and the mail about it
 //   node scripts/operator.js programme <id>    the programme of a channel, and the mail after you stopped it
-//   node scripts/operator.js video <id>        a video you blocked everywhere, and the mail to whoever added it
+//   node scripts/operator.js video <id> P-…    a video you blocked everywhere, and the mail to whoever had it:
+//                                              those whom block_video named, and those whom reports name
 //   node scripts/operator.js report 17         the names, the note and the title of a report
 //   node scripts/operator.js account           asks for a mail address and says what a deletion needs
 //
@@ -189,17 +190,25 @@ function sayChannel(id) {
   if (reachable) sayMail(kind, { name: plain(room.name), date: datesOf(at), reason: REASONS[room[`${kind}_reason`]] ? room[`${kind}_reason`] : null, reported: reportedBy(room.id, at) });
 }
 
-function sayVideo(id) {
+function sayVideo(id, ...tags) {
   const blocked = db.prepare('SELECT id, reason, created_at FROM blocked_videos WHERE id = ?').get(id);
   if (!blocked) throw new NotFound('Nobody blocked this video. list_blocked_videos shows the ids of those that are blocked.');
   const reports = db.prepare('SELECT id, target_user, video_title, created_at FROM reports WHERE video_id = ? ORDER BY id DESC').all(id);
   const title = plain(db.prepare('SELECT title FROM videos WHERE id = ?').pluck().get(id) || reports.find((report) => report.video_title)?.video_title);
   say(`Video:        ${title || 'title no longer stored'} (${id})`, `Blocked since ${datesOf(blocked.created_at)[0]}, reason: ${blocked.reason}`);
-  // Only a report says who added it: the block took it out of every queue.
-  const people = new Map(reports.filter((report) => report.target_user).map((report) => [report.target_user, report.id]));
-  if (people.size === 0) say('No report names somebody who added it.');
+  // The block took it out of every queue: only its answer (block_video) and the
+  // reports say who had it.
+  const accounts = tags.length > 0 ? db.prepare('SELECT id FROM users').pluck().all() : [];
+  const people = new Map();
+  for (const tag of tags) {
+    const ids = accounts.filter((account) => personTag(account) === tag);
+    if (ids.length === 0) say(`${plain(tag)}: no such account, or deleted since`);
+    for (const account of ids) people.set(account, null);
+  }
+  for (const report of reports) if (report.target_user) people.set(report.target_user, report.id);
+  if (people.size === 0 && tags.length === 0) say('No report names somebody who added it. The answer to the block named whoever had it: add those pseudonyms.');
   for (const [person, report] of people) {
-    say(`Added by somebody whom report #${report} is about`);
+    say(report === null ? 'Somebody who had it in a queue or a programme' : `Added by somebody whom report #${report} is about`);
     sayPerson(person);
   }
   sayMail('removed', { title, date: datesOf(blocked.created_at), reason: REASONS[blocked.reason] ? blocked.reason : null, reported: reports.some((report) => report.created_at <= blocked.created_at) });
@@ -260,12 +269,13 @@ async function sayAccount() {
   }
 }
 
-const COMMANDS = { ban: [sayBan, 1], channel: [sayChannel, 1], programme: [sayProgramme, 1], video: [sayVideo, 1], report: [sayReport, 1], account: [sayAccount, 0] };
+// Each with the fewest and the most words it takes.
+const COMMANDS = { ban: [sayBan, 1, 1], channel: [sayChannel, 1, 1], programme: [sayProgramme, 1, 1], video: [sayVideo, 1, Infinity], report: [sayReport, 1, 1], account: [sayAccount, 0, 0] };
 
 async function main([command, ...args]) {
-  const [run, wants] = Object.hasOwn(COMMANDS, command ?? '') ? COMMANDS[command] : [];
-  if (!run || args.length !== wants) {
-    throw new NotFound('Usage: node scripts/operator.js ban <P-… or report number> | channel <id> | programme <id> | video <id> | report <number> | account');
+  const [run, fewest, most] = Object.hasOwn(COMMANDS, command ?? '') ? COMMANDS[command] : [];
+  if (!run || args.length < fewest || args.length > most) {
+    throw new NotFound('Usage: node scripts/operator.js ban <P-… or report number> | channel <id> | programme <id> | video <id> [P-…] | report <number> | account');
   }
   try {
     db = new Database('cuevote.db', { readonly: true, fileMustExist: true });

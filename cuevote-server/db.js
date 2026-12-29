@@ -799,6 +799,14 @@ module.exports = {
     return removed;
   },
 
+  // The saved states and the programmes that name a video.
+  savedStatesWith: (videoId) => db.prepare(
+    'SELECT room_id, state_json FROM room_state WHERE instr(state_json, ?) > 0 AND json_valid(state_json)',
+  ).all(videoId).map((row) => ({ roomId: row.room_id, state: JSON.parse(row.state_json) })),
+  savedProgrammesWith: (videoId) => db.prepare(`
+    SELECT p.*, r.owner_id FROM room_programmes p JOIN rooms r ON r.id = p.room_id WHERE instr(p.items_json, ?) > 0
+  `).all(videoId),
+
   backup: (destination) => {
     return db.backup(destination);
   },

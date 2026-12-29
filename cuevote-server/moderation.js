@@ -252,9 +252,11 @@ function stopProgramme(roomId) {
  * Blocks a video or song in every channel (video-rules.js): nobody can suggest
  * it, the Auto-DJ and programmes leave it out, and it leaves the channels that
  * are loaded now. One that sleeps leaves it out when it wakes. `key`: its track
- * key (track-keys.js). Returns how many loaded channels had it.
+ * key (track-keys.js). Returns how many loaded channels had it, and the
+ * accounts it takes something from (accountsWith).
  */
 function blockVideo(key, reason) {
+    const people = accountsWith(key);
     db.blockVideo(key, reason);
     let channels = 0;
     for (const room of ctx.rooms.values()) {
@@ -265,7 +267,26 @@ function blockVideo(key, reason) {
         }
     }
     logger.info(`[Moderation] ${key} is blocked everywhere (${reason}). Channels that had it: ${channels}.`);
-    return channels;
+    return { channels, people };
+}
+
+// Whose entry of a video plays, waits or is up for review, and whose programme
+// with it runs or is still to come. They are told when it is blocked. A guest
+// left no address.
+function accountsWith(key) {
+    const people = new Set();
+    const look = ({ currentTrack, queue, pendingSuggestions }) => {
+        for (const track of [currentTrack, ...(queue || []), ...(pendingSuggestions || [])]) {
+            if (track?.videoId === key && track.suggestedBy) people.add(track.suggestedBy);
+        }
+    };
+    for (const room of ctx.rooms.values()) look(room.state);
+    for (const { roomId, state } of db.savedStatesWith(key)) if (!ctx.rooms.has(roomId)) look(state);
+    for (const row of db.savedProgrammesWith(key)) {
+        const programme = programmes.programmeFromRow(row);
+        if (programme && programmes.storedPhase(programme, Date.now()) !== 'ended') people.add(row.owner_id);
+    }
+    return [...people].filter((id) => id !== AUTO_DJ && !isGuestId(id));
 }
 
 /** Lets it play again. A library has it back when its channel loads, a queue does not. */

@@ -825,10 +825,11 @@ One video or song can be blocked in every channel, after a notice or an order
 that names it. `block_video` does it (`POST /admin/videos/block` with
 `{"video": "<link or id>", "reason": "…"}`): nobody can suggest it, the Auto-DJ
 and programmes leave it out, and it leaves every queue, also in channels that
-nobody has open. `unblock_video` (`POST /admin/videos/unblock` with
-`{"video": "…"}`) allows it again, and `list_blocked_videos`
-(`GET /admin/videos/blocked`) shows what is blocked. A copy has an id of its own
-and has to be blocked as well.
+nobody has open. The answer names the accounts that had it in a queue or a
+programme, by pseudonym, for the mail to them (below). `unblock_video`
+(`POST /admin/videos/unblock` with `{"video": "…"}`) allows it again, and
+`list_blocked_videos` (`GET /admin/videos/blocked`) shows what is blocked. A copy
+has an id of its own and has to be blocked as well.
 
 When software keeps a channel out of the lobby, because of reports or a word in
 its name, the app tells the owner by itself. What a person decided, you tell
@@ -841,17 +842,17 @@ cd /var/www/cuevote/cuevote-server
 node scripts/operator.js ban P-1a2b3c4d     # or the number of the report
 node scripts/operator.js channel <channel id>
 node scripts/operator.js programme <channel id>
-node scripts/operator.js video <video id>   # after you blocked it everywhere
+node scripts/operator.js video <video id> P-1a2b3c4d   # as the answer to the block says
 node scripts/operator.js report 17
 node scripts/operator.js account            # asks for a mail address
 ```
 
 `ban`, `channel` and `programme` print the address and the mail in English and
 Dutch, with the date and the name filled in, and the reason where one is
-stored; what you saw, you write yourself. `video` does the same for whoever
-added a blocked video, as far as a report names them. A host can end a
-programme too, and nothing says who did: send that mail only after you stopped
-it yourself. `report` shows who and what a report is about, never who sent it.
+stored; what you saw, you write yourself. `video` does the same for whoever had
+a blocked video: those whom the answer to the block names, and those whom a
+report names. A host can end a programme too, and nothing says who did: send
+that mail only after you stopped it yourself. `report` shows who and what a report is about, never who sent it.
 `account` finds the account of somebody who asks for its deletion by mail. It
 says how they prove that the account is theirs, because an address may have
 belonged to somebody else before. Then it prints the call that deletes the

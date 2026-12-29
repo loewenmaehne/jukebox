@@ -123,7 +123,7 @@ describe('a video that the operator blocked', () => {
 
   it('cannot be suggested by its link, not even by the owner, and YouTube is not asked', async () => {
     const room = load({}, { autoRefill: false });
-    assert.equal(moderation.blockVideo(videoId(1), 'illegal'), 0);
+    assert.equal(moderation.blockVideo(videoId(1), 'illegal').channels, 0);
     for (const query of [link(1), `https://www.youtube.com/watch?v=${videoId(1)}&t=30`]) {
       for (const user of [GUEST, OWNER]) assert.deepEqual(await suggest(room, query, user), ['VIDEO_BLOCKED']);
     }
@@ -172,7 +172,7 @@ describe('a video that the operator blocked', () => {
     const other = load({ saved: { currentTrack: track(2), queue: [track(2)], isPlaying: true, progress: 90 } });
     const before = JSON.stringify(other.state);
 
-    assert.equal(moderation.blockVideo(videoId(1), 'sexual'), 1);
+    assert.equal(moderation.blockVideo(videoId(1), 'sexual').channels, 1);
     assert.deepEqual([room.state.currentTrack.videoId, room.state.isPlaying, room.state.progress], [videoId(2), true, 0]);
     assert.deepEqual([ids(room.state.queue), ids(room.state.pendingSuggestions), ids(room.state.history)], [[2, 3].map(videoId), [videoId(5)], [videoId(4)]]);
     assert.deepEqual(viewer.sent.filter((m) => m.type === 'VIDEO_STATUS').map((m) => m.payload.status), ['unavailable'], 'the page says why it moves on');
@@ -182,9 +182,36 @@ describe('a video that the operator blocked', () => {
   it('gives way to nothing, or to the next one that waits for Play', () => {
     const alone = load({ saved: { currentTrack: track(1), queue: [track(1)], isPlaying: true } }, { autoRefill: false });
     const paused = load({ saved: { currentTrack: track(1), queue: [track(1), track(2)], isPlaying: false, progress: 90 } });
-    assert.equal(moderation.blockVideo(videoId(1), 'other'), 2);
+    assert.equal(moderation.blockVideo(videoId(1), 'other').channels, 2);
     assert.deepEqual([alone.state.currentTrack, alone.state.queue, alone.state.isPlaying], [null, [], false]);
     assert.deepEqual([paused.state.currentTrack.videoId, paused.state.isPlaying, paused.state.progress], [videoId(2), false, 0]);
+  });
+
+  it('is named with the accounts that lose something by it: what is still to come, and no guest', () => {
+    const HOUR = 3600 * 1000;
+    const by = (who, more = {}) => track(1, { id: `by-${who}`, suggestedBy: who, ...more });
+    const awake = load({ saved: { queue: [track(2), by('before-the-last-save')] } });
+    Object.assign(awake.state, {
+      currentTrack: by('plays'),
+      queue: [by('plays'), by('queued'), by('System'), by(GUEST.id), track(2, { suggestedBy: 'another-video' })],
+      pendingSuggestions: [by('waits'), by('queued')],
+      history: [by('has-played')],
+    });
+    create({ saved: { currentTrack: by('plays-asleep'), queue: [by('plays-asleep'), by('queued-asleep')], pendingSuggestions: [by('waits-asleep')] } });
+    raw.prepare('UPDATE room_state SET state_json = ? WHERE room_id = ?').run(`{"queue": "${videoId(1)}`, create({ saved: {} })); // must not stop the block
+    for (const [host, videos, startsAt, endedAt] of [
+      ['planned', [2, 1], Date.now() + HOUR, null], ['runs', [1], Date.now() - 1000, null],
+      ['is-over', [1], Date.now() - 48 * HOUR, null], ['stopped', [1], Date.now() - 1000, Date.now()], ['planned-another', [2], Date.now() + HOUR, null],
+    ]) {
+      db.upsertUser({ id: host, email: `${host}@example.test`, name: host, picture: '' });
+      const items = videos.map((n) => ({ videoId: videoId(n), start: 0, end: 60 }));
+      const lengths = startsAt < Date.now() ? JSON.stringify(videos.map(() => 60)) : null; // fixed when it starts
+      db.saveRoomProgramme({ room_id: create({ is_public: 0, owner_id: host }), id: host, title: '', starts_at: startsAt, items_json: JSON.stringify(items), lengths_json: lengths, ended_at: endedAt, region: null });
+    }
+    const { channels, people } = moderation.blockVideo(videoId(1), 'illegal');
+    assert.equal(channels, 1);
+    assert.deepEqual(people.sort(), ['planned', 'plays', 'plays-asleep', 'queued', 'queued-asleep', 'runs', 'waits', 'waits-asleep']);
+    assert.deepEqual(moderation.blockVideo(videoId(9), 'illegal'), { channels: 0, people: [] });
   });
 
   it('is not there when a channel wakes up, and its library has it back once it is allowed again', () => {
@@ -195,7 +222,7 @@ describe('a video that the operator blocked', () => {
     const others = create({ saved: { currentTrack: track(2), queue: [track(2)] } });
     for (const roomId of [id, others]) db.updateLobbyPreview(roomId, { title: 'Song', artist: 'Artist', thumbnail: '' });
     raw.prepare("UPDATE room_state SET state_json = '{' WHERE room_id = ?").run(create({ saved: {} })); // must not stop the block
-    assert.equal(moderation.blockVideo(videoId(1), 'illegal'), 0);
+    assert.equal(moderation.blockVideo(videoId(1), 'illegal').channels, 0);
     assert.deepEqual([db.getRoom(id).lobby_preview, !!db.getRoom(others).lobby_preview], [null, true], 'the lobby shows it no more');
 
     const room = wake(id);
@@ -300,7 +327,7 @@ describe('a video that the operator blocked', () => {
     it('is marked in the list, and the block starts without it', async () => {
       const room = await planned();
       assert.deepEqual(statuses(room), ['ok', 'ok', 'ok']);
-      assert.equal(moderation.blockVideo(videoId(1), 'illegal'), 1);
+      assert.equal(moderation.blockVideo(videoId(1), 'illegal').channels, 1);
       assert.deepEqual(statuses(room), ['blocked', 'ok', 'ok']);
       mock.timers.tick(5 * MIN + SECOND);
       room.tick();
@@ -411,7 +438,7 @@ describe('the operator blocks a video over the admin API', () => {
     };
     for (const [key, links] of Object.entries(forms)) {
       for (const video of links) {
-        assert.deepEqual(await block(video, 'illegal'), { status: 200, json: { ok: true, action: 'block', video: key, reason: 'illegal', channels: 0 } }, video);
+        assert.deepEqual(await block(video, 'illegal'), { status: 200, json: { ok: true, action: 'block', video: key, reason: 'illegal', channels: 0, people: [] } }, video);
       }
       assert.deepEqual((await admin('POST', 'unblock', { video: links.at(-1) })).json, { ok: true, action: 'unblock', video: key, lifted: true });
       assert.equal((await admin('POST', 'unblock', { video: key })).json.lifted, false);

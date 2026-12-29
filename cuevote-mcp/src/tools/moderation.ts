@@ -527,9 +527,11 @@ export function registerModerationTools(server: McpServer): void {
         const e = mapErr(r);
         if (e) return e;
         audit("block_video", { video: r.json.video, reason, channels: r.json.channels });
+        const people: string[] = r.json.people ?? [];
         return ok(
           `✓ ${r.json.video} is blocked in every channel, reason: ${reason}. It left ${r.json.channels} channel(s) in use now. ` +
-            `Tell whoever added it why: on the server, node scripts/operator.js video ${r.json.video} prints the mail.`,
+            `Accounts that had it in a queue or a programme: ${people.length}. Tell them, and whoever a report names, why: on the ` +
+            `server, node scripts/operator.js video ${[r.json.video, ...people].join(" ")} prints the addresses and the mail.`,
         );
       })(),
   );
