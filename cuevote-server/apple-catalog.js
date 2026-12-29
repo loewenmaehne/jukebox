@@ -283,6 +283,19 @@ function score(c, original, plainSongs) {
         + 3 - penalty + (asked ? 1 : 0) - (c.track.kind === 'song' ? 1 : 0);
 }
 
+// The words that tell something about a title or a name.
+function tellingWords(text) {
+    return words(text).filter(word => !STOP_WORDS.has(word) && !NEUTRAL.has(word));
+}
+
+// Whether a title names another recording than `query`, a set of words, does,
+// "(Kygo Remix)", "- Live" or "(Precursor)", or no music at all.
+function isOtherRecording(title, query) {
+    return isNotMusic(words(title), query) || splitTitle(title).groups
+        .map(group => judgeGroup(group, query))
+        .some(({ kind, penalty, asked }) => penalty > 1 || (kind === 'other' && !asked));
+}
+
 // Two words are the same if they are equal, one starts the other ("levit"),
 // or they are a typo apart: one letter in short words, two in long ones.
 function sameWord(a, b) {
@@ -478,4 +491,8 @@ module.exports = {
     isStorefront,
     toTrack,
     artworkUrl,
+    isOtherRecording,
+    splitTitle,
+    tellingWords,
+    words,
 };

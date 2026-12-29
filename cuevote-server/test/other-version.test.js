@@ -1,0 +1,471 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 Julian Zienert
+//
+// YouTube shows some music videos only on its own site. The song itself is
+// mostly there a second time, as plain sound from the artist, and CueVote
+// takes that one (other-version.js): by itself for whoever searched for words,
+// and on request for whoever pasted the link of the video.
+
+const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { otherVersion, songSearch } = require('../other-version');
+const { guestProgramme } = require('../programme');
+const { makeWorkDir, waitFor } = require('./helpers/server');
+
+const PLAYS = { status: { embeddable: true, madeForKids: false }, contentDetails: { duration: 'PT3M', contentRating: {} } };
+const AGE_LIMIT = { ...PLAYS, contentDetails: { duration: 'PT3M', contentRating: { ytRating: 'ytAgeRestricted' } } };
+const NO_PLAYER = { ...PLAYS, status: { embeddable: false } };
+const FOR_KIDS = { ...PLAYS, status: { embeddable: true, madeForKids: true } };
+
+// What YouTube says about a video.
+const item = (title, channelTitle, rules = PLAYS, snippet = {}) => ({
+  ...rules, snippet: { title, channelTitle, categoryId: '10', liveBroadcastContent: 'none', thumbnails: {}, ...snippet },
+});
+
+describe('the same song in another upload', () => {
+  // Titles and channels as they are on YouTube.
+  const uploads = [
+    ['Rihanna - Needed Me (Lyrics)', 'Cakes & Eclairs'],
+    ['Needed Me (W&W Remix)', 'Rihanna - Topic'],
+    ['Umbrella', 'Rihanna - Topic'],
+    ['Needed Me', 'Rihanna - Topic'],
+    ['Bitch Better Have My Money', 'Rihanna - Topic'],
+    ['Kanye West Famous Video | In Bed with Taylor Swift, Trump & More', 'ABC News'],
+    ['Famous', 'French Montana - Topic'],
+    ['Famous', 'Kanye West - Topic'],
+    ['Ich tu dir weh ("Smallboy" Remix By Jochen Schmalbach)', 'Rammstein - Topic'],
+    ['Ich tu dir weh (Radio Edit)', 'Rammstein - Topic'],
+    ['Deutschland (RMX By Richard Z. Kruspe)', 'Rammstein - Topic'],
+    ['Deutschland (Live in Mexico City)', 'Rammstein - Topic'],
+    ['Dedication to My Ex (Tribute Version)', 'Tribute Stars - Topic'],
+    ['Dedication To My Ex (Miss That)', 'Lloyd - Topic'],
+    ['S&M (Dave Aude Club)', 'Rihanna - Topic'],
+    ['Closer (Precursor)', 'Nine Inch Nails - Topic'],
+    ['Closer To God', 'Nine Inch Nails - Topic'],
+    ['Closer', 'Nine Inch Nails - Topic'],
+    ['Paranoid', 'Black Sabbath - Topic'],
+    ['Black Sabbath', 'Black Sabbath - Topic'],
+    ['Unholy', 'Sam Smith - Topic'],
+    ['3 a.m.', 'Eminem - Topic'],
+    ['Kill This Love', 'BLACKPINK - Topic'],
+    ['DDU-DU DDU-DU', 'BLACKPINK - Topic'],
+    ['Titanium (feat. Sia)', 'David Guetta - Topic'],
+    ['アイドル', 'YOASOBI - Topic'],
+  ].map(([title, channel], n) => ({ id: `upload${n}`, ...item(title, channel) }));
+
+  const found = (title, channel, items = uploads) => {
+    const other = otherVersion({ id: 'video', ...item(title, channel, AGE_LIMIT) }, items);
+    return other && `${other.snippet.title} | ${other.snippet.channelTitle}`;
+  };
+
+  it('is found by the name of the song, on a channel of the artist', () => {
+    for (const [title, channel, expected] of [
+      ['Rihanna - Needed Me', 'RihannaVEVO', 'Needed Me | Rihanna - Topic'],
+      ['Rihanna - Bitch Better Have My Money (Explicit)', 'RihannaVEVO', 'Bitch Better Have My Money | Rihanna - Topic'],
+      ['Kanye West - Famous', 'KanyeWestVEVO', 'Famous | Kanye West - Topic'],
+      ['Famous', 'KanyeWestVEVO', 'Famous | Kanye West - Topic'],
+      ['Rammstein - Ich Tu Dir Weh (Official 4K Video)', 'Rammstein Official', 'Ich tu dir weh (Radio Edit) | Rammstein - Topic'],
+      ['Lloyd - Dedication To My Ex (Miss That) (Lyric Video) ft. André 3000, Lil Wayne', 'LloydVEVO', 'Dedication To My Ex (Miss That) | Lloyd - Topic'],
+      ["Nine Inch Nails: Closer (Director's Cut)", 'Nine Inch Nails', 'Closer | Nine Inch Nails - Topic'],
+      ['Black Sabbath - Black Sabbath', 'Black Sabbath', 'Black Sabbath | Black Sabbath - Topic'],
+      ['Sam Smith, Kim Petras - Unholy (Official Music Video)', 'SamSmithWorldVEVO', 'Unholy | Sam Smith - Topic'],
+      ['Needed Me - Rihanna', 'RihannaVEVO', 'Needed Me | Rihanna - Topic'],
+      ['Rihanna - Needed Me', 'A Record Label', 'Needed Me | Rihanna - Topic'],
+      ['3 a.m. (Explicit) by Eminem | Eminem', 'EminemMusic', '3 a.m. | Eminem - Topic'],
+      ["BLACKPINK - 'Kill This Love' M/V", 'BLACKPINK', 'Kill This Love | BLACKPINK - Topic'],
+      ["BLACKPINK - '뚜두뚜두 (DDU-DU DDU-DU)' M/V", 'BLACKPINK', 'DDU-DU DDU-DU | BLACKPINK - Topic'],
+      ['David Guetta ft. Sia - Titanium (Official Video)', 'David Guetta', 'Titanium (feat. Sia) | David Guetta - Topic'],
+      ['YOASOBI「アイドル」 Official Music Video', 'Ayase / YOASOBI', 'アイドル | YOASOBI - Topic'],
+    ]) assert.equal(found(title, channel), expected, title);
+  });
+
+  it('is no remix, no live take and no other song', () => {
+    assert.equal(found('Rammstein - Deutschland (Official Video)', 'Rammstein Official'), null);
+    assert.equal(found('Rihanna - S&M', 'RihannaVEVO'), null);
+    assert.equal(found('Rihanna - Diamonds', 'RihannaVEVO'), null);
+    assert.equal(found('Rihanna - Needed Me Tonight', 'RihannaVEVO'), null);
+    // They have a song of their own name.
+    assert.equal(found('Black Sabbath - Iron Man (Official Video)', 'Black Sabbath'), null);
+    assert.equal(found('Iron Man (Black Sabbath)', 'Black Sabbath'), null);
+    assert.equal(found('Black Sabbath - ???', 'Black Sabbath'), null);
+    assert.equal(found('Rammstein - Deutschland (Live in Mexico City)', 'Rammstein Official'), 'Deutschland (Live in Mexico City) | Rammstein - Topic');
+  });
+
+  it('plays here itself and is music', () => {
+    const only = (rules, snippet) => found('Rihanna - Needed Me', 'RihannaVEVO', [{ id: 'other', ...item('Needed Me', 'Rihanna - Topic', rules, snippet) }]);
+    assert.equal(only(PLAYS), 'Needed Me | Rihanna - Topic');
+    for (const rules of [AGE_LIMIT, NO_PLAYER, FOR_KIDS]) assert.equal(only(rules), null);
+    assert.equal(only(PLAYS, { liveBroadcastContent: 'upcoming' }), null);
+    assert.equal(only(PLAYS, { categoryId: '24' }), null);
+    assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', []), null);
+  });
+
+  it('is searched for by artist and song', () => {
+    const words = (title, channel) => songSearch(item(title, channel));
+    assert.equal(words('Lloyd - Dedication To My Ex (Miss That) (Lyric Video) ft. André 3000, Lil Wayne', 'LloydVEVO'), 'Lloyd Dedication To My Ex');
+    assert.equal(words('David Guetta ft. Sia - Titanium (Official Video)', 'David Guetta'), 'David Guetta Titanium');
+    assert.equal(words('Boef - Habiba prod. Monsif', 'Boef'), 'Boef Habiba');
+    assert.equal(words('Needed Me', 'Rihanna'), 'Rihanna Needed Me');
+    assert.equal(words('Rihanna - Needed Me', 'A Record Label'), 'Rihanna Needed Me');
+    assert.equal(words('(Explicit)', 'Rihanna'), 'Rihanna (Explicit)');
+  });
+});
+
+describe('a music video that YouTube shows only on its own site', () => {
+  const cwd = process.cwd();
+  const OWNER = { id: 'owner-sub', email: 'owner@example.test', name: 'Room Owner', picture: '' };
+  const guest = (n) => ({ id: `guest:${n}`, name: `Guest ${n}`, guestTag: `AB${n}`, isGuest: true });
+  const id = (n) => `vid${String(n).padStart(8, '0')}`;
+  const link = (n) => `https://www.youtube.com/watch?v=${id(n)}`;
+
+  const NEEDED_ME = item('Rihanna - Needed Me', 'RihannaVEVO', AGE_LIMIT);
+  const SOUND = item('Needed Me', 'Rihanna - Topic');
+  const UMBRELLA = item('Umbrella', 'Rihanna - Topic');
+
+  let dir;
+  let db;
+  let dbAsync;
+  let Room;
+  let rooms = [];
+  let count = 0;
+  let youtube; // number of the video → what YouTube says about it, in the order of a search
+  let asked; // the numbers in every question about videos
+  let searches; // what every search was for
+  let onSearch; // runs while a search is on its way
+  let onLookup; // runs while a question about videos is on its way
+  const realFetch = globalThis.fetch;
+
+  before(() => {
+    dir = makeWorkDir();
+    process.chdir(dir); // db.js and the worker open ./cuevote.db
+    db = require('../db');
+    dbAsync = require('../db-async');
+    Room = require('../Room');
+    db.upsertUser(OWNER);
+  });
+
+  beforeEach(() => {
+    [youtube, asked, searches, onSearch, onLookup] = [{}, [], [], () => {}, () => {}];
+    globalThis.fetch = async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      const body = {};
+      if (pathname.endsWith('/search')) {
+        searches.push(Object.fromEntries(searchParams));
+        onSearch();
+        if (youtube.error) body.error = youtube.error;
+        else body.items = Object.entries(youtube).map(([n, { snippet }]) => ({ id: { videoId: id(n) }, snippet }));
+      } else {
+        const numbers = searchParams.get('id').split(',').map((videoId) => Number(videoId.slice(3)));
+        asked.push(numbers);
+        onLookup();
+        body.items = numbers.filter((n) => youtube[n]).map((n) => ({ id: id(n), ...youtube[n] }));
+      }
+      return { ok: true, status: 200, json: async () => body };
+    };
+  });
+
+  afterEach(() => {
+    for (const room of rooms) room.destroy();
+    rooms = [];
+    // Nothing of what one test looked up helps the next.
+    for (const n of [1, 2, 3, 4]) {
+      db.forgetSearchTerm(link(n));
+      db.refuseVideo(id(n));
+    }
+    db.forgetSearchTerm('needed me');
+  });
+
+  after(() => {
+    globalThis.fetch = realFetch;
+    dbAsync.shutdown();
+    process.chdir(cwd);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  function load(state = {}, isPublic = 1) {
+    const roomId = `other-${++count}`;
+    db.createRoom({ id: roomId, name: roomId, description: 'test', owner_id: OWNER.id, color: 'from-gray-700 to-black', is_public: isPublic, password: null });
+    const row = db.getRoom(roomId);
+    const room = new Room(row.id, row.name, 'test-key', row);
+    Object.assign(room.state, { autoRefill: false, ...state });
+    rooms.push(room);
+    return room;
+  }
+
+  function person(user = guest(++count)) {
+    const sent = [];
+    return { readyState: 1, user, bufferedAmount: 0, send(data) { sent.push(JSON.parse(data)); }, sent };
+  }
+
+  // What the room answers.
+  async function suggest(room, ws, query, otherVersion) {
+    ws.sent.length = 0;
+    await room.handleSuggestSong(ws, { query, ...(otherVersion && { otherVersion }) });
+    assert.ok(ws.sent.length <= 1, 'one answer');
+    return ws.sent[0];
+  }
+
+  // YouTube answers a search with this. Not one of its videos: the search lists those.
+  const noSearch = (error) => Object.defineProperty(youtube, 'error', { value: error });
+
+  const queued = (room) => room.state.queue.map((track) => [track.videoId, track.title]);
+
+  it('gives way to the song from the artist when somebody searches for words, at no further search', async () => {
+    youtube = { 1: NEEDED_ME, 2: UMBRELLA, 3: SOUND };
+    for (const room of [load(), load()]) {
+      assert.equal((await suggest(room, person(), 'needed me')).message, 'Added');
+      assert.deepEqual(queued(room), [[id(3), 'Needed Me']]);
+    }
+    assert.equal(searches.length, 1);
+    assert.deepEqual(asked, [[1], [2, 3]], 'the second time the words are enough');
+  });
+
+  it('gives way to the version somebody has asked for already, also when the words find only the video', async () => {
+    youtube = { 1: NEEDED_ME };
+    db.cacheSearchTerm(link(1), id(3));
+    const room = load();
+    const words = () => suggest(room, person(), 'needed me');
+    assert.equal((await words()).code, 'AGE_RESTRICTED', 'YouTube does not know it any more');
+    youtube[3] = SOUND;
+    assert.equal((await words()).message, 'Added');
+    assert.deepEqual(queued(room), [[id(3), 'Needed Me']]);
+    assert.equal(searches.length, 1);
+  });
+
+  it('is turned away when the words find no other upload of the artist, or only one the host has banned', async () => {
+    youtube = { 1: NEEDED_ME, 2: UMBRELLA };
+    const answer = await suggest(load(), person(), 'needed me');
+    assert.deepEqual([answer.type, answer.code, answer.otherVersionOf], ['error', 'AGE_RESTRICTED', link(1)]);
+
+    db.forgetSearchTerm('needed me');
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    const room = load({ bannedVideos: [{ videoId: id(3) }] });
+    assert.equal((await suggest(room, person(), 'needed me')).code, 'AGE_RESTRICTED');
+    assert.deepEqual(room.state.queue, []);
+  });
+
+  it('is turned away by its link, and whoever pasted that may have the other version at once', async () => {
+    for (const [rules, code] of [[AGE_LIMIT, 'AGE_RESTRICTED'], [NO_PLAYER, 'NOT_EMBEDDABLE']]) {
+      youtube = { 1: { ...NEEDED_ME, ...rules }, 2: UMBRELLA, 3: SOUND };
+      const [room, ws] = [load(), person()];
+      const refusal = await suggest(room, ws, `https://youtu.be/${id(1)}`);
+      assert.deepEqual([refusal.type, refusal.code, refusal.otherVersionOf], ['error', code, link(1)]);
+      assert.equal(searches.length, 0, 'nobody asked for a search yet');
+
+      assert.equal((await suggest(room, ws, refusal.otherVersionOf, true)).message, 'Added');
+      assert.deepEqual(queued(room), [[id(3), 'Needed Me']]);
+      const [{ q, videoCategoryId, type }] = searches;
+      assert.deepEqual([q, videoCategoryId, type], ['Rihanna Needed Me topic', '10', 'video']);
+
+      // One offer, one time: after that the usual five seconds hold again.
+      assert.match((await suggest(room, ws, link(1), true)).message, /Please wait/);
+      searches = [];
+      db.forgetSearchTerm(link(1));
+    }
+  });
+
+  it('costs one search for everybody who wants the other version', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    for (const room of [load(), load(), load()]) assert.equal((await suggest(room, person(), link(1), true)).message, 'Added');
+    assert.equal(searches.length, 1);
+    assert.equal((await suggest(load(), person(), link(1))).otherVersionOf, link(1), 'nobody gets it unasked');
+  });
+
+  it('costs one search as well when there is no other version', async () => {
+    youtube = { 1: NEEDED_ME, 2: UMBRELLA };
+    for (const room of [load(), load()]) {
+      const answer = await suggest(room, person(), link(1), true);
+      assert.deepEqual([answer.type, answer.code, answer.otherVersionOf], ['error', 'NO_OTHER_VERSION', undefined]);
+      assert.deepEqual(room.state.queue, []);
+    }
+    assert.equal(searches.length, 1);
+  });
+
+  it('is the only kind with an offer: a video for kids, a stream or one that is no music has none, nor a search', async () => {
+    youtube = { 1: { ...NEEDED_ME, ...FOR_KIDS }, 2: item('Rihanna - Needed Me', 'RihannaVEVO', PLAYS, { liveBroadcastContent: 'live' }), 3: item('A trailer', 'A studio', AGE_LIMIT, { categoryId: '20' }) };
+    for (const n of [1, 2, 3]) {
+      const answer = await suggest(load(), person(), link(n));
+      assert.deepEqual([answer.type, answer.otherVersionOf], ['error', undefined]);
+      assert.equal((await suggest(load(), person(), link(n), true)).code, 'NO_OTHER_VERSION');
+    }
+    assert.equal(searches.length, 0);
+  });
+
+  it('is the only kind that words give up for another upload, too', async () => {
+    youtube = { 1: { ...NEEDED_ME, ...FOR_KIDS }, 3: SOUND };
+    const room = load();
+    assert.equal((await suggest(room, person(), 'needed me')).code, 'MADE_FOR_KIDS');
+    assert.deepEqual([room.state.queue, asked], [[], [[1]]]);
+  });
+
+  it('comes itself if YouTube lets it play by now', async () => {
+    youtube = { 1: { ...NEEDED_ME, ...PLAYS }, 3: SOUND };
+    const room = load();
+    assert.equal((await suggest(room, person(), link(1), true)).message, 'Added');
+    assert.deepEqual(queued(room), [[id(1), 'Rihanna - Needed Me']]);
+    assert.equal(searches.length, 0);
+  });
+
+  it('gets a new search once the other version found before may not play here either, or is gone', async () => {
+    for (const later of [{ ...SOUND, ...AGE_LIMIT }, undefined]) {
+      searches = [];
+      db.cacheSearchTerm(link(1), id(2)); // found some time ago
+      db.refuseVideo(id(2));
+      youtube = { 1: NEEDED_ME, ...(later && { 2: later }), 3: SOUND };
+      assert.equal((await suggest(load(), person(), `https://youtu.be/${id(1)}`, true)).type, 'error');
+      assert.equal(searches.length, 0);
+      const room = load();
+      assert.equal((await suggest(room, person(), link(1), true)).message, 'Added');
+      assert.deepEqual(queued(room), [[id(3), 'Needed Me']]);
+      assert.equal(searches.length, 1);
+      db.forgetSearchTerm(link(1));
+    }
+  });
+
+  it('follows the rules of the channel with its other version', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    assert.match((await suggest(load({ bannedVideos: [{ videoId: id(3) }] }), person(), link(1), true)).message, /banned/);
+    assert.match((await suggest(load({ maxDuration: 60 }), person(), link(1), true)).message, /too long/);
+    const room = load({ suggestionMode: 'manual' });
+    assert.equal((await suggest(room, person(), link(1), true)).message, 'Submitted');
+    assert.deepEqual(room.state.pendingSuggestions.map((track) => track.videoId), [id(3)]);
+  });
+
+  it('is not searched for on behalf of somebody with enough suggestions waiting', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    const ws = person();
+    const pendingSuggestions = Array.from({ length: 100 }, (_, n) => ({ id: `waiting${n}`, videoId: id(1000 + n), title: `Song ${n}`, suggestedBy: ws.user.id }));
+    assert.match((await suggest(load({ suggestionMode: 'manual', pendingSuggestions }), ws, link(1), true)).message, /waiting/);
+    assert.equal(searches.length, 0);
+  });
+
+  it('is no longer the business of whoever signed out, or of a room that is gone, during the search', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    for (const query of ['needed me', link(1)]) {
+      const [room, ws] = [load(), person()];
+      onSearch = () => { ws.user = guest(999); };
+      assert.equal((await suggest(room, ws, query, true)).code, 'IDENTITY_CHANGED');
+      assert.deepEqual(room.state.queue, []);
+
+      for (const term of [link(1), 'needed me']) db.forgetSearchTerm(term);
+      const [closed, there] = [load(), person()];
+      onSearch = () => closed.destroy();
+      assert.equal(await suggest(closed, there, query, true), undefined);
+      assert.deepEqual(closed.state.queue, []);
+      for (const term of [link(1), 'needed me']) db.forgetSearchTerm(term);
+    }
+  });
+
+  it('is not their business during a question about videos either, and no search follows for them', async () => {
+    youtube = { 1: NEEDED_ME, 2: UMBRELLA };
+    // The link: before the search. The words: once the search has found both.
+    for (const [query, question, spent] of [[link(1), 1, 0], ['needed me', 2, 1]]) {
+      for (const leaves of ['the person', 'the room']) {
+        const [room, ws] = [load(), person()];
+        [asked, searches] = [[], []];
+        onLookup = () => {
+          if (asked.length !== question) return;
+          if (leaves === 'the room') room.destroy();
+          else ws.user = guest(999);
+        };
+        assert.equal((await suggest(room, ws, query, true))?.code, leaves === 'the room' ? undefined : 'IDENTITY_CHANGED');
+        assert.deepEqual([room.state.queue, searches.length], [[], spent], `${query}, ${leaves}`);
+        for (const term of [link(1), 'needed me']) db.forgetSearchTerm(term);
+      }
+    }
+  });
+
+  it('stays without another version while YouTube does not answer, and that is not kept', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    onSearch = () => { throw new Error('down'); };
+    assert.match((await suggest(load(), person(), link(1), true)).message, /could not verify/);
+    onSearch = () => {};
+    noSearch({ message: 'Backend Error', errors: [{ reason: 'backendError' }] });
+    assert.match((await suggest(load(), person(), link(1), true)).message, /could not verify/);
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    assert.equal((await suggest(load(), person(), link(1), true)).message, 'Added');
+
+    // The words found it, but YouTube does not say what else they found.
+    db.forgetSearchTerm(link(1));
+    asked = [];
+    onLookup = () => { if (asked.length === 2) throw new Error('down'); };
+    const answer = await suggest(load(), person(), 'needed me');
+    assert.deepEqual([answer.code, answer.otherVersionOf], ['AGE_RESTRICTED', link(1)]);
+  });
+
+  it('is offered to the host of a programme only for a music video, and to its guests not at all', async () => {
+    youtube = { 1: NEEDED_ME, 2: { ...NEEDED_ME, ...NO_PLAYER }, 3: SOUND, 4: { ...NEEDED_ME, ...FOR_KIDS }, 5: item('A trailer', 'A studio', AGE_LIMIT, { categoryId: '20' }) };
+    const room = load({}, 0);
+    const [host, viewer] = [person({ ...OWNER }), person()];
+    for (const ws of [host, viewer]) room.addClient(ws);
+    const items = [1, 2, 3, 4, 5].map((n) => ({ videoId: id(n), start: 0, end: null }));
+    await room.handleMessage(host, { type: 'PROGRAMME_SAVE', payload: { title: '', startsAt: Date.now() + 3_600_000, items } });
+    await waitFor(() => room.state.programme?.checking === false, { what: 'the check of the plan' });
+    assert.deepEqual(room.state.programme.items.map(({ status, mayHaveOther }) => [status, mayHaveOther]), [
+      ['age_restricted', true], ['not_embeddable', true], ['ok', undefined], ['made_for_kids', undefined], ['age_restricted', undefined],
+    ]);
+    assert.doesNotMatch(JSON.stringify(viewer.sent), /mayHaveOther/);
+    // An age limit that comes after the start leaves the entry in the block.
+    const { items: [shown] } = guestProgramme({ phase: 'running', current: 0, items: [{ videoId: id(1), length: 60, status: 'age_restricted', mayHaveOther: true }] });
+    assert.deepEqual(shown, { videoId: id(1), length: 60 });
+  });
+
+  it('is found for the programme as well, by its host alone', async () => {
+    youtube = { 1: NEEDED_ME, 2: UMBRELLA, 3: SOUND };
+    const room = load({}, 0);
+    const ask = async (ws, videoId) => {
+      ws.sent.length = 0;
+      await room.handleMessage(ws, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId } });
+      await new Promise(setImmediate);
+      return ws.sent;
+    };
+    const host = person({ ...OWNER });
+    assert.deepEqual(await ask(host, id(1)), [{ type: 'OTHER_VERSION', payload: { of: id(1), videoId: id(3) } }]);
+    assert.deepEqual(room.state.queue, [], 'it goes into the plan, not into the queue');
+
+    delete youtube[3];
+    youtube[4] = { ...NEEDED_ME };
+    const [{ payload }] = await ask(host, id(4));
+    assert.deepEqual([payload.of, payload.videoId, payload.refusal.code], [id(4), undefined, 'NO_OTHER_VERSION']);
+    assert.equal(searches.length, 2);
+
+    assert.deepEqual(await ask(person(), id(2)), []);
+    assert.deepEqual(await ask(host, 'no id'), []);
+    assert.equal(searches.length, 2);
+  });
+
+  it('stays in the programme as planned if YouTube lets it play by now', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    const room = load({}, 0);
+    const host = person({ ...OWNER });
+    const items = [{ videoId: id(1), start: 10, end: 60 }];
+    await room.handleMessage(host, { type: 'PROGRAMME_SAVE', payload: { title: '', startsAt: Date.now() + 3_600_000, items } });
+    const planned = () => room.state.programme?.items[0];
+    await waitFor(() => planned()?.status === 'age_restricted', { what: 'the first check' });
+    const ask = async (videoId) => {
+      asked = [];
+      await room.handleMessage(host, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId: id(1) } });
+      await waitFor(() => host.sent.at(-1)?.type === 'OTHER_VERSION', { what: 'the answer' });
+      await new Promise(setImmediate);
+      assert.deepEqual(host.sent.splice(-1), [{ type: 'OTHER_VERSION', payload: { of: id(1), videoId } }]);
+    };
+    await ask(id(3));
+    assert.deepEqual([planned().status, asked], ['age_restricted', [[1], [1, 3]]], 'the plan asks nothing itself');
+
+    db.forgetSearchTerm(link(1));
+    youtube[1] = { ...NEEDED_ME, ...PLAYS };
+    await ask(id(1));
+    await waitFor(() => planned().status === 'ok', { what: 'the second check' });
+    assert.deepEqual([planned().start, planned().end, planned().mayHaveOther, searches.length], [10, 60, undefined, 1]);
+  });
+
+  // The last one: it spends the searches of the day.
+  it('has to wait until tomorrow once the searches of the day are spent, and that is not kept either', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    noSearch({ errors: [{ reason: 'quotaExceeded' }] });
+    for (let i = 0; i < 2; i++) assert.equal((await suggest(load(), person(), link(1), true)).code, 'SEARCH_PAUSED');
+    assert.equal(searches.length, 1, 'the second one does not reach YouTube');
+    assert.equal(db.getSearchTermVideo(link(1)), null);
+  });
+});

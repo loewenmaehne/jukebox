@@ -15,6 +15,7 @@
 // the lengths, which are fixed when the block starts: see migrations/012.
 
 const { refusalOf } = require('./video-rules');
+const { mayHaveOther } = require('./other-version');
 
 const LIMITS = Object.freeze({
     title: 60,
@@ -92,6 +93,7 @@ function readCheck(item, region) {
         artist: snippet.channelTitle || null,
         thumbnail: (thumbnails.high || thumbnails.default || {}).url || null,
         language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
+        ...(mayHaveOther({ snippet }, reason) && { mayHaveOther: true }),
     };
 }
 
@@ -234,6 +236,7 @@ function projectProgramme(programme, checks, now, { checking = false, unsaved = 
                 end: item.end,
                 // null: YouTube has not answered yet.
                 status: check ? check.status : null,
+                ...(check && check.mayHaveOther && { mayHaveOther: true }),
                 title: check ? check.title : null,
                 artist: check ? check.artist : null,
                 duration: check && check.duration > 0 ? check.duration : null,
@@ -264,6 +267,7 @@ function guestProgramme(projected) {
         if (index === projected.current) current = items.length;
         const shown = { ...item };
         delete shown.status;
+        delete shown.mayHaveOther;
         items.push(shown);
     });
     const shown = { ...projected, items, current };
