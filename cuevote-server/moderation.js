@@ -21,6 +21,7 @@ const guest = require('./guest');
 const { BUDGETS, createTokenBuckets } = require('./limits');
 const { AUTO_DJ } = require('./queue-order');
 const { isObjectionable } = require('./content-filter');
+const programmes = require('./programme');
 
 // Raise when the terms change in a way people must accept again.
 const TERMS_VERSION = 1;
@@ -218,13 +219,30 @@ function clearBannedEntries(userId) {
 }
 
 /**
- * Shuts a person out of taking part, everywhere: no voting, suggesting or
- * creating channels. What they still had coming leaves every channel
- * (clearBannedEntries). Their own channels leave the lobby. When the account
- * is already deleted and an open report about it waits, only a hash of its
- * sign-in identity is kept, until `keptUntil` (seconds): it bans the next
- * account of the same person. Any other id of no account is refused: it is
- * mistyped, or the deletion left nothing to decide.
+ * Ends the programme of a channel: the block that runs or is still to come, in
+ * a loaded channel or in the row of one that sleeps. The host keeps the list.
+ * Returns whether there was one. A database that cannot be read or written
+ * throws: the operator has to hear that nothing ended.
+ */
+function stopProgramme(roomId) {
+    const room = ctx.rooms.get(roomId);
+    if (room && !room.destroyed) return room.stopProgramme();
+    const now = Date.now();
+    const programme = programmes.programmeFromRow(db.getRoomProgramme(roomId));
+    if (!programme || programmes.storedPhase(programme, now) === 'ended') return false;
+    db.saveRoomProgramme(programmes.programmeToRow(roomId, { ...programme, endedAt: now }));
+    return true;
+}
+
+/**
+ * Shuts a person out of taking part, everywhere: no voting, suggesting,
+ * creating channels or planning programmes. What they still had coming leaves
+ * every channel (clearBannedEntries), and the programmes in their channels
+ * end. Those channels leave the lobby. When the account is already deleted and
+ * an open report about it waits, only a hash of its sign-in identity is kept,
+ * until `keptUntil` (seconds): it bans the next account of the same person.
+ * Any other id of no account is refused: it is mistyped, or the deletion left
+ * nothing to decide.
  */
 function banUser(userId, { reason = null, reportId = null } = {}) {
     const id = String(userId);
@@ -237,8 +255,16 @@ function banUser(userId, { reason = null, reportId = null } = {}) {
     }
     refresh();
     const removedEntries = clearBannedEntries(id);
-    logger.info(`[Moderation] Ban added (id redacted${keptUntil === null ? '' : ', account already deleted'}). Entries removed: ${removedEntries}.`);
-    return { ok: true, removedEntries, ...(keptUntil !== null && { keptUntil }) };
+    let stoppedProgrammes = 0;
+    for (const roomId of db.roomIdsOfOwner(id)) {
+        try {
+            if (stopProgramme(roomId)) stoppedProgrammes += 1;
+        } catch (err) {
+            logger.error({ err }, `[Moderation] Could not stop a banned person's programme in ${roomId}`);
+        }
+    }
+    logger.info(`[Moderation] Ban added (id redacted${keptUntil === null ? '' : ', account already deleted'}). Entries removed: ${removedEntries}. Programmes stopped: ${stoppedProgrammes}.`);
+    return { ok: true, removedEntries, stoppedProgrammes, ...(keptUntil !== null && { keptUntil }) };
 }
 
 /** Whether a person is banned, or would be at their next sign-in. */
@@ -796,6 +822,7 @@ module.exports = {
     isHiddenFromLobby,
     lobbyNotice,
     closedRefusal,
+    stopProgramme,
     banUser,
     hasBan,
     unbanUser,

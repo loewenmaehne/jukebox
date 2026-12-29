@@ -1182,6 +1182,7 @@ module.exports = {
     });
     return tx.immediate();
   },
+  roomIdsOfOwner: (userId) => db.prepare('SELECT id FROM rooms WHERE owner_id = ?').all(userId).map(r => r.id),
   // Channels whose owner is banned: they leave the lobby with their owner.
   roomsOfBannedOwners: () => db.prepare(
     'SELECT id FROM rooms WHERE owner_id IN (SELECT user_id FROM user_bans)',

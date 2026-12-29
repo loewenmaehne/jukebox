@@ -36,6 +36,10 @@ const PLAYABLE = 'ok';
 const QUEUE_WINDOW_MS = 10 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 
+// The daily cleanup clears the fixed lengths and the host's country this long
+// after the start (db.cleanupPastProgrammes): such a block is long over.
+const KEEP_MS = 28 * 24 * 60 * 60 * 1000;
+
 // Upload states of a video that is gone for good.
 const GONE_UPLOADS = new Set(['deleted', 'failed', 'rejected']);
 
@@ -196,6 +200,19 @@ function isUnplanned(programme) {
 }
 
 /**
+ * Where the block of a stored programme stands, for a channel that is not
+ * loaded: upcoming, running or ended. A block that nobody was there for has no
+ * lengths (they are fixed when it starts in a loaded channel), so it counts as
+ * running: it goes on for the next one who joins, unless it is over by then.
+ */
+function storedPhase(programme, now) {
+    if (programme.endedAt == null && !programme.lengths && now >= programme.startsAt) {
+        return now - programme.startsAt < KEEP_MS ? 'running' : 'ended';
+    }
+    return programmeAt(programme, new Map(), now).phase;
+}
+
+/**
  * Why a plan cannot be saved at `now`, as an error code, or null. The shape
  * itself is checked by schemas.ProgrammeSavePayload. `over`: a list without a
  * block (isUnplanned), whose start may have passed on the way.
@@ -320,6 +337,7 @@ function programmeToRow(roomId, programme) {
 module.exports = {
     LIMITS,
     PLAYABLE,
+    KEEP_MS,
     entryTrackId,
     parseDuration,
     readCheck,
@@ -330,6 +348,7 @@ module.exports = {
     queueOpensAt,
     entryTrack,
     isUnplanned,
+    storedPhase,
     planProblem,
     projectProgramme,
     guestProgramme,

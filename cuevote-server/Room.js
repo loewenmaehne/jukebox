@@ -15,7 +15,7 @@ const guest = require("./guest");
 const { appleTrackKey, parseTrackKey } = require("./track-keys");
 const { bestMatch, isAppleMusicPage, isStorefront, looksLikeLink, parseAppleMusicLink } = require("./apple-catalog");
 const moderation = require("./moderation");
-const { publicName } = require("./content-filter");
+const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
 const { refusalOf } = require("./video-rules");
 const programmes = require("./programme");
@@ -41,9 +41,6 @@ const PROGRAMME_CHECK_CALL_MS = 30 * 1000;
 const PROGRAMME_START_CALLS = 10;
 // How long the check waits for YouTube before it counts as no answer.
 const PROGRAMME_CHECK_TIMEOUT_MS = 10 * 1000;
-// The daily cleanup clears the fixed lengths and the host's country this long
-// after the start (db.cleanupPastProgrammes): such a block is long over.
-const PROGRAMME_KEEP_MS = 28 * 24 * 60 * 60 * 1000;
 // How long a room waits before it writes its programme again after the
 // database refused (persistProgramme). A write waits up to 5 s for a locked
 // database (db.js), and the whole server waits with it: the room does not try
@@ -2070,7 +2067,7 @@ class Room {
         this.programme = programme;
         // Past the 28 days the block is long over, and its lengths and the
         // host's country are cleared: nothing to ask YouTube about.
-        if (Date.now() - programme.startsAt >= PROGRAMME_KEEP_MS) {
+        if (Date.now() - programme.startsAt >= programmes.KEEP_MS) {
             this.programmeChecked = true;
             this.publishProgramme();
             return;
@@ -2406,7 +2403,7 @@ class Room {
         // over, and a check after a restart does not start it halfway through.
         // Not past the 28 days, after which the cleanup clears them.
         if (!programme.lengths && programme.endedAt == null && now >= programme.startsAt
-            && now - programme.startsAt < PROGRAMME_KEEP_MS) {
+            && now - programme.startsAt < programmes.KEEP_MS) {
             const held = this.programmeCheckHeld();
             programme.lengths = programmes.programmeAt(programme, this.programmeChecks, now).lengths;
             this.persistProgramme();
@@ -2575,6 +2572,21 @@ class Room {
             fail("PROGRAMME_UNAVAILABLE", "Only private YouTube channels can have a programme.");
             return true;
         }
+        // As for a new channel (index.js CREATE_ROOM): a banned person plans
+        // nothing, the rules come first, and guests read the name.
+        if (moderation.isBanned(ws.user.id)) {
+            fail("PROGRAMME_BANNED", moderation.bannedRefusal().message);
+            return true;
+        }
+        if (moderation.needsTerms(ws)) {
+            const refusal = moderation.termsRefusal(ws);
+            fail(refusal.code, refusal.message);
+            return true;
+        }
+        if (isObjectionable(title)) {
+            fail("PROGRAMME_NAME", "This name contains a word that is not allowed on CueVote. Please choose another.");
+            return true;
+        }
         const now = Date.now();
         const phase = this.programme
             ? programmes.programmeAt(this.programme, this.programmeChecks, this.programmeShownAt(now)).phase
@@ -2671,6 +2683,17 @@ class Room {
     isProgrammeTarget({ id, saves }) {
         if (!this.programme) return false;
         return this.programme.id === id || (Array.isArray(saves) && saves.includes(this.programme.id));
+    }
+
+    // The operator stops the programme, or bans its host (moderation.js): the
+    // block that runs or is still to come ends, and the host keeps the list.
+    // Returns whether there was one.
+    stopProgramme() {
+        if (!this.programme) return false;
+        const now = this.programmeShownAt(Date.now());
+        if (programmes.programmeAt(this.programme, this.programmeChecks, now).phase === 'ended') return false;
+        this.handleProgrammeStop();
+        return true;
     }
 
     handleProgrammeStop() {
