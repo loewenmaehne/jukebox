@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import React, { useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo, useSyncExternalStore } from "react";
-import { keepScreenAwake, tapHaptic } from "./utils/nativeBridge";
+import { isIOSApp, keepScreenAwake, tapHaptic } from "./utils/nativeBridge";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { deviceDetection } from './utils/deviceDetection';
 import { Volume2, VolumeX, ArrowLeft, Flag, Lock, X, Maximize2, WifiOff, RefreshCw, AlertTriangle, CircleAlert, CirclePause, Monitor } from "lucide-react";
@@ -53,6 +53,13 @@ import { leaveSheets, useSheetHistory } from "./hooks/useSheetHistory";
 import { useElementHeight } from "./hooks/useElementHeight";
 import { useMessageShown } from "./hooks/useMessagePlace";
 
+
+// Where the player's frame comes from. In the iOS app that is YouTube's
+// privacy-enhanced mode: ads are not personalized there, and what somebody
+// watches is not used for personalized ads elsewhere. For those the app would
+// have to ask first (App Store Review Guideline 5.1.2, App Tracking
+// Transparency). The consent card says so too (ConsentParts).
+const PLAYER_HOST = isIOSApp() ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
 
 const YouTubeState = {
   UNSTARTED: -1,
@@ -1538,7 +1545,7 @@ function RoomBody() {
         }
       };
       playerRef.current = new YT.Player(container, {
-        host: 'https://www.youtube.com',
+        host: PLAYER_HOST,
         playerVars: {
           autoplay: 0,
           // Hide YouTube's native chrome (scrubber, volume, mute, "more videos").

@@ -555,6 +555,7 @@ export default {
 		"box": "我允許此裝置載入 YouTube（Google 的一項服務）。",
 		"optional": "（非必選）",
 		"details": "允許後，CueVote 會從 Google 載入圖片、登入按鈕，以及播放器（僅限播放影片的地方）。Google 會取得你的 IP 位址，可以在此裝置上儲存資料，並可將這些資料用於個人化廣告（請見 {googlePolicy}）。",
+		"detailsIOSApp": "允許後，CueVote 會從 Google 載入圖片，以及播放器（僅限播放影片的地方）。Google 會取得你的 IP 位址，並可以在此裝置上儲存資料（請見 {googlePolicy}）。播放器以 YouTube 的隱私權加強模式執行，不顯示個人化廣告。",
 		"googlePolicy": "Google 隱私政策",
 		"withdraw": "你可以隨時撤回同意：在頻道內清單的最後，或在大廳頁面的最下方。",
 		"agreeByJoining": "加入即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",

@@ -31,7 +31,7 @@ export const DATA = STATES.includes(PARAMS.get('data')) ? PARAMS.get('data') : '
 const LONG_TEXTS = new Set([
 	'lobby.terms', 'cookie.withdraw', 'cookie.withdrawnTitle', 'cookie.withdrawnBody', 'cookie.withdrawnAppleHost', 'lobby.listedNote', 'lobby.showHost',
 	'cookie.title', 'cookie.signInName', 'cookie.later', 'cookie.accept', 'cookie.load', 'join.youtubeTitle', 'join.appleTitle', 'join.accept',
-	'consent.box', 'consent.details', 'consent.autoplay', 'consent.withdraw', 'consent.changed', 'consent.agreeByJoining', 'consent.agreeByAccepting',
+	'consent.box', 'consent.details', 'consent.detailsIOSApp', 'consent.autoplay', 'consent.withdraw', 'consent.changed', 'consent.agreeByJoining', 'consent.agreeByAccepting',
 	'appleMusic.contentNotice', 'appleMusic.contentAccept',
 ]);
 export const withLongTexts = (t) => (PARAMS.has('long')

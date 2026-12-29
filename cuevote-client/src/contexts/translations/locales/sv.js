@@ -560,6 +560,7 @@ export default {
 		"box": "YouTube, en tjänst från Google, får laddas på den här enheten.",
 		"optional": "(valfritt)",
 		"details": "Om du tillåter det laddar CueVote bilder och inloggningsknappen från Google och, där videor spelas, även spelaren. Google får din IP-adress, kan lagra data på den här enheten och kan använda dem för anpassade annonser (se {googlePolicy}).",
+		"detailsIOSApp": "Om du tillåter det laddar CueVote bilder från Google och, där videor spelas, även spelaren. Google får din IP-adress och kan lagra data på den här enheten (se {googlePolicy}). Spelaren körs i YouTubes läge med utökad integritet, utan anpassade annonser.",
 		"googlePolicy": "Googles integritetspolicy",
 		"withdraw": "Du kan när som helst återkalla ditt samtycke: i slutet av listan i en kanal eller längst ned i lobbyn.",
 		"agreeByJoining": "Genom att gå med bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",

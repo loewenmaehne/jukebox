@@ -560,6 +560,7 @@ export default {
 		"box": "YouTube, ein Dienst von Google, darf auf diesem Gerät laden.",
 		"optional": "(freiwillig)",
 		"details": "Wenn du es erlaubst, lädt CueVote Bilder, die Anmeldung und dort, wo Videos laufen, den Player von Google. Google bekommt deine IP-Adresse, kann Daten auf diesem Gerät speichern und sie für personalisierte Werbung nutzen (siehe die {googlePolicy}).",
+		"detailsIOSApp": "Wenn du es erlaubst, lädt CueVote Bilder und dort, wo Videos laufen, den Player von Google. Google bekommt deine IP-Adresse und kann Daten auf diesem Gerät speichern (siehe die {googlePolicy}). Der Player läuft im erweiterten Datenschutzmodus von YouTube, ohne personalisierte Werbung.",
 		"googlePolicy": "Datenschutzerklärung von Google",
 		"withdraw": "Du kannst deine Zustimmung jederzeit widerrufen: am Ende der Liste in einem Kanal oder ganz unten in der Lobby.",
 		"agreeByJoining": "Mit dem Mitmachen bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",

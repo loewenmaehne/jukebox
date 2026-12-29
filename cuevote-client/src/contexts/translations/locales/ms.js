@@ -555,6 +555,7 @@ export default {
 		"box": "Saya membenarkan YouTube, perkhidmatan Google, dimuatkan pada peranti ini.",
 		"optional": "(pilihan)",
 		"details": "Jika dibenarkan, CueVote memuatkan gambar, butang log masuk dan pemain (di tempat video dimainkan) daripada Google. Google menerima alamat IP anda, boleh menyimpan data pada peranti ini dan boleh menggunakan data itu untuk iklan diperibadikan (lihat {googlePolicy}).",
+		"detailsIOSApp": "Jika dibenarkan, CueVote memuatkan gambar dan pemain (di tempat video dimainkan) daripada Google. Google menerima alamat IP anda dan boleh menyimpan data pada peranti ini (lihat {googlePolicy}). Pemain berjalan dalam mod privasi dipertingkat YouTube, tanpa iklan diperibadikan.",
 		"googlePolicy": "Dasar Privasi Google",
 		"withdraw": "Anda boleh menarik balik persetujuan anda pada bila-bila masa: di hujung senarai dalam saluran, atau di bahagian bawah lobi.",
 		"agreeByJoining": "Dengan menyertai saluran, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",

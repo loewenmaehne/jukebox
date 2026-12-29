@@ -570,6 +570,7 @@ export default {
 		"box": "Zezwalam na ładowanie YouTube, usługi Google, na tym urządzeniu.",
 		"optional": "(nieobowiązkowe)",
 		"details": "Jeśli na to zezwolisz, CueVote ładuje z Google obrazy, przycisk logowania, a tam, gdzie odtwarzane są filmy, także odtwarzacz. Google otrzymuje Twój adres IP, może zapisywać dane na tym urządzeniu i wykorzystywać je do spersonalizowanych reklam (zobacz {googlePolicy}).",
+		"detailsIOSApp": "Jeśli na to zezwolisz, CueVote ładuje z Google obrazy, a tam, gdzie odtwarzane są filmy, także odtwarzacz. Google otrzymuje Twój adres IP i może zapisywać dane na tym urządzeniu (zobacz {googlePolicy}). Odtwarzacz działa w trybie zwiększonej prywatności YouTube, bez spersonalizowanych reklam.",
 		"googlePolicy": "politykę prywatności Google",
 		"withdraw": "Swoją zgodę możesz wycofać w dowolnym momencie: na końcu listy w kanale lub na samym dole lobby.",
 		"agreeByJoining": "Dołączając do kanału, potwierdzasz, że masz co najmniej 16 lat, i zgadzasz się na nasze {terms} oraz nasze {policy}.",

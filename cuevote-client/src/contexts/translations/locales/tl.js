@@ -560,6 +560,7 @@ export default {
 		"box": "Pinapayagan kong mag-load sa device na ito ang YouTube, isang serbisyo ng Google.",
 		"optional": "(opsyonal)",
 		"details": "Kapag pinayagan mo ito, ilo-load ng CueVote mula sa Google ang mga larawan, ang button sa pag-sign in, at ang player kung saan may nagpe-play na video. Natatanggap ng Google ang iyong IP address, at maaari itong mag-store ng data sa device na ito at gamitin ang data para sa mga personalized na ad (tingnan ang {googlePolicy}).",
+		"detailsIOSApp": "Kapag pinayagan mo ito, ilo-load ng CueVote mula sa Google ang mga larawan, at ang player kung saan may nagpe-play na video. Natatanggap ng Google ang iyong IP address, at maaari itong mag-store ng data sa device na ito (tingnan ang {googlePolicy}). Gumagana ang player sa privacy-enhanced mode ng YouTube, nang walang mga personalized na ad.",
 		"googlePolicy": "Patakaran sa Privacy ng Google",
 		"withdraw": "Maaari mong bawiin ang iyong pahintulot anumang oras: sa dulo ng listahan sa isang channel, o sa ibaba ng lobby.",
 		"agreeByJoining": "Sa pagsali, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",

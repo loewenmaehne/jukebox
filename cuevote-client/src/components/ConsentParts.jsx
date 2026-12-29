@@ -8,6 +8,7 @@ import { Language } from "../contexts/LanguageContext";
 import { LEGAL_DATES, inWords } from "../constants/legalDates";
 import { useTooSoon } from "../hooks/useTooSoon";
 import { mayTakeFocus, showsFocus } from "../utils/arrowFocus";
+import { isIOSApp } from "../utils/nativeBridge";
 
 // The small print of the cards that ask, grey on the card at 7:1. 12 px on a
 // phone, where every line more hides more of the page behind, 13 px from
@@ -32,7 +33,9 @@ function WithLinks({ text, links }) {
 
 /**
  * What loading YouTube means for the visitor, a line for each thing: what
- * Google gets, that videos start by themselves, and how to take it back.
+ * Google gets, that videos start by themselves, and how to take it back. The
+ * iOS app loads less from Google, and the player without personalized ads
+ * (PLAYER_HOST in RoomBody).
  */
 export function YouTubeDetails({ id, className = "" }) {
 	const { t } = Language.useLanguage();
@@ -40,7 +43,7 @@ export function YouTubeDetails({ id, className = "" }) {
 		<ul id={id} className={`space-y-1 text-start ${SMALL_PRINT} ${className}`}>
 			<li dir="auto" className={LINE}>
 				<WithLinks
-					text={t('consent.details')}
+					text={t(isIOSApp() ? 'consent.detailsIOSApp' : 'consent.details')}
 					links={{ googlePolicy: { href: 'https://policies.google.com/privacy', label: t('consent.googlePolicy') } }}
 				/>
 			</li>

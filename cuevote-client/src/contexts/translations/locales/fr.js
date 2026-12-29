@@ -565,6 +565,7 @@ export default {
 		"box": "J'autorise YouTube, un service de Google, à se charger sur cet appareil.",
 		"optional": "(facultatif)",
 		"details": "Si vous l'autorisez, CueVote charge depuis Google des images, le bouton de connexion et, là où des vidéos sont lues, le lecteur. Google reçoit votre adresse IP, peut stocker des données sur cet appareil et peut les utiliser pour des publicités personnalisées (voir les {googlePolicy}).",
+		"detailsIOSApp": "Si vous l'autorisez, CueVote charge depuis Google des images et, là où des vidéos sont lues, le lecteur. Google reçoit votre adresse IP et peut stocker des données sur cet appareil (voir les {googlePolicy}). Le lecteur fonctionne dans le mode de confidentialité avancé de YouTube, sans publicités personnalisées.",
 		"googlePolicy": "règles de confidentialité de Google",
 		"withdraw": "Vous pouvez retirer votre consentement à tout moment : à la fin de la liste d'une chaîne ou tout en bas du lobby.",
 		"agreeByJoining": "En rejoignant la chaîne, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",

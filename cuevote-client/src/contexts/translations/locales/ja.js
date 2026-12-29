@@ -555,6 +555,7 @@ export default {
 		"box": "Google のサービスである YouTube を、このデバイスで読み込むことを許可します。",
 		"optional": "(任意)",
 		"details": "許可すると、CueVote は画像、ログインボタン、そして動画を再生する場所ではプレーヤーを、Google から読み込みます。Google にはあなたの IP アドレスが伝わります。また、Google はこのデバイスにデータを保存し、そのデータをパーソナライズド広告に利用することができます（{googlePolicy}を参照）。",
+		"detailsIOSApp": "許可すると、CueVote は画像と、動画を再生する場所ではプレーヤーを、Google から読み込みます。Google にはあなたの IP アドレスが伝わり、Google はこのデバイスにデータを保存することができます（{googlePolicy}を参照）。プレーヤーは YouTube のプライバシー強化モードで動作し、パーソナライズド広告は表示されません。",
 		"googlePolicy": "Google のプライバシーポリシー",
 		"withdraw": "同意は、チャンネル内のリストの最後、またはロビーのいちばん下から、いつでも撤回できます。",
 		"agreeByJoining": "チャンネルに参加すると、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",

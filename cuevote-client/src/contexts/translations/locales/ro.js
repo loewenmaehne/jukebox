@@ -565,6 +565,7 @@ export default {
 		"box": "Permit ca YouTube, un serviciu Google, să se încarce pe acest dispozitiv.",
 		"optional": "(opțional)",
 		"details": "Dacă permiți acest lucru, CueVote încarcă de la Google imagini, butonul de autentificare și, acolo unde se redau videoclipuri, playerul. Google primește adresa ta IP, poate stoca date pe acest dispozitiv și le poate folosi pentru reclame personalizate (vezi {googlePolicy}).",
+		"detailsIOSApp": "Dacă permiți acest lucru, CueVote încarcă de la Google imagini și, acolo unde se redau videoclipuri, playerul. Google primește adresa ta IP și poate stoca date pe acest dispozitiv (vezi {googlePolicy}). Playerul rulează în modul de confidențialitate îmbunătățită al YouTube, fără reclame personalizate.",
 		"googlePolicy": "politica de confidențialitate Google",
 		"withdraw": "Îți poți retrage consimțământul în orice moment: la sfârșitul listei dintr-un canal sau în partea de jos a lobby-ului.",
 		"agreeByJoining": "Alăturându-te canalului, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",

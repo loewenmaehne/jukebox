@@ -555,6 +555,7 @@ export default {
 		"box": "Google 서비스인 YouTube를 이 기기에서 불러오는 것을 허용합니다.",
 		"optional": "(선택)",
 		"details": "허용하면 CueVote가 이미지와 로그인 버튼, 그리고 동영상이 재생되는 곳에서는 플레이어를 Google에서 불러옵니다. Google은 귀하의 IP 주소를 받으며, 이 기기에 데이터를 저장하고 그 데이터를 개인 맞춤 광고에 사용할 수 있습니다({googlePolicy} 참고).",
+		"detailsIOSApp": "허용하면 CueVote가 이미지와, 동영상이 재생되는 곳에서는 플레이어를 Google에서 불러옵니다. Google은 귀하의 IP 주소를 받으며 이 기기에 데이터를 저장할 수 있습니다({googlePolicy} 참고). 플레이어는 YouTube의 개인 정보 보호 강화 모드로 작동하며, 개인 맞춤 광고를 표시하지 않습니다.",
 		"googlePolicy": "Google 개인정보 처리방침",
 		"withdraw": "동의는 채널의 목록 맨 끝이나 로비 맨 아래에서 언제든지 철회할 수 있습니다.",
 		"agreeByJoining": "참여하면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
