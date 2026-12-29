@@ -2863,8 +2863,6 @@ class Room {
 
         // const { query } = payload; // Already destructured above
         let videoId = null;
-        // What the search cache has the video under.
-        let term = query;
         // What else a search found, in case the first may not play here.
         let hits = [];
 
@@ -2877,7 +2875,6 @@ class Room {
                 const found = await this.findOtherVersion(ws, who, videoId);
                 if (!found) return;
                 if (found.refusal) return ws.send(JSON.stringify({ type: "error", ...found.refusal }));
-                term = videoLink(videoId);
                 videoId = found.videoId;
             }
         } else {
@@ -3009,11 +3006,7 @@ class Room {
                     const refusal = refusalOf(videoData);
                     if (refusal) {
                         db.refuseVideo(videoId);
-                        // The other version of a pasted link, and by now it may
-                        // not play here either: the link gets a new search.
-                        const outdated = urlMatch && urlMatch[1] !== videoId;
-                        if (outdated) db.forgetSearchTerm(term);
-                        const replaceable = outdated || mayHaveOther(videoData, refusal);
+                        const replaceable = mayHaveOther(videoData, refusal);
                         // Words ask for a song, not for this very video: the
                         // version known for it will do, or one of the other hits.
                         let other = null;
@@ -3027,7 +3020,7 @@ class Room {
                         }
                         if (!other) {
                             const answer = { type: "error", ...REFUSALS[refusal] };
-                            if (replaceable) answer.otherVersionOf = ws.otherVersionOffer = videoLink(outdated ? urlMatch[1] : videoId);
+                            if (replaceable) answer.otherVersionOf = ws.otherVersionOffer = videoLink(videoId);
                             ws.send(JSON.stringify(answer));
                             return;
                         }
@@ -3084,7 +3077,7 @@ class Room {
                     });
                 } else {
                     // Gone: the same words may find another one.
-                    if (data.items) db.forgetSearchTerm(term);
+                    if (data.items) db.forgetSearchTerm(query);
                     logger.info(`[DEBUG API] Video Details Response Missing Items. Status: ${response.status}. Error: ${data.error?.message || 'no items'}.`);
                 }
             } catch (apiError) {
@@ -3115,7 +3108,11 @@ class Room {
     // The one of these videos that is the song of `video` and plays here
     // (other-version.js), or null.
     async otherVersionAmong(video, videoIds, signal) {
-        return videoIds.length > 0 ? otherVersion(video, await this.askAboutVideos(videoIds, signal)) : null;
+        if (videoIds.length === 0) return null;
+        const items = await this.askAboutVideos(videoIds, signal);
+        // YouTube has just found them, so this is no answer.
+        if (items.length === 0) throw new Error('nothing about any of the videos');
+        return otherVersion(video, items);
     }
 
     // Looks for another version of a video that YouTube shows only on its own
@@ -3129,7 +3126,7 @@ class Room {
     async findOtherVersion(ws, who, videoId, video = null) {
         const none = { refusal: { code: "NO_OTHER_VERSION", message: "No other version was found that plays here." } };
         const known = db.getSearchTermVideo(videoLink(videoId));
-        if (known) return known === videoId ? none : { videoId: known };
+        if (known === videoId) return none;
 
         const listens = () => {
             if (this.destroyed) return false;
@@ -3139,6 +3136,13 @@ class Room {
         };
         const signal = AbortSignal.timeout(YOUTUBE_TIMEOUT_MS);
         try {
+            if (known) {
+                const [version] = await this.askAboutVideos([known], signal);
+                if (!listens()) return null;
+                if (version && !refusalOf(version)) return { videoId: known };
+                // It is gone, or it plays here no longer: a new search.
+                db.forgetSearchTerm(videoLink(videoId));
+            }
             if (!video) {
                 [video] = await this.askAboutVideos([videoId], signal);
                 if (!listens()) return null;
