@@ -32,9 +32,9 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   const answerRef = useRef(null);
   // Whether the offer was taken up with the keyboard.
   const byKeyboardRef = useRef(false);
-  // The end of "Added".
+  // The end of "Added". It comes without the form as well: until then the room
+  // holds back its own notices.
   const doneTimer = useRef(0);
-  useEffect(() => () => clearTimeout(doneTimer.current), []);
   const { t } = Language.useLanguage();
 
 
@@ -186,9 +186,12 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
 
   // Docked, the bar never opens or closes. "Open" then means: an entry is on
   // its way or its answer is showing, and the room holds back its own notices
-  // for that long, as it does while the desktop bar is open.
+  // for that long, as it does while the desktop bar is open. Without the bar,
+  // on a phone that was turned, the answer is a notice of the room.
   useEffect(() => {
-    if (docked) onShowSuggest(isSubmittingSuggestion || submissionSuccess);
+    if (!docked) return undefined;
+    onShowSuggest(isSubmittingSuggestion || submissionSuccess);
+    return () => onShowSuggest(false);
   }, [docked, isSubmittingSuggestion, submissionSuccess, onShowSuggest]);
 
   const isDisabled = (!suggestionsEnabled && !isOwner) || !!lock;
