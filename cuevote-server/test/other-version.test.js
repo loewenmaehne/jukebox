@@ -686,6 +686,12 @@ describe('a music video that YouTube shows only on its own site', () => {
       assert.equal(searches.length, 1);
       db.forgetSearchTerm(link(1));
     }
+    // The dead one is forgotten also if the new search fails.
+    db.cacheSearchTerm(link(1), id(2));
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    onSearch = () => { throw new Error('down'); };
+    assert.match((await suggest(load(), person(), link(1), true)).message, /could not verify/);
+    assert.equal(db.getSearchTermVideo(link(1)), null);
   });
 
   it('follows the rules of the channel with its other version', async () => {
@@ -815,9 +821,9 @@ describe('a music video that YouTube shows only on its own site', () => {
     await room.handleMessage(host, { type: 'PROGRAMME_SAVE', payload: { title: '', startsAt: Date.now() + 3_600_000, items } });
     await waitFor(() => room.state.programme?.checking === false, { what: 'the check of the plan' });
     const planned = JSON.stringify(room.state.programme);
-    const ask = async (ws, videoId) => {
+    const ask = async (ws, videoId, where = room) => {
       [ws.sent.length, asked] = [0, []];
-      await room.handleMessage(ws, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId } });
+      await where.handleMessage(ws, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId } });
       await new Promise(setImmediate);
       return ws.sent;
     };
@@ -846,6 +852,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     const [{ payload: { refusal } }] = await ask(host, id(1));
     assert.deepEqual([refusal.code, refusal.retryAfter > 0], ['SEARCH_RATE_LIMITED', true]);
     assert.doesNotMatch(refusal.message, /link/, 'a link is what the host has');
+    assert.deepEqual(await ask(host, id(1), load()), [], 'a public channel has no programme');
   });
 
   it('is no repeat of a song with the same name by somebody else', async () => {
