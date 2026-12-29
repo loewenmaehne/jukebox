@@ -123,7 +123,7 @@ describe('content filter', () => {
   });
 
   it('answers the same however often and about however many names it is asked', () => {
-    const names = Array.from({ length: 2500 }, (_, n) => `Channel ${n}`);
+    const names = Array.from({ length: 2500 }, (_, n) => `Channel ${n + 2000}`);
     for (let round = 0; round < 2; round++) {
       assert.deepEqual(names.filter(isObjectionable), []);
       for (const text of ['HURENSOHNE', `${'a '.repeat(300)}fuck`]) assert.equal(isObjectionable(text), true);
