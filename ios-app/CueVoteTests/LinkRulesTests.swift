@@ -45,9 +45,22 @@ struct LinkPolicyTests {
         #expect(LinkPolicy.newWindow(try url("someapp://callback?code=1"), fromTrustedFrame: false) == .block)
     }
 
+    @Test("YouTube's links, and what its player opens, leave the app")
+    func youTube() throws {
+        for address in ["https://www.youtube.com/watch?v=x", "https://youtube.com", "https://m.YouTube.com/watch?v=x", "https://youtu.be/x"] {
+            #expect(LinkPolicy.newWindow(try url(address), fromTrustedFrame: true) == .openInSystem)
+            #expect(LinkPolicy.newWindow(try url(address), fromTrustedFrame: false) == .openInSystem)
+            #expect(LinkPolicy.mainFrame(try url(address), fromTrustedFrame: true) == .openInSystem)
+            #expect(LinkPolicy.mainFrame(try url(address), fromTrustedFrame: false) == .block)
+        }
+        #expect(LinkPolicy.newWindow(try url("https://support.google.com/youtube/answer/1"), fromTrustedFrame: false) == .openInSystem)
+        for address in ["https://notyoutube.com/", "https://youtube.com.example/", "https://example.com/youtube.com"] {
+            #expect(LinkPolicy.newWindow(try url(address), fromTrustedFrame: true) == .openInBrowser)
+        }
+    }
+
     @Test("New windows: web links to Safari, other schemes only from CueVote")
     func newWindow() throws {
-        #expect(LinkPolicy.newWindow(try url("https://www.youtube.com/watch?v=x"), fromTrustedFrame: false) == .openInBrowser)
         #expect(LinkPolicy.newWindow(try url("https://cuevote.com/legal"), fromTrustedFrame: true) == .openInBrowser)
         #expect(LinkPolicy.newWindow(try url("mailto:privacy@cuevote.com"), fromTrustedFrame: true) == .openInSystem)
         #expect(LinkPolicy.newWindow(try url("javascript:alert(1)"), fromTrustedFrame: true) == .block)

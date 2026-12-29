@@ -48,8 +48,9 @@ CueVote with a public channel `uitest`:
 ## Rules the shell keeps
 
 - The main web view loads only https://cuevote.com and https://www.cuevote.com.
-  Other web links open in Safari over the app; other schemes (mail, an app's
-  redirect address) only when CueVote's own page asks.
+  YouTube's links, and whatever its player opens, go to the YouTube app or to
+  the device's browser. Other web links open in Safari over the app; other
+  schemes (mail, an app's redirect address) only when CueVote's own page asks.
 - The bridge (`window.webkit.messageHandlers.cuevote`, see
   `cuevote-client/src/utils/nativeBridge.js`) answers only CueVote's main
   frame. Requests that open a sheet (sign-in, share) need a tap first;

@@ -109,7 +109,8 @@ enum NavigationDecision: Equatable, Sendable {
     case allow
     /// Show it in Safari, over the app.
     case openInBrowser
-    /// Hand it to the system: mail, phone, another app's redirect address.
+    /// Hand it to the system: YouTube, mail, phone, another app's redirect
+    /// address.
     case openInSystem
     /// Drop it.
     case block
@@ -129,17 +130,32 @@ enum LinkPolicy {
     }
 
     /// A new window (target="_blank", window.open). WebKit opens one only
-    /// after a tap, so web links may show in Safari from any frame, the
-    /// YouTube player's own links included; other schemes only from ours.
+    /// after a tap, so web links may open from any frame, the YouTube
+    /// player's own links included; other schemes only from ours.
     static func newWindow(_ url: URL, fromTrustedFrame: Bool) -> NavigationDecision {
         outside(url, fromTrustedFrame: fromTrustedFrame)
     }
 
     private static func outside(_ url: URL, fromTrustedFrame: Bool) -> NavigationDecision {
         guard let scheme = url.scheme?.lowercased() else { return .block }
-        if scheme == "https" || scheme == "http" { return url.host == nil ? .block : .openInBrowser }
+        if scheme == "https" || scheme == "http" {
+            guard url.host != nil else { return .block }
+            // YouTube wants its links to open in its app or in the device's
+            // own browser, not in a window of this app: those next to a song,
+            // and whatever its player opens (the one foreign frame here).
+            return !fromTrustedFrame || YouTubePage.matches(url) ? .openInSystem : .openInBrowser
+        }
         if blockedSchemes.contains(scheme) || !fromTrustedFrame { return .block }
         return .openInSystem
+    }
+}
+
+/// YouTube's own pages. Its app takes them where it is installed, the
+/// device's browser everywhere else.
+enum YouTubePage {
+    static func matches(_ url: URL) -> Bool {
+        guard let host = url.host?.lowercased() else { return false }
+        return host == "youtu.be" || host == "youtube.com" || host.hasSuffix(".youtube.com")
     }
 }
 
