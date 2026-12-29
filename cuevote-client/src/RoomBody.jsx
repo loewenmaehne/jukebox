@@ -952,13 +952,14 @@ function RoomBody() {
     setShowPendingPage(false);
     setShowBannedPage(false);
   }
-  // Back closes the share dialog, the settings and the owner's lists before
-  // it leaves the channel, as it does a sheet: the Android app answers its
-  // back button with the page's history (useSheetHistory). The share dialog
-  // sits in the header, which a phone turned on its side does not show: there
-  // it waits, without an entry that Back would close unseen.
+  // Back closes the share dialog, the settings, the programme and the owner's
+  // lists before it leaves the channel, as it does a sheet: the Android app
+  // answers its back button with the page's history (useSheetHistory). The
+  // share dialog sits in the header, which a phone turned on its side does not
+  // show: there it waits, without an entry that Back would close unseen.
   useSheetHistory(showQRModal && !isCinemaMode, () => setShowQRModal(false));
   useSheetHistory(showSettings, () => setShowSettings(false));
+  useSheetHistory(programmeOpen, closeProgrammePage);
   useSheetHistory(showPendingPage, () => setShowPendingPage(false));
   useSheetHistory(showBannedPage, () => setShowBannedPage(false));
   // On mobile, the OS volume slider is the only loudness control that matters
