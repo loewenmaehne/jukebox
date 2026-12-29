@@ -1546,6 +1546,9 @@ function RoomBody() {
           // without our React state catching up. The YouTube logo bottom-right
           // stays visible, satisfying the IFrame API branding requirement.
           controls: 0,
+          // In the iPhone app the video stays in its place on the page: without
+          // this, YouTube may open it over the whole screen there.
+          playsinline: 1,
           origin: window.location.origin,
           widget_referrer: window.location.origin,
           cc_load_policy: captionsEnabled ? 1 : 0,
