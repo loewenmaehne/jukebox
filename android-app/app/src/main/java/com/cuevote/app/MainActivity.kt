@@ -28,8 +28,6 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.app.UiModeManager
 import android.graphics.Color
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.net.ConnectivityManager
 import android.net.Network
 
@@ -539,9 +537,6 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
 
         // 4. Create Floating Action Button (QR Scan)
         fab = FloatingActionButton(this)
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
         val fabParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
@@ -603,21 +598,18 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                     }
                 }
             }
+            // Only when no other network has taken the place of the lost one:
+            // that is what a callback for the default network hears. Asking
+            // which one is active here can still name the one just lost.
             override fun onLost(network: Network) {
                 runOnUiThread {
-                    // Only show offline if no other network is available
-                    val activeNetwork = cm.activeNetwork
-                    val capabilities = activeNetwork?.let { cm.getNetworkCapabilities(it) }
-                    if (capabilities == null || !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
-                        wasOffline = true
-                        if (::webView.isInitialized) {
-                            offlineView.visibility = android.view.View.VISIBLE
-                        }
-                    }
+                    wasOffline = true
+                    // After a lost renderer the view says so already.
+                    if (!rendererGone) showProblem(R.string.offline_title)
                 }
             }
         }
-        cm.registerNetworkCallback(request, networkCallback!!)
+        cm.registerDefaultNetworkCallback(networkCallback!!)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
