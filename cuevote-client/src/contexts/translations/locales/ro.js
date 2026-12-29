@@ -428,7 +428,7 @@ export default {
 		"termsZeroTolerance": "CueVote aplică toleranță zero față de conținutul inacceptabil și comportamentul abuziv.",
 		"termsConsequences": "Eliminăm melodii, nume de canale și nume care încalcă regulile. Cine încalcă regulile poate pierde accesul la CueVote.",
 		"termsTools": "Poți raporta orice și poți bloca persoane în orice moment: deschide o melodie și alege „Raportează” sau „Blochează”.",
-		"termsLink": "Citește termenii și condițiile",
+		"termsLink": "Citește termenii de utilizare",
 		"termsAgree": "Acceptă și continuă"
 	},
 	"programme": {

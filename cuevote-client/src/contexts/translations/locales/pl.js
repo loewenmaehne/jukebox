@@ -400,7 +400,7 @@ export default {
 		"report": "Zgłoś",
 		"block": "Zablokuj",
 		"blockLabel": "Zablokuj osobę, która to dodała",
-		"blockConfirm": "Zablokować osobę {name}? Utwory tej osoby znikną z Twojej kolejki. Utwory już odtworzone i bieżący utwór będą widoczne bez jej imienia. Ta osoba nie dostanie powiadomienia.",
+		"blockConfirm": "Zablokować osobę {name}? Utwory tej osoby znikną z Twojej kolejki. Utwory już odtworzone i bieżący utwór będą widoczne bez jej nazwy. Ta osoba nie dostanie powiadomienia.",
 		"blockAction": "Zablokuj",
 		"blockedToast": "Zablokowano. Utwory tej osoby znikną z Twojej kolejki.",
 		"remove": "Wyrzuć",

@@ -426,7 +426,7 @@ export default {
 		"termsZeroTolerance": "CueVote har nulltoleranse for støtende innhold og krenkende oppførsel.",
 		"termsConsequences": "Vi fjerner sanger, kanalnavn og navn som bryter reglene. De som bryter reglene, kan miste tilgangen til CueVote.",
 		"termsTools": "Du kan når som helst rapportere noe og blokkere personer: Åpne en sang og velg Rapporter eller Blokker.",
-		"termsLink": "Les brukervilkårene",
+		"termsLink": "Les tjenestevilkårene",
 		"termsAgree": "Godta og fortsett"
 	},
 	"programme": {

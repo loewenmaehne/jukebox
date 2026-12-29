@@ -424,7 +424,7 @@ export default {
 		"termsZeroTolerance": "CueVote는 불쾌감을 주는 콘텐츠와 악의적인 행동에 무관용 원칙을 적용합니다.",
 		"termsConsequences": "규칙을 위반하는 곡, 채널 이름, 사용자 이름은 삭제합니다. 규칙을 위반하는 사람은 CueVote를 이용하지 못하게 될 수 있습니다.",
 		"termsTools": "언제든지 무엇이든 신고하고 사람을 차단할 수 있습니다. 곡을 열고 ‘신고’ 또는 ‘차단’을 선택하세요.",
-		"termsLink": "이용약관 읽기",
+		"termsLink": "서비스 약관 읽기",
 		"termsAgree": "동의하고 계속하기"
 	},
 	"programme": {

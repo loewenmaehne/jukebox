@@ -430,7 +430,7 @@ export default {
 		"termsZeroTolerance": "CueVote uplatňuje nulovou toleranci vůči závadnému obsahu a urážlivému chování.",
 		"termsConsequences": "Odstraňujeme skladby, názvy kanálů a jména, které porušují pravidla. Kdo je porušuje, může ztratit přístup k CueVote.",
 		"termsTools": "Kdykoli můžete cokoli nahlásit a kohokoli zablokovat: otevřete skladbu a zvolte „Nahlásit“ nebo „Zablokovat“.",
-		"termsLink": "Přečíst podmínky služby",
+		"termsLink": "Přečíst podmínky používání",
 		"termsAgree": "Souhlasit a pokračovat"
 	},
 	"programme": {
