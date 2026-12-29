@@ -252,7 +252,7 @@ const MODERATION_RETENTION_DAYS = Object.freeze({
   // A report the operator has decided: long enough to see a pattern when the
   // same person or channel is reported again.
   decidedReport: 29,
-  // A report nobody decided. Reports are reviewed within 24 hours, so one this
+  // A report nobody decided. Most are reviewed within 24 hours, so one this
   // old was missed; it is not kept for ever because of that.
   openReport: 89,
   // An open report about an account that was deleted: long enough to finish

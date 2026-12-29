@@ -390,7 +390,7 @@ export default {
 		"sendReport": "Meldung senden",
 		"sending": "Wird gesendet …",
 		"reportFailed": "Nicht gesendet. Prüfe deine Verbindung und sende die Meldung noch einmal.",
-		"reportSent": "Meldung gesendet. Wir prüfen innerhalb von 24 Stunden, was du gemeldet hast.",
+		"reportSent": "Meldung gesendet. Meist prüfen wir innerhalb von 24 Stunden, was du gemeldet hast.",
 		"reportAlreadyReviewed": "Deine Meldung dazu mit diesem Grund haben wir schon geprüft und nichts unternommen. Wenn etwas anderes nicht stimmt, wähle den passenden Grund.",
 		"report": "Melden",
 		"block": "Blockieren",

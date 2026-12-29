@@ -390,7 +390,7 @@ export default {
 		"sendReport": "Send report",
 		"sending": "Sending…",
 		"reportFailed": "Not sent. Check your connection and send it again.",
-		"reportSent": "Report sent. We review what you report within 24 hours.",
+		"reportSent": "Report sent. We usually review reports within 24 hours.",
 		"reportAlreadyReviewed": "We already reviewed your report on this for this reason and took no action. If something else is wrong, pick the reason that fits it.",
 		"report": "Report",
 		"block": "Block",

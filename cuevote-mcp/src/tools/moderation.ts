@@ -144,8 +144,8 @@ export function registerModerationTools(server: McpServer): void {
       description:
         "Reports people sent from the app about channels, queue entries and people. " +
         "Open reports of accounts at least a week old come first, then those of guests " +
-        "and new accounts, each oldest first: the app promises a review within 24 hours. " +
-        "A page has up to 200; offset gets the next. " +
+        "and new accounts, each oldest first: the app says that reports are usually " +
+        "reviewed within 24 hours. A page has up to 200; offset gets the next. " +
         "Use get_report for one report's details, resolve_report to decide it. Names, notes " +
         `and titles are only on the server: ${onTheServer("<id>")}.`,
       inputSchema: {

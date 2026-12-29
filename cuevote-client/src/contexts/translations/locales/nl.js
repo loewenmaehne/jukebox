@@ -390,7 +390,7 @@ export default {
 		"sendReport": "Rapport versturen",
 		"sending": "Versturen…",
 		"reportFailed": "Niet verstuurd. Controleer je verbinding en verstuur het rapport opnieuw.",
-		"reportSent": "Rapport verstuurd. We beoordelen binnen 24 uur wat je hebt gerapporteerd.",
+		"reportSent": "Rapport verstuurd. Meestal beoordelen we binnen 24 uur wat je hebt gerapporteerd.",
 		"reportAlreadyReviewed": "Je hebt dit al om deze reden gerapporteerd. We hebben het beoordeeld en geen actie ondernomen. Is er iets anders mis? Kies dan de reden die daarbij past.",
 		"report": "Rapporteren",
 		"block": "Blokkeren",
