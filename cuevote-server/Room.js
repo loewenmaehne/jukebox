@@ -3099,12 +3099,12 @@ class Room {
         this.queueSuggestion(ws, track, { canBypass, isUserOwner, trackToReplaceId });
     }
 
-    // What YouTube says about these videos: items of videos.list.
+    // What YouTube says about these videos: items of videos.list, in this order.
     async askAboutVideos(videoIds, signal) {
         youtubeQuota.noteLookup();
         const { items, error } = await askYouTube(this.apiKey, 'videos', { id: videoIds.join(','), part: 'contentDetails,snippet,status' }, signal);
         if (!items) throw new Error(error?.message || 'no items');
-        return items;
+        return items.sort((a, b) => videoIds.indexOf(a.id) - videoIds.indexOf(b.id));
     }
 
     // The one of these videos that is the song of `video` and plays here

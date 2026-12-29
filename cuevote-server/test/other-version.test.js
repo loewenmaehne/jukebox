@@ -500,6 +500,22 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.equal(searches.length, 2);
   });
 
+  it('gives way to the first of several that fit, in the order of the search', async (t) => {
+    youtube = { 1: NEEDED_ME, 2: UMBRELLA, 3: SOUND, 4: SOUND };
+    // YouTube need not answer in the order of the question.
+    const answer = globalThis.fetch;
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+      const response = await answer(url, options);
+      const body = await response.json();
+      return { ...response, json: async () => ({ ...body, items: url.includes('/search') ? body.items : body.items?.reverse() }) };
+    });
+    for (const [query, otherVersion] of [['needed me'], [link(1), true]]) {
+      const room = load();
+      assert.equal((await suggest(room, person(), query, otherVersion)).message, 'Added');
+      assert.deepEqual(queued(room), [[id(3), 'Needed Me']], query);
+    }
+  });
+
   it('gives way to nothing further down than words are meant for', async () => {
     // YouTube's first five are streams, and what comes after them is any video.
     const stream = item('needed me 24/7', 'A radio', PLAYS, { liveBroadcastContent: 'live' });
