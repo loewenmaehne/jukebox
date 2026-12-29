@@ -502,7 +502,10 @@ describe('a music video that YouTube shows only on its own site', () => {
     youtube = { 1: NEEDED_ME, 3: SOUND };
     for (const room of [load(), load(), load()]) assert.equal((await suggest(room, person(), link(1), true)).message, 'Added');
     assert.equal(searches.length, 1);
-    assert.equal((await suggest(load(), person(), link(1))).otherVersionOf, link(1), 'nobody gets it unasked');
+    for (const pasted of [link(1), `https://youtu.be/${id(1)}?t=5`, `https://www.youtube.com/shorts/${id(1)}`, `https://youtube.com/live/${id(1)}?feature=share`]) {
+      assert.equal((await suggest(load(), person(), pasted)).otherVersionOf, link(1), 'nobody gets it unasked');
+    }
+    assert.equal(searches.length, 1);
   });
 
   it('costs one search as well when there is no other version', async () => {

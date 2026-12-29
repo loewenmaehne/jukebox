@@ -2867,7 +2867,7 @@ class Room {
         let hits = [];
 
         // 1. Resolve Video ID (URL or Search)
-        const urlMatch = query.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
+        const urlMatch = query.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
 
         if (urlMatch) {
             videoId = urlMatch[1];
