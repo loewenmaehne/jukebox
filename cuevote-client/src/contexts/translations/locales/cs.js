@@ -433,7 +433,7 @@ export default {
 		"nameHidden": "Ostatní vaše jméno nevidí. Skryl ho software, protože jméno obsahuje slovo, které naše pravidla pro obsah nepovolují. Zůstane skryté, dokud bude toto slovo obsahovat. Pokud si myslíte, že jde o omyl, napište na abuse@cuevote.com a podívá se na to člověk. Můžete se také obrátit na soud.",
 		"termsTitle": "Než se zapojíte",
 		"termsZeroTolerance": "CueVote uplatňuje nulovou toleranci vůči závadnému obsahu a urážlivému chování.",
-		"termsConsequences": "Odstraňujeme skladby, názvy kanálů a jména, které porušují pravidla. Kdo je porušuje, může ztratit přístup k CueVote.",
+		"termsConsequences": "Odstraňujeme skladby, skrýváme jména a uzavíráme kanály, které porušují pravidla. Kdo je porušuje, může ztratit přístup k CueVote.",
 		"termsTools": "Kdykoli můžete cokoli nahlásit a kohokoli zablokovat: otevřete skladbu a zvolte „Nahlásit“ nebo „Zablokovat“.",
 		"termsLink": "Přečíst podmínky používání",
 		"termsAgree": "Souhlasit a pokračovat"

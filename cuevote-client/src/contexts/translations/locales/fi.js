@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Muut eivät näe nimeäsi. Ohjelmisto piilotti sen, koska siinä on sana, jota sisältösääntömme eivät salli. Nimi pysyy piilossa niin kauan kuin siinä on tämä sana. Jos tämä on mielestäsi virhe, kirjoita osoitteeseen abuse@cuevote.com, niin ihminen tarkistaa asian. Voit myös viedä asian oikeuteen.",
 		"termsTitle": "Ennen kuin osallistut",
 		"termsZeroTolerance": "CueVotella on nollatoleranssi sopimatonta sisältöä ja loukkaavaa käytöstä kohtaan.",
-		"termsConsequences": "Poistamme kappaleet, kanavien nimet ja nimet, jotka rikkovat sääntöjä. Sääntöjä rikkova henkilö voi menettää pääsyn CueVoteen.",
+		"termsConsequences": "Poistamme kappaleita, piilotamme nimiä ja suljemme kanavia, jotka rikkovat sääntöjä. Sääntöjä rikkova henkilö voi menettää pääsyn CueVoteen.",
 		"termsTools": "Voit milloin tahansa ilmiantaa mitä vain ja estää henkilöitä: avaa kappale ja valitse Ilmianna tai Estä.",
 		"termsLink": "Lue käyttöehdot",
 		"termsAgree": "Hyväksy ja jatka"

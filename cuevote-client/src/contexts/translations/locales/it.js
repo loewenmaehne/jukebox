@@ -431,7 +431,7 @@ export default {
 		"nameHidden": "Gli altri non vedono il tuo nome. Un software lo ha nascosto perché contiene una parola che le nostre regole sui contenuti non consentono. Resterà nascosto finché conterrà questa parola. Se pensi che si tratti di un errore, scrivi ad abuse@cuevote.com e un essere umano esaminerà il caso. Puoi anche rivolgerti al tribunale.",
 		"termsTitle": "Prima di partecipare",
 		"termsZeroTolerance": "CueVote applica la tolleranza zero verso contenuti inaccettabili e comportamenti offensivi.",
-		"termsConsequences": "Rimuoviamo brani, nomi di canali e nomi che violano le regole. Chi le viola può perdere l'accesso a CueVote.",
+		"termsConsequences": "Rimuoviamo brani, nascondiamo nomi e chiudiamo canali che violano le regole. Chi le viola può perdere l'accesso a CueVote.",
 		"termsTools": "Puoi segnalare qualsiasi cosa e bloccare persone in qualsiasi momento: apri un brano e scegli Segnala o Blocca.",
 		"termsLink": "Leggi i Termini di servizio",
 		"termsAgree": "Accetta e continua"

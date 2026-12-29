@@ -431,7 +431,7 @@ export default {
 		"nameHidden": "Ceilalți nu îți văd numele. Un software l-a ascuns pentru că numele conține un cuvânt pe care regulile noastre privind conținutul nu îl permit. Rămâne ascuns cât timp conține acest cuvânt. Dacă crezi că este o greșeală, scrie la abuse@cuevote.com și un om va analiza cazul. Te poți adresa și instanței de judecată.",
 		"termsTitle": "Înainte să participi",
 		"termsZeroTolerance": "CueVote aplică toleranță zero față de conținutul inacceptabil și comportamentul abuziv.",
-		"termsConsequences": "Eliminăm melodii, nume de canale și nume care încalcă regulile. Cine încalcă regulile poate pierde accesul la CueVote.",
+		"termsConsequences": "Eliminăm melodii, ascundem nume și închidem canale care încalcă regulile. Cine încalcă regulile poate pierde accesul la CueVote.",
 		"termsTools": "Poți raporta orice și poți bloca persoane în orice moment: deschide o melodie și alege „Raportează” sau „Blochează”.",
 		"termsLink": "Citește termenii de utilizare",
 		"termsAgree": "Acceptă și continuă"

@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Others do not see your name. Software hid it because it contains a word that our Content Rules do not allow. It stays hidden as long as the name contains this word. If you think this is a mistake, write to abuse@cuevote.com and a person looks at it. You can also go to court.",
 		"termsTitle": "Before you join in",
 		"termsZeroTolerance": "CueVote has zero tolerance for objectionable content and abusive behavior.",
-		"termsConsequences": "We remove songs, channel names and names that break the rules. People who break them can lose access to CueVote.",
+		"termsConsequences": "We remove songs, hide names and close channels that break the rules. People who break them can lose access to CueVote.",
 		"termsTools": "You can report anything and block people at any time: open a song and choose Report or Block.",
 		"termsLink": "Read the Terms of Service",
 		"termsAgree": "Agree and continue"

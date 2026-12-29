@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Mások nem látják a nevedet. Egy szoftver rejtette el, mert olyan szót tartalmaz, amelyet a tartalomra vonatkozó szabályaink nem engednek meg. Mindaddig rejtve marad, amíg ez a szó szerepel benne. Ha szerinted ez tévedés, írj az abuse@cuevote.com címre, és egy ember megvizsgálja az ügyet. Bírósághoz is fordulhatsz.",
 		"termsTitle": "Mielőtt részt veszel",
 		"termsZeroTolerance": "A CueVote zéró toleranciát alkalmaz a kifogásolható tartalommal és a bántalmazó viselkedéssel szemben.",
-		"termsConsequences": "Eltávolítjuk azokat a dalokat, csatornaneveket és neveket, amelyek sértik a szabályokat. Aki megsérti a szabályokat, elveszítheti a hozzáférését a CueVote-hoz.",
+		"termsConsequences": "Eltávolítjuk azokat a dalokat, elrejtjük azokat a neveket és bezárjuk azokat a csatornákat, amelyek sértik a szabályokat. Aki megsérti a szabályokat, elveszítheti a hozzáférését a CueVote-hoz.",
 		"termsTools": "Bármikor bármit jelenthetsz, és bárkit letilthatsz: nyiss meg egy dalt, és válaszd a Jelentés vagy a Letiltás gombot.",
 		"termsLink": "Felhasználási feltételek elolvasása",
 		"termsAgree": "Elfogadás és folytatás"

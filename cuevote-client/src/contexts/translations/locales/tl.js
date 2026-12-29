@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Hindi nakikita ng iba ang pangalan mo. Software ang nagtago nito dahil naglalaman ito ng salitang hindi pinapayagan ng aming mga panuntunan sa content. Mananatili itong nakatago hangga't nasa pangalan mo ang salitang ito. Kung sa tingin mo ay pagkakamali ito, sumulat sa abuse@cuevote.com at isang tao ang titingin dito. Puwede ka ring dumulog sa korte.",
 		"termsTitle": "Bago ka sumali",
 		"termsZeroTolerance": "May zero tolerance ang CueVote sa hindi kanais-nais na content at mapang-abusong asal.",
-		"termsConsequences": "Inaalis namin ang mga kanta, pangalan ng channel at pangalan ng user na lumalabag sa mga panuntunan. Puwedeng mawalan ng access sa CueVote ang mga lumalabag.",
+		"termsConsequences": "Inaalis namin ang mga kanta, itinatago ang mga pangalan at isinasara ang mga channel na lumalabag sa mga panuntunan. Puwedeng mawalan ng access sa CueVote ang mga lumalabag.",
 		"termsTools": "Puwede kang mag-report ng kahit ano at mag-block ng tao anumang oras: buksan ang isang kanta at piliin ang “I-report” o “I-block”.",
 		"termsLink": "Basahin ang Mga Tuntunin ng Serbisyo",
 		"termsAgree": "Sumang-ayon at magpatuloy"

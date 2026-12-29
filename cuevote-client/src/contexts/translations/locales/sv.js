@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Andra ser inte ditt namn. En programvara har dolt det eftersom det innehåller ett ord som våra regler för innehåll inte tillåter. Det förblir dolt så länge namnet innehåller det här ordet. Om du tror att det här är ett misstag kan du skriva till abuse@cuevote.com. Då tittar en människa på saken. Du kan också vända dig till domstol.",
 		"termsTitle": "Innan du deltar",
 		"termsZeroTolerance": "CueVote har nolltolerans mot stötande innehåll och kränkande beteende.",
-		"termsConsequences": "Vi tar bort låtar, kanalnamn och namn som bryter mot reglerna. Den som bryter mot reglerna kan förlora tillgången till CueVote.",
+		"termsConsequences": "Vi tar bort låtar, döljer namn och stänger kanaler som bryter mot reglerna. Den som bryter mot reglerna kan förlora tillgången till CueVote.",
 		"termsTools": "Du kan när som helst anmäla något och blockera personer: öppna en låt och välj Anmäl eller Blockera.",
 		"termsLink": "Läs användarvillkoren",
 		"termsAgree": "Godkänn och fortsätt"

@@ -427,7 +427,7 @@ export default {
 		"nameHidden": "Những người khác không thấy tên của bạn. Phần mềm đã ẩn tên này vì trong đó có từ mà quy tắc nội dung của chúng tôi không cho phép. Tên sẽ vẫn bị ẩn chừng nào còn chứa từ này. Nếu bạn cho rằng đây là nhầm lẫn, hãy viết đến abuse@cuevote.com. Khi đó, việc này sẽ do con người xem xét. Bạn cũng có thể đưa vụ việc ra tòa.",
 		"termsTitle": "Trước khi bạn tham gia",
 		"termsZeroTolerance": "CueVote tuyệt đối không khoan nhượng với nội dung phản cảm và hành vi lạm dụng.",
-		"termsConsequences": "Chúng tôi gỡ các bài hát, tên kênh và tên người dùng vi phạm quy tắc. Người vi phạm có thể mất quyền truy cập CueVote.",
+		"termsConsequences": "Chúng tôi gỡ các bài hát, ẩn tên và đóng các kênh vi phạm quy tắc. Người vi phạm có thể mất quyền truy cập CueVote.",
 		"termsTools": "Bạn có thể báo cáo mọi nội dung và chặn người khác bất cứ lúc nào: hãy mở một bài hát rồi chọn “Báo cáo” hoặc “Chặn”.",
 		"termsLink": "Đọc Điều khoản dịch vụ",
 		"termsAgree": "Đồng ý và tiếp tục"

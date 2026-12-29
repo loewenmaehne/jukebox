@@ -43,7 +43,7 @@ export default {
 		"recentlyPlayed": "Ce titre a été joué récemment ou est déjà dans la file d'attente.",
 		"videoBanned": "Cette vidéo est bannie de cette chaîne.",
 		"videoBlocked": "Ce titre est bloqué sur CueVote parce qu'il enfreint la loi ou nos règles. Questions : abuse@cuevote.com",
-		"videoTooLong": "Cette vidéo est trop longue. Maximum : {minutes} min",
+		"videoTooLong": "Cette vidéo est trop longue. Maximum : {minutes} min",
 		"musicOnly": "Seules les vidéos musicales sont autorisées sur cette chaîne.",
 		"noLivestreams": "Les diffusions en direct ne sont pas autorisées.",
 		"votingOff": "Les votes sont désactivés sur cette chaîne."
@@ -431,7 +431,7 @@ export default {
 		"nameHidden": "Les autres ne voient pas votre nom. Un logiciel l'a masqué parce que ce nom contient un mot que nos règles sur les contenus n'autorisent pas. Il restera masqué tant qu'il contiendra ce mot. Si vous pensez qu'il s'agit d'une erreur, écrivez à abuse@cuevote.com et un être humain examinera votre cas. Vous pouvez aussi saisir la justice.",
 		"termsTitle": "Avant de participer",
 		"termsZeroTolerance": "CueVote applique une tolérance zéro face aux contenus inacceptables et aux comportements abusifs.",
-		"termsConsequences": "Nous supprimons les titres, les noms de chaînes et les noms qui enfreignent les règles. Toute personne qui les enfreint peut perdre l'accès à CueVote.",
+		"termsConsequences": "Nous supprimons les titres, masquons les noms et fermons les chaînes qui enfreignent les règles. Toute personne qui les enfreint peut perdre l'accès à CueVote.",
 		"termsTools": "Vous pouvez à tout moment faire un signalement ou bloquer une personne : ouvrez un titre et choisissez Signaler ou Bloquer.",
 		"termsLink": "Lire les conditions d'utilisation",
 		"termsAgree": "Accepter et continuer"

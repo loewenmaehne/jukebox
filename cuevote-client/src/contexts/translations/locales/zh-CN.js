@@ -427,7 +427,7 @@ export default {
 		"nameHidden": "其他人看不到你的名字。由于名字包含我们的内容规则不允许使用的词语，软件自动将它隐藏了。只要名字中仍有这个词语，就会一直隐藏。如果你认为这是误判，请发邮件至 abuse@cuevote.com，我们会进行人工审核。你也可以向法院提起诉讼。",
 		"termsTitle": "参与之前",
 		"termsZeroTolerance": "CueVote 对令人反感的内容以及辱骂、欺凌等行为零容忍。",
-		"termsConsequences": "我们会移除违反规则的歌曲、频道名称和用户名。违规者可能会失去 CueVote 的使用权限。",
+		"termsConsequences": "我们会移除违反规则的歌曲，隐藏违规的名字，并关闭违规的频道。违规者可能会失去 CueVote 的使用权限。",
 		"termsTools": "你可以随时举报任何内容或屏蔽用户：打开一首歌曲，然后选择“举报”或“屏蔽”。",
 		"termsLink": "阅读服务条款",
 		"termsAgree": "同意并继续"

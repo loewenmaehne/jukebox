@@ -433,7 +433,7 @@ export default {
 		"nameHidden": "Inne osoby nie widzą Twojej nazwy użytkownika. Ukryło ją oprogramowanie, ponieważ nazwa zawiera słowo, na które nie pozwalają nasze zasady dotyczące treści. Pozostanie ukryta, dopóki będzie zawierać to słowo. Jeśli uważasz, że to pomyłka, napisz na abuse@cuevote.com, a sprawdzi to człowiek. Możesz też zwrócić się do sądu.",
 		"termsTitle": "Zanim weźmiesz udział",
 		"termsZeroTolerance": "CueVote stosuje zasadę zero tolerancji wobec niedopuszczalnych treści i obraźliwych zachowań.",
-		"termsConsequences": "Usuwamy utwory, nazwy kanałów i nazwy użytkowników, które łamią zasady. Kto je łamie, może stracić dostęp do CueVote.",
+		"termsConsequences": "Usuwamy utwory, ukrywamy nazwy użytkowników i zamykamy kanały, które łamią zasady. Kto je łamie, może stracić dostęp do CueVote.",
 		"termsTools": "W każdej chwili możesz coś zgłosić lub zablokować wybraną osobę: otwórz utwór i wybierz „Zgłoś” lub „Zablokuj”.",
 		"termsLink": "Przeczytaj warunki korzystania",
 		"termsAgree": "Zaakceptuj i kontynuuj"

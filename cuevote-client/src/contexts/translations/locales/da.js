@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Andre kan ikke se dit navn. Software har skjult det, fordi det indeholder et ord, som vores regler for indhold ikke tillader. Det forbliver skjult, så længe navnet indeholder dette ord. Hvis du mener, at dette er en fejl, kan du skrive til abuse@cuevote.com. Så ser et menneske på sagen. Du kan også gå til domstolene.",
 		"termsTitle": "Før du deltager",
 		"termsZeroTolerance": "CueVote har nultolerance over for stødende indhold og krænkende adfærd.",
-		"termsConsequences": "Vi fjerner sange, kanalnavne og navne, der bryder reglerne. Personer, der bryder reglerne, kan miste adgangen til CueVote.",
+		"termsConsequences": "Vi fjerner sange, skjuler navne og lukker kanaler, der bryder reglerne. Personer, der bryder reglerne, kan miste adgangen til CueVote.",
 		"termsTools": "Du kan når som helst rapportere noget og blokere personer: Åbn en sang, og vælg Rapportér eller Blokér.",
 		"termsLink": "Læs servicevilkårene",
 		"termsAgree": "Accepter og fortsæt"

@@ -427,7 +427,7 @@ export default {
 		"nameHidden": "Orang lain tidak dapat melihat nama anda. Perisian telah menyembunyikannya kerana nama itu mengandungi perkataan yang tidak dibenarkan oleh peraturan kandungan kami. Nama itu kekal tersembunyi selagi mengandungi perkataan ini. Jika anda rasa ini satu kesilapan, hantar e-mel ke abuse@cuevote.com dan perkara ini akan disemak oleh manusia. Anda juga boleh membawa perkara ini ke mahkamah.",
 		"termsTitle": "Sebelum menyertai",
 		"termsZeroTolerance": "CueVote langsung tidak bertolak ansur dengan kandungan yang tidak wajar dan tingkah laku yang kesat.",
-		"termsConsequences": "Kami memadamkan lagu, nama saluran dan nama pengguna yang melanggar peraturan. Sesiapa yang melanggar peraturan boleh kehilangan akses kepada CueVote.",
+		"termsConsequences": "Kami memadamkan lagu, menyembunyikan nama dan menutup saluran yang melanggar peraturan. Sesiapa yang melanggar peraturan boleh kehilangan akses kepada CueVote.",
 		"termsTools": "Anda boleh melaporkan apa-apa sahaja dan menyekat orang pada bila-bila masa: buka lagu dan pilih Lapor atau Sekat.",
 		"termsLink": "Baca Terma Perkhidmatan",
 		"termsAgree": "Setuju dan teruskan"

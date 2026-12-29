@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Andere sehen deinen Namen nicht. Eine Software hat ihn verborgen, weil er ein Wort enthält, das unsere Inhaltsregeln nicht erlauben. Das bleibt so, solange dieses Wort in deinem Namen steht. Wenn du glaubst, dass das ein Irrtum ist, schreib an abuse@cuevote.com. Dann schaut es sich ein Mensch an. Du kannst auch vor Gericht gehen.",
 		"termsTitle": "Bevor du mitmachst",
 		"termsZeroTolerance": "CueVote toleriert keine anstößigen Inhalte und kein missbräuchliches Verhalten.",
-		"termsConsequences": "Wir entfernen Songs, Kanalnamen und Namen, die gegen die Regeln verstoßen. Wer gegen die Regeln verstößt, kann den Zugang zu CueVote verlieren.",
+		"termsConsequences": "Wir entfernen Songs, verbergen Namen und schließen Kanäle, die gegen die Regeln verstoßen. Wer gegen die Regeln verstößt, kann den Zugang zu CueVote verlieren.",
 		"termsTools": "Du kannst jederzeit etwas melden und Personen blockieren: Öffne einen Song und wähle Melden oder Blockieren.",
 		"termsLink": "Nutzungsbedingungen lesen",
 		"termsAgree": "Zustimmen und weiter"

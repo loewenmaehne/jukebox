@@ -427,7 +427,7 @@ export default {
 		"nameHidden": "Orang lain tidak dapat melihat nama Anda. Sebuah software menyembunyikannya karena nama itu berisi kata yang tidak diizinkan oleh aturan konten kami. Nama Anda akan tetap tersembunyi selama masih berisi kata tersebut. Jika menurut Anda ini adalah kekeliruan, kirim email ke abuse@cuevote.com dan masalah ini akan ditinjau oleh manusia. Anda juga dapat membawanya ke pengadilan.",
 		"termsTitle": "Sebelum ikut serta",
 		"termsZeroTolerance": "CueVote sama sekali tidak menoleransi konten yang tidak pantas maupun perilaku yang melecehkan.",
-		"termsConsequences": "Kami menghapus lagu, nama kanal, dan nama pengguna yang melanggar aturan. Siapa pun yang melanggar aturan dapat kehilangan akses ke CueVote.",
+		"termsConsequences": "Kami menghapus lagu, menyembunyikan nama, dan menutup kanal yang melanggar aturan. Siapa pun yang melanggar aturan dapat kehilangan akses ke CueVote.",
 		"termsTools": "Anda dapat melaporkan apa pun dan memblokir orang kapan saja: buka lagu dan pilih Laporkan atau Blokir.",
 		"termsLink": "Baca Ketentuan Layanan",
 		"termsAgree": "Setuju dan lanjutkan"

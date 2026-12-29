@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Diğer kişiler adınızı görmüyor. Adınızda içerik kurallarımızın izin vermediği bir kelime bulunduğu için adınızı bir yazılım gizledi. Adınız bu kelimeyi içerdiği sürece gizli kalır. Bunun bir hata olduğunu düşünüyorsanız abuse@cuevote.com adresine yazın. Konuyu bir insan inceler. Mahkemeye de başvurabilirsiniz.",
 		"termsTitle": "Katılmadan önce",
 		"termsZeroTolerance": "CueVote, uygunsuz içeriğe ve taciz edici davranışlara karşı sıfır tolerans gösterir.",
-		"termsConsequences": "Kurallara aykırı şarkıları, kanal adlarını ve kullanıcı adlarını kaldırırız. Kurallara uymayan kişiler CueVote'a erişimini kaybedebilir.",
+		"termsConsequences": "Kurallara aykırı şarkıları kaldırır, adları gizler ve kanalları kapatırız. Kurallara uymayan kişiler CueVote'a erişimini kaybedebilir.",
 		"termsTools": "İstediğiniz zaman her şeyi şikâyet edebilir ve kişileri engelleyebilirsiniz: Bir şarkıyı açın ve “Şikâyet et” veya “Engelle” seçeneğine dokunun.",
 		"termsLink": "Hizmet Şartlarını oku",
 		"termsAgree": "Kabul et ve devam et"

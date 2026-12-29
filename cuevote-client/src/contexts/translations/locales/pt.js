@@ -431,7 +431,7 @@ export default {
 		"nameHidden": "As outras pessoas não veem seu nome. Um software o ocultou porque ele contém uma palavra que nossas regras de conteúdo não permitem. Ele continua oculto enquanto contiver essa palavra. Se você acha que isso é um erro, escreva para abuse@cuevote.com e um ser humano vai analisar o caso. Você também pode recorrer à Justiça.",
 		"termsTitle": "Antes de participar",
 		"termsZeroTolerance": "O CueVote tem tolerância zero com conteúdo inaceitável e comportamento abusivo.",
-		"termsConsequences": "Removemos músicas, nomes de canais e nomes que violam as regras. Quem viola as regras pode perder o acesso ao CueVote.",
+		"termsConsequences": "Removemos músicas, ocultamos nomes e fechamos canais que violam as regras. Quem viola as regras pode perder o acesso ao CueVote.",
 		"termsTools": "Você pode denunciar qualquer coisa e bloquear pessoas a qualquer momento: abra uma música e escolha Denunciar ou Bloquear.",
 		"termsLink": "Ler os termos de serviço",
 		"termsAgree": "Aceitar e continuar"
