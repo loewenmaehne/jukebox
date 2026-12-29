@@ -565,7 +565,7 @@ export default {
 		"box": "YouTube, usluga tvrtke Google, smije se učitavati na ovom uređaju.",
 		"optional": "(neobavezno)",
 		"details": "Ako to dopustite, CueVote s Googlea učitava slike, gumb za prijavu i, ondje gdje se reproduciraju videozapisi, player. Google dobiva vašu IP adresu, može pohranjivati podatke na ovom uređaju i upotrebljavati ih za personalizirane oglase (pogledajte {googlePolicy}).",
-		"detailsIOSApp": "Ako to dopustite, CueVote s Googlea učitava slike i, ondje gdje se reproduciraju videozapisi, player. Google dobiva vašu IP adresu i može pohranjivati podatke na ovom uređaju (pogledajte {googlePolicy}). Player radi u YouTubeovu načinu s pojačanom zaštitom privatnosti, bez personaliziranih oglasa.",
+		"detailsIOSApp": "Ako to dopustite, CueVote s Googlea učitava slike i, ondje gdje se reproduciraju videozapisi, player. Google dobiva vašu IP adresu i može pohranjivati podatke na ovom uređaju (pogledajte {googlePolicy}). Player radi u YouTubeovu načinu rada s većom privatnošću, bez personaliziranih oglasa.",
 		"googlePolicy": "Googleova pravila o privatnosti",
 		"withdraw": "Svoju privolu možete povući u svakom trenutku: na kraju popisa u kanalu ili na dnu predvorja.",
 		"agreeByJoining": "Pridruživanjem kanalu potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",

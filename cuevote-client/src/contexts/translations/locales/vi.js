@@ -555,7 +555,7 @@ export default {
 		"box": "Tôi cho phép tải YouTube, một dịch vụ của Google, trên thiết bị này.",
 		"optional": "(không bắt buộc)",
 		"details": "Nếu bạn cho phép, CueVote tải hình ảnh, nút đăng nhập và trình phát (ở những nơi phát video) từ Google. Google nhận được địa chỉ IP của bạn, có thể lưu dữ liệu trên thiết bị này và dùng dữ liệu đó cho quảng cáo được cá nhân hóa (xem {googlePolicy}).",
-		"detailsIOSApp": "Nếu bạn cho phép, CueVote tải hình ảnh và trình phát (ở những nơi phát video) từ Google. Google nhận được địa chỉ IP của bạn và có thể lưu dữ liệu trên thiết bị này (xem {googlePolicy}). Trình phát chạy ở chế độ nâng cao quyền riêng tư của YouTube, không có quảng cáo được cá nhân hóa.",
+		"detailsIOSApp": "Nếu bạn cho phép, CueVote tải hình ảnh và trình phát (ở những nơi phát video) từ Google. Google nhận được địa chỉ IP của bạn và có thể lưu dữ liệu trên thiết bị này (xem {googlePolicy}). Trình phát chạy ở chế độ tăng cường bảo vệ quyền riêng tư của YouTube, không có quảng cáo được cá nhân hóa.",
 		"googlePolicy": "Chính sách bảo mật của Google",
 		"withdraw": "Bạn có thể rút lại sự đồng ý bất cứ lúc nào: ở cuối danh sách trong kênh hoặc ở cuối trang sảnh chờ.",
 		"agreeByJoining": "Khi tham gia, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",

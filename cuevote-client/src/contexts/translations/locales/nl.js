@@ -560,7 +560,7 @@ export default {
 		"box": "YouTube, een dienst van Google, mag op dit apparaat laden.",
 		"optional": "(niet verplicht)",
 		"details": "Als je het toestaat, laadt CueVote afbeeldingen, de inlogknop en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres, kan gegevens op dit apparaat opslaan en die gebruiken voor gepersonaliseerde advertenties (zie het {googlePolicy}).",
-		"detailsIOSApp": "Als je het toestaat, laadt CueVote afbeeldingen en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres en kan gegevens op dit apparaat opslaan (zie het {googlePolicy}). De speler draait in de modus voor verbeterde privacy van YouTube, zonder gepersonaliseerde advertenties.",
+		"detailsIOSApp": "Als je het toestaat, laadt CueVote afbeeldingen en, waar video's worden afgespeeld, de speler van Google. Google krijgt je IP-adres en kan gegevens op dit apparaat opslaan (zie het {googlePolicy}). De speler draait in de privacymodus van YouTube, zonder gepersonaliseerde advertenties.",
 		"googlePolicy": "privacybeleid van Google",
 		"withdraw": "Je kunt je toestemming altijd intrekken: aan het einde van de lijst in een kanaal, of onderaan de lobby.",
 		"agreeByJoining": "Door mee te doen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",

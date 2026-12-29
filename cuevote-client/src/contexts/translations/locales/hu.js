@@ -560,7 +560,7 @@ export default {
 		"box": "Engedélyezem, hogy a YouTube, a Google szolgáltatása, betöltődjön ezen az eszközön.",
 		"optional": "(nem kötelező)",
 		"details": "Ha engedélyezed, a CueVote képeket, a bejelentkezési gombot és, ahol videók futnak, a lejátszót is a Google-tól tölti be. A Google megkapja az IP-címedet, adatokat tárolhat ezen az eszközön, és azokat személyre szabott hirdetésekhez használhatja (lásd a {googlePolicy}).",
-		"detailsIOSApp": "Ha engedélyezed, a CueVote képeket és, ahol videók futnak, a lejátszót is a Google-tól tölti be. A Google megkapja az IP-címedet, és adatokat tárolhat ezen az eszközön (lásd a {googlePolicy}). A lejátszó a YouTube fokozott adatvédelmi módjában fut, személyre szabott hirdetések nélkül.",
+		"detailsIOSApp": "Ha engedélyezed, a CueVote képeket és, ahol videók futnak, a lejátszót is a Google-tól tölti be. A Google megkapja az IP-címedet, és adatokat tárolhat ezen az eszközön (lásd a {googlePolicy}). A lejátszó a YouTube megerősített adatvédelmi módjában fut, személyre szabott hirdetések nélkül.",
 		"googlePolicy": "Google Adatvédelmi irányelveit",
 		"withdraw": "A hozzájárulásodat bármikor visszavonhatod: a csatorna listájának végén vagy a lobby alján.",
 		"agreeByJoining": "A csatlakozással megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",

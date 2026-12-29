@@ -560,7 +560,7 @@ export default {
 		"box": "Bir Google hizmeti olan YouTube'un bu cihazda yüklenmesine izin veriyorum.",
 		"optional": "(isteğe bağlı)",
 		"details": "İzin verirseniz CueVote görselleri, giriş düğmesini ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google IP adresinizi alır, bu cihazda veri depolayabilir ve bu verileri kişiselleştirilmiş reklamlar için kullanabilir (bkz. {googlePolicy}).",
-		"detailsIOSApp": "İzin verirseniz CueVote görselleri ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google IP adresinizi alır ve bu cihazda veri depolayabilir (bkz. {googlePolicy}). Oynatıcı, YouTube'un gizliliği geliştirilmiş modunda, kişiselleştirilmiş reklamlar olmadan çalışır.",
+		"detailsIOSApp": "İzin verirseniz CueVote görselleri ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google IP adresinizi alır ve bu cihazda veri depolayabilir (bkz. {googlePolicy}). Oynatıcı, YouTube'un Gizlilik Etkin Modu'nda, kişiselleştirilmiş reklamlar olmadan çalışır.",
 		"googlePolicy": "Google Gizlilik Politikası",
 		"withdraw": "Rızanızı istediğiniz zaman geri alabilirsiniz: bir kanalda listenin sonunda veya lobinin en altında.",
 		"agreeByJoining": "Katılarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",

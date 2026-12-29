@@ -570,7 +570,7 @@ export default {
 		"box": "YouTube, služba společnosti Google, se na tomto zařízení smí načítat.",
 		"optional": "(nepovinné)",
 		"details": "Pokud to povolíte, CueVote od Googlu načte obrázky, tlačítko pro přihlášení a tam, kde se přehrávají videa, i přehrávač. Google získá vaši IP adresu, může na tomto zařízení ukládat data a používat je pro personalizovanou reklamu (viz {googlePolicy}).",
-		"detailsIOSApp": "Pokud to povolíte, CueVote od Googlu načte obrázky a tam, kde se přehrávají videa, i přehrávač. Google získá vaši IP adresu a může na tomto zařízení ukládat data (viz {googlePolicy}). Přehrávač běží v režimu YouTube s rozšířenou ochranou soukromí, bez personalizované reklamy.",
+		"detailsIOSApp": "Pokud to povolíte, CueVote od Googlu načte obrázky a tam, kde se přehrávají videa, i přehrávač. Google získá vaši IP adresu a může na tomto zařízení ukládat data (viz {googlePolicy}). Přehrávač běží v režimu YouTube s vylepšeným soukromím, bez personalizované reklamy.",
 		"googlePolicy": "zásady ochrany soukromí Google",
 		"withdraw": "Svůj souhlas můžete kdykoli odvolat: na konci seznamu v kanálu nebo úplně dole v lobby.",
 		"agreeByJoining": "Připojením ke kanálu potvrzujete, že je vám alespoň 16 let, a souhlasíte s našimi {terms} a s našimi {policy}.",

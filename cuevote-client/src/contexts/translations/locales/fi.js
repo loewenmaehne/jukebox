@@ -560,7 +560,7 @@ export default {
 		"box": "YouTube, Googlen palvelu, saa latautua tällä laitteella.",
 		"optional": "(valinnainen)",
 		"details": "Jos sallit tämän, CueVote lataa Googlelta kuvia, kirjautumispainikkeen ja siellä, missä videoita toistetaan, myös soittimen. Google saa IP-osoitteesi, voi tallentaa tietoja tälle laitteelle ja käyttää niitä personoituihin mainoksiin (katso {googlePolicy}).",
-		"detailsIOSApp": "Jos sallit tämän, CueVote lataa Googlelta kuvia ja siellä, missä videoita toistetaan, myös soittimen. Google saa IP-osoitteesi ja voi tallentaa tietoja tälle laitteelle (katso {googlePolicy}). Soitin toimii YouTuben tehostetussa yksityisyystilassa ilman personoituja mainoksia.",
+		"detailsIOSApp": "Jos sallit tämän, CueVote lataa Googlelta kuvia ja siellä, missä videoita toistetaan, myös soittimen. Google saa IP-osoitteesi ja voi tallentaa tietoja tälle laitteelle (katso {googlePolicy}). Soitin toimii YouTuben tehostetun yksityisyyden tilassa ilman personoituja mainoksia.",
 		"googlePolicy": "Googlen tietosuojakäytäntö",
 		"withdraw": "Voit peruuttaa suostumuksesi milloin tahansa: kanavan listan lopussa tai aulan alareunassa.",
 		"agreeByJoining": "Liittymällä vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",

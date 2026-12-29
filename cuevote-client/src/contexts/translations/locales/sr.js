@@ -565,7 +565,7 @@ export default {
 		"box": "YouTube, usluga kompanije Google, sme da se učitava na ovom uređaju.",
 		"optional": "(nije obavezno)",
 		"details": "Ako to dozvolite, CueVote sa Google-a učitava slike, dugme za prijavu i, tamo gde se puštaju video snimci, plejer. Google dobija vašu IP adresu, može da čuva podatke na ovom uređaju i da ih koristi za personalizovane oglase (pogledajte {googlePolicy}).",
-		"detailsIOSApp": "Ako to dozvolite, CueVote sa Google-a učitava slike i, tamo gde se puštaju video snimci, plejer. Google dobija vašu IP adresu i može da čuva podatke na ovom uređaju (pogledajte {googlePolicy}). Plejer radi u YouTube režimu sa poboljšanom zaštitom privatnosti, bez personalizovanih oglasa.",
+		"detailsIOSApp": "Ako to dozvolite, CueVote sa Google-a učitava slike i, tamo gde se puštaju video snimci, plejer. Google dobija vašu IP adresu i može da čuva podatke na ovom uređaju (pogledajte {googlePolicy}). Plejer radi u YouTube režimu poboljšane privatnosti, bez personalizovanih oglasa.",
 		"googlePolicy": "Google-ovu politiku privatnosti",
 		"withdraw": "Svoj pristanak možete da opozovete u svakom trenutku: na kraju liste u kanalu ili na dnu lobija.",
 		"agreeByJoining": "Pridruživanjem kanalu potvrđujete da imate 16 ili više godina i slažete se sa našim {terms} i našim {policy}.",
