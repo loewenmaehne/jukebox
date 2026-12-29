@@ -43,7 +43,7 @@ const OFFICIAL = setOf('official oficial officiel officielle offiziell offiziell
     'video videos videoclip videoclipe clip clipe klip klibi musikvideo teledysk mv audio lyric lyrics letra lyrical visualizer visualiser клип видео wshh');
 // At the end of a title these describe the video, not the song.
 const DESCRIBES = setOf([...OFFICIAL].join(' '),
-    'music promo full explicit uncensored censored unzensiert zensiert hd hq 4k 8k uhd 1080p exclusive');
+    'music promo full explicit uncensored censored unzensiert zensiert hd hq 4k 8k uhd 1080p 60fps exclusive');
 // These leave the recording as it is: "(Radio Edit)", "- 2011 Remaster".
 const SAME_RECORDING = setOf([...DESCRIBES].join(' '), 'remaster remastered digital clean dirty edited amended',
     'unrated uncut director directors radio single album original main short long mono stereo bonus track deluxe edition length soundtrack',

@@ -144,6 +144,7 @@ describe('the same song as plain sound', () => {
       ['Rihanna - Needed Me (WSHH Exclusive - Official Music Video)', 'WORLDSTARHIPHOP', 'Needed Me | Rihanna'],
       ['Rihanna - Needed Me | Shot by @Somebody', 'A Record Label', 'Needed Me | Rihanna'],
       ['Rihanna - Needed Me **OFFICIAL VIDEO** HD 1080p', 'A Fan', 'Needed Me | Rihanna'],
+      ['Rihanna - Needed Me [4K] [60FPS]', 'A Fan', 'Needed Me | Rihanna'],
       ['Rihanna - Needed Me Radio Edit', 'A Fan', 'Needed Me | Rihanna'],
       ['Sonny and Cher - Little Man', 'A Record Label', 'Little Man | Sonny & Cher'],
       ['Beyonce - Haunted', 'A Fan', 'Haunted | Beyoncé'],
