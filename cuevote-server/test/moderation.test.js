@@ -1301,6 +1301,13 @@ describe('moderation', () => {
   });
 
   describe('lobby', () => {
+    // So many hours pass for a channel's reports.
+    function later(roomId, hours) {
+      rawDb().prepare('UPDATE reports SET created_at = created_at - ? * 3600 WHERE target_key = ?').run(hours, `room:${roomId}`);
+      rawDb().prepare('UPDATE rooms SET reports_hid_at = reports_hid_at - ? * 3600 WHERE id = ?').run(hours, roomId);
+      moderation.refresh();
+    }
+
     it('hides a channel at three accounts older than a week; guests and new accounts do not count', () => {
       openRoom('hide-me', 'owner');
       const report = (user) => moderation.fileReport(socket(user), { kind: 'room', roomId: 'hide-me', reason: 'hateful' });
@@ -1325,10 +1332,53 @@ describe('moderation', () => {
         assert.equal(filed.ok, true, JSON.stringify(filed));
       }
       assert.equal(moderation.isHiddenFromLobby('stale-hide'), true);
-      rawDb().prepare("UPDATE reports SET created_at = created_at - 72 * 3600 WHERE target_key = 'room:stale-hide'").run();
-      moderation.refresh();
+      later('stale-hide', 72);
       assert.equal(moderation.isHiddenFromLobby('stale-hide'), false);
       assert.equal(db.openReportCount('room:stale-hide').reports, 3, 'the reports stay open for the operator');
+    });
+
+    it('does not let reports take it out again before 30 days have passed', () => {
+      openRoom('again-hide', 'owner');
+      const report = (id) => assert.equal(moderation.fileReport(socket(oldAccount(id)), { kind: 'room', roomId: 'again-hide', reason: 'spam' }).ok, true);
+      for (const id of ['again-1', 'again-2', 'again-3', 'again-4', 'again-5']) report(id);
+      later('again-hide', 71);
+      assert.equal(moderation.isHiddenFromLobby('again-hide'), true);
+      // Each of the first three deletes the account, and its report goes with
+      // it. The later ones move up, but the 72 hours are those from before.
+      const leave = (id) => { db.deleteUser(id); moderation.forgetUser(id); };
+      leave('again-1');
+      leave('again-2');
+      report('again-6');
+      report('again-7');
+      assert.equal(moderation.isHiddenFromLobby('again-hide'), true);
+      later('again-hide', 1);
+      assert.equal(moderation.isHiddenFromLobby('again-hide'), false);
+      leave('again-3');
+      leave('again-4');
+      assert.equal(moderation.isHiddenFromLobby('again-hide'), false, 'no new 72 hours for those that moved up');
+
+      // 30 days after the first time, three new reports count again.
+      rawDb().prepare("DELETE FROM reports WHERE target_key = 'room:again-hide'").run();
+      later('again-hide', 30 * 24 - 72 - 1);
+      for (const id of ['again-8', 'again-9', 'again-10']) report(id);
+      assert.equal(moderation.isHiddenFromLobby('again-hide'), false, 'an hour too early');
+      rawDb().prepare("DELETE FROM reports WHERE target_key = 'room:again-hide'").run();
+      later('again-hide', 1);
+      for (const id of ['again-8', 'again-9', 'again-10']) report(id);
+      assert.equal(moderation.isHiddenFromLobby('again-hide'), true);
+    });
+
+    it('keeps a channel hidden when the time cannot be noted', (t) => {
+      openRoom('unnoted-hide', 'owner');
+      t.mock.method(db, 'noteHidByReports', () => { throw new Error('database is locked'); });
+      for (const id of ['unnoted-1', 'unnoted-2', 'unnoted-3']) {
+        moderation.fileReport(socket(oldAccount(id)), { kind: 'room', roomId: 'unnoted-hide', reason: 'spam' });
+      }
+      assert.equal(moderation.isHiddenFromLobby('unnoted-hide'), true);
+      assert.equal(db.roomsHidByReports().has('unnoted-hide'), false);
+      t.mock.restoreAll();
+      moderation.refresh();
+      assert.equal(db.roomsHidByReports().has('unnoted-hide'), true, 'the next refresh does it');
     });
 
     it('does not start the 72 hours again when a reporter says that it breaks the law', () => {
@@ -1336,11 +1386,10 @@ describe('moderation', () => {
       const people = ['law-r1', 'law-r2', 'law-r3'].map(oldAccount);
       const report = (reason) => people.map((user) => moderation.fileReport(socket(user), { kind: 'room', roomId: 'law-hide', reason }).ok);
       assert.deepEqual(report('spam'), [true, true, true]);
-      rawDb().prepare("UPDATE reports SET created_at = created_at - 71 * 3600 WHERE target_key = 'room:law-hide'").run();
+      later('law-hide', 71);
       assert.deepEqual(report('illegal'), [true, true, true]);
       assert.equal(moderation.isHiddenFromLobby('law-hide'), true);
-      rawDb().prepare("UPDATE reports SET created_at = created_at - 3600 WHERE target_key = 'room:law-hide'").run();
-      moderation.refresh();
+      later('law-hide', 1);
       assert.equal(moderation.isHiddenFromLobby('law-hide'), false);
     });
 

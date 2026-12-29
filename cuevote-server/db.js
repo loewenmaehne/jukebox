@@ -1446,6 +1446,11 @@ module.exports = {
   roomsTakenOut: () => db.prepare(
     'SELECT id FROM rooms WHERE unlisted_at IS NOT NULL OR closed_at IS NOT NULL',
   ).all().map(r => r.id),
+  // When reports last took a channel out of the lobby (roomId -> seconds).
+  roomsHidByReports: () => new Map(db.prepare(
+    'SELECT id, reports_hid_at FROM rooms WHERE reports_hid_at IS NOT NULL',
+  ).raw().all()),
+  noteHidByReports: (roomId, at) => db.prepare('UPDATE rooms SET reports_hid_at = ? WHERE id = ?').run(at, roomId).changes,
 
   listBlocks: (blockerId) => db.prepare(
     'SELECT blocked_id, blocked_name, created_at FROM user_blocks WHERE blocker_id = ? ORDER BY created_at DESC',

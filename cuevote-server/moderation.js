@@ -42,10 +42,15 @@ const REPORT_NOTE_MAX = 300;
 // about the channel, or three of its channel reports in all: the same three
 // people could name another reason and hide the channel again at once. What
 // they report still reaches the operator.
+// Once it is back, reports do not take the channel out again for 30 days: else
+// every further one could start another 72 hours, because a deleted account
+// takes its report along and a later one moves up. Until then the operator
+// decides.
 const LOBBY_HIDE_WEIGHT = 3;
 const LOBBY_MAX_DISMISSED = 3;
 const LOBBY_REPORTER_MIN_AGE_S = 7 * 24 * 60 * 60;
 const LOBBY_HIDE_MAX_S = 72 * 60 * 60;
+const LOBBY_HIDE_AGAIN_S = 30 * 24 * 60 * 60;
 
 // What stays open at most (db.insertReport). A guest id costs nothing, so a
 // budget per reporter alone does not keep a script from filling the table.
@@ -98,10 +103,12 @@ let hidden = null;
 
 /**
  * Channels the reports take out of the lobby, with the time they come back.
+ * `lastHidden` says since when a channel was out the last time (roomId ->
+ * seconds), and gets the new ones.
  * The reasons are those of the reports it took, not of every one there is:
  * their owner reads them (lobbyNotice), and more would tell how many reported.
  */
-function hiddenByReports(rows, nowSeconds) {
+function hiddenByReports(rows, nowSeconds, lastHidden) {
     const reasons = new Map(); // roomId -> reporter -> reason
     const out = new Map();
     for (const row of rows) {
@@ -109,10 +116,13 @@ function hiddenByReports(rows, nowSeconds) {
         if (!seen) reasons.set(row.room_id, (seen = new Map()));
         if (seen.size >= LOBBY_HIDE_WEIGHT || seen.has(row.reporter)) continue;
         seen.set(row.reporter, row.reason);
-        if (seen.size === LOBBY_HIDE_WEIGHT && row.created_at + LOBBY_HIDE_MAX_S > nowSeconds) {
-            const given = new Set(seen.values());
-            out.set(row.room_id, { until: row.created_at + LOBBY_HIDE_MAX_S, reasons: REPORT_REASONS.filter((reason) => given.has(reason)) });
-        }
+        if (seen.size !== LOBBY_HIDE_WEIGHT) continue;
+        const last = lastHidden.get(row.room_id) ?? -Infinity;
+        const since = row.created_at < last + LOBBY_HIDE_AGAIN_S ? last : row.created_at;
+        if (since + LOBBY_HIDE_MAX_S <= nowSeconds) continue;
+        lastHidden.set(row.room_id, since);
+        const given = new Set(seen.values());
+        out.set(row.room_id, { until: since + LOBBY_HIDE_MAX_S, reasons: REPORT_REASONS.filter((reason) => given.has(reason)) });
     }
     return out;
 }
@@ -124,11 +134,15 @@ function refresh() {
         // A banned person's reports do not take a channel out of the lobby.
         const bannedReporters = new Set(bans.map((b) => db.reporterKey(b.user_id)));
         const lobbyReports = db.openLobbyReports(LOBBY_MAX_DISMISSED).filter((row) => !bannedReporters.has(row.reporter));
-        const next = hiddenByReports(lobbyReports, Math.floor(Date.now() / 1000));
+        const noted = db.roomsHidByReports();
+        const lastHidden = new Map(noted);
+        const next = hiddenByReports(lobbyReports, Math.floor(Date.now() / 1000), lastHidden);
         for (const roomId of [...db.roomsOfBannedOwners(), ...db.roomsTakenOut()]) next.set(roomId, { until: Infinity, reasons: null });
         hidden = next;
+        // Last: a time that cannot be written now is written by the next refresh.
+        for (const [roomId, since] of lastHidden) if (noted.get(roomId) !== since) db.noteHidByReports(roomId, since);
     } catch (err) {
-        logger.error({ err }, '[Moderation] Could not load bans and reports');
+        logger.error({ err }, '[Moderation] Could not load bans and reports, or note since when a channel is hidden');
         banned = banned || new Set();
         hidden = hidden || new Map();
     }
