@@ -8,6 +8,16 @@ const pino = require('pino');
 const LONGEST = 1000;
 const cut = (part) => (typeof part === 'string' && part.length > LONGEST ? `${part.slice(0, LONGEST)}…` : part);
 
+// logger.error('…', err): pino drops what a text has no place for, and with it
+// why something failed. The reason goes to the end of the line, in words only:
+// the error itself can hold more, such as the name and the mail address in a
+// sign-in's token.
+const reasonOf = (part) => (part instanceof Error ? [part.code, part.message].filter(Boolean).join(' ') : part);
+const withReason = ([text, ...rest]) => {
+  const reasons = rest.map(reasonOf).filter((part) => typeof part === 'string');
+  return typeof text === 'string' && reasons.length > 0 ? [[text, ...reasons].join(' ')] : [text, ...rest];
+};
+
 const logger = pino({
   level: process.env.LOG_LEVEL || 'info',
   transport: process.env.NODE_ENV !== 'production'
@@ -21,7 +31,7 @@ const logger = pino({
   timestamp: pino.stdTimeFunctions.isoTime,
   hooks: {
     logMethod(parts, log) {
-      log.apply(this, parts.map(cut));
+      log.apply(this, withReason(parts).map(cut));
     },
   },
   // Redaction paths cover top-level fields AND one nested layer deep,
