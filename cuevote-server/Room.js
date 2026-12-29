@@ -3022,7 +3022,9 @@ class Room {
                         }
                         if (!other) {
                             const answer = { type: "error", ...REFUSALS[refusal] };
-                            if (replaceable) answer.otherVersionOf = ws.otherVersionOffer = videoLink(videoId);
+                            // Nothing to offer once a search has found none (findOtherVersion).
+                            const isKnownToHaveNone = db.getSearchTermVideo(videoLink(videoId)) === videoId;
+                            if (replaceable && !isKnownToHaveNone) answer.otherVersionOf = ws.otherVersionOffer = videoLink(videoId);
                             ws.send(JSON.stringify(answer));
                             return;
                         }
@@ -3169,8 +3171,9 @@ class Room {
             if (!found.items) throw new Error(found.error?.message || 'no items');
 
             const other = await this.otherVersionAmong(video, found.items.map(item => item.id.videoId), signal);
-            // An answer without any video says nothing about this one.
-            if (found.items.length > 0) db.cacheSearchTerm(videoLink(videoId), other ? other.id : videoId);
+            // An answer without any video says nothing about this one. "None" is kept
+            // for a week: the sound may come later, or was missing from the answer.
+            if (found.items.length > 0) db.cacheSearchTerm(videoLink(videoId), other ? other.id : videoId, other ? 28 : 7);
             if (!listens()) return null;
             return other ? { videoId: other.id } : none;
         } catch (err) {

@@ -610,7 +610,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.equal(searches.length, 1);
   });
 
-  it('costs one search as well when there is no other version', async () => {
+  it('costs one search as well when there is no other version, and is not offered again', async () => {
     youtube = { 1: NEEDED_ME, 2: UMBRELLA };
     for (const room of [load(), load()]) {
       const answer = await suggest(room, person(), link(1), true);
@@ -618,6 +618,26 @@ describe('a music video that YouTube shows only on its own site', () => {
       assert.deepEqual(room.state.queue, []);
     }
     assert.equal(searches.length, 1);
+    for (const query of [link(1), 'needed me']) {
+      const answer = await suggest(load(), person(), query);
+      assert.deepEqual([answer.code, answer.otherVersionOf], ['AGE_RESTRICTED', undefined]);
+    }
+  });
+
+  it('is kept for four weeks once it is found, but only for one if there is none', async (t) => {
+    youtube = { 1: NEEDED_ME, 2: { ...UMBRELLA, ...AGE_LIMIT }, 3: SOUND };
+    assert.equal((await suggest(load(), person(), link(1), true)).message, 'Added');
+    assert.equal((await suggest(load(), person(), link(2), true)).code, 'NO_OTHER_VERSION');
+    // Two may ask at the same time: the later answer counts.
+    db.cacheSearchTerm(link(4), id(3));
+    db.cacheSearchTerm(link(4), id(4), 7);
+    const start = Date.now();
+    t.mock.timers.enable({ apis: ['Date'], now: start });
+    for (const [days, found, ...none] of [[6, id(3), id(2), id(4)], [8, id(3), null, null], [27, id(3), null, null], [29, null, null, null]]) {
+      t.mock.timers.setTime(start + days * 24 * 60 * 60 * 1000);
+      db.cleanupSearchCache();
+      assert.deepEqual([1, 2, 4].map((n) => db.getSearchTermVideo(link(n))), [found, ...none], `${days} days`);
+    }
   });
 
   it('is the only kind with an offer: a video for kids, a stream or one that is no music has none, nor a search', async () => {

@@ -342,17 +342,18 @@ module.exports = {
     const checked = db.prepare('SELECT 1 FROM videos WHERE id = ? AND checked = 1').pluck();
     return ids.filter((id) => !checked.get(id));
   },
-  // The first hit for these words. It has a row in the videos table from now
-  // on, without a title until YouTube was asked about it.
-  cacheSearchTerm: (term, videoId) => {
+  // The first hit for these words, kept for 28 days or fewer: the cleanup goes
+  // by its age. It has a row in the videos table from now on, without a title
+  // until YouTube was asked about it.
+  cacheSearchTerm: (term, videoId, days = 28) => {
     db.prepare('INSERT OR IGNORE INTO videos (id) VALUES (?)').run(videoId);
     db.prepare(`
       INSERT INTO search_cache (term, video_id, created_at)
-      VALUES (?, ?, unixepoch())
+      VALUES (?, ?, unixepoch() - ?)
       ON CONFLICT(term) DO UPDATE SET
         video_id = excluded.video_id,
-        created_at = unixepoch()
-    `).run(term, videoId);
+        created_at = excluded.created_at
+    `).run(term, videoId, (28 - days) * 24 * 60 * 60);
   },
   forgetSearchTerm: (term) => {
     db.prepare('DELETE FROM search_cache WHERE term = ?').run(term);
