@@ -31,34 +31,43 @@ Needs JDK 17. The Gradle wrapper downloads Gradle itself and checks its checksum
     - Menu: `Build` > `Build Bundle(s) / APK(s)` > `Build APK(s)`.
     - Locate the APK in `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Release build (Google Play)
+## Release build
 
-The release build is signed with the upload key and shrunk with R8. Put the
-signing values in `~/.gradle/gradle.properties`, never in this repository:
+People download the app from cuevote.com. The website links to
+`https://github.com/zienert/cuevote/releases/latest/download/app-release.apk`,
+so the newest GitHub release always needs a file with exactly that name.
+
+The release build is signed and shrunk with R8. Put the signing values in
+`~/.gradle/gradle.properties`, never in this repository:
 
 ```properties
-CUEVOTE_KEYSTORE_FILE=/absolute/path/to/upload-keystore.jks
+CUEVOTE_KEYSTORE_FILE=/absolute/path/to/release-keystore.jks
 CUEVOTE_KEYSTORE_PASSWORD=...
 CUEVOTE_KEY_ALIAS=...
 CUEVOTE_KEY_PASSWORD=...
 ```
 
-Then build the bundle for Play and an APK for direct installs:
+Then build the APK:
 
 ```sh
-./gradlew bundleRelease assembleRelease
+./gradlew assembleRelease
 ```
 
-- Bundle: `app/build/outputs/bundle/release/app-release.aab` (it carries the R8 mapping for Play's crash reports)
 - APK: `app/build/outputs/apk/release/app-release.apk`
 - Fingerprints of the signing key: `./gradlew signingReport`
 
+Sign every release with the same key: Android only installs an update that
+carries the signature of the version before it.
+
 Sign in with Google needs an **Android** OAuth client in the same Google Cloud
-project as the web client, with package name `com.cuevote.app` and the
-SHA-1 of every key that signs the installed app: the upload key, and with Play
-App Signing also Play's app signing key (shown in Play Console on the page
-"App integrity"). The app asks for tokens issued to the web client ID,
+project as the web client, with package name `com.cuevote.app` and the SHA-1
+of the signing key. The app asks for tokens issued to the web client ID,
 `CUEVOTE_GOOGLE_WEB_CLIENT_ID` in `gradle.properties`.
+
+A store that wants a bundle gets one from `./gradlew bundleRelease`
+(`app/build/outputs/bundle/release/app-release.aab`). If the store signs the
+app with a key of its own, as Google Play does, the OAuth client needs the
+SHA-1 of that key as well.
 
 ## Configuration
 The start URL is `START_URL` at the top of `MainActivity.kt`:
