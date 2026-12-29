@@ -575,6 +575,26 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual(room.state.pendingSuggestions.map((track) => track.videoId), [id(3)]);
   });
 
+  it('is never one the operator blocked everywhere, and a blocked video has no offer', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    db.blockVideo(id(3), 'illegal');
+    try {
+      assert.equal((await suggest(load(), person(), link(1), true)).code, 'NO_OTHER_VERSION');
+      // Nor does one come back that was found before, or for words.
+      db.cacheSearchTerm(link(1), id(3));
+      assert.equal((await suggest(load(), person(), link(1), true)).code, 'NO_OTHER_VERSION');
+      const room = load();
+      assert.equal((await suggest(room, person(), 'needed me')).code, 'AGE_RESTRICTED');
+      assert.deepEqual(room.state.queue, []);
+
+      db.blockVideo(id(1), 'illegal');
+      const { code, otherVersionOf } = await suggest(load(), person(), link(1));
+      assert.deepEqual([code, otherVersionOf], ['VIDEO_BLOCKED', undefined]);
+    } finally {
+      for (const n of [1, 3]) db.unblockVideo(id(n));
+    }
+  });
+
   it('is not searched for on behalf of somebody with enough suggestions waiting', async () => {
     youtube = { 1: NEEDED_ME, 3: SOUND };
     const ws = person();
