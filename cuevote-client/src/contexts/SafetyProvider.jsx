@@ -6,9 +6,14 @@
 // everything (moderation.js); this keeps the sheets, the answers, and what a
 // device has to remember itself: a guest's block list and that a guest accepted
 // the terms here.
+//
+// The rules are a part of the terms, which the join screen and the card of the
+// start page ask for as well (ConsentContext). Whoever agrees there is not
+// asked for them again.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { SafetyContext } from "./SafetyContext";
+import { Consent } from "./ConsentContext";
 import { Language } from "./LanguageContext";
 import { useWebSocketContext } from "../hooks/useWebSocketContext";
 import { useLatestRef } from "../hooks/useLatestRef";
@@ -70,6 +75,8 @@ export function SafetyProvider({ children }) {
 	const { t } = Language.useLanguage();
 	const { sendMessage, subscribe, isConnected, user } = useWebSocketContext();
 	const userRef = useLatestRef(user);
+	const { hasAgreed } = Consent.useConsent();
+	const hasAgreedRef = useLatestRef(hasAgreed);
 
 	// One sheet at a time: { type: 'report' | 'blocked' | 'terms' | 'room' | 'removed', ... }.
 	const [sheet, setSheet] = useState(null);
@@ -88,6 +95,11 @@ export function SafetyProvider({ children }) {
 	// The account that agreed on this page, until its next sign-in brings the
 	// stored version along.
 	const [agreedAccount, setAgreedAccount] = useState(null);
+	// Whether somebody agreed to the terms on this page, and nobody signed out
+	// since: an account that signs in here now is theirs. An agreement from an
+	// earlier visit says nothing about an account: a party tablet is shared.
+	const agreedHereRef = useRef(false);
+	const agreedBeforeRef = useRef(hasAgreed);
 	// What the next answer from the server belongs to.
 	const pendingRef = useRef(null);
 	const termsNextRef = useRef(null);
@@ -123,6 +135,22 @@ export function SafetyProvider({ children }) {
 		termsNextRef.current = null;
 	}, [dropReport]);
 
+	// The server hears it for the account that is signed in, if it does not
+	// know yet, or for this guest.
+	const passOnAgreement = useCallback((identity) => {
+		if (!identity || (Number(identity.terms_version) || 0) >= TERMS_VERSION) return;
+		if (!sendMessage({ type: "ACCEPT_TERMS", payload: { version: TERMS_VERSION } })) return;
+		if (!identity.isGuest) setAgreedAccount(identity.id);
+	}, [sendMessage]);
+
+	useEffect(() => {
+		if (!hasAgreed || agreedBeforeRef.current) return;
+		agreedBeforeRef.current = true;
+		agreedHereRef.current = true;
+		// Without an identity yet, the one it gets brings it along (below).
+		passOnAgreement(userRef.current);
+	}, [hasAgreed, passOnAgreement, userRef]);
+
 	useEffect(() => subscribe((message) => {
 		const payload = message.payload || {};
 		switch (message.type) {
@@ -131,10 +159,11 @@ export function SafetyProvider({ children }) {
 				// account (the server answers with BLOCK_LIST, imported).
 				const list = storedBlocks();
 				if (list.length) sendMessage({ type: "BLOCKS_SYNC", payload: syncPayload(list) });
-				// Nothing about the rules goes either way: the device's answer
-				// is a guest's and never counts for an account, and the
-				// account's own answer (on the server, in payload.user) never
-				// lands on the device, which the next person may use as a guest.
+				// Only an answer given on this page a moment ago is the
+				// account's too. The device's own is a guest's, and the
+				// account's (on the server, in payload.user) never lands on
+				// the device, which the next person may use as a guest.
+				if (agreedHereRef.current) passOnAgreement(payload.user);
 				setAccountBlocks(null);
 				// A phone that was locked signs in again when it is back.
 				if (sheetRef.current?.type === "blocked") sendMessage({ type: "LIST_BLOCKS" });
@@ -148,7 +177,7 @@ export function SafetyProvider({ children }) {
 				// needs before a suggestion. The server forgets it at every
 				// sign-in and sign-out, so a guest after a sign-out sends it
 				// again; the device holds only what a guest agreed to here.
-				if ((Number(readLocal(TERMS_KEY, 0)) || 0) >= TERMS_VERSION) {
+				if (hasAgreedRef.current || (Number(readLocal(TERMS_KEY, 0)) || 0) >= TERMS_VERSION) {
 					sendMessage({ type: "ACCEPT_TERMS", payload: { version: TERMS_VERSION } });
 				}
 				setAccountBlocks(null);
@@ -235,13 +264,13 @@ export function SafetyProvider({ children }) {
 			default:
 				break;
 		}
-	}), [subscribe, sendMessage, saveLocalBlocks, userRef, sheetRef, t, stopReportTimer]);
+	}), [subscribe, sendMessage, saveLocalBlocks, userRef, sheetRef, hasAgreedRef, passOnAgreement, t, stopReportTimer]);
 
 	// A guest by this device's answer, an account by its own.
 	const isAccountUser = !!user && !user.isGuest;
 	const termsAccepted = isAccountUser
 		? (Number(user.terms_version) || 0) >= TERMS_VERSION || agreedAccount === user.id
-		: localTerms >= TERMS_VERSION;
+		: hasAgreed || localTerms >= TERMS_VERSION;
 
 	// The lists of the people an account blocks and of those it removed from its
 	// channel are the account's. Once that is signed out, by hand or because it
@@ -252,6 +281,7 @@ export function SafetyProvider({ children }) {
 		const before = accountRef.current;
 		accountRef.current = accountId;
 		if (before === null || before === accountId) return;
+		agreedHereRef.current = false;
 		setAccountBlocks(null);
 		setRemoved(null);
 		setSheet((current) => (current?.type === "blocked" || current?.type === "removed" ? null : current));

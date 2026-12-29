@@ -3,7 +3,9 @@
 //
 // Reports, blocks and the terms, as the server knows them (moderation.js).
 
-// Raise together with the server's TERMS_VERSION when people must agree again.
+// Raise together with the server's TERMS_VERSION when people must agree again,
+// and set the date of the terms (legalDates.js) to a new day with it: whoever
+// agrees to the texts of that day has accepted these rules too (SafetyProvider).
 export const TERMS_VERSION = 1;
 
 // In the order of the report sheet.
