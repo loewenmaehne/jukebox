@@ -106,13 +106,29 @@ final class WebViewStore: NSObject, ObservableObject {
         load(startURL ?? AppConfig.baseURL)
     }
 
-    /// A page from a universal link or a QR code, already checked.
+    /// A page from a universal link, already checked.
     func open(_ url: URL) {
         guard started else {
             startURL = url
             return
         }
+        uncoverPage()
         load(url)
+    }
+
+    /// The link came from outside the app: what lies over the page (the
+    /// scanner, a page in Safari, the share sheet) would hide the channel it
+    /// opens. An alert stays, because the page waits for its answer.
+    private func uncoverPage() {
+        isScanning = false
+        guard let top = Presenter.top() else { return }
+        if let sheet = top as? UIActivityViewController {
+            // Closed by the app, the sheet does not call this itself.
+            sheet.completionWithItemsHandler?(nil, false, nil, nil)
+            sheet.dismiss(animated: true)
+        } else if top is SFSafariViewController {
+            top.dismiss(animated: true)
+        }
     }
 
     private func load(_ url: URL) {
