@@ -66,7 +66,7 @@ describe("the operator's tools name nobody", { skip }, () => {
     db.createSession("s".repeat(64), OWNER, Math.floor(Date.now() / 1000) + 3600);
     const entry = (id, by, name) => ({
       id, videoId: id.padStart(11, "v"), title: `Lied ${id}`, artist: "Band", thumbnail: "", duration: 200, score: 1,
-      voters: { [MEMBER]: "up", [GUEST]: "up" }, suggestedBy: by, suggestedByUsername: name, fetched_at: Math.floor(Date.now() / 1000),
+      voters: { [MEMBER]: "up", [GUEST]: "up" }, suggestedBy: by, suggestedByUsername: name, suggestedAt: Date.now(), fetched_at: Math.floor(Date.now() / 1000),
     });
     for (const id of [LIVE, ASLEEP]) {
       db.createRoom({ id, name: "Kellerparty bei Ottilie", description: "Gastgeberin ist Ottilie Quendelbaum", owner_id: OWNER, color: "x", is_public: 1, password: null });
@@ -136,7 +136,8 @@ describe("the operator's tools name nobody", { skip }, () => {
     for (const filter of ["active", "public", "private", "all"]) await works("list_rooms", { filter });
     for (const roomId of [LIVE, ASLEEP]) {
       await works("get_room", { roomId });
-      await works("get_live_room", { roomId });
+      const shown = await works("get_live_room", { roomId });
+      if (roomId === LIVE) assert.match(shown, /Pending approval \(2\):/, "without the banned guest's");
       assert.match(await works("get_room_history", { roomId }), /Lied a1/);
     }
     for (const name of ["platform_stats", "db_health", "list_active_rooms", "list_ban_markers"]) await works(name);
