@@ -705,11 +705,13 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual([payload.of, payload.videoId, payload.refusal.code], [id(4), undefined, 'NO_OTHER_VERSION']);
     assert.equal(searches.length, 2);
 
-    // Not for a guest, not for a video that plays, not for one that is not in the plan.
+    // Not for a guest. For the host there is always an answer, also once
+    // another tab has taken the video out of the plan.
     db.forgetSearchTerm(link(1));
     assert.deepEqual(await ask(person(), id(1)), []);
-    for (const videoId of [id(2), id(5)]) assert.deepEqual(await ask(host, videoId), []);
-    assert.deepEqual([searches.length, asked], [2, []]);
+    assert.deepEqual((await ask(host, id(2)))[0].payload, { of: id(2), videoId: id(2) }, 'it plays');
+    assert.equal((await ask(host, id(6)))[0].payload.of, id(6));
+    assert.deepEqual([searches.length, asked], [2, [[6]]]);
     assert.equal(OtherVersionPayload.safeParse({ videoId: 'no id' }).success, false);
 
     onSearch = () => { throw new Error('down'); };

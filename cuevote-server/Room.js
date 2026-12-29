@@ -3177,11 +3177,12 @@ class Room {
 
     // The host plans with a music video that YouTube shows only on its own
     // site: the editor puts the other version in its place. The plan's check
-    // knows the video, so this costs a search or nothing.
+    // mostly knows the video, so this costs a search or nothing.
     async handleProgrammeOtherVersion(ws, videoId) {
+        if (!this.apiKey || !this.programmeAvailable()) return;
         const { mayHaveOther: offered, title, artist } = this.programmeChecks.get(videoId) || {};
-        if (!offered || !this.apiKey || !this.programmeAvailable()) return;
-        const found = await this.findOtherVersion(ws, suggester(ws), videoId, { id: videoId, snippet: { title, channelTitle: artist } });
+        const video = offered ? { id: videoId, snippet: { title, channelTitle: artist } } : null;
+        const found = await this.findOtherVersion(ws, suggester(ws), videoId, video);
         if (found) ws.send(JSON.stringify({ type: "OTHER_VERSION", payload: { of: videoId, ...found } }));
     }
 

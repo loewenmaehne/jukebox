@@ -441,8 +441,9 @@ function ProgrammeEditor({ programme, onSave, onFindOther, onItsWay, replaced, u
 		now(message);
 		// Any reason but "there is none" may be over soon: the button comes back.
 		if (message && !none) setTimeout(now, 5000);
-		// Once the page is closed, its list has gone out.
-		if (other && page.current) replaceVideo.current(videoId, other);
+		// Once the page is closed, its list has gone out. And the video itself
+		// comes back if it plays by now.
+		if (other && other !== videoId && page.current) replaceVideo.current(videoId, other);
 	};
 	// The focus went with the button or with the sentence in its place: it goes
 	// on in the same place of the row, or in the first field of the new video.
