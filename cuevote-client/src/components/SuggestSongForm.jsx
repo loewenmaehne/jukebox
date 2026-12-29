@@ -5,6 +5,11 @@ import PropTypes from "prop-types";
 import { CheckCircle, Send, Clock, Lock, Search } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
 import { useLatestRef } from '../hooks/useLatestRef';
+import { Spinner } from './Spinner';
+
+// The room forgets an error after this time (WebSocketProvider.jsx). So does
+// this form where an offer waits behind it.
+const ERROR_MS = 5000;
 
 // `docked`: the form as the room's bar at the bottom of a phone. It is always
 // there, one row with a round send button, and under it it shows only the
@@ -16,26 +21,36 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
   const [suggestionError, setSuggestionError] = useState("");
   const [answerError, setAnswerError] = useState("");
-  // The link of a music video that YouTube shows only on its own site: the
-  // server offers to look for another version of the song.
-  const [otherVersionOf, setOtherVersionOf] = useState(null);
+  // A music video that YouTube shows only on its own site, { link, text }: the
+  // server offers to look for another version of its song. The offer stays
+  // until the next entry, and no other error takes it away.
+  const [offer, setOffer] = useState(null);
   const [infoMessage, setInfoMessage] = useState("");
   const [isSubmittingSuggestion, setIsSubmittingSuggestion] = useState(false);
   const isSubmittingRef = useLatestRef(isSubmittingSuggestion);
+  const inputRef = useRef(null);
+  const answerRef = useRef(null);
+  // Whether the offer was taken up with the keyboard.
+  const byKeyboardRef = useRef(false);
+  // The end of "Added".
+  const doneTimer = useRef(0);
+  useEffect(() => () => clearTimeout(doneTimer.current), []);
   const { t } = Language.useLanguage();
 
 
   // What stands under the field is about the last entry.
   const clearAnswer = useCallback(() => {
+    clearTimeout(doneTimer.current);
+    setSubmissionSuccess(false);
     setSuggestionError("");
     setAnswerError("");
-    setOtherVersionOf(null);
     setInfoMessage("");
   }, []);
 
   const handleInputChange = (e) => {
     setSongSuggestion(e.target.value);
     clearAnswer();
+    setOffer(null);
   };
 
   // Reset state if connection drops
@@ -46,17 +61,17 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
     }
   }, [isConnected, isSubmittingSuggestion, t]);
 
-  // Safety Timeout to prevent hanging. Longer than the server may take: Apple's
-  // catalog gets up to 8 s per request, and a link from another country takes
-  // two (apple-catalog.js); at 5 s the form gave up before the server's own,
-  // translated answer arrived.
+  // Safety Timeout to prevent hanging. Longer than the server may take, or its
+  // answer would come after this and be taken for the next entry's: 20 s for
+  // YouTube (SUGGESTION_TIMEOUT_MS in Room.js), and twice 8 s for a link to
+  // Apple Music from another country (apple-catalog.js).
   useEffect(() => {
     let timeout;
     if (isSubmittingSuggestion) {
       timeout = setTimeout(() => {
         setIsSubmittingSuggestion(false);
         setSuggestionError(t('app.takingTooLong'));
-      }, 20000);
+      }, 25000);
     }
     return () => clearTimeout(timeout);
   }, [isSubmittingSuggestion, t]);
@@ -92,8 +107,27 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
       return;
     }
 
+    setOffer(null);
     send(input);
   }, [songSuggestion, send, isConnected, isAppleRoom, t]);
+
+  // Another error stands in the place of the offer until it was read.
+  useEffect(() => {
+    if (!offer || !(suggestionError || answerError)) return undefined;
+    const timer = setTimeout(() => {
+      setSuggestionError("");
+      setAnswerError("");
+    }, ERROR_MS);
+    return () => clearTimeout(timer);
+  }, [offer, suggestionError, answerError]);
+
+  // The button of the offer goes with the answer. Whoever pressed it with the
+  // keyboard goes on in the field.
+  useEffect(() => {
+    if (isSubmittingSuggestion || !byKeyboardRef.current) return;
+    byKeyboardRef.current = false;
+    if (document.activeElement === document.body) inputRef.current?.focus();
+  }, [isSubmittingSuggestion]);
 
   const handleKeyPress = useCallback(
     (event) => {
@@ -118,8 +152,13 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
 
     // An error that arrives while an entry is on its way answers it.
     if (serverMessage?.type === "error" && isSubmittingRef.current) {
-      setAnswerError(serverError || serverMessage.message || "");
-      setOtherVersionOf(serverMessage.otherVersionOf || null);
+      const text = serverError || serverMessage.message || "";
+      if (serverMessage.otherVersionOf) {
+        setOffer({ link: serverMessage.otherVersionOf, text });
+      } else {
+        setAnswerError(text);
+        if (serverMessage.code === "NO_OTHER_VERSION") setOffer(null);
+      }
     }
 
     if (serverError) {
@@ -127,30 +166,19 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
       setIsSubmittingSuggestion(false); // Stop spinning/disabled
     }
 
-    if (serverMessage && serverMessage.type === "info") {
-      // It's a non-error message (e.g. "Suggestion submitted for review")
-      setInfoMessage(serverMessage.message);
-      setSubmissionSuccess(true); // Treat as success state strictly for UI green check
-      setSongSuggestion(""); // Clear input if not already
-      setIsSubmittingSuggestion(false);
-
-      // Clear after delay
-      setTimeout(() => {
-        setSubmissionSuccess(false);
-        setInfoMessage("");
-        onShowSuggest(false); // Auto-minimize fast
-      }, 1500);
-    }
-
-    if (serverMessage && serverMessage.type === "success") {
-      // Direct success (e.g. Auto-Approved) - Show Green Check (no info message implies Green)
-      setInfoMessage(""); // Ensure no info message triggers Blue state
+    if (serverMessage?.type === "info" || serverMessage?.type === "success") {
+      // "Submitted" waits for the host's approval and says so. "Added" shows
+      // as the green check alone.
+      clearTimeout(doneTimer.current);
+      setInfoMessage(serverMessage.type === "info" ? serverMessage.message : "");
       setSubmissionSuccess(true);
       setSongSuggestion("");
+      setOffer(null);
       setIsSubmittingSuggestion(false);
 
-      setTimeout(() => {
+      doneTimer.current = setTimeout(() => {
         setSubmissionSuccess(false);
+        setInfoMessage("");
         onShowSuggest(false); // Auto-minimize fast
       }, 1500);
     }
@@ -164,30 +192,24 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   }, [docked, isSubmittingSuggestion, submissionSuccess, onShowSuggest]);
 
   const isDisabled = (!suggestionsEnabled && !isOwner) || !!lock;
-  // The room forgets an error after five seconds: too soon for one that asks
-  // something.
-  const activeError = suggestionError || (docked || otherVersionOf ? answerError : serverError);
-  // A way out, not the form's main action: grey, and lower than the field. It
-  // stands beside the sentence where both fit in one row, and under it where
-  // they do not.
-  const otherVersionButton = otherVersionOf && !isDisabled && (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        send(otherVersionOf, { otherVersion: true });
-      }}
-      className="keep-open cv-btn cv-btn-quiet cv-hit h-auto min-h-8 max-w-full px-3 py-1"
-    >
-      <Search size={16} className="flex-none" aria-hidden="true" />
-      {t('suggest.otherVersion')}
-    </button>
-  );
+  const error = suggestionError || (docked ? answerError : serverError);
+  const isOffered = !!offer && !isDisabled && (!error || error === offer.text);
+  const isSearching = isOffered && isSubmittingSuggestion;
+  const activeError = isOffered ? offer.text : error;
+  // A plain "added" shows in the button alone: a line of text here would push
+  // the docked bar up for a moment. Errors and "waits for approval" say
+  // something the button cannot, so they keep their line.
+  const answer = activeError || (docked && infoMessage);
+  // In a low window the docked bar scrolls with the room (index.css): then
+  // what stands under the field comes into sight by itself.
+  useEffect(() => {
+    if (docked && answer) answerRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [docked, answer]);
   // One colour in every state: the icon and the words say what happened.
   const submitColor = "bg-accent text-accent-ink hover:bg-[#fb8b3c]";
 
   return (
-    <div className={`keep-open w-full max-w-5xl mx-auto ${docked ? "" : "mt-3 animate-fadeIn space-y-2"}`}>
+    <div className={`keep-open w-full max-w-5xl mx-auto ${docked ? "" : "mt-3 animate-fadeIn"}`}>
       <div className="keep-open flex items-center gap-2">
         {/* Said aloud when the queue closes for a programme and when its time
             changes. It is in the page before the sentence comes, or a screen
@@ -202,6 +224,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
           </div>
         ) : (
         <input
+          ref={inputRef}
           type="text"
           value={songSuggestion}
           onChange={handleInputChange}
@@ -224,7 +247,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
             disabled={isSubmittingSuggestion || isDisabled}
             className={`keep-open flex h-11 w-11 flex-none items-center justify-center rounded-full transition-[background-color,opacity,transform] duration-150 ease-cv active:scale-90 disabled:cursor-not-allowed disabled:opacity-60 ${submitColor}`}
           >
-            {isSubmittingSuggestion ? (
+            {isSubmittingSuggestion && !isSearching ? (
               <span className="h-[18px] w-[18px] animate-spin rounded-full border-2 border-accent-ink/30 border-t-accent-ink" aria-hidden="true" />
             ) : submissionSuccess ? (
               infoMessage ? <Clock size={18} /> : <CheckCircle size={18} />
@@ -248,34 +271,44 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
               </>
             ) : (
               <>
-                <Send size={18} /> {isSubmittingSuggestion ? t('suggest.adding') : t('suggest.submit')}
+                <Send size={18} /> {isSubmittingSuggestion && !isSearching ? t('suggest.adding') : t('suggest.submit')}
               </>
             )}
           </button>
         )}
       </div>
-      {docked ? (
-        // A plain "added" shows in the button alone: a line of text here would
-        // push the whole bar up for a moment. Errors and "waits for approval"
-        // say something the button cannot, so they keep their line.
-        (activeError || infoMessage) ? (
-          <div className="keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 pt-1.5">
-            <p role="status" dir="auto" className={`keep-open cv-bidi min-w-0 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>
-              {activeError || infoMessage}
-            </p>
-            {otherVersionButton}
+      {/* In the page before its first sentence comes, or a screen reader would
+          not notice that one. */}
+      <div role="status">
+        {answer ? (
+          <div ref={answerRef} className={`keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5 ${docked ? "scroll-mb-2 px-3 pt-1.5" : "pt-2"}`}>
+            <p dir="auto" className={`keep-open cv-bidi min-w-0 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>{answer}</p>
+            {/* A way out, not the form's main action: grey, and lower than the
+                field. It stands beside the sentence where both fit in one row,
+                and under it where they do not. It keeps its place and the
+                focus while the server searches. */}
+            {isOffered && (
+              <button
+                type="button"
+                aria-disabled={isSearching}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (isSearching) return;
+                  byKeyboardRef.current = event.currentTarget.matches(':focus-visible');
+                  send(offer.link, { otherVersion: true });
+                }}
+                className={`keep-open cv-btn ${isSearching ? "cv-btn-waiting cursor-not-allowed" : "cv-btn-quiet"} cv-hit h-auto min-h-8 max-w-full px-3 py-1`}
+              >
+                {/* The ring takes the place of the glass, so the label stays where it is. */}
+                {isSearching ? <Spinner className="h-4 w-4" /> : <Search size={16} className="flex-none" aria-hidden="true" />}
+                {t('suggest.otherVersion')}
+              </button>
+            )}
           </div>
         ) : submissionSuccess && (
-          <span role="status" className="sr-only">{t('suggest.added')}</span>
-        )
-      ) : (
-        activeError && (
-          <div className="keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <p role="status" dir="auto" className="keep-open cv-bidi min-w-0 text-sm text-red-400">{activeError}</p>
-            {otherVersionButton}
-          </div>
-        )
-      )}
+          <span className="sr-only">{infoMessage || t('suggest.added')}</span>
+        )}
+      </div>
 
     </div >
   );
