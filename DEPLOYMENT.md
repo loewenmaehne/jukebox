@@ -784,6 +784,13 @@ A rollback restores the server, not the branch: `origin/main` still points at th
 bad commit, and the next run of this script will deploy it again. Revert or fix
 main before re-running.
 
+**New legal texts carry the day they go live.** When a release changes a tab of
+the legal page, set the date of that tab in
+`cuevote-client/src/constants/legalDates.js` to the day of the deploy, and say in
+`consent.changed` what is new. Every visitor is asked once again only when the
+date is later than the one they agreed to. So two such releases cannot go live
+on the same day.
+
 **Reports need somebody who hears of them.** People can report from the day this
 version is live, and the app promises them a review. The server sends the
 operator a message only when `REPORT_WEBHOOK_URL` is set (section 3): without it
@@ -798,7 +805,25 @@ release:
    the server's log: it says that the webhook answered with an error, could not
    be reached, or that the URL is not valid. If the log has only the report
    itself, the variable is missing or the server has not been restarted since.
-4. Close the test report (`list_reports`, `resolve_report`).
+4. Look at the test report on the server and close it. The message has its
+   number:
+
+   ```bash
+   cd /var/www/cuevote/cuevote-server
+   node scripts/operator.js report <number>
+   read -rs ADMIN_TOKEN    # paste it from cuevote-server/.env
+   curl -fsS -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \
+     -d '{"status":"resolved","resolution":"test"}' http://127.0.0.1:8081/admin/reports/<number>/resolve
+   ```
+
+**An AI as operator needs a contract first.** The tools for operators in
+`cuevote-mcp` name nobody, but what they print goes to the provider of the AI
+that runs them: channel names, video titles, reasons and pseudonyms, which are
+personal data for whoever can match them. Before you use them, have a contract
+with that provider that covers this (a data processing agreement, which plans
+for private use do not have), and name the provider in section 3 of the privacy
+policy, in both languages. Until then, use the admin API and
+`scripts/operator.js` on the server.
 
 **A decision about a person or a channel has to reach them.** Once its reports
 are decided, a channel is back in the lobby. To keep one out, there are two
