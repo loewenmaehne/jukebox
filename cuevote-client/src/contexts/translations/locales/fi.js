@@ -9,7 +9,7 @@ export default {
 		"madeForKids": "Tämä video on merkitty YouTubessa lapsille tehdyksi. CueVote on tarkoitettu vähintään 16-vuotiaille, joten videota ei toisteta täällä.",
 		"ageRestricted": "Tällä videolla on YouTubessa ikäraja, joten sitä ei toisteta täällä.",
 		"onlyOnYouTube": "Tämä video toistuu vain suoraan YouTubessa.",
-		"noOtherVersion": "Toista versiota, joka toistuisi täällä, ei löytynyt.",
+		"noOtherVersion": "Muuta täällä toimivaa versiota ei löytynyt.",
 		"sessionNotReady": "Istuntosi ei ole vielä valmis. Lataa sivu uudelleen.",
 		"guestLimit": "Liian monta uutta vierasta tässä verkossa. Kirjaudu sisään jatkaaksesi.",
 		"appleMusicUnavailable": "Apple Music ei ole käytettävissä tällä palvelimella.",
