@@ -2,16 +2,18 @@
 // Copyright (c) 2026 Julian Zienert
 //
 // The sheets of SafetyProvider: report, blocked people, the terms, the
-// channel's "More" menu and an owner's removed people.
-import React, { useId, useState } from "react";
+// channel's "More" menu, the one of a song that waits for the host, and an
+// owner's removed people.
+import React, { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Flag, UserX, Scale, ChevronRight, Mail } from "lucide-react";
+import { Flag, UserX, UserMinus, Scale, ChevronRight, Mail } from "lucide-react";
 import { Language } from "../../contexts/LanguageContext";
 import { Sheet } from "../Sheet";
 import { SegmentedControl } from "../SegmentedControl";
+import { TextWithName } from "../TextWithName";
 import { REPORT_REASONS, REPORT_NOTE_MAX } from "../../constants/safety";
 import { legalProfile } from "../../constants/legalProfile";
-import { personLabel } from "../../utils/participation";
+import { personLabel, suggesterLabel } from "../../utils/participation";
 
 // A person in a list and the button for them: the button moves under the
 // name when both do not fit on one line.
@@ -246,7 +248,7 @@ TermsSheet.propTypes = {
 
 // ---- The channel's "More" menu
 
-function MenuRow({ icon, label, onClick, href }) {
+function MenuRow({ icon, label, onClick, href, ref }) {
 	const Icon = icon;
 	const className = "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition-[background-color,transform] duration-150 ease-cv active:scale-[0.98] [@media(hover:hover)]:hover:bg-raised";
 	const inner = (
@@ -259,7 +261,7 @@ function MenuRow({ icon, label, onClick, href }) {
 	if (href) {
 		return <a href={href} target="_blank" rel="noopener" className={className}>{inner}</a>;
 	}
-	return <button type="button" onClick={onClick} className={className}>{inner}</button>;
+	return <button ref={ref} type="button" onClick={onClick} className={className}>{inner}</button>;
 }
 
 MenuRow.propTypes = {
@@ -267,6 +269,7 @@ MenuRow.propTypes = {
 	label: PropTypes.string.isRequired,
 	onClick: PropTypes.func,
 	href: PropTypes.string,
+	ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 };
 
 export function RoomMenuSheet({ open, isOwner, onReport, onBlocked, onClose, onReopen }) {
@@ -295,6 +298,80 @@ RoomMenuSheet.propTypes = {
 	isOwner: PropTypes.bool,
 	onReport: PropTypes.func.isRequired,
 	onBlocked: PropTypes.func.isRequired,
+	onClose: PropTypes.func.isRequired,
+	onReopen: PropTypes.func,
+};
+
+// ---- A song that waits for the host's approval
+//
+// What an opened row of the playlist offers (Track.jsx), for the list of
+// requests, where a row has no room for it. As there, blocking and removing
+// ask first.
+
+export function EntrySheet({ open, target, onReport, onBlock, onRemove, onClose, onReopen }) {
+	const { t } = Language.useLanguage();
+	const questionId = useId();
+	const track = target?.track;
+	// "block" or "remove" while the sheet asks to confirm it.
+	const [asks, setAsks] = useState(null);
+	const [shownFor, setShownFor] = useState(target);
+	if (target !== shownFor) {
+		setShownFor(target);
+		setAsks(null);
+	}
+
+	// The question takes the place of the row that asked it: the focus moves to
+	// Cancel, the safe answer, and back to that row.
+	const cancelRef = useRef(null);
+	const blockRef = useRef(null);
+	const removeRef = useRef(null);
+	const askedRef = useRef(null);
+	useEffect(() => {
+		const asked = askedRef.current;
+		askedRef.current = asks;
+		if (asks) cancelRef.current?.focus();
+		else if (asked && open) (asked === "block" ? blockRef : removeRef).current?.focus();
+	}, [asks, open]);
+
+	return (
+		<Sheet
+			open={open}
+			onClose={onClose}
+			onReopen={onReopen}
+			title={t("safety.more")}
+			footer={asks && (
+				<div className="flex min-w-0 flex-1 flex-wrap-reverse gap-3">
+					<button ref={cancelRef} type="button" onClick={() => setAsks(null)} aria-describedby={questionId} className={`${footerButton} cv-btn-quiet`}>{t("lobby.cancel")}</button>
+					<button type="button" onClick={() => (asks === "block" ? onBlock : onRemove)(track)} className={`${footerButton} cv-btn-accent font-semibold`}>
+						{t(asks === "block" ? "safety.blockAction" : "safety.removeAction")}
+					</button>
+				</div>
+			)}
+		>
+			{track?.title && (
+				<p dir="auto" className="cv-bidi mb-4 line-clamp-2 break-words text-sm text-ink-2">{track.title}</p>
+			)}
+			{asks ? (
+				<p id={questionId} dir="auto" className="cv-bidi break-words text-sm leading-relaxed text-ink">
+					<TextWithName text={t(asks === "block" ? "safety.blockConfirm" : "safety.removeConfirm")} name={suggesterLabel(track, t) || t("safety.thisPerson")} />
+				</p>
+			) : (
+				<div className="-mx-2 flex flex-col">
+					<MenuRow icon={Flag} label={t("safety.report")} onClick={() => onReport(track)} />
+					{track?.byPerson && <MenuRow ref={blockRef} icon={UserX} label={t("safety.blockLabel")} onClick={() => setAsks("block")} />}
+					{track?.byPerson && <MenuRow ref={removeRef} icon={UserMinus} label={t("safety.removeLabel")} onClick={() => setAsks("remove")} />}
+				</div>
+			)}
+		</Sheet>
+	);
+}
+
+EntrySheet.propTypes = {
+	open: PropTypes.bool.isRequired,
+	target: PropTypes.shape({ track: PropTypes.object }),
+	onReport: PropTypes.func.isRequired,
+	onBlock: PropTypes.func.isRequired,
+	onRemove: PropTypes.func.isRequired,
 	onClose: PropTypes.func.isRequired,
 	onReopen: PropTypes.func,
 };

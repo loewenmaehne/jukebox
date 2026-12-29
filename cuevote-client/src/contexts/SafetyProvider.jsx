@@ -18,7 +18,7 @@ import { Language } from "./LanguageContext";
 import { useWebSocketContext } from "../hooks/useWebSocketContext";
 import { useLatestRef } from "../hooks/useLatestRef";
 import { Toast } from "../components/Toast";
-import { ReportSheet, BlockedSheet, TermsSheet, RoomMenuSheet, RemovedSheet } from "../components/safety/SafetySheets";
+import { ReportSheet, BlockedSheet, TermsSheet, RoomMenuSheet, EntrySheet, RemovedSheet } from "../components/safety/SafetySheets";
 import { TERMS_VERSION, TERMS_KEY, BLOCKS_KEY, MAX_BLOCKS } from "../constants/safety";
 
 function readLocal(key, fallback) {
@@ -84,7 +84,7 @@ export function SafetyProvider({ children }) {
 	const { hasAgreed, agreedAt } = Consent.useConsent();
 	const hasAgreedRef = useLatestRef(hasAgreed);
 
-	// One sheet at a time: { type: 'report' | 'blocked' | 'terms' | 'room' | 'removed', ... }.
+	// One sheet at a time: { type: 'report' | 'blocked' | 'terms' | 'room' | 'entry' | 'removed', ... }.
 	const [sheet, setSheet] = useState(null);
 	const sheetRef = useLatestRef(sheet);
 	const [busy, setBusy] = useState(false);
@@ -283,8 +283,9 @@ export function SafetyProvider({ children }) {
 		: hasAgreed || localTerms >= TERMS_VERSION;
 
 	// The lists of the people an account blocks and of those it removed from its
-	// channel are the account's. Once that is signed out, by hand or because it
-	// was deleted on another device, neither stays on the screen.
+	// channel are the account's, and so are the songs that wait for its approval.
+	// Once that is signed out, by hand or because it was deleted on another
+	// device, none stays on the screen.
 	const accountId = isAccountUser ? user.id : null;
 	const accountRef = useRef(accountId);
 	useEffect(() => {
@@ -295,7 +296,7 @@ export function SafetyProvider({ children }) {
 		blockedAtRef.current.clear();
 		setAccountBlocks(null);
 		setRemoved(null);
-		setSheet((current) => (current?.type === "blocked" || current?.type === "removed" ? null : current));
+		setSheet((current) => (["blocked", "removed", "entry"].includes(current?.type) ? null : current));
 	}, [accountId]);
 
 	// Runs `next` at once when the terms were accepted; otherwise asks first and
@@ -413,6 +414,16 @@ export function SafetyProvider({ children }) {
 
 	const openRoomMenu = useCallback((room) => setSheet({ type: "room", room }), []);
 
+	// For the host: what can be done about a song that waits for approval, and
+	// about whoever suggested it.
+	const openEntry = useCallback((track) => setSheet({ type: "entry", target: { track } }), []);
+	const decideOnEntry = useCallback((act, track) => {
+		closeSheet();
+		// Done: Forward does not bring the question back.
+		delete lastSheetRef.current.entry;
+		act(track);
+	}, [closeSheet]);
+
 	// Forward to a sheet that Back closed: the same sheet with what it showed,
 	// lists asked for again. The terms are not shown again: what waited for
 	// them was cancelled.
@@ -437,6 +448,13 @@ export function SafetyProvider({ children }) {
 		return true;
 	}, []);
 
+	const reopenEntry = useCallback(() => {
+		const last = lastSheetRef.current.entry;
+		if (!last) return false;
+		openEntry(last.target.track);
+		return true;
+	}, [openEntry]);
+
 	const isAccount = !!user && !user.isGuest;
 	const sheetOpen = !!sheet;
 	const value = useMemo(() => ({
@@ -447,13 +465,15 @@ export function SafetyProvider({ children }) {
 		requireTerms,
 		openReport,
 		openRoomMenu,
+		openEntry,
 		openRemoved,
 		block,
 		removeParticipant,
-	}), [sheetOpen, termsAccepted, requireTerms, openReport, openRoomMenu, openRemoved, block, removeParticipant]);
+	}), [sheetOpen, termsAccepted, requireTerms, openReport, openRoomMenu, openEntry, openRemoved, block, removeParticipant]);
 
 	const room = useLastValue(sheet?.type === "room" ? sheet.room : null);
 	const reportTarget = useLastValue(sheet?.type === "report" ? sheet.target : null);
+	const entryTarget = useLastValue(sheet?.type === "entry" ? sheet.target : null);
 	// Stable, so that the toast's timer is not restarted by every render.
 	const dismissToast = useCallback(() => setToast(null), []);
 
@@ -492,6 +512,15 @@ export function SafetyProvider({ children }) {
 				onBlocked={openBlocked}
 				onClose={closeSheet}
 				onReopen={reopenRoomMenu}
+			/>
+			<EntrySheet
+				open={sheet?.type === "entry"}
+				target={entryTarget}
+				onReport={(track) => openReport({ kind: "entry", track })}
+				onBlock={(track) => decideOnEntry(block, track)}
+				onRemove={(track) => decideOnEntry(removeParticipant, track)}
+				onClose={closeSheet}
+				onReopen={reopenEntry}
 			/>
 			<RemovedSheet
 				open={sheet?.type === "removed"}

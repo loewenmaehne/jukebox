@@ -4,8 +4,13 @@
 import React from 'react';
 import { Check, X, Clock, ChevronLeft, Ban, Headphones } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
+import { useSafety } from '../hooks/useSafety';
 import { YouTubeBrandSubtitle } from './YouTubeBrandSubtitle';
-import { RequestAction as Action, RequestSummary as Request } from './RequestParts';
+import { RequestAction as Action, RequestRow as Row, RequestSummary as Request } from './RequestParts';
+
+// Reporting a request, blocking whoever made it or removing them from the
+// channel. Not for the host's own.
+const moreFor = (safety, track) => (safety && !track.mine ? () => safety.openEntry(track) : undefined);
 
 // Single export with inline components so bundler cannot reorder and cause TDZ.
 export const PendingRequestsExports = {
@@ -15,10 +20,12 @@ export const PendingRequestsExports = {
 	// card stands in it then.
 	PendingRequests({ requests, onApprove, onReject, onBan, onPreview, onClose, cardRef, videoTop = null, column = null }) {
 		const { t } = Language.useLanguage();
+		const safety = useSafety();
 		if (!requests || requests.length === 0) return null;
 		return (
 		<div
 			ref={cardRef}
+			data-requests=""
 			className="fixed bottom-24 left-3 right-3 z-30 flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-2xl shadow-black/60 animate-in fade-in slide-in-from-bottom-2 duration-200 sm:left-auto sm:right-6 sm:w-[450px]"
 			// Clear of the room's bar at the bottom of a phone.
 			style={{
@@ -45,15 +52,15 @@ export const PendingRequestsExports = {
 
 			<div className="custom-scrollbar max-h-[clamp(6.25rem,18vh,15rem)] min-h-0 overflow-y-auto overscroll-contain">
 				{requests.map((track) => (
-					<div key={track.id} className="flex items-center gap-3 border-b border-line px-3 py-2 last:border-b-0">
-						<Request track={track} t={t} coverClass="h-10 w-10" />
+					<Row key={track.id} className="flex items-center gap-3 border-b border-line px-3 py-2 last:border-b-0">
+						<Request track={track} t={t} coverClass="h-10 w-10" onOpen={moreFor(safety, track)} />
 						<div className="flex flex-none items-center gap-1">
 							{onPreview && <Action icon={Headphones} label={t('pending.preview')} onClick={() => onPreview(track)} />}
 							<Action icon={Ban} label={t('pending.ban')} tone="danger" onClick={() => onBan(track.id)} />
 							<Action icon={X} label={t('pending.decline')} tone="danger" onClick={() => onReject(track.id)} />
 							<Action icon={Check} label={t('pending.accept')} tone="accept" onClick={() => onApprove(track.id)} />
 						</div>
-					</div>
+					</Row>
 				))}
 			</div>
 		</div>
@@ -62,8 +69,9 @@ export const PendingRequestsExports = {
 	// showYouTubeAttribution: off in Apple Music channels, which play nothing from YouTube.
 	PendingRequestsPage({ requests, onApprove, onReject, onBan, onManageBanned, onPreview, onClose, showYouTubeAttribution = true }) {
 		const { t } = Language.useLanguage();
+		const safety = useSafety();
 		return (
-		<div className="fixed inset-0 z-[60] flex flex-col bg-page text-ink animate-in fade-in duration-200">
+		<div data-requests="" className="fixed inset-0 z-[60] flex flex-col bg-page text-ink animate-in fade-in duration-200">
 			{/* With large text the button takes a row of its own. */}
 			<div className="flex flex-wrap items-center justify-end gap-3 border-b border-line px-3 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-6">
 				<div className="flex min-w-0 grow items-center gap-3 [flex-basis:min-content]">
@@ -103,9 +111,9 @@ export const PendingRequestsExports = {
 				) : (
 					<div className="mx-auto w-full max-w-3xl space-y-1">
 						{requests.map((track) => (
-							<div key={track.id} className="rounded-xl bg-card px-3 py-2.5">
+							<Row key={track.id} className="rounded-xl bg-card px-3 py-2.5">
 								<div className="flex items-center gap-3">
-									<Request track={track} t={t} coverClass="h-12 w-12" />
+									<Request track={track} t={t} coverClass="h-12 w-12" onOpen={moreFor(safety, track)} />
 									{/* From a tablet up the actions sit in the row. */}
 									<div className="flex flex-none items-center gap-1.5 max-sm:hidden">
 										{onPreview && <Action icon={Headphones} label={t('pending.preview')} onClick={() => onPreview(track)} />}
@@ -124,7 +132,7 @@ export const PendingRequestsExports = {
 									</div>
 									<Action icon={Check} label={t('pending.accept')} tone="accept" withLabel onClick={() => onApprove(track.id)} />
 								</div>
-							</div>
+							</Row>
 						))}
 					</div>
 				)}

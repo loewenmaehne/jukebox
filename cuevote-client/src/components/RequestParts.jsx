@@ -2,11 +2,12 @@
 // Copyright (c) 2026 Julian Zienert
 // The parts a request for the host is made of (PendingRequests.jsx): what was
 // suggested and by whom, and the buttons that decide about it.
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
-import { UserRound } from 'lucide-react';
+import { Ellipsis, UserRound } from 'lucide-react';
 import { suggesterLabel } from "../utils/participation";
 import { isAppleKey } from "../utils/trackKeys";
+import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { CoverImage } from "./CoverImage";
 
 const buildThumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
@@ -49,11 +50,26 @@ RequestAction.propTypes = {
 	withLabel: PropTypes.bool,
 };
 
+// One request in its list. Accepting, declining or blocking takes it away, and
+// the focus with it: that goes on to the next one, else to the list's own
+// button, else to the field for suggestions or the channel's settings.
+export function RequestRow({ className, children }) {
+	const ref = useRef(null);
+	useFocusHandOn(ref, '[data-request] button', ['[data-requests] button', '[data-suggest-input]', '[data-room-settings]']);
+	return <div ref={ref} data-request="" className={className}>{children}</div>;
+}
+
+RequestRow.propTypes = {
+	className: PropTypes.string,
+	children: PropTypes.node,
+};
+
 // The cover, the title over the artist, and who suggested it: a request reads
-// like a row of the playlist.
-export function RequestSummary({ track, t, coverClass }) {
+// like a row of the playlist. As there, it opens what else can be done about
+// the song and the person (onOpen); the three dots say so.
+export function RequestSummary({ track, t, coverClass, onOpen }) {
 	const suggester = suggesterLabel(track, t) || t('pending.unknown');
-	return (
+	const summary = (
 		<>
 			{artworkFor(track) ? (
 				<CoverImage
@@ -63,17 +79,30 @@ export function RequestSummary({ track, t, coverClass }) {
 					className={`${coverClass} flex-shrink-0 rounded-lg`}
 				/>
 			) : (
-				<div className={`${coverClass} flex-shrink-0 rounded-lg bg-raised`} aria-hidden="true" />
+				<span className={`${coverClass} block flex-shrink-0 rounded-lg bg-raised`} aria-hidden="true" />
 			)}
-			<div className="min-w-0 flex-1">
-				<p dir="auto" className="cv-bidi line-clamp-2 break-words text-[15px] font-medium leading-5 text-ink" title={track.title}>{track.title}</p>
-				<p dir="auto" className="cv-bidi truncate text-[13px] leading-5 text-ink-2">{track.artist}</p>
-				<p className="flex min-w-0 items-center gap-1 text-xs leading-5 text-ink-3">
+			<span className="block min-w-0 flex-1">
+				<span dir="auto" className="cv-bidi line-clamp-2 break-words text-[15px] font-medium leading-5 text-ink" title={track.title}>{track.title}</span>
+				<span dir="auto" className="cv-bidi block truncate text-[13px] leading-5 text-ink-2">{track.artist}</span>
+				<span className="flex min-w-0 items-center gap-1 text-xs leading-5 text-ink-3">
 					<UserRound size={12} className="flex-none" aria-hidden="true" />
 					<span dir="auto" className="cv-bidi truncate">{suggester}</span>
-				</p>
-			</div>
+					{onOpen && (
+						<>
+							<Ellipsis size={16} className="ms-1 flex-none text-ink-2 transition-colors duration-150 group-hover:text-ink" aria-hidden="true" />
+							<span className="sr-only">{t('safety.more')}</span>
+						</>
+					)}
+				</span>
+			</span>
 		</>
+	);
+	const row = 'flex min-w-0 flex-1 items-center gap-3';
+	if (!onOpen) return <div className={row}>{summary}</div>;
+	return (
+		<button type="button" onClick={onOpen} aria-haspopup="dialog" className={`group -my-2 rounded-lg py-2 text-left focus-visible:-outline-offset-2 ${row}`}>
+			{summary}
+		</button>
 	);
 }
 
@@ -81,4 +110,5 @@ RequestSummary.propTypes = {
 	track: PropTypes.object.isRequired,
 	t: PropTypes.func.isRequired,
 	coverClass: PropTypes.string.isRequired,
+	onOpen: PropTypes.func,
 };

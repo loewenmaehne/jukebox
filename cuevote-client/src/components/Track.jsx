@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { ThumbsUp, ThumbsDown, Headphones, Trash2, Loader2, UserRound, Flag, UserX, UserMinus } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
@@ -12,6 +12,7 @@ import { suggesterLabel } from "../utils/participation";
 import { formatCount } from "../utils/numbers";
 import { isAppleKey } from "../utils/trackKeys";
 import { useSafety } from "../hooks/useSafety";
+import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { TextWithName } from "./TextWithName";
 
 const buildWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
@@ -121,20 +122,7 @@ export function Track({
       handOnFocus(el, safetyRowRef, rowRef);
     };
   }, []);
-  useLayoutEffect(() => () => {
-    // Runs before the row leaves the page, while focus is still inside it.
-    const row = rowRef.current;
-    if (!row || !row.contains(document.activeElement)) return;
-    const openers = [...document.querySelectorAll("[data-track-opener]")];
-    const at = openers.indexOf(row.querySelector("[data-track-opener]"));
-    const next = [...openers.slice(at + 1), ...openers.slice(0, Math.max(at, 0)).reverse()];
-    setTimeout(() => {
-      if (document.activeElement && document.activeElement !== document.body) return;
-      const usable = (el) => el.isConnected && el.getClientRects().length > 0 && !el.closest("[inert]");
-      const target = next.find(usable) || document.querySelector("[data-suggest-input]:not(:disabled)");
-      target?.focus();
-    }, 0);
-  }, []);
+  useFocusHandOn(rowRef, "[data-track-opener]", ["[data-suggest-input]"]);
 
   const isActiveSuggestion = activeSuggestionId === track.id; // Check if active
 
