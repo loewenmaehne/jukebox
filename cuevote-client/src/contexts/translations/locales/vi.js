@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Chào mừng đến với {brand}",
 		"youtubeTitle": "Kênh này phát video từ YouTube",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Tham gia kênh",
 		"policy": "Chính sách bảo mật",
 		"checking": "Đang kiểm tra kênh…"

@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Üdvözöl a {brand}",
 		"youtubeTitle": "Ez a csatorna YouTube-videókat játszik le",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Csatlakozom",
 		"policy": "Adatvédelmi irányelvek",
 		"checking": "Csatorna ellenőrzése…"

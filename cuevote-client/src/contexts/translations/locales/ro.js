@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Bine ai venit pe {brand}",
 		"youtubeTitle": "Acest canal redă videoclipuri de pe YouTube",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Alătură-te canalului",
 		"policy": "Politica noastră de Confidențialitate",
 		"checking": "Se verifică canalul…"

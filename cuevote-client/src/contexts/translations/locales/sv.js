@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Välkommen till {brand}",
 		"youtubeTitle": "Den här kanalen spelar videor från YouTube",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Gå med i kanalen",
 		"policy": "integritetspolicy",
 		"checking": "Kontrollerar kanalen…"

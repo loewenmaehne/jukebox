@@ -42,8 +42,8 @@ export function ConditionalGoogleOAuthProvider({ children }) {
 		opener.current?.();
 	}, []);
 
-	// An Apple channel has no welcome screen, and signing in with Google needs
-	// this consent (the button did nothing, 14.11.2026).
+	// Signing in with Google needs this consent, and the first screen of an
+	// Apple channel does not ask for it (the button did nothing, 14.11.2026).
 	const forSignIn = requestedOn === pathname;
 
 	return (

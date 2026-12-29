@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "{brand} में आपका स्वागत है",
 		"youtubeTitle": "यह चैनल YouTube के वीडियो चलाता है",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "चैनल में शामिल हों",
 		"policy": "गोपनीयता नीति",
 		"checking": "चैनल की जाँच हो रही है…"

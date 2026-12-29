@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Welcome to {brand}",
 		"youtubeTitle": "This channel plays videos from YouTube",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Join channel",
 		"policy": "Privacy Policy",
 		"checking": "Checking the channel…"

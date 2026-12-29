@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "欢迎来到 {brand}",
 		"youtubeTitle": "此频道播放来自 YouTube 的视频",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "加入频道",
 		"policy": "隐私政策",
 		"checking": "正在检查频道…"

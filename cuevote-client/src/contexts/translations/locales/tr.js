@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "{brand}'a hoş geldiniz",
 		"youtubeTitle": "Bu kanalda YouTube videoları oynatılır",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Kanala katıl",
 		"policy": "Gizlilik Politikası",
 		"checking": "Kanal kontrol ediliyor…"

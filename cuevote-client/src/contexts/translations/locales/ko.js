@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "{brand}에 오신 것을 환영합니다",
 		"youtubeTitle": "이 채널은 YouTube 동영상을 재생합니다",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "채널 참여하기",
 		"policy": "개인정보 처리방침",
 		"checking": "채널 확인 중…"

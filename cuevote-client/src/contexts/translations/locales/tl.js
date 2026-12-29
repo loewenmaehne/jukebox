@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Maligayang pagdating sa {brand}",
 		"youtubeTitle": "Nagpe-play ang channel na ito ng mga video mula sa YouTube",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Sumali sa channel",
 		"policy": "Patakaran sa Privacy",
 		"checking": "Sinusuri ang channel…"

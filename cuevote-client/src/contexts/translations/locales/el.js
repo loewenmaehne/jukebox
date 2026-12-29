@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Καλώς ήρθατε στο {brand}",
 		"youtubeTitle": "Αυτό το κανάλι παίζει βίντεο από το YouTube",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Συμμετοχή στο κανάλι",
 		"policy": "Πολιτική Απορρήτου",
 		"checking": "Έλεγχος καναλιού…"

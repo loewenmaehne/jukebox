@@ -26,7 +26,7 @@ const JoinRoomPayload = z.object({
   password: z.string().max(PASSWORD_MAX).optional(),
 });
 
-// Asked before joining: which consent the welcome screen needs.
+// Asked before joining: whether the first screen asks about YouTube.
 const RoomProviderPayload = z.object({
   roomId: z.string().min(1).max(200),
 });

@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Tervetuloa {brand}-palveluun",
 		"youtubeTitle": "Tämä kanava toistaa videoita YouTubesta",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Liity kanavalle",
 		"policy": "tietosuojakäytäntömme",
 		"checking": "Tarkistetaan kanavaa…"

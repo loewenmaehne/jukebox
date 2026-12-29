@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "歡迎來到 {brand}",
 		"youtubeTitle": "此頻道播放來自 YouTube 的影片",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "加入頻道",
 		"policy": "隱私政策",
 		"checking": "正在檢查頻道…"

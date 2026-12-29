@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Vítejte v {brand}",
 		"youtubeTitle": "Tento kanál přehrává videa z YouTube",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Připojit se ke kanálu",
 		"policy": "Zásady ochrany osobních údajů",
 		"checking": "Kontrola kanálu…"

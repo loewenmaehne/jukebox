@@ -130,6 +130,7 @@ export default {
 	"join": {
 		"welcome": "Dobro došli na {brand}",
 		"youtubeTitle": "Ovaj kanal reproducira videozapise s YouTubea",
+		"appleTitle": "This channel plays music from Apple Music",
 		"accept": "Pridruži se kanalu",
 		"policy": "Pravila privatnosti",
 		"checking": "Provjera kanala…"

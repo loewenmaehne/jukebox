@@ -14,8 +14,9 @@ const RoomBody = lazy(() => import('./RoomBody'));
 // YouTube one, as before.
 const PROVIDER_TIMEOUT_MS = 4000;
 
-// The music source of a channel, asked over the socket before joining: only a
-// YouTube channel needs the consent screen. undefined until known.
+// The music source of a channel, asked over the socket before joining: the
+// screen before it asks about YouTube only where YouTube plays. undefined
+// until known.
 function useRoomProvider(roomId, needed) {
   const { sendMessage, lastMessage, isConnected } = useWebSocketContext();
   const [known, setKnown] = useState({ roomId: null, provider: undefined });
@@ -50,9 +51,10 @@ function App() {
   // the terms may leave its box empty, votes and suggests, and finds a button
   // that loads YouTube in the player's place (CookieBlockedPlaceholder).
   const isReady = hasConsent || hasAgreed;
-  // An Apple Music channel opens without a consent screen: a guest loads
-  // nothing from Apple until they turn its cover art and previews on inside
-  // the channel.
+  // Whoever comes to an Apple Music channel agrees to the terms as well, and
+  // says that they are 16. About Apple nothing is asked before the channel: a
+  // guest loads nothing from it until they turn its cover art and previews on
+  // in there.
   const provider = useRoomProvider(roomId, !isReady);
   // An empty box is an answer too: the start page does not ask again in this tab.
   const join = (withYouTube) => {
@@ -61,10 +63,7 @@ function App() {
     postponeConsent();
   };
 
-  if (!isReady) {
-    if (provider === undefined) return <JoinWelcome provider={null} />;
-    if (provider !== 'apple') return <JoinWelcome provider="youtube" onJoin={join} />;
-  }
+  if (!isReady) return <JoinWelcome provider={provider ?? null} onJoin={provider === 'apple' ? () => agree() : join} />;
 
   return (
     <Suspense fallback={<RoomSkeleton label={t('app.connecting')} />}>

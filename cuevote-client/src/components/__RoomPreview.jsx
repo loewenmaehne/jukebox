@@ -26,8 +26,9 @@
 //   ?waiting          an Apple channel paused until the host plays again
 //   ?join             the first screen of a YouTube channel, for someone who
 //                     has agreed to nothing yet. The box is optional on every
-//                     device. =checking: the channel is still looked up.
-//                     "Join channel" opens the room.
+//                     device. =apple: of an Apple Music channel, which has no
+//                     box. =checking: the channel is still looked up. "Join
+//                     channel" opens the room.
 //   ?returning        someone who agreed to the texts before they changed: the
 //                     first screen and the consent card say what is new
 //   ?banner           the consent card as a sign-in button asks for it;
@@ -647,7 +648,7 @@ export default function RoomPreview() {
 					<SafetyProvider>
 						{isReady
 							? <RoomBody />
-							: <JoinWelcome provider={PARAMS.get('join') === 'checking' ? null : 'youtube'} onJoin={(withYouTube) => (withYouTube ? consent.giveConsent() : consent.agree())} />}
+							: <JoinWelcome provider={PARAMS.get('join') === 'checking' ? null : PARAMS.get('join') || 'youtube'} onJoin={(withYouTube) => (withYouTube ? consent.giveConsent() : consent.agree())} />}
 					</SafetyProvider>
 					{banner && <CookieConsent onAccept={consent.giveConsent} onLater={consent.postponeConsent} forSignIn />}
 					<DataToggle many="300 rows" />

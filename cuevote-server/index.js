@@ -1047,8 +1047,8 @@ wss.on("connection", (ws, req) => {
                     return;
                 }
                 case "ROOM_PROVIDER": {
-                    // Before joining, the welcome screen asks for the consent the
-                    // channel needs: YouTube or Apple Music.
+                    // The screen before joining asks about YouTube only where
+                    // the channel plays from it.
                     const providerResult = schemas.RoomProviderPayload.safeParse(parsedMessage.payload);
                     if (!providerResult.success) return;
                     const { roomId } = providerResult.data;
