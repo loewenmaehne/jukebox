@@ -69,7 +69,13 @@ describe("the operator's tools name nobody", { skip }, () => {
       voters: { [MEMBER]: "up", [GUEST]: "up" }, suggestedBy: by, suggestedByUsername: name, suggestedAt: Date.now(), fetched_at: Math.floor(Date.now() / 1000),
     });
     for (const id of [LIVE, ASLEEP]) {
-      db.createRoom({ id, name: "Kellerparty bei Ottilie", description: "Gastgeberin ist Ottilie Quendelbaum", owner_id: OWNER, color: "x", is_public: 1, password: null });
+      // Only private channels have a programme while they are in use.
+      db.createRoom({ id, name: "Kellerparty bei Ottilie", description: "Gastgeberin ist Ottilie Quendelbaum", owner_id: OWNER, color: "x", is_public: id === LIVE ? 0 : 1, password: null });
+      db.saveRoomProgramme({
+        room_id: id, id: `programme-${id}`, title: "Kellerparty bei Ottilie", starts_at: Date.now() + 3600e3,
+        items_json: JSON.stringify([{ videoId: "vvvvvvvvvc1", start: 0, end: null }, { videoId: "vvvvvvvvvc2", start: 30, end: 90 }]),
+        lengths_json: null, ended_at: null, region: "nl",
+      });
       const queue = [entry("a1", OWNER, "Ottilie Quendelbaum"), entry("a2", MEMBER, "Bartholomäus"), entry("a3", GUEST, "Quendelbaum")];
       db.saveRoomState(id, {
         queue, currentTrack: queue[0], progress: 0, isPlaying: false, suggestionMode: "manual",
@@ -138,6 +144,8 @@ describe("the operator's tools name nobody", { skip }, () => {
       await works("get_room", { roomId });
       const shown = await works("get_live_room", { roomId });
       if (roomId === LIVE) assert.match(shown, /Pending approval \(2\):/, "without the banned guest's");
+      assert.match(shown, /Programme \(upcoming, start 20\d\d-\d\d-\d\d \d\d:\d\d UTC, 2 video\(s\)\):/);
+      assert.match(shown, /vvvvvvvvvc1 +start +end *\n.*vvvvvvvvvc2 +0:30 +1:30/);
       assert.match(await works("get_room_history", { roomId }), /Lied a1/);
     }
     for (const name of ["platform_stats", "db_health", "list_active_rooms", "list_ban_markers"]) await works(name);
@@ -156,7 +164,10 @@ describe("the operator's tools name nobody", { skip }, () => {
     await works("unban_video", { ...live, videoId: "vvvvvvvvvb1" });
     await works("remove_from_queue", { ...live, trackId: "a3" });
     await works("broadcast_notice", { ...live, message: "Hello" });
-    await works("get_live_room", live);
+    for (const roomId of [LIVE, ASLEEP]) {
+      assert.match(await works("stop_programme", { roomId, confirm: true }), /is stopped/);
+      assert.match(await works("get_live_room", { roomId }), /Programme \(ended, /);
+    }
 
     await works("unlist_channel", { ...live, reason: "spam" });
     await works("close_channel", { roomId: ASLEEP, reason: "illegal", confirm: true });
@@ -181,6 +192,7 @@ describe("the operator's tools name nobody", { skip }, () => {
     // What a refusal says counts too.
     for (const [name, args] of [
       ["get_room", { roomId: "nowhere" }], ["get_live_room", { roomId: "nowhere" }], ["skip_track", { roomId: "nowhere" }],
+      ["stop_programme", { roomId: "nowhere", confirm: true }],
       ["gdpr_delete_user", { person: tagOf(MEMBER), confirm: true }], ["ban_user", { person: "P-00000000", confirm: true }],
     ]) assert.equal((await call(name, args)).isError, true, name);
 

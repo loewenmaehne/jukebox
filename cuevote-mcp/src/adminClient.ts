@@ -49,6 +49,8 @@ export const adminClient = {
   // Out of the lobby, or closed for everybody: loaded or not, and with a way back.
   decideRoom: (roomId: string, action: "unlist" | "relist" | "close" | "reopen", reason?: string) =>
     req("POST", `/admin/rooms/${id(roomId)}/${action}`, reason && { reason }),
+  // Loaded or not, like decideRoom.
+  stopProgramme: (roomId: string) => req("POST", `/admin/rooms/${id(roomId)}/stop-programme`),
   gdprDelete: (userId: string) => req("POST", `/admin/users/${id(userId)}/gdpr-delete`),
   maintenance: (task: string, body?: unknown) =>
     req("POST", `/admin/maintenance/${task}`, body),

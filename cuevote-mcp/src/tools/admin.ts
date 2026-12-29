@@ -47,6 +47,29 @@ function trackRows(list: Track[] | undefined): (string | number)[][] {
   ]);
 }
 
+// The programme of a channel: where its block stands and which videos it plays.
+// Not the name its host gave it: node scripts/operator.js programme <id> shows
+// that on the server. A channel that is not loaded has no titles.
+interface Programme {
+  phase: string;
+  startsAt: number;
+  items: { videoId: string; start: number; end: number | null; title?: string | null; artist?: string | null }[];
+}
+
+function programmeLines(p: Programme | null | undefined): string[] {
+  if (!p) return [];
+  const start = new Date(p.startsAt).toISOString().replace("T", " ").slice(0, 16);
+  const rows = p.items.map((item, i) => [
+    i + 1,
+    item.title ?? "—",
+    item.artist ?? "—",
+    item.videoId,
+    item.start ? duration(item.start) : "start",
+    item.end === null ? "end" : duration(item.end),
+  ]);
+  return ["", `Programme (${p.phase}, start ${start} UTC, ${p.items.length} video(s)):`, table(["#", "title", "artist", "videoId", "from", "to"], rows)];
+}
+
 export function registerAdminTools(server: McpServer): void {
   server.registerTool(
     "list_active_rooms",
@@ -85,8 +108,9 @@ export function registerAdminTools(server: McpServer): void {
       title: "Get true live room state",
       description:
         "The real in-memory state of a room: queue with vote scores, now-playing, " +
-        "pending suggestions, banned videos and key settings. Falls back to the " +
-        "persisted snapshot if the room isn't currently loaded.",
+        "pending suggestions, banned videos, key settings and its programme (videos " +
+        "planned for a set time). Falls back to the persisted snapshot if the room " +
+        "isn't currently loaded.",
       inputSchema: { roomId: z.string().min(1).max(200) },
     },
     ({ roomId }) =>
@@ -97,11 +121,14 @@ export function registerAdminTools(server: McpServer): void {
         if (r.json.active === false) {
           const snap = r.json.snapshot;
           return ok(
-            `Room ${roomId} is NOT loaded in memory. ` +
-              `${r.json.metadata?.is_protected ? "It has a password." : "It has no password."}\n` +
-              (snap
+            [
+              `Room ${roomId} is NOT loaded in memory. ` +
+                (r.json.metadata?.is_protected ? "It has a password." : "It has no password."),
+              snap
                 ? `Persisted snapshot: queue ${snap.queue?.length ?? 0}, now-playing "${snap.currentTrack?.title ?? "—"}", playing ${snap.isPlaying ? "yes" : "no"}.`
-                : "No persisted snapshot."),
+                : "No persisted snapshot.",
+              ...programmeLines(r.json.programme),
+            ].join("\n"),
           );
         }
         const s = r.json.state ?? {};
@@ -126,6 +153,7 @@ export function registerAdminTools(server: McpServer): void {
         if ((s.bannedVideos ?? []).length) {
           lines.push("", `Banned (${s.bannedVideos.length}): ` + s.bannedVideos.map((b: Track) => b.title ?? b.videoId).join(", "));
         }
+        lines.push(...programmeLines(s.programme));
         return ok(lines.join("\n"));
       })(),
   );

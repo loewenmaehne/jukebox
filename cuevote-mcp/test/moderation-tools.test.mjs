@@ -56,14 +56,14 @@ const fake = http.createServer((req, res) => {
     if (req.url === "/admin/reports/dismiss-unverified") return send(200, { ok: true, dismissed: 1990 });
     const single = { 8: KEPT, 9: NOBODY }[req.url.replace("/admin/reports/", "")];
     if (single) return send(200, { report: single, openOnTarget: { reports: 1, reporters: 1 }, openReporters: ["R-9f8e7d6c"], targetBanned: single === KEPT, hiddenFromLobby: false });
-    if (req.url === "/admin/reports/8/ban") return send(200, { ok: true, removedEntries: 0, resolved: 1, userId: "owner-sub", person: "P-0a1b2c3d", keptUntil: KEPT_UNTIL });
+    if (req.url === "/admin/reports/8/ban") return send(200, { ok: true, removedEntries: 0, stoppedProgrammes: 0, resolved: 1, userId: "owner-sub", person: "P-0a1b2c3d", keptUntil: KEPT_UNTIL });
     if (req.url === "/admin/reports/7") return send(200, { report: REPORT, openOnTarget: { reports: 3, reporters: 3 }, openReporters: ["R-9f8e7d6c", "R-11112222", "R-33334444"], targetBanned: false, hiddenFromLobby: true });
     if (req.url === "/admin/reports/10") return send(200, { report: ENTRY, openOnTarget: { reports: 150, reporters: 150 }, openReporters: Array.from({ length: 150 }, (_, i) => `R-${String(i).padStart(8, "0")}`), targetBanned: false, hiddenFromLobby: false });
     if (req.url === "/admin/reports/7/resolve") return send(200, { ok: true, changed: 3, scope: "target" });
-    if (req.url === "/admin/reports/7/ban") return send(200, { ok: true, removedEntries: 2, resolved: 3, userId: "owner-sub", person: "P-0a1b2c3d" });
+    if (req.url === "/admin/reports/7/ban") return send(200, { ok: true, removedEntries: 2, stoppedProgrammes: 1, resolved: 3, userId: "owner-sub", person: "P-0a1b2c3d" });
     if (req.url === "/admin/users/P-55556666/unban") return send(200, { ok: true, lifted: true, userId: "guest:abc" });
     if (req.url.endsWith("/unban")) return send(404, { error: "unknown_person", message: "Nobody carries this pseudonym." });
-    if (req.url.endsWith("/ban")) return send(200, { ok: true, removedEntries: 0, userId: "guest:abc", person: "P-55556666" });
+    if (req.url.endsWith("/ban")) return send(200, { ok: true, removedEntries: 0, stoppedProgrammes: 0, userId: "guest:abc", person: "P-55556666" });
     if (req.url === "/admin/ban-markers" && req.method === "GET") return send(200, { markers: [
       { identity_hash: MARKER, reason: "slurs in channel names", created_at: 1, expires_at: 2 },
     ] });
@@ -73,8 +73,9 @@ const fake = http.createServer((req, res) => {
       { user_id: "guest:abc", user_tag: "P-55556666", reason: "spam, said a@b.example.test", report_id: null, created_at: 1 },
       { user_id: "owner-sub", user_tag: "P-0a1b2c3d", reason: null, report_id: 7, created_at: 2 },
     ] });
-    const [, roomId, action] = /^\/admin\/rooms\/([^/]+)\/(unlist|relist|close|reopen)$/.exec(req.url) ?? [];
+    const [, roomId, action] = /^\/admin\/rooms\/([^/]+)\/(unlist|relist|close|reopen|stop-programme)$/.exec(req.url) ?? [];
     if (roomId === "nowhere") return send(404, { error: "room_not_found" });
+    if (action === "stop-programme") return send(200, { ok: true, action, stopped: roomId !== "nothing-planned" });
     if (action) {
       const takesOut = action === "unlist" || action === "close";
       return send(200, {
@@ -215,7 +216,7 @@ describe("ban tools", () => {
     const { text } = await call("ban_user", { reportId: 7, reason: "hate speech", confirm: true });
     assert.equal(calls[0].url, "/admin/reports/7/ban");
     assert.deepEqual(calls[0].body, { reason: "hate speech" });
-    assert.match(text, /Entries removed: 2; reports closed: 3/);
+    assert.match(text, /Entries removed: 2; programmes stopped: 1; reports closed: 3/);
     assert.match(text, /\(P-0a1b2c3d\)/);
     assert.match(text, /node scripts\/operator\.js ban P-0a1b2c3d prints the address and the mail/);
     assertPrivate(text);
@@ -231,7 +232,7 @@ describe("ban tools", () => {
   it("bans a person by pseudonym, and takes no id", async () => {
     const { text } = await call("ban_user", { person: "P-55556666", confirm: true });
     assert.equal(calls[0].url, "/admin/users/P-55556666/ban");
-    assert.match(text, /Banned P-55556666\./);
+    assert.match(text, /Banned P-55556666\. Entries removed: 0; programmes stopped: 0\./);
     assert.ok(!text.includes("operator.js"), "a guest has no address to write to");
     assertPrivate(text);
     // The log keeps the account's own reference, which only the operator can resolve.
@@ -292,6 +293,18 @@ describe("channel tools", () => {
     assert.match((await call("reopen_channel", { roomId: "late-night-1" })).text, /late-night-1 is open\.$/);
     assert.deepEqual([calls[0].url, calls[0].body], ["/admin/rooms/late-night-1/reopen", null]);
     assert.equal(audited().action, "reopen_channel");
+  });
+
+  it("stops a programme only with confirm, and says when there was none", async () => {
+    assert.equal((await call("stop_programme", { roomId: "late-night-1", confirm: false })).isError, true);
+    assert.equal(calls.length, 0);
+    const { text } = await call("stop_programme", { roomId: "late-night-1", confirm: true });
+    assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ["POST", "/admin/rooms/late-night-1/stop-programme", null]);
+    assert.match(text, /The programme in late-night-1 is stopped\. .*node scripts\/operator\.js programme late-night-1 prints the address and the mail/);
+    assert.deepEqual([audited().action, audited().roomId, audited().stopped], ["stop_programme", "late-night-1", true]);
+    const none = await call("stop_programme", { roomId: "nothing-planned", confirm: true });
+    assert.equal(none.text, "No programme runs or is planned in nothing-planned.");
+    assert.match((await call("stop_programme", { roomId: "nowhere", confirm: true })).text, /room_not_found/);
   });
 
   it("takes the server's reasons and no others, and says when there is no such channel", async () => {

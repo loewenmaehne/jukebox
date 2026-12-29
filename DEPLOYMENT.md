@@ -665,6 +665,13 @@ Neither deletes anything. Both work for channels that nobody has open, and hold
 after a restart. An unused channel that is closed stays for 184 days before the
 daily clean-up may remove it.
 
+A private channel can have a programme: videos its host planned for a set time.
+`get_live_room` shows them. `stop_programme` ends it (without a reason:
+`POST /admin/rooms/<id>/stop-programme`): the block that runs stops at once, and
+one that is still to come does not start. There is no way back. The host keeps
+the list and can plan the next programme; closing the channel or a ban prevents
+that. A ban also ends the programmes in all channels of that person.
+
 When software keeps a channel out of the lobby, because of reports or a word in
 its name, the app tells the owner by itself. What a person decided, you tell
 them by mail. The AI tools show no names, addresses or notes, so there is a
@@ -675,12 +682,15 @@ writes no log:
 cd /var/www/cuevote/cuevote-server
 node scripts/operator.js ban P-1a2b3c4d     # or the number of the report
 node scripts/operator.js channel <channel id>
+node scripts/operator.js programme <channel id>
 node scripts/operator.js report 17
 node scripts/operator.js account            # asks for a mail address
 ```
 
-`ban` and `channel` print the address and the mail in English and Dutch, with
-the date, the reason and the name filled in; what you saw, you write yourself.
+`ban`, `channel` and `programme` print the address and the mail in English and
+Dutch, with the date and the name filled in, and the reason where one is
+stored; what you saw, you write yourself. A host can end a programme too, and
+nothing says who did: send that mail only after you stopped it yourself.
 `report` shows who and what a report is about, never who sent it. `account`
 finds the account of somebody who asks for its deletion by mail. It says how
 they prove that the account is theirs, because an address may have belonged to

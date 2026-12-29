@@ -17,6 +17,7 @@ const db = require('./db');
 const dbAsync = require('./db-async');
 const { eraseAccount } = require('./gdpr');
 const moderation = require('./moderation');
+const programmes = require('./programme');
 
 function sendJson(res, code, obj) {
     const body = JSON.stringify(obj);
@@ -184,6 +185,25 @@ function decideRoom(rooms, roomId, action, body) {
     moderation.refresh();
     logger.info(`[Moderation] Channel ${roomId}: ${action}${needsReason ? ` (${body.reason})` : ''}.`);
     return { status: 200, json: { ok: true, action, ...decision, ...(action === 'close' && { left }), hiddenFromLobby: moderation.isHiddenFromLobby(roomId) } };
+}
+
+// Ends the programme of one channel, loaded or not (moderation.stopProgramme).
+// Its host may plan the next one: closing the channel or a ban prevents that.
+function stopProgramme(roomId) {
+    const channel = db.getRoom(roomId);
+    if (!channel) return { status: 404, json: { error: 'room_not_found' } };
+    const stopped = moderation.stopProgramme(channel.id);
+    logger.info(`[Moderation] Channel ${roomId}: ${stopped ? 'programme stopped' : 'no programme to stop'}.`);
+    return { status: 200, json: { ok: true, action: 'stop-programme', stopped } };
+}
+
+// The programme of a channel that is not loaded, without its name: when it
+// starts, where it stands and which videos it plays. Nothing says their titles
+// then; a loaded channel has them in its state.
+function storedProgramme(roomId) {
+    const programme = programmes.programmeFromRow(db.getRoomProgramme(roomId));
+    if (!programme) return null;
+    return { phase: programmes.storedPhase(programme, Date.now()), startsAt: programme.startsAt, items: programme.items };
 }
 
 // Whom a path names: by id, or by the pseudonym (P-…) that the AI tools and
@@ -374,12 +394,19 @@ async function handle(req, res, { rooms, clients }, secrets) {
                 active: false,
                 metadata: safeMeta(meta),
                 snapshot: sanitizeState(db.loadRoomState(roomId)),
+                programme: storedProgramme(roomId),
             });
         }
 
         // POST /admin/rooms/:id/unlist|relist|close|reopen → loaded or not
         if (parts.length === 4 && M === 'POST' && Object.hasOwn(ROOM_DECISIONS, parts[3])) {
             const { status, json } = decideRoom(rooms, roomId, parts[3], await readBody(req));
+            return sendJson(res, status, json);
+        }
+
+        // POST /admin/rooms/:id/stop-programme → loaded or not
+        if (parts.length === 4 && M === 'POST' && parts[3] === 'stop-programme') {
+            const { status, json } = stopProgramme(roomId);
             return sendJson(res, status, json);
         }
 

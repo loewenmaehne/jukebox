@@ -70,10 +70,10 @@ describe("the operator's command", () => {
     const { english, dutch } = mails(byTag.stdout);
     assert.equal(english, `Subject: Your account on CueVote
 
-You can no longer create channels, suggest or vote on CueVote, and your channels are not in the lobby. Your suggestions that had not played yet and your votes on upcoming songs were removed. You can still watch and listen. Reason: Harassment or bullying. What we saw: [a sentence of your own]. This breaks our Content Rules. We acted on a report. A person decided this on 2 January 2026. It applies until we lift it. If you disagree, write to abuse@cuevote.com and a person looks at it again. You can also go to court.`);
+You can no longer create channels, suggest or vote on CueVote, and your channels are not in the lobby. Your suggestions that had not played yet and your votes on upcoming songs were removed. If you had planned a programme, it has ended, and you cannot plan new ones. You can still watch and listen. Reason: Harassment or bullying. What we saw: [a sentence of your own]. This breaks our Content Rules. We acted on a report. A person decided this on 2 January 2026. It applies until we lift it. If you disagree, write to abuse@cuevote.com and a person looks at it again. You can also go to court.`);
     assert.equal(dutch, `Onderwerp: Je account op CueVote
 
-Je kunt op CueVote geen kanalen meer aanmaken, niets meer voorstellen en niet meer stemmen. Je kanalen staan niet meer in de lobby. Je voorstellen die nog niet waren afgespeeld en je stemmen op komende nummers zijn verwijderd. Kijken en luisteren kan nog wel. Reden: Intimidatie of pesten. Wat we zagen: [een eigen zin]. Dat is in strijd met onze regels voor inhoud. Dit gebeurde na een melding. Een mens heeft dit op 2 januari 2026 besloten. Het geldt totdat we het opheffen. Ben je het er niet mee eens, schrijf dan naar abuse@cuevote.com. Dan kijkt een mens er opnieuw naar. Je kunt ook naar de rechter gaan.`);
+Je kunt op CueVote geen kanalen meer aanmaken, niets meer voorstellen en niet meer stemmen. Je kanalen staan niet meer in de lobby. Je voorstellen die nog niet waren afgespeeld en je stemmen op komende nummers zijn verwijderd. Had je een programma gepland, dan is dat gestopt. Nieuwe programma's plannen kan niet meer. Kijken en luisteren kan nog wel. Reden: Intimidatie of pesten. Wat we zagen: [een eigen zin]. Dat is in strijd met onze regels voor inhoud. Dit gebeurde na een melding. Een mens heeft dit op 2 januari 2026 besloten. Het geldt totdat we het opheffen. Ben je het er niet mee eens, schrijf dan naar abuse@cuevote.com. Dan kijkt een mens er opnieuw naar. Je kunt ook naar de rechter gaan.`);
     // Nothing of who reported.
     for (const trace of ['g-other', 'other@example.test', 'Person other', db.reporterKey('g-other'), 'R-']) assert.ok(!byTag.stdout.includes(trace), trace);
   });
@@ -128,6 +128,36 @@ We hebben je kanaal “Late Night” op 2 januari 2026 uit de lobby gehaald. Het
     assert.ok(!none.stdout.includes('Subject:'));
     db.setRoomClosed('late-3', 'spam');
     assert.ok(!run(['channel', 'late-3']).stdout.includes('Subject:'), 'no address, no mail');
+  });
+
+  it('prints the mail about a programme the operator stopped', () => {
+    const programme = (over) => db.saveRoomProgramme({ room_id: 'late-4', id: 'p1', title: 'Quiz\u001b[31m night', starts_at: JANUARY * 1000, items_json: '[]', lengths_json: null, ended_at: null, region: null, ...over });
+    assert.match(run(['programme', 'late-4']).stdout, /This channel has no programme\./);
+    programme();
+    const coming = run(['programme', 'late-4']);
+    assert.deepEqual([coming.status, coming.stderr], [0, '']);
+    assert.match(coming.stdout, /Programme: +Quiz \[31m night\nStart: +2 January 2026\nIts host\n/);
+    assert.match(coming.stdout, /Mail address: owner@example\.test\nNobody stopped this programme: there is no mail to send\./);
+    assert.ok(!coming.stdout.includes('Subject:'));
+
+    programme({ title: 'Quiz', ended_at: (JANUARY + 86400) * 1000 });
+    const { stdout } = run(['programme', 'LATE-4']);
+    assert.match(stdout, /Stopped on 3 January 2026\. Send the mail only if you stopped it, and not its host\./);
+    let { english, dutch } = mails(stdout);
+    assert.equal(english, `Subject: Your programme “Quiz” on CueVote
+
+We stopped your programme “Quiz” in the channel “Late Four” on 3 January 2026. Reason: [reason]. What we saw: [a sentence of your own]. This breaks our terms. We found this ourselves. A person decided this. If you disagree, write to abuse@cuevote.com and a person looks at it again. You can also go to court.`);
+    assert.equal(dutch, `Onderwerp: Je programma “Quiz” op CueVote
+
+We hebben je programma “Quiz” in het kanaal “Late Four” op 3 januari 2026 gestopt. Reden: [reden]. Wat we zagen: [een eigen zin]. Dat is in strijd met onze voorwaarden. We hebben dit zelf gezien. Een mens heeft dit besloten. Ben je het er niet mee eens, schrijf dan naar abuse@cuevote.com. Dan kijkt een mens er opnieuw naar. Je kunt ook naar de rechter gaan.`);
+
+    // A programme needs no name, and a report may have come first.
+    programme({ title: '', ended_at: JANUARY * 1000 });
+    raw.prepare('UPDATE reports SET created_at = ? WHERE id = ?').run(JANUARY - 60, file({ kind: 'room', target_key: 'room:late-4', target_user: 'g-owner', room_id: 'late-4', room_name: 'Late Four' }));
+    ({ english, dutch } = mails(run(['programme', 'late-4']).stdout));
+    assert.match(english, /^Subject: Your programme on CueVote\n\nWe stopped your programme in the channel “Late Four” on .* We acted on a report\./);
+    assert.match(dutch, /^Onderwerp: Je programma op CueVote\n\nWe hebben je programma in het kanaal “Late Four” op .* gestopt\. .* Dit gebeurde na een melding\./);
+    assert.deepEqual([run(['programme', 'no-such-channel']).status, run(['programme']).status], [1, 1]);
   });
 
   it('shows what the AI tools leave out of a report, with nothing a terminal would obey', () => {

@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 //
-// Reports, bans and single channels: what people reported in the app, and what
-// the operator decides. Backed by the server admin API (/admin/reports,
-// /admin/bans, /admin/rooms/:id/unlist and the like).
+// Reports, bans, single channels and their programmes: what people reported in
+// the app, and what the operator decides. Backed by the server admin API
+// (/admin/reports, /admin/bans, /admin/rooms/:id/unlist and the like).
 //
 // What these tools print goes to the provider of the AI that runs them. So they
 // name nobody and leave out what people wrote: no names, no account ids, no
-// mail addresses, no note, no title and no channel name. People appear under a
-// pseudonym the server derives: a reporter as R-…, the person a report or ban
-// is about as P-…, the same on every report. scripts/operator.js in
-// cuevote-server shows the operator the rest, on the server. The operator's own
-// notes are printed as JSON strings, without anything shaped like an email
-// address.
+// mail addresses, no note, no title, no name of a channel or a programme.
+// People appear under a pseudonym the server derives: a reporter as R-…, the
+// person a report or ban is about as P-…, the same on every report.
+// scripts/operator.js in cuevote-server shows the operator the rest, on the
+// server. The operator's own notes are printed as JSON strings, without
+// anything shaped like an email address.
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { adminClient } from "../adminClient.js";
@@ -293,7 +293,8 @@ export function registerModerationTools(server: McpServer): void {
         "(the suggester for an entry or person report, the owner for a channel report). " +
         "A banned person can still listen, but cannot vote, suggest, open channels or " +
         "use the AI DJ; their channels leave the lobby. Their upcoming entries and " +
-        "pending suggestions are removed at once, which unban_user does not restore. " +
+        "pending suggestions are removed and the programmes in their channels end, at " +
+        "once: unban_user restores neither. " +
         "With reportId, the open reports on that target are closed as resolved. " +
         "While an open report about an already deleted account waits, that account " +
         "can be banned too: the ban is kept as a marker (list_ban_markers) and " +
@@ -315,19 +316,19 @@ export function registerModerationTools(server: McpServer): void {
           const r = await adminClient.banFromReport(reportId, { reason });
           const e = mapErr(r);
           if (e) return e;
-          audit("ban_user", { userId: r.json.userId, reportId, removedEntries: r.json.removedEntries });
+          audit("ban_user", { userId: r.json.userId, reportId, removedEntries: r.json.removedEntries, stoppedProgrammes: r.json.stoppedProgrammes });
           return ok(
             `✓ Banned the person behind report #${reportId} (${pseudonym(r.json.person)}). ` +
-              `Entries removed: ${r.json.removedEntries}; reports closed: ${r.json.resolved}.` +
+              `Entries removed: ${r.json.removedEntries}; programmes stopped: ${r.json.stoppedProgrammes}; reports closed: ${r.json.resolved}.` +
               (keptBan(r.json.keptUntil) || writeToBanned(r.json)),
           );
         }
         const r = await adminClient.banUser(tag as string, { reason });
         const e = mapErr(r);
         if (e) return e;
-        audit("ban_user", { userId: r.json.userId, removedEntries: r.json.removedEntries });
+        audit("ban_user", { userId: r.json.userId, removedEntries: r.json.removedEntries, stoppedProgrammes: r.json.stoppedProgrammes });
         return ok(
-          `✓ Banned ${pseudonym(r.json.person)}. Entries removed: ${r.json.removedEntries}.` +
+          `✓ Banned ${pseudonym(r.json.person)}. Entries removed: ${r.json.removedEntries}; programmes stopped: ${r.json.stoppedProgrammes}.` +
             (keptBan(r.json.keptUntil) || writeToBanned(r.json)),
         );
       })(),
@@ -339,7 +340,7 @@ export function registerModerationTools(server: McpServer): void {
       title: "Lift a ban",
       description:
         "Let a banned person take part again, by the pseudonym list_bans shows (person, " +
-        "P-…). Removed entries do not come back.",
+        "P-…). Removed entries do not come back, and stopped programmes stay stopped.",
       inputSchema: { person: personInput },
     },
     ({ person: tag }) =>
@@ -464,6 +465,34 @@ export function registerModerationTools(server: McpServer): void {
         if (e) return e;
         audit("reopen_channel", { roomId });
         return ok(`✓ ${roomId} is open.${stillOut(r.json.hiddenFromLobby)}`);
+      })(),
+  );
+
+  server.registerTool(
+    "stop_programme",
+    {
+      title: "Stop the programme of one channel",
+      description:
+        "End the programme of a channel: the block that runs stops at once and the queue " +
+        "goes on, and one that is still to come does not start. Look at it with " +
+        "get_live_room first. There is no way back: its host keeps the list and can plan " +
+        "the next programme, which only close_channel or ban_user prevents. Works whether " +
+        "or not the channel is in use. The host is not told why by the app: the operator " +
+        "writes to them. Requires confirm:true.",
+      inputSchema: { roomId: z.string().min(1).max(200), confirm: z.boolean() },
+    },
+    ({ roomId, confirm }) =>
+      guard(async () => {
+        if (!confirm) return fail("Refusing to stop: pass confirm:true to proceed.");
+        const r = await adminClient.stopProgramme(roomId);
+        const e = mapErr(r);
+        if (e) return e;
+        audit("stop_programme", { roomId, stopped: r.json.stopped });
+        return ok(
+          r.json.stopped
+            ? `✓ The programme in ${roomId} is stopped. Tell its host why: on the server, node scripts/operator.js programme ${roomId} prints the address and the mail.`
+            : `No programme runs or is planned in ${roomId}.`,
+        );
       })(),
   );
 

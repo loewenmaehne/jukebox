@@ -7,6 +7,7 @@
 //
 //   node scripts/operator.js ban P-1a2b3c4d    who is banned, and the mail to them (or a report's number)
 //   node scripts/operator.js channel <id>      whose channel it is, and the mail about it
+//   node scripts/operator.js programme <id>    the programme of a channel, and the mail after you stopped it
 //   node scripts/operator.js report 17         the names, the note and the title of a report
 //   node scripts/operator.js account           asks for a mail address and says what a deletion needs
 //
@@ -36,18 +37,20 @@ const REASONS = {
 const END_EN = 'If you disagree, write to abuse@cuevote.com and a person looks at it again. You can also go to court.';
 const END_NL = 'Ben je het er niet mee eens, schrijf dan naar abuse@cuevote.com. Dan kijkt een mens er opnieuw naar. Je kunt ook naar de rechter gaan.';
 
-// What was found, for the three mails. The operator fills in what is in [ ].
-const foundEn = ({ reason, reported }) => [
+// What was found, for the mails. The operator fills in what is in [ ]. A
+// programme can also break the rules for programmes, which stand elsewhere in
+// the terms.
+const foundEn = ({ reason, reported, breaks = 'our Content Rules' }) => [
   `Reason: ${reason ? REASONS[reason][0] : '[reason]'}.`,
   'What we saw: [a sentence of your own].',
-  'This breaks our Content Rules.',
+  `This breaks ${breaks}.`,
   reason === 'illegal' && 'This also breaks the law: [which law].',
   reported ? 'We acted on a report.' : 'We found this ourselves.',
 ].filter(Boolean).join(' ');
-const foundNl = ({ reason, reported }) => [
+const foundNl = ({ reason, reported, breaks = 'onze regels voor inhoud' }) => [
   `Reden: ${reason ? REASONS[reason][1] : '[reden]'}.`,
   'Wat we zagen: [een eigen zin].',
-  'Dat is in strijd met onze regels voor inhoud.',
+  `Dat is in strijd met ${breaks}.`,
   reason === 'illegal' && 'Dit is ook in strijd met de wet: [welke wet].',
   reported ? 'Dit gebeurde na een melding.' : 'We hebben dit zelf gezien.',
 ].filter(Boolean).join(' ');
@@ -65,11 +68,17 @@ const MAILS = {
     [`Je kanaal “${m.name}” op CueVote`,
       `We hebben je kanaal “${m.name}” op ${m.date[1]} gesloten. Niemand kan het openen. Het blijft gesloten totdat we het weer openen. ${foundNl(m)} Een mens heeft dit besloten. ${END_NL}`],
   ],
+  stopped: (m) => [
+    [`Your programme${m.title ? ` “${m.title}”` : ''} on CueVote`,
+      `We stopped your programme${m.title ? ` “${m.title}”` : ''} in the channel “${m.name}” on ${m.date[0]}. ${foundEn({ ...m, breaks: 'our terms' })} A person decided this. ${END_EN}`],
+    [`Je programma${m.title ? ` “${m.title}”` : ''} op CueVote`,
+      `We hebben je programma${m.title ? ` “${m.title}”` : ''} in het kanaal “${m.name}” op ${m.date[1]} gestopt. ${foundNl({ ...m, breaks: 'onze voorwaarden' })} Een mens heeft dit besloten. ${END_NL}`],
+  ],
   banned: (m) => [
     ['Your account on CueVote',
-      `You can no longer create channels, suggest or vote on CueVote, and your channels are not in the lobby. Your suggestions that had not played yet and your votes on upcoming songs were removed. You can still watch and listen. ${foundEn(m)} A person decided this on ${m.date[0]}. It applies until we lift it. ${END_EN}`],
+      `You can no longer create channels, suggest or vote on CueVote, and your channels are not in the lobby. Your suggestions that had not played yet and your votes on upcoming songs were removed. If you had planned a programme, it has ended, and you cannot plan new ones. You can still watch and listen. ${foundEn(m)} A person decided this on ${m.date[0]}. It applies until we lift it. ${END_EN}`],
     ['Je account op CueVote',
-      `Je kunt op CueVote geen kanalen meer aanmaken, niets meer voorstellen en niet meer stemmen. Je kanalen staan niet meer in de lobby. Je voorstellen die nog niet waren afgespeeld en je stemmen op komende nummers zijn verwijderd. Kijken en luisteren kan nog wel. ${foundNl(m)} Een mens heeft dit op ${m.date[1]} besloten. Het geldt totdat we het opheffen. ${END_NL}`],
+      `Je kunt op CueVote geen kanalen meer aanmaken, niets meer voorstellen en niet meer stemmen. Je kanalen staan niet meer in de lobby. Je voorstellen die nog niet waren afgespeeld en je stemmen op komende nummers zijn verwijderd. Had je een programma gepland, dan is dat gestopt. Nieuwe programma's plannen kan niet meer. Kijken en luisteren kan nog wel. ${foundNl(m)} Een mens heeft dit op ${m.date[1]} besloten. Het geldt totdat we het opheffen. ${END_NL}`],
   ],
 };
 
@@ -129,10 +138,32 @@ function sayBan(which) {
   if (reachable) sayMail('banned', { date: datesOf(ban.created_at), reason: REASONS[reason] ? reason : null, reported: ban.report_id !== null });
 }
 
-function sayChannel(id) {
+function channelOf(id) {
   const room = db.prepare('SELECT * FROM rooms WHERE id = ? COLLATE NOCASE').get(id);
   if (!room) throw new NotFound('No channel has this id.');
   say(`Channel:      ${plain(room.name)}`, `Id:           ${room.id}`);
+  return room;
+}
+
+// Whether somebody had reported the channel by then (seconds).
+const reportedBy = (roomId, at) => !!db.prepare('SELECT 1 FROM reports WHERE room_id = ? AND created_at <= ?').get(roomId, at);
+
+function sayProgramme(id) {
+  const room = channelOf(id);
+  const programme = db.prepare('SELECT title, starts_at, ended_at FROM room_programmes WHERE room_id = ?').get(room.id);
+  if (!programme) return say('This channel has no programme.');
+  const title = plain(programme.title);
+  say(`Programme:    ${title || 'without a name'}`, `Start:        ${datesOf(programme.starts_at / 1000)[0]}`, 'Its host');
+  const reachable = sayPerson(room.owner_id);
+  if (programme.ended_at === null) return say('Nobody stopped this programme: there is no mail to send. stop_programme stops it.');
+  // The host can end a programme too, and the list says nothing about who did.
+  const at = Math.floor(programme.ended_at / 1000);
+  say(`Stopped on ${datesOf(at)[0]}. Send the mail only if you stopped it, and not its host.`);
+  if (reachable) sayMail('stopped', { title, name: plain(room.name), date: datesOf(at), reported: reportedBy(room.id, at) });
+}
+
+function sayChannel(id) {
+  const room = channelOf(id);
   if (room.description) say(`Description:  ${plain(room.description)}`);
   say('Its owner');
   const reachable = sayPerson(room.owner_id);
@@ -141,8 +172,7 @@ function sayChannel(id) {
   const kind = room.closed_at ? 'closed' : room.unlisted_at ? 'unlisted' : null;
   if (!kind) return say('Nobody took this channel out of the lobby or closed it: there is no mail to send.');
   const at = room[`${kind}_at`];
-  const reported = !!db.prepare('SELECT 1 FROM reports WHERE room_id = ? AND created_at <= ?').get(room.id, at);
-  if (reachable) sayMail(kind, { name: plain(room.name), date: datesOf(at), reason: REASONS[room[`${kind}_reason`]] ? room[`${kind}_reason`] : null, reported });
+  if (reachable) sayMail(kind, { name: plain(room.name), date: datesOf(at), reason: REASONS[room[`${kind}_reason`]] ? room[`${kind}_reason`] : null, reported: reportedBy(room.id, at) });
 }
 
 function sayReport(id) {
@@ -183,12 +213,12 @@ async function sayAccount() {
   if (personTag(user.id)) say(`Or the tool gdpr_delete_user of cuevote-mcp, person: ${person}`);
 }
 
-const COMMANDS = { ban: [sayBan, 1], channel: [sayChannel, 1], report: [sayReport, 1], account: [sayAccount, 0] };
+const COMMANDS = { ban: [sayBan, 1], channel: [sayChannel, 1], programme: [sayProgramme, 1], report: [sayReport, 1], account: [sayAccount, 0] };
 
 async function main([command, ...args]) {
   const [run, wants] = Object.hasOwn(COMMANDS, command ?? '') ? COMMANDS[command] : [];
   if (!run || args.length !== wants) {
-    throw new NotFound('Usage: node scripts/operator.js ban <P-… or report number> | channel <id> | report <number> | account');
+    throw new NotFound('Usage: node scripts/operator.js ban <P-… or report number> | channel <id> | programme <id> | report <number> | account');
   }
   try {
     db = new Database('cuevote.db', { readonly: true, fileMustExist: true });

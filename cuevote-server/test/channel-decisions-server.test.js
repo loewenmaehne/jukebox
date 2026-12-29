@@ -77,6 +77,7 @@ describe('one channel, its owner and the operator', () => {
     for (const id of ['reported', 'fine', 'asleep', 'busy']) create(id);
     create('rude-name', { name: 'Fuck Mondays' });
     create('link-only', { name: 'Fuck Tuesdays', is_public: 0 });
+    create('quiz', { is_public: 0 });
     // Above full cost, so that the check takes long enough for a decision.
     create('locked', { is_public: 0, password: bcrypt.hashSync(PASSWORD, 13) });
     const entry = (id) => ({ id, videoId: id.padStart(11, '0'), title: `Song ${id}`, artist: 'Artist', thumbnail: '', duration: 200, score: 0, voters: {}, suggestedBy: 'owner', suggestedByUsername: 'Person owner', fetched_at: Math.floor(Date.now() / 1000) });
@@ -205,6 +206,40 @@ describe('one channel, its owner and the operator', () => {
     assert.deepEqual(await join(owner, 'locked'), closed('locked'));
     await decide('locked', 'reopen');
     for (const [ws, password] of [[owner], [guest, PASSWORD]]) assert.equal((await join(ws, 'locked', password)).type, 'state');
+  });
+
+  it('stops the programme of a channel, loaded or not, and shows the operator what is in it', async () => {
+    const programme = { title: 'Quiz night', startsAt: Date.now() + 3600e3, items: [{ videoId: 'aaaaaaaaaaa', start: 30, end: 90 }] };
+    const shown = async () => (await admin('GET', '/admin/rooms/quiz')).json;
+    const stop = (id = 'quiz') => admin('POST', `/admin/rooms/${id}/stop-programme`);
+    const nothing = { status: 200, json: { ok: true, action: 'stop-programme', stopped: false } };
+    const done = { status: 200, json: { ok: true, action: 'stop-programme', stopped: true } };
+    assert.equal((await shown()).programme, null);
+    assert.deepEqual(await stop(), nothing);
+
+    const [owner, guest] = [await open('owner'), await open('guest')];
+    for (const ws of [owner, guest]) await join(ws, 'quiz');
+    owner.send(JSON.stringify({ type: 'PROGRAMME_SAVE', msgId: 'p1', payload: programme }));
+    await waitFor(() => guest.heard.some((m) => m.payload?.programme?.phase === 'upcoming'), { what: 'the programme' });
+    assert.deepEqual((await shown()).state.programme.items.map((item) => [item.videoId, item.start, item.end]), [['aaaaaaaaaaa', 30, 90]]);
+
+    await restart();
+    const { active, programme: asleep } = await shown();
+    assert.deepEqual([active, asleep], [false, { phase: 'upcoming', startsAt: programme.startsAt, items: programme.items }], 'without the name its host gave it');
+    assert.deepEqual(await stop(), done);
+    assert.deepEqual(await stop(), nothing);
+    assert.equal((await shown()).programme.phase, 'ended');
+
+    // The host may plan the next one, and it can be stopped while people are there.
+    const again = [await open('owner'), await open('guest')];
+    for (const ws of again) await join(ws, 'quiz');
+    again[0].send(JSON.stringify({ type: 'PROGRAMME_SAVE', msgId: 'p2', payload: programme }));
+    await waitFor(() => again[1].heard.some((m) => m.payload?.programme?.phase === 'upcoming'), { what: 'the next programme' });
+    again[1].heard.length = 0;
+    assert.deepEqual(await stop(), done);
+    await waitFor(() => again[1].heard.some((m) => m.payload && 'programme' in m.payload), { what: 'the end of it' });
+    assert.equal(again[1].heard.findLast((m) => m.payload && 'programme' in m.payload).payload.programme, null, 'guests see nothing of the list');
+    assert.deepEqual(await stop('no-such-room'), { status: 404, json: { error: 'room_not_found' } });
   });
 
   it('needs a reason from the list and a channel that is there', async () => {
