@@ -26,6 +26,15 @@ let ready = null; // { nonce, at }
 let loading = null; // the request in flight
 let taken = null; // { nonce, at }: the last one handed out, until it comes back
 
+/**
+ * The connection to the server is gone. The server may restart before the next
+ * one, and a restarted server knows none of the nonces it gave out.
+ */
+export function forgetLoginNonces() {
+	ready = null;
+	taken = null;
+}
+
 function readyNonce() {
 	if (ready && Date.now() - ready.at < USABLE_MS) return ready;
 	ready = null;
@@ -59,13 +68,7 @@ export function useLoginNonce(active) {
 	const [round, setRound] = useState(0);
 
 	useEffect(() => {
-		if (!active || !requestLoginNonce) return undefined;
-		if (!isConnected) {
-			// The server may restart before the connection is back, and a
-			// restarted server no longer knows the nonce.
-			ready = null;
-			return undefined;
-		}
+		if (!active || !requestLoginNonce || !isConnected) return undefined;
 		let stopped = false;
 		let timer = null;
 		const keepReady = () => {

@@ -5,6 +5,7 @@ import { WebSocketContext } from './WebSocketContext';
 import { signOutOfAndroidApp } from '../utils/nativeBridge';
 import { isSignedIn } from '../utils/participation';
 import { forgetProgrammes, keepProgrammesOf, programmeShown } from '../utils/leftProgrammes';
+import { forgetLoginNonces } from '../hooks/useLoginNonce';
 
 const getWebSocketUrl = () => {
   const envUrl = import.meta.env.VITE_WS_URL;
@@ -526,6 +527,7 @@ export function WebSocketProvider({ children }) {
       // handleClose ignores its late close. The page still has to see the gap:
       // a room joins again only when a connection follows none.
       if (ws.current) setIsConnected(false);
+      forgetLoginNonces();
 
       const wsUrl = new URL(WEBSOCKET_URL);
       wsUrl.searchParams.append("clientId", clientId);
@@ -589,6 +591,7 @@ export function WebSocketProvider({ children }) {
         cleanupConnectionListeners();
         if (disposed) return; // provider unmounted — don't resurrect the connection
         setIsConnected(false);
+        forgetLoginNonces();
         setReconnectAttempt(prev => prev + 1);
         if (reconnectTimeout) clearTimeout(reconnectTimeout);
         reconnectTimeout = setTimeout(connect, reconnectDelay);
