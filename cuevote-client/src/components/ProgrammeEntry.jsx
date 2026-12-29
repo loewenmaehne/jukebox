@@ -318,8 +318,11 @@ export function ProgrammeEntry({
 	else if (skipped) problem = t('programme.status.unknown');
 
 	// The way out of a video that plays only on YouTube. In the run sheet the
-	// button is as low as the row's other controls, on a phone as tall and as
-	// wide as the fields under it. A label too long for its place takes a
+	// button is as low as the row's other controls. On a phone it is plain
+	// words with the glass, as tall as a fingertip: a plan can hold many such
+	// rows, and a grey button in each would make a wall of them. Its box
+	// reaches past its column on the left, so that glass and words stand in
+	// line with the reason above them. A label too long for its place takes a
 	// second line, and the row keeps its height. A screen reader says the
 	// sentence that takes the button's place: its region is there before. The
 	// focus stays in this place (data-offer, ProgrammePage).
@@ -334,12 +337,14 @@ export function ProgrammeEntry({
 					aria-describedby={titleId}
 					aria-disabled={!!otherVersion}
 					onClick={otherVersion ? undefined : onFindOther}
-					className={`cv-btn h-auto ${otherVersion ? 'cv-btn-waiting cursor-not-allowed' : 'cv-btn-quiet'} ${compact ? 'min-h-11 w-full py-1' : 'cv-hit min-h-8 max-w-full gap-1.5 rounded-lg px-3 py-[3px] text-[13px] leading-4 [@media(pointer:coarse)]:min-h-10'}`}
+					className={`cv-btn h-auto ${compact
+						? `${otherVersion ? 'cursor-not-allowed text-ink-2 active:scale-100' : 'text-ink hover:bg-raised'} -ml-3 min-h-11 max-w-[calc(100%+0.75rem)] gap-1.5 px-3 py-0.5 text-left`
+						: `${otherVersion ? 'cv-btn-waiting cursor-not-allowed' : 'cv-btn-quiet'} cv-hit min-h-8 max-w-full gap-1.5 rounded-lg px-3 py-[3px] text-[13px] leading-4 [@media(pointer:coarse)]:min-h-10`}`}
 				>
 					{/* The ring takes the place of the glass, so the label stays where it is. */}
 					{otherVersion
-						? <Spinner className={compact ? 'h-[18px] w-[18px]' : 'h-[14px] w-[14px]'} />
-						: <Search size={compact ? 18 : 14} className="flex-none" aria-hidden="true" />}
+						? <Spinner className="h-[14px] w-[14px]" />
+						: <Search size={14} className="flex-none" aria-hidden="true" />}
 					{t('suggest.otherVersion')}
 				</button>
 			)}
@@ -476,7 +481,7 @@ export function ProgrammeEntry({
 				type="button"
 				aria-expanded={open}
 				onClick={() => setOpen(value => !value)}
-				className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left focus-visible:-outline-offset-2"
+				className={`flex w-full items-start gap-2.5 rounded-xl px-3 ${offer ? 'pb-1 pt-2.5' : 'py-2.5'} text-left focus-visible:-outline-offset-2`}
 			>
 				{head}
 				<ChevronDown
@@ -485,12 +490,22 @@ export function ProgrammeEntry({
 					aria-hidden="true"
 				/>
 			</button>
+			{/* The way out stands under the reason, in sight while the row is
+			    closed: a host who sees only the reason does not look for help. The
+			    offer's 44 px hold room above its words, so the row's own button
+			    ends closer under the reason. On a narrow phone the sentence takes
+			    the row's whole width and needs no third line. The 13 px are those
+			    of the begin times: they set the `ch` of --rail. */}
+			{offer && (
+				<div className={`pb-1.5 pr-3 text-[13px] ${otherVersion && otherVersion !== 'searching' ? 'pl-3 [@media(min-width:360px)]:pl-[calc(var(--rail)+1.375rem)]' : 'pl-[calc(var(--rail)+1.375rem)]'}`}>
+					{offer}
+				</div>
+			)}
 			{/* The part and what can be done with the row open under it: the row
 			    grows to their height instead of snapping open. */}
 			<div className={`grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
 				<div className="min-h-0 overflow-hidden" inert={!open}>
 					<div className="space-y-3 border-t border-line px-3 pb-3 pt-3">
-						{offer}
 						<CutFields cut={cut} compact name={name} describedBy={titleId} />
 						{duration && <p dir={textDirection(language)} className="text-[13px] leading-5 text-ink-3">{t('programme.videoLength', { length: formatTime(duration) })}</p>}
 						<div className="flex flex-wrap items-center gap-2">
