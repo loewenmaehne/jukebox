@@ -305,6 +305,9 @@ describe('Room with a programme', () => {
     for (const mod of ['../db', '../Room', '../logger', '../migrator']) delete require.cache[require.resolve(mod)];
     db = require('../db');
     Room = require('../Room');
+    // No test here needs the worker that writes the history (db-worker.js),
+    // and one still starting as the last test ends would crash the process.
+    require('../db-async').addToRoomHistory = () => {};
     const queueBroadcast = Room.prototype.queueBroadcast;
     Room.prototype.queueBroadcast = function queueAndSend(keys) {
       queueBroadcast.call(this, keys);
@@ -317,7 +320,6 @@ describe('Room with a programme', () => {
 
   after(() => {
     globalThis.fetch = originalFetch;
-    try { require('../db-async').shutdown(); } catch { /* never started */ }
     process.chdir(originalCwd);
     try { fs.rmSync(workDir, { recursive: true, force: true }); } catch { /* left for the OS */ }
   });
