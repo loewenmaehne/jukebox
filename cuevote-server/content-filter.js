@@ -131,8 +131,20 @@ function findObjectionable(text) {
     return null;
 }
 
+// The lobby asks about the same names for every page that lists the channels:
+// the answers for the last ones are kept. Only in memory, the oldest go first.
+const KEPT_ANSWERS = 2000;
+const answers = new Map();
+
 function isObjectionable(text) {
-    return findObjectionable(text) !== null;
+    if (typeof text !== 'string' || text.length > 500) return findObjectionable(text) !== null;
+    let answer = answers.get(text);
+    if (answer === undefined) {
+        answer = findObjectionable(text) !== null;
+        if (answers.size >= KEPT_ANSWERS) answers.delete(answers.keys().next().value);
+        answers.set(text, answer);
+    }
+    return answer;
 }
 
 /**

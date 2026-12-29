@@ -122,6 +122,14 @@ describe('content filter', () => {
     assert.equal(findObjectionable(42), null);
   });
 
+  it('answers the same however often and about however many names it is asked', () => {
+    const names = Array.from({ length: 2500 }, (_, n) => `Channel ${n}`);
+    for (let round = 0; round < 2; round++) {
+      assert.deepEqual(names.filter(isObjectionable), []);
+      for (const text of ['HURENSOHNE', `${'a '.repeat(300)}fuck`]) assert.equal(isObjectionable(text), true);
+    }
+  });
+
   describe('publicName', () => {
     it('shows an ordinary account name', () => {
       assert.equal(publicName({ id: 'u1', name: 'Ada Lovelace' }), 'Ada Lovelace');
