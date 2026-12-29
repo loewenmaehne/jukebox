@@ -226,6 +226,25 @@ describe('The suggestions that wait for approval', () => {
         assert.deepEqual(await suggest(full, link(3), FIRST), [SUBMITTED]);
         assert.equal(full.state.pendingSuggestions, before, 'it pushes nothing out of a full list');
       });
+
+      it('and they hear that they have enough waiting when anybody would', async () => {
+        const answersTo = async (person) => {
+          const room = newRoom({ pendingSuggestions: [track(videoId(1), { id: 'guest-3', name: 'Guest' }), ...listOf(person, 3)] });
+          const answers = [];
+          for (const n of [1, 30, 30, 31, 32, 33, 34, 35, 36, 37, 30]) answers.push(...await suggest(room, link(n), person));
+          return { room, answers };
+        };
+        const { room, answers } = await answersTo(FIRST);
+        assert.deepEqual(answers, (await answersTo(SECOND)).answers);
+        assert.deepEqual(answers, [...Array(9).fill(SUBMITTED), ENOUGH, ENOUGH]);
+        const { room: another } = await answersTo(FIRST);
+        another.scrubDeletedUser(FIRST.id);
+        assert.equal(another.notKept.size, 0, 'nothing is left of a deleted account');
+        db.removeBlock(OWNER.id, FIRST.id);
+        assert.deepEqual(await suggest(room, link(37), FIRST), [SUBMITTED], 'what was not kept no longer counts');
+        assert.deepEqual(waiting(room).slice(-1), [[videoId(37), FIRST.id]]);
+        db.addBlock(OWNER.id, FIRST.id);
+      });
     });
   });
 

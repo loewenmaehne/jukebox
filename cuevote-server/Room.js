@@ -462,6 +462,7 @@ class Room {
         this.lastBroadcastAt = 0;
         this.missed = new Map(); // socket -> the changes it was not told, with too much still unread
         this.knownVideos = new Set(); // Stores videoIds of approved videos
+        this.notKept = new Map(); // Who the owner blocks -> the videos they suggested that are not kept
         this.ipBlockedVideos = new Map(); // videoId -> { failCount, lastFailedAt } for IP-blocked cooldown
         // Tracks in a row that could not play here, and the move on from the
         // current one while it waits its turn (moveOnFromFailedTrack).
@@ -3426,7 +3427,11 @@ class Room {
     hasEnoughWaiting(ws, videoId) {
         const { suggestionMode, autoApproveKnown, pendingSuggestions } = this.state;
         if (suggestionMode !== 'manual' || isOwner(this, ws) || (autoApproveKnown && this.knownVideos.has(videoId))) return false;
-        if (pendingSuggestions.filter(t => t.suggestedBy === ws.user.id).length < MAX_PER_PERSON) return false;
+        // Somebody the owner blocks hears it at the same point as everybody,
+        // though nothing of theirs waits.
+        if (this.notKept.has(ws.user.id) && !this.blockedByOwner().has(ws.user.id)) this.notKept.delete(ws.user.id);
+        const notKept = this.notKept.get(ws.user.id)?.size ?? 0;
+        if (pendingSuggestions.filter(t => t.suggestedBy === ws.user.id).length + notKept < MAX_PER_PERSON) return false;
         ws.send(JSON.stringify({ type: "error", message: `You already have ${MAX_PER_PERSON} suggestions waiting. Please wait until the host has looked at them.` }));
         return true;
     }
@@ -3494,7 +3499,9 @@ class Room {
                 const pending = this.state.pendingSuggestions;
                 const blocked = this.blockedByOwner();
                 const shown = pending.filter(t => !blocked.has(t.suggestedBy));
-                const isNew = !blocked.has(track.suggestedBy) && !shown.some(t => t.videoId === track.videoId);
+                const waits = shown.some(t => t.videoId === track.videoId);
+                const isNew = !waits && !blocked.has(track.suggestedBy);
+                if (!waits && !isNew) this.notKept.set(track.suggestedBy, (this.notKept.get(track.suggestedBy) ?? new Set()).add(track.videoId));
                 const kept = pending.length < MAX_WAITING ? pending : shown;
                 const newPending = isNew ? withOneMore(kept, { ...track, suggestedAt: Date.now() }) : pending;
                 this.updateState({ pendingSuggestions: newPending });
@@ -4515,6 +4522,7 @@ class Room {
     scrubDeletedUser(userId) {
         const id = String(userId).trim();
         const guestTag = guest.tagOf(id);
+        this.notKept.delete(id);
         const scrubTrack = (track) => {
             if (!track) return track;
             const next = { ...track, ...(track.voters && { voters: { ...track.voters } }) };
