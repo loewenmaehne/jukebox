@@ -682,8 +682,10 @@ node scripts/operator.js account            # asks for a mail address
 `ban` and `channel` print the address and the mail in English and Dutch, with
 the date, the reason and the name filled in; what you saw, you write yourself.
 `report` shows who and what a report is about, never who sent it. `account`
-finds the account of somebody who asks for its deletion by mail, and prints the
-call that deletes it and the pseudonym that the tool `gdpr_delete_user` takes.
+finds the account of somebody who asks for its deletion by mail. It says how
+they prove that the account is theirs, because an address may have belonged to
+somebody else before. Then it prints the call that deletes the account and the
+pseudonym that the tool `gdpr_delete_user` takes.
 
 **Migrations do not roll back.** The new server applies its migrations when it
 starts (step 5), and a rollback runs the previous code on the database as the

@@ -155,6 +155,9 @@ We hebben je kanaal “Late Night” op 2 januari 2026 uit de lobby gehaald. Het
     assert.ok(stdout.includes(`curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://127.0.0.1:8081/admin/users/${tag}/gdpr-delete\n`));
     assert.ok(stdout.includes(`gdpr_delete_user of cuevote-mcp, person: ${tag}\n`));
     assert.ok(!stdout.includes('g-owner'), 'no account id in the history of the shell');
+    // The proof comes first, and it is one for the account, not for the address.
+    assert.match(stdout, /First make sure that the account is theirs\.[^]*They can still sign in: [^]*They cannot: [^]*curl /);
+    assert.match(stdout, /Channels: +3\n +Late +\[31mNight +Two \(late-2\)\n +Late Four \(late-4\)\n +Late Night \(late-1\)\n/);
     for (const typed of ['nobody@example.test\n', '\n', '']) {
       const missing = run(['account'], { typed });
       assert.deepEqual([missing.status, missing.stdout, missing.stderr], [1, '', 'Mail address: No account has this address.\n'], 'the address is not repeated');

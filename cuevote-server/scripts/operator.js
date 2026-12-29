@@ -168,9 +168,15 @@ async function sayAccount() {
   const user = email && db.prepare('SELECT id, created_at FROM users WHERE email = ? COLLATE NOCASE').get(email);
   if (!user) throw new NotFound('No account has this address.');
   sayPerson(user.id);
-  const channels = db.prepare('SELECT COUNT(*) FROM rooms WHERE owner_id = ?').pluck().get(user.id);
-  say(`Since:        ${datesOf(user.created_at)[0]}`, `Channels:     ${channels}`);
-  say('', 'To delete the account with all its data, once the person has proved that the address is theirs:');
+  const channels = db.prepare('SELECT id, name, is_public FROM rooms WHERE owner_id = ? ORDER BY name').all(user.id);
+  say(`Since:        ${datesOf(user.created_at)[0]}`, `Channels:     ${channels.length}`);
+  for (const room of channels) say(`              ${plain(room.name)} (${room.id}${room.is_public ? '' : ', private'})`);
+  // The address alone proves nothing: whoever has it now may not be the one
+  // who made the account with it.
+  say('', 'First make sure that the account is theirs. A mail from this address is not enough: it may have belonged to somebody else before.');
+  say('- They can still sign in: they delete the account themselves, in the menu behind their picture. Or they create a channel with a name you send them, and "node scripts/operator.js channel <id>" has to show the pseudonym above.');
+  say('- They cannot: ask for something that only its owner knows, for example the name of a private channel.');
+  say('', 'Then, to delete the account with all its data:');
   // By pseudonym, so that the shell's history keeps no account id.
   const person = personTag(user.id) ?? encodeURIComponent(user.id);
   say(`curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://127.0.0.1:${process.env.ADMIN_PORT || 8081}/admin/users/${person}/gdpr-delete`);
