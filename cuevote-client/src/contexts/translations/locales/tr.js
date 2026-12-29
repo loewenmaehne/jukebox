@@ -429,7 +429,7 @@ export default {
 		"nameHidden": "Diğer kişiler adınızı görmüyor. Adınızda içerik kurallarımızın izin vermediği bir kelime bulunduğu için adınızı bir yazılım gizledi. Adınız bu kelimeyi içerdiği sürece gizli kalır. Bunun bir hata olduğunu düşünüyorsanız abuse@cuevote.com adresine yazın. Konuyu bir insan inceler. Mahkemeye de başvurabilirsiniz.",
 		"termsTitle": "Katılmadan önce",
 		"termsZeroTolerance": "CueVote, uygunsuz içeriğe ve taciz edici davranışlara karşı sıfır tolerans gösterir.",
-		"termsConsequences": "Kurallara aykırı şarkıları kaldırır, adları gizler ve kanalları kapatırız. Kurallara uymayan kişiler CueVote'a erişimini kaybedebilir.",
+		"termsConsequences": "Kurallara aykırı şarkıları kaldırır, bu tür adları gizler ve bu tür kanalları kapatırız. Kurallara uymayan kişiler CueVote'a erişimini kaybedebilir.",
 		"termsTools": "İstediğiniz zaman her şeyi şikâyet edebilir ve kişileri engelleyebilirsiniz: Bir şarkıyı açın ve “Şikâyet et” veya “Engelle” seçeneğine dokunun.",
 		"termsLink": "Hizmet Şartlarını oku",
 		"termsAgree": "Kabul et ve devam et"
@@ -560,7 +560,7 @@ export default {
 		"box": "Bir Google hizmeti olan YouTube'un bu cihazda yüklenmesine izin veriyorum.",
 		"optional": "(isteğe bağlı)",
 		"details": "İzin verirseniz CueVote görselleri, giriş düğmesini ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google IP adresinizi alır, bu cihazda veri depolayabilir ve bu verileri kişiselleştirilmiş reklamlar için kullanabilir (bkz. {googlePolicy}).",
-		"detailsIOSApp": "İzin verirseniz CueVote görselleri ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google IP adresinizi alır ve bu cihazda veri depolayabilir (bkz. {googlePolicy}). Oynatıcı, YouTube'un Gizlilik Etkin Modu'nda, kişiselleştirilmiş reklamlar olmadan çalışır.",
+		"detailsIOSApp": "İzin verirseniz CueVote görselleri ve videoların oynatıldığı yerlerde oynatıcıyı Google'dan yükler. Google, IP adresinizi alır ve bu cihazda veri depolayabilir (bkz. {googlePolicy}). Oynatıcı, YouTube'un Gizlilik Etkin Modu'nda, kişiselleştirilmiş reklamlar olmadan çalışır.",
 		"googlePolicy": "Google Gizlilik Politikası",
 		"withdraw": "Rızanızı istediğiniz zaman geri alabilirsiniz: bir kanalda listenin sonunda veya lobinin en altında.",
 		"agreeByJoining": "Katılarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",

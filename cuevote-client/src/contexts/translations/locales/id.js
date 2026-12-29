@@ -555,7 +555,7 @@ export default {
 		"box": "YouTube, layanan dari Google, boleh dimuat di perangkat ini.",
 		"optional": "(opsional)",
 		"details": "Jika diizinkan, CueVote memuat gambar, tombol masuk, dan pemutar (di tempat video diputar) dari Google. Google menerima alamat IP Anda, dapat menyimpan data di perangkat ini, dan dapat menggunakan data tersebut untuk iklan yang dipersonalisasi (lihat {googlePolicy}).",
-		"detailsIOSApp": "Jika diizinkan, CueVote memuat gambar dan pemutar (di tempat video diputar) dari Google. Google menerima alamat IP Anda dan dapat menyimpan data di perangkat ini (lihat {googlePolicy}). Pemutar berjalan dalam mode privasi yang ditingkatkan dari YouTube, tanpa iklan yang dipersonalisasi.",
+		"detailsIOSApp": "Jika diizinkan, CueVote memuat gambar dan pemutar (di tempat video diputar) dari Google. Google menerima alamat IP Anda dan dapat menyimpan data di perangkat ini (lihat {googlePolicy}). Pemutar berjalan dalam mode privasi yang ditingkatkan milik YouTube, tanpa iklan yang dipersonalisasi.",
 		"googlePolicy": "Kebijakan Privasi Google",
 		"withdraw": "Anda dapat menarik kembali persetujuan Anda kapan saja: di akhir daftar dalam kanal, atau di bagian bawah lobi.",
 		"agreeByJoining": "Dengan bergabung, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",

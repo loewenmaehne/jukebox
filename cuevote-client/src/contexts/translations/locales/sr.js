@@ -431,7 +431,7 @@ export default {
 		"nameHidden": "Drugi ne vide vaše ime. Sakrio ga je softver jer ime sadrži reč koju naša pravila za sadržaj ne dozvoljavaju. Ostaje skriveno sve dok sadrži tu reč. Ako mislite da je to greška, pišite na abuse@cuevote.com i to će pregledati čovek. Možete da se obratite i sudu.",
 		"termsTitle": "Pre nego što se uključite",
 		"termsZeroTolerance": "CueVote ima nultu toleranciju prema neprimerenom sadržaju i uvredljivom ponašanju.",
-		"termsConsequences": "Uklanjamo pesme, sakrivamo imena i zatvaramo kanale koji krše pravila. Ko krši pravila može da izgubi pristup CueVote-u.",
+		"termsConsequences": "Uklanjamo pesme, sakrivamo imena i zatvaramo kanale koji krše pravila. Ko krši pravila, može da izgubi pristup CueVote-u.",
 		"termsTools": "U svakom trenutku možete da prijavite bilo šta i blokirate korisnike: otvorite pesmu i izaberite „Prijavi“ ili „Blokiraj“.",
 		"termsLink": "Pročitaj uslove korišćenja",
 		"termsAgree": "Prihvati i nastavi"
