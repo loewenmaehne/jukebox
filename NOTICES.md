@@ -4,7 +4,7 @@ CueVote (the "Software") is licensed under the PolyForm Noncommercial License 1.
 
 The Software bundles or links to the open-source components listed below, each governed by its own license. Below the lists stand the copyright lines and the license texts that these licenses ask to keep, as each package ships them.
 
-This file is generated from `npx license-checker --production` and the installed packages by [`scripts/build-notices.mjs`](scripts/build-notices.mjs). Do not edit by hand — re-run the script after dependency changes.
+This file is generated from `npx license-checker --production`, the installed packages and the Android app's `build.gradle` by [`scripts/build-notices.mjs`](scripts/build-notices.mjs). Do not edit by hand — re-run the script after dependency changes.
 
 _Last generated: 2026-12-29_
 
@@ -266,6 +266,30 @@ _Last generated: 2026-12-29_
 | zod-to-json-schema | 3.25.2 | ISC | Stefan Terdell | [source](https://github.com/StefanTerdell/zod-to-json-schema) |
 
 </details>
+
+---
+
+## Android app (`android-app`)
+
+### Direct dependencies (13)
+
+These come on top of the web app, which the Android app shows. The text of the Apache License 2.0 stands below, with the packages that ship it.
+
+| Library | Version | License | Author | Source |
+| --- | --- | --- | --- | --- |
+| androidx.activity:activity-ktx | 1.13.0 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/activity) |
+| androidx.appcompat:appcompat | 1.8.0 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/appcompat) |
+| androidx.constraintlayout:constraintlayout | 2.2.2 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/constraintlayout) |
+| androidx.core:core-ktx | 1.18.0 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/core) |
+| androidx.credentials:credentials-play-services-auth | 1.6.0 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/credentials) |
+| androidx.credentials:credentials | 1.6.0 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/credentials) |
+| androidx.lifecycle:lifecycle-runtime-ktx | 2.11.1 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/lifecycle) |
+| androidx.webkit:webkit | 1.18.0 | Apache-2.0 | The Android Open Source Project | [source](https://developer.android.com/jetpack/androidx/releases/webkit) |
+| com.google.android.gms:play-services-base | 18.5.0 | [Android Software Development Kit License](https://developer.android.com/studio/terms.html) | Google LLC | — |
+| com.google.android.libraries.identity.googleid:googleid | 1.2.1 | [Android Software Development Kit License](https://developer.android.com/studio/terms.html) | Google LLC | — |
+| com.google.android.material:material | 1.14.0 | Apache-2.0 | Google LLC | [source](https://github.com/material-components/material-components-android) |
+| com.google.zxing:core | 3.5.4 | Apache-2.0 | ZXing authors | [source](https://github.com/zxing/zxing) |
+| com.journeyapps:zxing-android-embedded | 4.3.0 | Apache-2.0 | ZXing authors, Journey Mobile | [source](https://github.com/journeyapps/zxing-android-embedded) |
 
 ## Notes on Dual-Licensed Packages
 
