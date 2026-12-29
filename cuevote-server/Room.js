@@ -76,14 +76,14 @@ let youtubeQuota = createYouTubeQuota();
 // What the sender of a search hears when the quota turns it away: 'paused'
 // (the day's searches are spent) or 'identity' (too fast, with retryAfter).
 // Only the sender; the room goes on. The suggest field takes YouTube links,
-// which need no search.
-function searchRefusal({ reason, retryAfter }, { forSuggestion }) {
+// which need no search, unless the link is what somebody has (`hasLink`).
+function searchRefusal({ reason, retryAfter }, { forSuggestion, hasLink = false }) {
     if (reason === 'paused') {
         return {
             type: "error",
             code: "SEARCH_PAUSED",
             message: forSuggestion
-                ? "Search is paused until YouTube's daily limit resets. Paste a YouTube link instead, links still work."
+                ? `Search is paused until YouTube's daily limit resets.${hasLink ? '' : ' Paste a YouTube link instead, links still work.'}`
                 : "Suggestions are paused until YouTube's daily limit resets. You can still add songs by YouTube link.",
         };
     }
@@ -92,7 +92,7 @@ function searchRefusal({ reason, retryAfter }, { forSuggestion }) {
         code: "SEARCH_RATE_LIMITED",
         retryAfter,
         message: forSuggestion
-            ? `You are searching too fast. Please try again in ${retryAfter} seconds, or paste a YouTube link.`
+            ? `You are searching too fast. Please try again in ${retryAfter} seconds${hasLink ? '' : ', or paste a YouTube link'}.`
             : `Please wait ${retryAfter} seconds before fetching more suggestions.`,
     };
 }
@@ -3149,14 +3149,14 @@ class Room {
             if (this.hasEnoughWaiting(ws, null)) return null;
 
             const quota = youtubeQuota.startSearch(who.id);
-            if (!quota.ok) return { refusal: searchRefusal(quota, { forSuggestion: true }) };
+            if (!quota.ok) return { refusal: searchRefusal(quota, { forSuggestion: true, hasLink: true }) };
             // YouTube's own channels for artists are called "Rihanna - Topic".
             const found = await askYouTube(this.apiKey, 'search', {
                 part: 'snippet', q: `${songSearch(video)} topic`, type: 'video', videoCategoryId: MUSIC, maxResults: 25,
             }, signal);
             if (isQuotaExceeded(found)) {
                 youtubeQuota.searchesRanOut();
-                return listens() ? { refusal: searchRefusal({ reason: 'paused' }, { forSuggestion: true }) } : null;
+                return listens() ? { refusal: searchRefusal({ reason: 'paused' }, { forSuggestion: true, hasLink: true }) } : null;
             }
             if (!found.items) throw new Error(found.error?.message || 'no items');
 

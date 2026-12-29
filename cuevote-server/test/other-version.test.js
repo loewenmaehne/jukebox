@@ -584,6 +584,11 @@ describe('a music video that YouTube shows only on its own site', () => {
     onSearch = () => { throw new Error('down'); };
     const [answer] = await ask(host, id(1));
     assert.match(answer.payload.refusal.message, /could not verify/);
+
+    // The fourth search within seconds: the page asks again when it may.
+    const [{ payload: { refusal } }] = await ask(host, id(1));
+    assert.deepEqual([refusal.code, refusal.retryAfter > 0], ['SEARCH_RATE_LIMITED', true]);
+    assert.doesNotMatch(refusal.message, /link/, 'a link is what the host has');
   });
 
   it('is no repeat of a song with the same name by somebody else', async () => {
@@ -600,7 +605,11 @@ describe('a music video that YouTube shows only on its own site', () => {
   it('has to wait until tomorrow once the searches of the day are spent, and that is not kept either', async () => {
     youtube = { 1: NEEDED_ME, 3: SOUND };
     noSearch({ errors: [{ reason: 'quotaExceeded' }] });
-    for (let i = 0; i < 2; i++) assert.equal((await suggest(load(), person(), link(1), true)).code, 'SEARCH_PAUSED');
+    for (let i = 0; i < 2; i++) {
+      const { code, message } = await suggest(load(), person(), link(1), true);
+      assert.equal(code, 'SEARCH_PAUSED');
+      assert.doesNotMatch(message, /link/, 'a link is what they have');
+    }
     assert.equal(searches.length, 1, 'the second one does not reach YouTube');
     assert.equal(db.getSearchTermVideo(link(1)), null);
   });
