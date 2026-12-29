@@ -664,7 +664,7 @@ export function Header({
         showProfileModal && createPortal(
           <div
             className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200"
-            onClick={() => setShowProfileModal(false)}
+            onClick={() => { setShowProfileModal(false); setShowDeleteConfirm(false); }}
           >
             <div
               className="my-auto bg-card border border-line rounded-2xl w-full max-w-sm p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200"

@@ -1283,7 +1283,7 @@ export function Lobby() {
                         <div className={`${WINDOW_CARD} max-w-md`}>
                             <div className="flex justify-between items-center gap-3 mb-6">
                                 <h3 className="min-w-0 text-xl font-semibold text-ink [overflow-wrap:anywhere]">{t('lobby.createNewChannel')}</h3>
-                                <button onClick={() => setIsCreatingRoom(false)} className="shrink-0 text-ink-3 hover:text-ink transition-colors duration-150">
+                                <button onClick={() => setIsCreatingRoom(false)} aria-label={t('header.close')} className="shrink-0 text-ink-3 hover:text-ink transition-colors duration-150">
                                     <X size={24} />
                                 </button>
                             </div>
@@ -1480,7 +1480,7 @@ export function Lobby() {
                                 <h3 className="min-w-0 text-xl font-semibold text-ink flex items-center gap-2 [overflow-wrap:anywhere]">
                                     <Lock size={18} className="shrink-0 text-ink-2" /> {t('app.privateChannel')}
                                 </h3>
-                                <button onClick={closePasswordPrompt} className="shrink-0 text-ink-3 hover:text-ink transition-colors duration-150">
+                                <button onClick={closePasswordPrompt} aria-label={t('header.close')} className="shrink-0 text-ink-3 hover:text-ink transition-colors duration-150">
                                     <X size={24} />
                                 </button>
                             </div>
@@ -1520,7 +1520,7 @@ export function Lobby() {
                 showProfileModal && (
                     <div
                         className={WINDOW}
-                        onClick={() => setShowProfileModal(false)}
+                        onClick={() => { setShowProfileModal(false); setShowDeleteConfirm(false); }}
                     >
                         <div
                             className={`${WINDOW_CARD} max-w-sm`}
