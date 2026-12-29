@@ -51,6 +51,10 @@ export const adminClient = {
     req("POST", `/admin/rooms/${id(roomId)}/${action}`, reason && { reason }),
   // Loaded or not, like decideRoom.
   stopProgramme: (roomId: string) => req("POST", `/admin/rooms/${id(roomId)}/stop-programme`),
+  // In every channel. `video` is a link or an id.
+  listBlockedVideos: () => req("GET", "/admin/videos/blocked"),
+  blockVideo: (video: string, reason: string) => req("POST", "/admin/videos/block", { video, reason }),
+  unblockVideo: (video: string) => req("POST", "/admin/videos/unblock", { video }),
   gdprDelete: (userId: string) => req("POST", `/admin/users/${id(userId)}/gdpr-delete`),
   maintenance: (task: string, body?: unknown) =>
     req("POST", `/admin/maintenance/${task}`, body),

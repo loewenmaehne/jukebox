@@ -160,6 +160,36 @@ We hebben je programma “Quiz” in het kanaal “Late Four” op 3 januari 202
     assert.deepEqual([run(['programme', 'no-such-channel']).status, run(['programme']).status], [1, 1]);
   });
 
+  it('prints the mail about a video that is blocked everywhere, to whoever a report names', () => {
+    const key = 'lmnopqrstuv';
+    assert.deepEqual([run(['video', key]).status, run(['video']).status], [1, 1]);
+    db.blockVideo(key, 'illegal');
+    raw.prepare('UPDATE blocked_videos SET created_at = ?').run(JANUARY);
+    const unknown = run(['video', key]);
+    assert.deepEqual([unknown.status, unknown.stderr], [0, '']);
+    assert.match(unknown.stdout, /^Video: +title no longer stored \(lmnopqrstuv\)\nBlocked since 2 January 2026, reason: illegal\nNo report names somebody who added it\.\n/);
+    assert.match(mails(unknown.stdout).english, /^Subject: “\[title\]” on CueVote\n\nWe removed “\[title\]” from CueVote on /);
+
+    // Two reports about one person, and one about the Auto-DJ, which came later.
+    const about = (over) => file({ kind: 'track', target_key: `track:late-2:${key}`, room_id: 'late-2', room_name: 'Late Two', video_id: key, video_title: 'A\u001b[31m Song', video_title_at: 1, ...over });
+    const first = about({});
+    about({ reporter: db.reporterKey('g-owner') });
+    about({ target_user: null, target_name: null, reporter: 'R-somebody' });
+    raw.prepare('UPDATE reports SET created_at = ? WHERE id = ?').run(JANUARY - 60, first);
+    const { stdout } = run(['video', key]);
+    assert.match(stdout, new RegExp(`Added by somebody whom report #${first} is about\nPseudonym: +${db.personTag('g-singer')}\nName: +Person singer\nMail address: singer@example\\.test\n`));
+    assert.equal(stdout.match(/Added by/g).length, 1);
+    const { english, dutch } = mails(stdout);
+    assert.equal(english, `Subject: “A [31m Song” on CueVote
+
+We removed “A [31m Song” from CueVote on 2 January 2026. It cannot play in any channel until we allow it again. Reason: Breaks the law (for example copyright infringement). What we saw: [a sentence of your own]. This breaks our Content Rules. This also breaks the law: [which law]. We acted on a report. A person decided this. If you disagree, write to abuse@cuevote.com and a person looks at it again. You can also go to court.`);
+    assert.equal(dutch, `Onderwerp: “A [31m Song” op CueVote
+
+We hebben “A [31m Song” op 2 januari 2026 van CueVote verwijderd. Het kan in geen enkel kanaal worden afgespeeld totdat we het weer toestaan. Reden: In strijd met de wet (bijvoorbeeld inbreuk op het auteursrecht). Wat we zagen: [een eigen zin]. Dat is in strijd met onze regels voor inhoud. Dit is ook in strijd met de wet: [welke wet]. Dit gebeurde na een melding. Een mens heeft dit besloten. Ben je het er niet mee eens, schrijf dan naar abuse@cuevote.com. Dan kijkt een mens er opnieuw naar. Je kunt ook naar de rechter gaan.`);
+    for (const trace of ['g-owner', 'Person owner', db.reporterKey('g-owner'), 'R-somebody']) assert.ok(!stdout.includes(trace), 'not who reported');
+    raw.prepare('DELETE FROM reports WHERE video_id = ?').run(key);
+  });
+
   it('shows what the AI tools leave out of a report, with nothing a terminal would obey', () => {
     const id = file({
       kind: 'track', target_key: 'track:late-2:abcdefghijk', reporter: db.reporterKey('g-owner'), note: 'Look\u001b]0;x\u0007 here\nand there',

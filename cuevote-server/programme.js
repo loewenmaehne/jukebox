@@ -14,7 +14,7 @@
 // comes from videos.list (readCheck) and stays in memory. The one exception is
 // the lengths, which are fixed when the block starts: see migrations/012.
 
-const { refusalOf } = require('./video-rules');
+const { isBlocked, refusalOf } = require('./video-rules');
 
 const LIMITS = Object.freeze({
     title: 60,
@@ -102,6 +102,27 @@ function readCheck(item, region) {
 /** The answer for a video videos.list did not return: deleted or private. */
 function missingCheck() {
     return { status: 'missing', duration: 0, title: null, artist: null, thumbnail: null };
+}
+
+/** The answer for a video the operator blocked: nobody has to ask YouTube. */
+function blockedCheck() {
+    return { ...missingCheck(), status: 'blocked' };
+}
+
+/**
+ * The lengths of a block that runs, without the videos the operator blocked
+ * since it began. The one that plays ends now, and those after it are skipped.
+ * What has played keeps its length, so that nothing after it moves. null: there
+ * is nothing to take out.
+ */
+function lengthsWithoutBlocked(programme, checks, now) {
+    if (!programme.lengths) return null;
+    const { phase, index, offset } = programmeAt(programme, checks, now);
+    if (phase !== 'running' || !programme.items.some((item, i) => i >= index && isBlocked(item.videoId))) return null;
+    return programme.lengths.map((length, i) => {
+        if (i < index || !isBlocked(programme.items[i].videoId)) return length;
+        return i === index ? Math.max(0, Math.floor(offset)) : 0;
+    });
 }
 
 /**
@@ -342,6 +363,8 @@ module.exports = {
     parseDuration,
     readCheck,
     missingCheck,
+    blockedCheck,
+    lengthsWithoutBlocked,
     entryLength,
     schedule,
     programmeAt,

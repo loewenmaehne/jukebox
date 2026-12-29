@@ -42,6 +42,7 @@ const NOBODY = { ...REPORT, id: 9, kind: "track", note: null, target_user: null,
 const ENTRY = { ...REPORT, id: 10, kind: "track", video_id: "dQw4w9WgXcQ", video_title: "Title by somebody" };
 
 const MARKER = "Zm9vYmFyLWJhbi1tYXJrZXItaGFzaC0wMTIzNDU2Nzg5";
+let nothingBlocked = false;
 
 const fake = http.createServer((req, res) => {
   let body = "";
@@ -73,6 +74,15 @@ const fake = http.createServer((req, res) => {
       { user_id: "guest:abc", user_tag: "P-55556666", reason: "spam, said a@b.example.test", report_id: null, created_at: 1 },
       { user_id: "owner-sub", user_tag: "P-0a1b2c3d", reason: null, report_id: 7, created_at: 2 },
     ] });
+    if (req.url === "/admin/videos/blocked") return send(200, { videos: nothingBlocked ? [] : [
+      { id: "am:song:1440899467", reason: "sexual", created_at: KEPT_UNTIL }, { id: "dQw4w9WgXcQ", reason: "illegal", created_at: 60 },
+    ] });
+    if (req.url.startsWith("/admin/videos/")) {
+      const { video, reason } = JSON.parse(body);
+      if (video === "a song") return send(400, { error: "unknown_video", message: "video is a link" });
+      if (req.url.endsWith("/unblock")) return send(200, { ok: true, action: "unblock", video: "dQw4w9WgXcQ", lifted: video !== "not-blocked" });
+      return send(200, { ok: true, action: "block", video: "dQw4w9WgXcQ", reason, channels: 2 });
+    }
     const [, roomId, action] = /^\/admin\/rooms\/([^/]+)\/(unlist|relist|close|reopen|stop-programme)$/.exec(req.url) ?? [];
     if (roomId === "nowhere") return send(404, { error: "room_not_found" });
     if (action === "stop-programme") return send(200, { ok: true, action, stopped: roomId !== "nothing-planned" });
@@ -307,9 +317,31 @@ describe("channel tools", () => {
     assert.match((await call("stop_programme", { roomId: "nowhere", confirm: true })).text, /room_not_found/);
   });
 
+  it("blocks one video in every channel only with confirm, and allows it again", async () => {
+    const link = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    assert.equal((await call("block_video", { video: link, reason: "illegal", confirm: false })).isError, true);
+    assert.equal(calls.length, 0);
+    const { text } = await call("block_video", { video: link, reason: "illegal", confirm: true });
+    assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ["POST", "/admin/videos/block", { video: link, reason: "illegal" }]);
+    assert.match(text, /dQw4w9WgXcQ is blocked in every channel, reason: illegal\. It left 2 channel\(s\) in use now\. .*node scripts\/operator\.js video dQw4w9WgXcQ prints the mail\./);
+    assert.deepEqual([audited().action, audited().video, audited().reason, audited().channels], ["block_video", "dQw4w9WgXcQ", "illegal", 2]);
+    assert.match((await call("block_video", { video: "a song", reason: "illegal", confirm: true })).text, /unknown_video — video is a link/);
+
+    assert.match((await call("unblock_video", { video: link })).text, /dQw4w9WgXcQ can play again\./);
+    assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ["POST", "/admin/videos/unblock", { video: link }]);
+    assert.deepEqual([audited().action, audited().video, audited().lifted], ["unblock_video", "dQw4w9WgXcQ", true]);
+    assert.match((await call("unblock_video", { video: "not-blocked" })).text, /was not blocked/);
+
+    assert.match((await call("list_blocked_videos")).text, /Blocked in every channel: 2\. .*\n\n.*\n.*\nam:song:1440899467 +2027-01-19 12:30 UTC +sexual *\ndQw4w9WgXcQ +1970-01-01 00:01 UTC +illegal/);
+    nothingBlocked = true;
+    assert.equal((await call("list_blocked_videos")).text, "No video is blocked in every channel.");
+    nothingBlocked = false;
+  });
+
   it("takes the server's reasons and no others, and says when there is no such channel", async () => {
     const [, list] = readFileSync(new URL("../../cuevote-server/moderation.js", import.meta.url), "utf8").match(/REPORT_REASONS = Object\.freeze\((\[[^\]]+\])\)/);
     const { tools } = await client.listTools();
+    assert.deepEqual(tools.find((tool) => tool.name === "block_video").inputSchema.properties.reason.enum, JSON.parse(list.replaceAll("'", '"')));
     for (const name of ["unlist_channel", "close_channel"]) {
       assert.deepEqual(tools.find((tool) => tool.name === name).inputSchema.properties.reason.enum, JSON.parse(list.replaceAll("'", '"')));
       assert.equal((await call(name, { roomId: "late-night-1", reason: "boring", confirm: true })).isError, true);

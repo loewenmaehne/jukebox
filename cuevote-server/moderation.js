@@ -235,6 +235,33 @@ function stopProgramme(roomId) {
 }
 
 /**
+ * Blocks a video or song in every channel (video-rules.js): nobody can suggest
+ * it, the Auto-DJ and programmes leave it out, and it leaves the channels that
+ * are loaded now. One that sleeps leaves it out when it wakes. `key`: its track
+ * key (track-keys.js). Returns how many loaded channels had it.
+ */
+function blockVideo(key, reason) {
+    db.blockVideo(key, reason);
+    let channels = 0;
+    for (const room of ctx.rooms.values()) {
+        try {
+            if (!room.destroyed && room.dropBlocked(key)) channels += 1;
+        } catch (err) {
+            logger.error({ err }, `[Moderation] Could not take a blocked video out of ${room.id}`);
+        }
+    }
+    logger.info(`[Moderation] ${key} is blocked everywhere (${reason}). Channels that had it: ${channels}.`);
+    return channels;
+}
+
+/** Lets it play again. A library has it back when its channel loads, a queue does not. */
+function unblockVideo(key) {
+    const lifted = db.unblockVideo(key);
+    if (lifted) logger.info(`[Moderation] ${key} is not blocked any more.`);
+    return lifted;
+}
+
+/**
  * Shuts a person out of taking part, everywhere: no voting, suggesting,
  * creating channels or planning programmes. What they still had coming leaves
  * every channel (clearBannedEntries), and the programmes in their channels
@@ -823,6 +850,8 @@ module.exports = {
     lobbyNotice,
     closedRefusal,
     stopProgramme,
+    blockVideo,
+    unblockVideo,
     banUser,
     hasBan,
     unbanUser,

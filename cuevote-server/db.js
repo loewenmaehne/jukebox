@@ -164,6 +164,10 @@ db.exec(`
 const { runMigrations } = require('./migrator');
 runMigrations(db);
 
+// What the operator blocked everywhere, for every look at a video.
+const { blocked } = require('./video-rules');
+for (const id of db.prepare('SELECT id FROM blocked_videos').pluck().all()) blocked.add(id);
+
 // How long a ban, a block or a channel removal outlives the deleted account at
 // most, as a marker. The policy says two years; the cleanup runs once a day.
 const BAN_MARKER_DAYS = 729;
@@ -392,6 +396,28 @@ module.exports = {
   getVideo: (id) => {
     return db.prepare('SELECT * FROM videos WHERE id = ?').get(id);
   },
+  // The operator blocks a video or song everywhere (video-rules.js). Again, for
+  // another reason: the date stays. The lobby forgets it as the last track of
+  // a channel that sleeps; the channels leave it out themselves (Room.js).
+  blockVideo: (id, reason) => {
+    db.transaction(() => {
+      db.prepare('INSERT INTO blocked_videos (id, reason) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET reason = excluded.reason').run(id, reason);
+      db.prepare(`
+        UPDATE rooms SET lobby_preview = NULL
+        WHERE lobby_preview IS NOT NULL
+          AND id IN (SELECT room_id FROM room_state
+                     WHERE CASE WHEN json_valid(state_json) THEN json_extract(state_json, '$.currentTrack.videoId') END = ?)
+      `).run(id);
+    })();
+    blocked.add(id);
+  },
+  // Whether it was blocked.
+  unblockVideo: (id) => {
+    const lifted = db.prepare('DELETE FROM blocked_videos WHERE id = ?').run(id).changes > 0;
+    blocked.delete(id);
+    return lifted;
+  },
+  listBlockedVideos: () => db.prepare('SELECT id, reason, created_at FROM blocked_videos ORDER BY created_at DESC, id').all(),
   // YouTube just said that the video may not play here (video-rules.js) or is
   // gone: whoever suggests it next asks again.
   refuseVideo: (id) => {

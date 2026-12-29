@@ -17,7 +17,7 @@ const { bestMatch, isAppleMusicPage, isStorefront, looksLikeLink, parseAppleMusi
 const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
-const { refusalOf } = require("./video-rules");
+const { isBlocked, refusalOf } = require("./video-rules");
 const programmes = require("./programme");
 
 // The programme's check (programme.js). An answer from YouTube is reused this
@@ -204,11 +204,19 @@ const unixNow = () => Math.floor(Date.now() / 1000);
 
 // A video as the videos table has it, or null when its title is not there or
 // too old to be used, or when nobody looked yet whether it may play here
-// (video-rules.js): then YouTube has to be asked.
+// (video-rules.js): then YouTube has to be asked. null as well for one that the
+// operator blocked.
 function videoWithTitle(videoId) {
+    if (isBlocked(videoId)) return null;
     const video = db.getVideo(videoId);
     return video && video.title && video.checked && unixNow() - video.fetched_at <= MAX_METADATA_AGE_S ? video : null;
 }
+
+// The answer to whoever suggests a video or song that the operator blocked.
+const BLOCKED_VIDEO = Object.freeze({
+    code: "VIDEO_BLOCKED",
+    message: "This title is blocked on CueVote because it breaks the law or our rules. Questions: abuse@cuevote.com",
+});
 
 // Helper to check ownership
 function isOwner(room, ws) {
@@ -587,7 +595,8 @@ class Room {
             }
         }, 10 * 60 * 1000);
 
-        this.state.history = played.slice(-200);
+        const mayPlay = (track) => !isBlocked(track.videoId);
+        this.state.history = played.filter(mayPlay).slice(-200);
 
         // Restore what the room saved (crash recovery / dormant resume)
         try {
@@ -609,6 +618,15 @@ class Room {
                     this.state.queue = cleaned.queue;
                     this.state.pendingSuggestions = cleaned.pendingSuggestions;
                     logger.info(`[Room ${this.id}] Left out ${cleaned.removed} saved entr${cleaned.removed === 1 ? 'y' : 'ies'} of banned or removed people.`);
+                }
+                // The same for what the operator has blocked since. An entry of
+                // the programme gives way to the next one below.
+                this.state.queue = this.state.queue.filter(mayPlay);
+                this.state.pendingSuggestions = this.state.pendingSuggestions.filter(mayPlay);
+                if (this.state.currentTrack && !mayPlay(this.state.currentTrack) && !this.isProgrammePlaying()) {
+                    this.state.currentTrack = this.state.queue[0] || null;
+                    this.state.progress = 0;
+                    if (!this.state.currentTrack) this.state.isPlaying = false;
                 }
                 if (saved.nextTrackWaits) this.nextTrackWaits = true;
                 // Recalculate startedAt from saved progress so tick() doesn't
@@ -646,6 +664,7 @@ class Room {
         }
 
         this.loadProgramme(programmeRow);
+        if (this.state.currentTrack && !mayPlay(this.state.currentTrack)) this.tickProgramme();
     }
 
     // What the database keeps of the playback. Viewers get no word of a pause
@@ -1680,7 +1699,7 @@ class Room {
         const result = new Map();
         for (const key of keys) {
             const track = found.get(key) || equivalent.get(key);
-            if (!track) continue;
+            if (!track || isBlocked(track.videoId)) continue;
             const meta = { title: track.title, artist: track.artist, thumbnail: track.thumbnail, duration: track.duration, fetched_at: unixNow() };
             result.set(key, track.videoId === key ? meta : { ...meta, videoId: track.videoId });
             try {
@@ -1694,7 +1713,10 @@ class Room {
     // the rest, or to null where YouTube could not be asked. A video that is
     // gone or may not play here is not in it, and one that may not play here
     // (video-rules.js) is in `refused`.
-    async checkVideoAvailability(videoIds, refused = new Set()) {
+    async checkVideoAvailability(ids, refused = new Set()) {
+        // What the operator blocked needs no question.
+        for (const id of ids.filter(isBlocked)) refused.add(id);
+        const videoIds = ids.filter((id) => !isBlocked(id));
         if (this.metadata.provider === 'apple') return this.checkAppleAvailability(videoIds);
         const unchecked = () => new Map(videoIds.map(id => [id, null]));
         if (!this.apiKey || videoIds.length === 0) return unchecked();
@@ -2065,6 +2087,7 @@ class Room {
         const programme = programmes.programmeFromRow(row);
         if (!programme) return;
         this.programme = programme;
+        this.leaveOutBlocked();
         // Past the 28 days the block is long over, and its lengths and the
         // host's country are cleared: nothing to ask YouTube about.
         if (Date.now() - programme.startsAt >= programmes.KEEP_MS) {
@@ -2257,8 +2280,9 @@ class Room {
         }
     }
 
-    async fetchProgrammeChecks(ids, region) {
-        const answers = new Map();
+    async fetchProgrammeChecks(videoIds, region) {
+        const answers = new Map(videoIds.filter(isBlocked).map((id) => [id, programmes.blockedCheck()]));
+        const ids = videoIds.filter((id) => !isBlocked(id));
         const chunks = [];
         for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
         if (!this.apiKey) {
@@ -2441,7 +2465,10 @@ class Room {
         // The owner paused the room: it holds still while the block goes on,
         // and playing again joins the block where it is by then. A pause in
         // the block before, which a crash brought back, does not hold this one.
-        if (playingEntry && current.programmeId === programme.id && !this.state.isPlaying) return true;
+        // On a video that the operator has blocked it cannot stay: the next
+        // entry comes up, paused too.
+        const isHeld = playingEntry && current.programmeId === programme.id && !this.state.isPlaying;
+        if (isHeld && !isBlocked(current.videoId)) return true;
 
         if (!current || current.id !== wanted.id) {
             this.settleFailedEntry();
@@ -2451,7 +2478,7 @@ class Room {
             this._lastProgressBroadcast = now;
             this.updateState({
                 currentTrack: wanted,
-                isPlaying: true,
+                isPlaying: !isHeld,
                 progress: position,
                 programme: this.projectedProgramme(now),
             });
@@ -2530,6 +2557,15 @@ class Room {
         // time the queue opens to guests follow the cut at once.
         if (!this.state.isPlaying) this.publishProgramme();
         this.tickProgramme();
+    }
+
+    // A block that runs has its lengths fixed: what the operator blocked since
+    // it began has to be taken out of them (programme.js).
+    leaveOutBlocked() {
+        const lengths = this.programme && programmes.lengthsWithoutBlocked(this.programme, this.programmeChecks, Date.now());
+        if (!lengths) return;
+        this.programme.lengths = lengths;
+        this.persistProgramme();
     }
 
     // Takes the owner's save. Whether it is settled: refused, or held by the
@@ -2956,7 +2992,7 @@ class Room {
         } else {
             // Check Search Cache
             const cachedSearchId = db.getSearchTermVideo(query);
-            if (cachedSearchId) {
+            if (cachedSearchId && !isBlocked(cachedSearchId)) {
                 logger.info(`[Search Cache] Hit for "${query}" -> ${cachedSearchId}`);
                 videoId = cachedSearchId;
             } else if (this.apiKey) {
@@ -2990,8 +3026,8 @@ class Room {
                     }
 
                     if (searchData.items && searchData.items.length > 0) {
-                        // Find first non-livestream
-                        const validVideo = searchData.items.find(item => item.snippet && item.snippet.liveBroadcastContent === 'none');
+                        // Find first non-livestream that nobody blocked
+                        const validVideo = searchData.items.find(item => item.snippet && item.snippet.liveBroadcastContent === 'none' && !isBlocked(item.id.videoId));
 
                         if (validVideo) {
                             videoId = validVideo.id.videoId;
@@ -3017,6 +3053,10 @@ class Room {
         let track = null;
 
         // Check if banned before anything else
+        if (isBlocked(videoId)) {
+            ws.send(JSON.stringify({ type: "error", ...BLOCKED_VIDEO }));
+            return;
+        }
         if (this.state.bannedVideos.some(b => b.videoId === videoId)) {
             ws.send(JSON.stringify({ type: "error", message: "This video has been banned from this channel." }));
             return;
@@ -3078,6 +3118,10 @@ class Room {
                     // Videos that play in no channel (video-rules.js)
                     const refusal = refusalOf(videoData);
                     if (refusal) db.refuseVideo(videoId);
+                    if (refusal === 'blocked') {
+                        ws.send(JSON.stringify({ type: "error", ...BLOCKED_VIDEO }));
+                        return;
+                    }
                     if (refusal === 'live') {
                         ws.send(JSON.stringify({ type: "error", message: "Livestreams are not allowed." }));
                         return;
@@ -3263,6 +3307,11 @@ class Room {
             return;
         }
         if (this.isShutOut(track.suggestedBy)) return; // ejectUser told them
+        // A song of Apple Music: which one it is, only the lookup said.
+        if (isBlocked(track.videoId)) {
+            ws.send(JSON.stringify({ type: "error", ...BLOCKED_VIDEO }));
+            return;
+        }
         // Duplicate Title Check (After we have track details)
         if (track.title && this.state.duplicateCooldown > 0 && !canBypass) {
             const cooldown = this.state.duplicateCooldown;
@@ -3417,6 +3466,33 @@ class Room {
         this.updateState({ queue, currentTrack: queue[0] || null, progress: 0 });
     }
 
+    // The operator blocked this video or song everywhere (video-rules.js): it
+    // leaves what plays and what is still to come, the review list and the
+    // library, and the programme skips it. Returns whether the channel had it.
+    // The database keeps it: a room leaves it out when it loads.
+    dropBlocked(videoId) {
+        const stays = (track) => !track || track.videoId !== videoId;
+        const { currentTrack, queue, pendingSuggestions, history } = this.state;
+        const isPlanned = !!this.programme && !this.programme.items.every(stays);
+        if (!isPlanned && [currentTrack, ...queue, ...pendingSuggestions, ...history].every(stays)) return false;
+
+        // What plays stands at the head of the queue as well: it goes last.
+        const plays = !stays(currentTrack) && !this.isProgrammePlaying();
+        this.updateState({
+            queue: queue.filter((track, i) => stays(track) || (plays && i === 0)),
+            pendingSuggestions: pendingSuggestions.filter(stays),
+            history: history.filter(stays),
+        });
+        if (plays) this.dropCurrentTrack();
+        if (isPlanned) {
+            this.programmeChecks.set(videoId, { ...programmes.blockedCheck(), checkedAt: Date.now() });
+            this.leaveOutBlocked();
+            this.publishProgramme();
+            this.tickProgramme();
+        }
+        return true;
+    }
+
     // saveToHistory: false for a track that never played (an Apple item the
     // host's storefront does not offer): history feeds the library and Auto-DJ.
     handleNextTrack({ saveToHistory = true, auto = false } = {}) {
@@ -3546,7 +3622,7 @@ class Room {
         // The room may have moved on during the lookup, or been destroyed.
         const now = this.state.currentTrack;
         if (this.destroyed || !now || now.id !== current.id || now.videoId !== videoId) return;
-        if (!song) {
+        if (!song || isBlocked(song.videoId)) {
             // Nothing this player can play: skipped like any item it cannot play.
             this.handleApplePlaybackError({ videoId, errorCode: failed ? 'CONTENT_UNAVAILABLE' : 'NOT_FOUND', trackId: now.id });
             return;

@@ -672,6 +672,15 @@ one that is still to come does not start. There is no way back. The host keeps
 the list and can plan the next programme; closing the channel or a ban prevents
 that. A ban also ends the programmes in all channels of that person.
 
+One video or song can be blocked in every channel, after a notice or an order
+that names it. `block_video` does it (`POST /admin/videos/block` with
+`{"video": "<link or id>", "reason": "…"}`): nobody can suggest it, the Auto-DJ
+and programmes leave it out, and it leaves every queue, also in channels that
+nobody has open. `unblock_video` (`POST /admin/videos/unblock` with
+`{"video": "…"}`) allows it again, and `list_blocked_videos`
+(`GET /admin/videos/blocked`) shows what is blocked. A copy has an id of its own
+and has to be blocked as well.
+
 When software keeps a channel out of the lobby, because of reports or a word in
 its name, the app tells the owner by itself. What a person decided, you tell
 them by mail. The AI tools show no names, addresses or notes, so there is a
@@ -683,19 +692,21 @@ cd /var/www/cuevote/cuevote-server
 node scripts/operator.js ban P-1a2b3c4d     # or the number of the report
 node scripts/operator.js channel <channel id>
 node scripts/operator.js programme <channel id>
+node scripts/operator.js video <video id>   # after you blocked it everywhere
 node scripts/operator.js report 17
 node scripts/operator.js account            # asks for a mail address
 ```
 
 `ban`, `channel` and `programme` print the address and the mail in English and
 Dutch, with the date and the name filled in, and the reason where one is
-stored; what you saw, you write yourself. A host can end a programme too, and
-nothing says who did: send that mail only after you stopped it yourself.
-`report` shows who and what a report is about, never who sent it. `account`
-finds the account of somebody who asks for its deletion by mail. It says how
-they prove that the account is theirs, because an address may have belonged to
-somebody else before. Then it prints the call that deletes the account and the
-pseudonym that the tool `gdpr_delete_user` takes.
+stored; what you saw, you write yourself. `video` does the same for whoever
+added a blocked video, as far as a report names them. A host can end a
+programme too, and nothing says who did: send that mail only after you stopped
+it yourself. `report` shows who and what a report is about, never who sent it.
+`account` finds the account of somebody who asks for its deletion by mail. It
+says how they prove that the account is theirs, because an address may have
+belonged to somebody else before. Then it prints the call that deletes the
+account and the pseudonym that the tool `gdpr_delete_user` takes.
 
 **Migrations do not roll back.** The new server applies its migrations when it
 starts (step 5), and a rollback runs the previous code on the database as the

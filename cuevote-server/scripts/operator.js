@@ -8,6 +8,7 @@
 //   node scripts/operator.js ban P-1a2b3c4d    who is banned, and the mail to them (or a report's number)
 //   node scripts/operator.js channel <id>      whose channel it is, and the mail about it
 //   node scripts/operator.js programme <id>    the programme of a channel, and the mail after you stopped it
+//   node scripts/operator.js video <id>        a video you blocked everywhere, and the mail to whoever added it
 //   node scripts/operator.js report 17         the names, the note and the title of a report
 //   node scripts/operator.js account           asks for a mail address and says what a deletion needs
 //
@@ -73,6 +74,12 @@ const MAILS = {
       `We stopped your programme${m.title ? ` “${m.title}”` : ''} in the channel “${m.name}” on ${m.date[0]}. ${foundEn({ ...m, breaks: 'our terms' })} A person decided this. ${END_EN}`],
     [`Je programma${m.title ? ` “${m.title}”` : ''} op CueVote`,
       `We hebben je programma${m.title ? ` “${m.title}”` : ''} in het kanaal “${m.name}” op ${m.date[1]} gestopt. ${foundNl({ ...m, breaks: 'onze voorwaarden' })} Een mens heeft dit besloten. ${END_NL}`],
+  ],
+  removed: (m) => [
+    [`“${m.title || '[title]'}” on CueVote`,
+      `We removed “${m.title || '[title]'}” from CueVote on ${m.date[0]}. It cannot play in any channel until we allow it again. ${foundEn(m)} A person decided this. ${END_EN}`],
+    [`“${m.title || '[titel]'}” op CueVote`,
+      `We hebben “${m.title || '[titel]'}” op ${m.date[1]} van CueVote verwijderd. Het kan in geen enkel kanaal worden afgespeeld totdat we het weer toestaan. ${foundNl(m)} Een mens heeft dit besloten. ${END_NL}`],
   ],
   banned: (m) => [
     ['Your account on CueVote',
@@ -175,6 +182,22 @@ function sayChannel(id) {
   if (reachable) sayMail(kind, { name: plain(room.name), date: datesOf(at), reason: REASONS[room[`${kind}_reason`]] ? room[`${kind}_reason`] : null, reported: reportedBy(room.id, at) });
 }
 
+function sayVideo(id) {
+  const blocked = db.prepare('SELECT id, reason, created_at FROM blocked_videos WHERE id = ?').get(id);
+  if (!blocked) throw new NotFound('Nobody blocked this video. list_blocked_videos shows the ids of those that are blocked.');
+  const reports = db.prepare('SELECT id, target_user, video_title, created_at FROM reports WHERE video_id = ? ORDER BY id DESC').all(id);
+  const title = plain(db.prepare('SELECT title FROM videos WHERE id = ?').pluck().get(id) || reports.find((report) => report.video_title)?.video_title);
+  say(`Video:        ${title || 'title no longer stored'} (${id})`, `Blocked since ${datesOf(blocked.created_at)[0]}, reason: ${blocked.reason}`);
+  // Only a report says who added it: the block took it out of every queue.
+  const people = new Map(reports.filter((report) => report.target_user).map((report) => [report.target_user, report.id]));
+  if (people.size === 0) say('No report names somebody who added it.');
+  for (const [person, report] of people) {
+    say(`Added by somebody whom report #${report} is about`);
+    sayPerson(person);
+  }
+  sayMail('removed', { title, date: datesOf(blocked.created_at), reason: REASONS[blocked.reason] ? blocked.reason : null, reported: reports.some((report) => report.created_at <= blocked.created_at) });
+}
+
 function sayReport(id) {
   const report = /^\d+$/.test(id) ? db.prepare('SELECT * FROM reports WHERE id = ?').get(Number(id)) : null;
   if (!report) throw new NotFound('No report has this number.');
@@ -213,12 +236,12 @@ async function sayAccount() {
   if (personTag(user.id)) say(`Or the tool gdpr_delete_user of cuevote-mcp, person: ${person}`);
 }
 
-const COMMANDS = { ban: [sayBan, 1], channel: [sayChannel, 1], programme: [sayProgramme, 1], report: [sayReport, 1], account: [sayAccount, 0] };
+const COMMANDS = { ban: [sayBan, 1], channel: [sayChannel, 1], programme: [sayProgramme, 1], video: [sayVideo, 1], report: [sayReport, 1], account: [sayAccount, 0] };
 
 async function main([command, ...args]) {
   const [run, wants] = Object.hasOwn(COMMANDS, command ?? '') ? COMMANDS[command] : [];
   if (!run || args.length !== wants) {
-    throw new NotFound('Usage: node scripts/operator.js ban <P-… or report number> | channel <id> | programme <id> | report <number> | account');
+    throw new NotFound('Usage: node scripts/operator.js ban <P-… or report number> | channel <id> | programme <id> | video <id> | report <number> | account');
   }
   try {
     db = new Database('cuevote.db', { readonly: true, fileMustExist: true });

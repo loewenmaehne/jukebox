@@ -26,6 +26,7 @@ pure read-only console without ever touching the live server.
 | **Live ops / moderation** — `list_active_rooms`, `get_live_room`, `skip_track`, `ban_video`, `approve_suggestion`, `delete_room`, `gdpr_delete_user`, `run_maintenance`, … | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **Reports and bans** — `list_reports`, `get_report`, `resolve_report`, `dismiss_unverified_reports`, `ban_user`, `unban_user`, `list_bans`, `list_ban_markers`, `lift_ban_marker` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **One channel** — `unlist_channel`, `relist_channel`, `close_channel`, `reopen_channel`, `stop_programme` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
+| **One video in every channel** — `block_video`, `unblock_video`, `list_blocked_videos` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **AI DJ** — `cv_list_rooms`, `cv_join_room`, `cv_now_playing`, `cv_get_queue`, `cv_suggest`, `cv_vote`, `cv_skip`, `cv_play_pause` | stdio (single-user via session token) **or** HTTP (multi-user via OAuth) | a `CUEVOTE_SESSION_TOKEN`, or the public OAuth deploy |
 
 ## Install & build
@@ -138,6 +139,10 @@ is gated on the YouTube quota review. Users then add
 - `stop_programme` (`confirm: true`) ends the programme of a channel, the videos
   its host planned for a set time. It has no way back, and the host can plan the
   next one. `get_live_room` shows the videos of a programme, not its name.
+- `block_video` (`confirm: true`) keeps one video or song out of every channel,
+  by its link or id and for one of the reasons of a report; `unblock_video`
+  allows it again. A copy of it has an id of its own. `ban_video` is the host's
+  ban, for one channel.
 - When someone deletes their account, open reports about them stay until you
   decide them, at most 30 days. `gdpr_delete_user` says how many.
 - A ban outlives the deletion of the banned account as a marker: a keyed hash

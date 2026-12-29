@@ -18,6 +18,8 @@ const dbAsync = require('./db-async');
 const { eraseAccount } = require('./gdpr');
 const moderation = require('./moderation');
 const programmes = require('./programme');
+const { appleTrackKey, parseTrackKey } = require('./track-keys');
+const { parseAppleMusicLink } = require('./apple-catalog');
 
 function sendJson(res, code, obj) {
     const body = JSON.stringify(obj);
@@ -204,6 +206,28 @@ function storedProgramme(roomId) {
     const programme = programmes.programmeFromRow(db.getRoomProgramme(roomId));
     if (!programme) return null;
     return { phase: programmes.storedPhase(programme, Date.now()), startsAt: programme.startsAt, items: programme.items };
+}
+
+// The track key of the video or song that the operator means: a link to it on
+// YouTube or Apple Music, as a notice has it, or the key itself.
+function keyNamed(text) {
+    const given = typeof text === 'string' ? text.trim() : '';
+    if (parseTrackKey(given)) return given;
+    const link = parseAppleMusicLink(given);
+    if (link) return appleTrackKey(link.kind, link.id);
+    const video = /(?:youtube(?:-nocookie)?\.com\/(?:(?:shorts|embed|live|v)\/|[^\s]*[?&]v=)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(given);
+    return video ? video[1] : null;
+}
+
+// POST /admin/videos/block {video, reason} and /admin/videos/unblock {video}.
+function decideVideo(action, body) {
+    const key = keyNamed(body.video);
+    if (!key) return { status: 400, json: { error: 'unknown_video', message: 'video is a link to a video on YouTube, or to a song or music video on Apple Music, or its id' } };
+    if (action === 'unblock') return { status: 200, json: { ok: true, action, video: key, lifted: moderation.unblockVideo(key) } };
+    if (!moderation.REPORT_REASONS.includes(body.reason)) {
+        return { status: 400, json: { error: 'unknown_reason', message: `reason is one of: ${moderation.REPORT_REASONS.join(', ')}` } };
+    }
+    return { status: 200, json: { ok: true, action, video: key, reason: body.reason, channels: moderation.blockVideo(key, body.reason) } };
 }
 
 // Whom a path names: by id, or by the pseudonym (P-…) that the AI tools and
@@ -470,6 +494,15 @@ async function handle(req, res, { rooms, clients }, secrets) {
             return sendJson(res, result.status, result.json);
         }
         return sendJson(res, 404, { error: 'not_found' });
+    }
+
+    // GET /admin/videos/blocked: what plays in no channel, the newest first.
+    if (parts[1] === 'videos' && parts.length === 3 && parts[2] === 'blocked' && M === 'GET') {
+        return sendJson(res, 200, { videos: db.listBlockedVideos() });
+    }
+    if (parts[1] === 'videos' && parts.length === 3 && (parts[2] === 'block' || parts[2] === 'unblock') && M === 'POST') {
+        const { status, json } = decideVideo(parts[2], await readBody(req));
+        return sendJson(res, status, json);
     }
 
     // GET /admin/bans, each with the person's pseudonym (P-…) as reports show it.

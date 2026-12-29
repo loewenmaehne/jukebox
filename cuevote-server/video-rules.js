@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 //
-// The videos that play in no channel, whatever its host allows. YouTube tells
-// which ones in its answer to videos.list, parts status, contentDetails and
-// snippet:
+// The videos that play in no channel, whatever its host allows. The operator
+// blocked some of them everywhere (migrations/018), songs of Apple Music too.
+// YouTube tells which others in its answer to videos.list, parts status,
+// contentDetails and snippet:
 //
 // - The owner allows no player on other sites.
 // - It has an age limit. The player on another site shows some of these to
@@ -16,8 +17,16 @@
 //
 // The videos table notes which videos were looked at (migrations/015).
 
+// The track keys (track-keys.js) the operator blocked. db.js fills it at the
+// start and keeps it.
+const blocked = new Set();
+
+/** Whether the operator blocked this video or song everywhere. */
+const isBlocked = (key) => blocked.has(key);
+
 /** Why a video of YouTube's answer never plays here, or null if it may. */
 function refusalOf(item) {
+    if (isBlocked(item.id)) return 'blocked';
     const status = item.status || {};
     const rating = (item.contentDetails && item.contentDetails.contentRating) || {};
     if (status.embeddable === false) return 'not_embeddable';
@@ -27,4 +36,4 @@ function refusalOf(item) {
     return null;
 }
 
-module.exports = { refusalOf };
+module.exports = { blocked, isBlocked, refusalOf };

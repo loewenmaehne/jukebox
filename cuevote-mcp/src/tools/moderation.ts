@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 //
-// Reports, bans, single channels and their programmes: what people reported in
-// the app, and what the operator decides. Backed by the server admin API
-// (/admin/reports, /admin/bans, /admin/rooms/:id/unlist and the like).
+// Reports, bans, single channels, their programmes and single videos: what
+// people reported in the app, and what the operator decides. Backed by the
+// server admin API (/admin/reports, /admin/bans, /admin/rooms/:id/unlist,
+// /admin/videos/block and the like).
 //
 // What these tools print goes to the provider of the AI that runs them. So they
 // name nobody and leave out what people wrote: no names, no account ids, no
@@ -60,9 +61,15 @@ interface Ban {
   created_at: number;
 }
 
+interface BlockedVideo {
+  id: string;
+  reason: string;
+  created_at: number;
+}
+
 // What a report can name, and so what the operator can decide about a channel
-// for (REPORT_REASONS in cuevote-server/moderation.js): the owner reads it in
-// their own language.
+// or a video for (REPORT_REASONS in cuevote-server/moderation.js): whoever it
+// concerns reads it in their own language.
 const REASONS = ["illegal", "hateful", "sexual", "violent", "harassment", "spam", "other"] as const;
 
 // The owner of a channel hears of a decision from the operator. The address
@@ -492,6 +499,77 @@ export function registerModerationTools(server: McpServer): void {
           r.json.stopped
             ? `✓ The programme in ${roomId} is stopped. Tell its host why: on the server, node scripts/operator.js programme ${roomId} prints the address and the mail.`
             : `No programme runs or is planned in ${roomId}.`,
+        );
+      })(),
+  );
+
+  const videoInput = z.string().min(1).max(500).describe(
+    "The link to the video or song on YouTube or Apple Music, as a notice has it, or its id as get_report and get_live_room show it.",
+  );
+
+  server.registerTool(
+    "block_video",
+    {
+      title: "Block one video in every channel",
+      description:
+        "Keep a video or song out of every channel until unblock_video allows it again, for " +
+        "one of the reasons of a report. Nobody can suggest it, the Auto-DJ and programmes " +
+        "leave it out, and it leaves what plays, every queue, review list and library, also " +
+        "in channels that nobody has open. Whoever suggests it reads that it is blocked. A " +
+        "copy of it has an id of its own and is not blocked. ban_video does this for one " +
+        "channel. Requires confirm:true.",
+      inputSchema: { video: videoInput, reason: z.enum(REASONS), confirm: z.boolean() },
+    },
+    ({ video, reason, confirm }) =>
+      guard(async () => {
+        if (!confirm) return fail("Refusing to block: pass confirm:true to proceed.");
+        const r = await adminClient.blockVideo(video, reason);
+        const e = mapErr(r);
+        if (e) return e;
+        audit("block_video", { video: r.json.video, reason, channels: r.json.channels });
+        return ok(
+          `✓ ${r.json.video} is blocked in every channel, reason: ${reason}. It left ${r.json.channels} channel(s) in use now. ` +
+            `Tell whoever added it why: on the server, node scripts/operator.js video ${r.json.video} prints the mail.`,
+        );
+      })(),
+  );
+
+  server.registerTool(
+    "unblock_video",
+    {
+      title: "Allow a blocked video again",
+      description:
+        "Take back block_video. People can suggest it again, and a channel's library has it " +
+        "back the next time the channel is opened. Queues do not get it back.",
+      inputSchema: { video: videoInput },
+    },
+    ({ video }) =>
+      guard(async () => {
+        const r = await adminClient.unblockVideo(video);
+        const e = mapErr(r);
+        if (e) return e;
+        audit("unblock_video", { video: r.json.video, lifted: r.json.lifted });
+        return ok(r.json.lifted ? `✓ ${r.json.video} can play again.` : `${r.json.video} was not blocked.`);
+      })(),
+  );
+
+  server.registerTool(
+    "list_blocked_videos",
+    {
+      title: "List the videos blocked in every channel",
+      description: "What block_video keeps out of every channel, newest first.",
+      inputSchema: {},
+    },
+    () =>
+      guard(async () => {
+        const r = await adminClient.listBlockedVideos();
+        const e = mapErr(r);
+        if (e) return e;
+        const videos = r.json.videos as BlockedVideo[];
+        if (videos.length === 0) return ok("No video is blocked in every channel.");
+        return ok(
+          `Blocked in every channel: ${videos.length}. The ids with am: are on Apple Music, the others on YouTube.\n\n` +
+            table(["video", "since", "reason"], videos.map((v) => [v.id, when(v.created_at), v.reason])),
         );
       })(),
   );

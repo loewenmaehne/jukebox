@@ -176,6 +176,10 @@ describe("the operator's tools name nobody", { skip }, () => {
     await works("relist_channel", live);
     await works("reopen_channel", { roomId: ASLEEP });
 
+    assert.match(await works("block_video", { video: "https://youtu.be/vvvvvvvvva1", reason: "illegal", confirm: true }), /vvvvvvvvva1 is blocked in every channel, reason: illegal\. It left 1 channel\(s\)/);
+    assert.match(await works("list_blocked_videos"), /vvvvvvvvva1 +20\d\d-.* +illegal/);
+    await works("unblock_video", { video: "vvvvvvvvva1" });
+
     await works("resolve_report", { reportId: ids[3], decision: "resolved", resolution: "removed", scope: "report" });
     await works("ban_user", { reportId: ids[0], confirm: true });
     await works("unban_user", { person: tagOf(MEMBER) });
@@ -192,7 +196,7 @@ describe("the operator's tools name nobody", { skip }, () => {
     // What a refusal says counts too.
     for (const [name, args] of [
       ["get_room", { roomId: "nowhere" }], ["get_live_room", { roomId: "nowhere" }], ["skip_track", { roomId: "nowhere" }],
-      ["stop_programme", { roomId: "nowhere", confirm: true }],
+      ["stop_programme", { roomId: "nowhere", confirm: true }], ["block_video", { video: "Lied a1", reason: "illegal", confirm: true }],
       ["gdpr_delete_user", { person: tagOf(MEMBER), confirm: true }], ["ban_user", { person: "P-00000000", confirm: true }],
     ]) assert.equal((await call(name, args)).isError, true, name);
 
