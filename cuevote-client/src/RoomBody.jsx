@@ -193,6 +193,7 @@ function RoomBody() {
     lastError,
     lastErrorCode,
     lastErrorTimestamp,
+    clearError,
     lastMessage,
     user,
     signInExpired,
@@ -2387,14 +2388,34 @@ function RoomBody() {
 
 
   // Returns false when nothing was sent, so the form does not wait for an answer.
-  const handleSongSuggested = useCallback((query) => {
+  // `otherVersion`: not the linked video, but another version of its song.
+  const handleSongSuggested = useCallback((query, { otherVersion } = {}) => {
     if (!canParticipate(user, requireLogin)) {
       setToast({ message: t(user ? 'errors.loginRequired' : 'errors.sessionNotReady'), type: 'error' });
       return false;
     }
-    sendMessage({ type: "SUGGEST_SONG", payload: { query, userId: user?.id } });
+    clearError();
+    sendMessage({ type: "SUGGEST_SONG", payload: { query, otherVersion, userId: user?.id } });
     return true;
-  }, [user, requireLogin, sendMessage, t]);
+  }, [user, requireLogin, sendMessage, clearError, t]);
+
+  // The programme's editor asks for another version of a music video (Room.js,
+  // findOtherVersion).
+  const findOtherVersion = useCallback((videoId) => new Promise((resolve) => {
+    let stop;
+    const timer = setTimeout(() => answer({ message: t('app.takingTooLong') }), 20000);
+    const answer = (result) => {
+      clearTimeout(timer);
+      stop();
+      resolve(result);
+    };
+    stop = subscribe(({ type, payload }) => {
+      if (type !== 'OTHER_VERSION' || payload.of !== videoId) return;
+      const { refusal, videoId: other } = payload;
+      answer(refusal ? { message: refusalText(refusal.code, refusal.message), none: refusal.code === 'NO_OTHER_VERSION' } : { videoId: other });
+    });
+    sendMessage({ type: 'PROGRAMME_OTHER_VERSION', payload: { videoId } });
+  }), [subscribe, sendMessage, refusalText, t]);
 
   const handleLibraryAdd = useCallback((videoId) => {
     // Re-suggest by link, which the server resolves without a search. Apple
@@ -2964,6 +2985,7 @@ function RoomBody() {
           programme={programme}
           roomId={roomId}
           onSave={programmeSaves.save}
+          onFindOther={findOtherVersion}
           onItsWay={() => waitingRoomChange("PROGRAMME_SAVE")?.payload ?? null}
           // A save the room took and replaced since went in: the editor goes
           // on from the newer plan the room shows (useProgrammeDraft).

@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "Denne kanalen krever en innlogget konto.",
 		"accountRequired": "Logg inn for å gjøre det.",
 		"madeForKids": "Denne videoen er merket som “laget for barn” på YouTube. CueVote er for personer som er 16 år eller eldre, så videoen spilles ikke av her.",
+		"ageRestricted": "Denne videoen har en aldersgrense på YouTube, så den spilles ikke av her.",
+		"onlyOnYouTube": "Denne videoen spilles bare av på selve YouTube.",
+		"noOtherVersion": "Fant ingen annen versjon som kan spilles av her.",
 		"sessionNotReady": "Økten din er ikke klar ennå. Last inn siden på nytt.",
 		"guestLimit": "For mange nye gjester på dette nettverket. Logg inn for å fortsette.",
 		"appleMusicUnavailable": "Apple Music er ikke tilgjengelig på denne serveren.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Legger til...",
 		"added": "Lagt til",
 		"error": "Vennligst skriv inn en YouTube-lenke eller tittel.",
+		"otherVersion": "Finn en annen versjon",
 		"loginRequired": "Logg inn for å foreslå videoer.",
 		"loadSimilar": "Last lignende videoer",
 		"similarTo": "Lignende"

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, Scissors, Video, VideoOff, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, Scissors, Search, Video, VideoOff, X } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
 import { CoverImage } from './CoverImage';
@@ -13,6 +13,11 @@ import { textDirection } from './programmeFormat';
 
 /** The width of the run sheet's column for the part that plays. */
 export const CUT_COLUMN = 'w-48 flex-none';
+
+// A video that does not play has no part and no length. What can be done
+// about it gets the room of both columns and the gap between them. The 13 px
+// are those of the lengths: they set the `ch` of --len.
+const OFFER_COLUMNS = 'w-[calc(12rem+0.75rem+var(--len))] flex-none text-[13px]';
 
 /** The width of the column for a row's three buttons. A finger gets 12 px
  *  between them: their areas of 44 px (cv-hit) must not overlap, or a press at
@@ -256,6 +261,9 @@ RowButton.propTypes = {
  * `time` is the begin time as text, null for an entry that does not play.
  * `checking`: YouTube has yet to answer for this video. One without an answer
  * that nobody waits for is not checked yet: its plan has not reached the room.
+ * `onFindOther` looks for another version of a music video that YouTube shows
+ * only on its own site. `otherVersion` is what came of it so far: 'searching',
+ * or the sentence that says why there is none.
  * `compact` is the phone: no still, the part and the row's buttons open under
  * the row with a tap, as in the room's playlist.
  */
@@ -273,6 +281,8 @@ export function ProgrammeEntry({
 	onRemove,
 	onCut,
 	onHold,
+	onFindOther,
+	otherVersion,
 }) {
 	const { t, language } = Language.useLanguage();
 	const [open, setOpen] = useState(false);
@@ -296,6 +306,33 @@ export function ProgrammeEntry({
 	else if (cut.problem === 'outside') problem = t('programme.cutOutside', { length: formatTime(duration) });
 	// Nothing plays and nothing above says why: no row stays without a word.
 	else if (skipped) problem = t('programme.status.unknown');
+
+	// The way out of a video that plays only on YouTube. In the run sheet the
+	// button is as low as the row's other controls, on a phone as tall and as
+	// wide as the fields under it. A label too long for its place takes a
+	// second line, and the row keeps its height. A screen reader says the
+	// sentence that takes the button's place: its region is there before.
+	const offer = !editable || !info?.mayHaveOther ? null : (
+		<div role="status" className={compact ? undefined : `flex ${OFFER_COLUMNS} items-center`}>
+			{otherVersion && otherVersion !== 'searching' ? (
+				<p dir={textDirection(language)} className="min-w-0 text-balance text-[13px] leading-5 text-ink-2">{otherVersion}</p>
+			) : (
+				<button
+					type="button"
+					aria-describedby={titleId}
+					disabled={!!otherVersion}
+					onClick={onFindOther}
+					className={`cv-btn h-auto ${otherVersion ? 'cv-btn-waiting' : 'cv-btn-quiet'} ${compact ? 'min-h-11 w-full py-1' : 'cv-hit min-h-8 max-w-full gap-1.5 rounded-lg px-3 py-[3px] text-[13px] leading-4 [@media(pointer:coarse)]:min-h-10'}`}
+				>
+					{/* The ring takes the place of the glass, so the label stays where it is. */}
+					{otherVersion
+						? <Spinner className={compact ? 'h-[18px] w-[18px]' : 'h-3.5 w-3.5'} />
+						: <Search size={compact ? 18 : 14} className="flex-none" aria-hidden="true" />}
+					{t('suggest.otherVersion')}
+				</button>
+			)}
+		</div>
+	);
 
 	const surface = `relative rounded-xl bg-card ${playing
 		// What plays now: a green outline with a little light around it.
@@ -374,11 +411,15 @@ export function ProgrammeEntry({
 					{title}
 					{note}
 				</div>
-				{/* A video that does not play has no part to choose. */}
-				{editable && (!info || info.status === 'ok')
-					? <CutFields cut={cut} name={name} describedBy={titleId} />
-					: <span className={`${CUT_COLUMN} text-[13px] leading-5 tabular-nums text-ink-2`}>{editable ? null : part}</span>}
-				{runs}
+				{offer || (
+					<>
+						{/* A video that does not play has no part to choose. */}
+						{editable && (!info || info.status === 'ok')
+							? <CutFields cut={cut} name={name} describedBy={titleId} />
+							: <span className={`${CUT_COLUMN} text-[13px] leading-5 tabular-nums text-ink-2`}>{editable ? null : part}</span>}
+						{runs}
+					</>
+				)}
 				{editable && (
 					<div className={`flex ${BUTTONS_COLUMN} items-center justify-between`}>
 						<RowButton label={t('programme.moveUp')} aria-describedby={titleId} disabled={index === 0} onClick={(event) => onMove(-1, event.currentTarget)}>
@@ -437,6 +478,7 @@ export function ProgrammeEntry({
 			<div className={`grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
 				<div className="min-h-0 overflow-hidden" inert={!open}>
 					<div className="space-y-3 border-t border-line px-3 pb-3 pt-3">
+						{offer}
 						<CutFields cut={cut} compact name={name} describedBy={titleId} />
 						{duration && <p dir={textDirection(language)} className="text-[13px] leading-5 text-ink-3">{t('programme.videoLength', { length: formatTime(duration) })}</p>}
 						<div className="flex items-center gap-2">
@@ -477,4 +519,6 @@ ProgrammeEntry.propTypes = {
 	onRemove: PropTypes.func,
 	onCut: PropTypes.func,
 	onHold: PropTypes.func,
+	onFindOther: PropTypes.func,
+	otherVersion: PropTypes.string,
 };

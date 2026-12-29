@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "ערוץ זה מחייב חשבון מחובר.",
 		"accountRequired": "יש להתחבר כדי לעשות זאת.",
 		"madeForKids": "הסרטון הזה מסומן ב-YouTube בתור “מיועד לילדים”. CueVote מיועד לבני 16 ומעלה, ולכן הסרטון לא מופעל כאן.",
+		"ageRestricted": "לסרטון הזה יש הגבלת גיל ב-YouTube, ולכן הוא לא מופעל כאן.",
+		"onlyOnYouTube": "הסרטון הזה מתנגן רק ב-YouTube עצמו.",
+		"noOtherVersion": "לא נמצאה גרסה אחרת שמתנגנת כאן.",
 		"sessionNotReady": "ההפעלה שלך עדיין לא מוכנה. יש לרענן את הדף.",
 		"guestLimit": "יותר מדי אורחים חדשים ברשת הזו. יש להתחבר כדי להמשיך.",
 		"appleMusicUnavailable": "Apple Music אינו זמין בשרת הזה.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "מוסיף...",
 		"added": "נוסף",
 		"error": "אנא הכנס קישור YouTube או כותרת.",
+		"otherVersion": "חיפוש גרסה אחרת",
 		"loginRequired": "אנא התחבר כדי להציע סרטונים.",
 		"loadSimilar": "טען סרטונים דומים",
 		"similarTo": "דומה ל"

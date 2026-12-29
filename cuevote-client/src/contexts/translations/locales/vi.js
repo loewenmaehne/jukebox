@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "Kênh này yêu cầu tài khoản đã đăng nhập.",
 		"accountRequired": "Vui lòng đăng nhập để làm điều đó.",
 		"madeForKids": "Video này được đánh dấu là “dành cho trẻ em” trên YouTube. CueVote dành cho người từ 16 tuổi trở lên, nên video này không phát ở đây.",
+		"ageRestricted": "Video này có giới hạn độ tuổi trên YouTube nên không phát ở đây.",
+		"onlyOnYouTube": "Video này chỉ phát được trên chính YouTube.",
+		"noOtherVersion": "Không tìm thấy phiên bản nào khác phát được ở đây.",
 		"sessionNotReady": "Phiên của bạn chưa sẵn sàng. Vui lòng tải lại trang.",
 		"guestLimit": "Quá nhiều khách mới trên mạng này. Vui lòng đăng nhập để tiếp tục.",
 		"appleMusicUnavailable": "Apple Music không khả dụng trên máy chủ này.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Đang thêm...",
 		"added": "Đã thêm",
 		"error": "Vui lòng nhập link YouTube hoặc tiêu đề.",
+		"otherVersion": "Tìm phiên bản khác",
 		"loginRequired": "Vui lòng đăng nhập để đề xuất video.",
 		"loadSimilar": "Tải video tương tự",
 		"similarTo": "Tương tự với"

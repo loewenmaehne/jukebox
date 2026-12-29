@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "Bu kanal giriş yapılmış bir hesap gerektirir.",
 		"accountRequired": "Bunu yapmak için lütfen giriş yapın.",
 		"madeForKids": "Bu video YouTube'da “çocuklara özel” olarak işaretlenmiş. CueVote 16 yaş ve üzerindekiler içindir, bu yüzden video burada oynatılmaz.",
+		"ageRestricted": "Bu videonun YouTube'da yaş sınırı var, bu yüzden burada oynatılmaz.",
+		"onlyOnYouTube": "Bu video yalnızca doğrudan YouTube'da oynatılır.",
+		"noOtherVersion": "Burada oynatılabilen başka bir sürüm bulunamadı.",
 		"sessionNotReady": "Oturumunuz henüz hazır değil. Lütfen sayfayı yenileyin.",
 		"guestLimit": "Bu ağda çok fazla yeni misafir var. Devam etmek için giriş yapın.",
 		"appleMusicUnavailable": "Apple Music bu sunucuda kullanılamıyor.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Ekleniyor...",
 		"added": "Eklendi",
 		"error": "Lütfen bir YouTube bağlantısı veya başlık girin.",
+		"otherVersion": "Başka bir sürüm bul",
 		"loginRequired": "Video önermek için lütfen giriş yapın.",
 		"loadSimilar": "Benzer videoları yükle",
 		"similarTo": "Benzer:"

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useCallback, useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import { CheckCircle, Send, Clock, Lock } from "lucide-react";
+import { CheckCircle, Send, Clock, Lock, Search } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
 import { useLatestRef } from '../hooks/useLatestRef';
 
@@ -16,18 +16,26 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
   const [suggestionError, setSuggestionError] = useState("");
   const [answerError, setAnswerError] = useState("");
+  // The link of a music video that YouTube shows only on its own site: the
+  // server offers to look for another version of the song.
+  const [otherVersionOf, setOtherVersionOf] = useState(null);
   const [infoMessage, setInfoMessage] = useState("");
   const [isSubmittingSuggestion, setIsSubmittingSuggestion] = useState(false);
   const isSubmittingRef = useLatestRef(isSubmittingSuggestion);
   const { t } = Language.useLanguage();
 
 
-  // Clear local error when user types
+  // What stands under the field is about the last entry.
+  const clearAnswer = useCallback(() => {
+    setSuggestionError("");
+    setAnswerError("");
+    setOtherVersionOf(null);
+    setInfoMessage("");
+  }, []);
+
   const handleInputChange = (e) => {
     setSongSuggestion(e.target.value);
-    if (suggestionError) setSuggestionError("");
-    if (answerError) setAnswerError("");
-    if (infoMessage) setInfoMessage("");
+    clearAnswer();
   };
 
   // Reset state if connection drops
@@ -53,39 +61,39 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
     return () => clearTimeout(timeout);
   }, [isSubmittingSuggestion, t]);
 
-  const handleSubmitSuggestion = useCallback(async () => {
+  const send = useCallback((input, options) => {
     if (!isConnected) {
       setSuggestionError(t('app.noInternet'));
       return;
     }
 
-    const input = songSuggestion.trim();
-
-    if (!input) {
-      // What to enter depends on the channel's music source. An Apple Music
-      // channel answers with the words the server uses for a wrong entry.
-      setSuggestionError(isAppleRoom ? t('errors.appleMusicRoom') : t('suggest.error'));
-      return;
-    }
-
-    setSuggestionError("");
-    setAnswerError("");
-    setInfoMessage("");
+    clearAnswer();
     setIsSubmittingSuggestion(true);
 
     // Delegate everything to server (Validation, Search, Metadata). The room
     // answers false when it did not send the entry (it says why itself): then
     // no answer will come.
-    if (onSongSuggested(input) === false) {
+    if (onSongSuggested(input, options) === false) {
       setIsSubmittingSuggestion(false);
     }
 
     // Optimistic Success REMOVED.
     // We now rely entirely on server messages ("success" or "info" or "error")
     // to drive the UI state. This ensures we don't auto-close on errors (duplicates etc).
+  }, [onSongSuggested, isConnected, clearAnswer, t]);
 
+  const handleSubmitSuggestion = useCallback(() => {
+    const input = songSuggestion.trim();
 
-  }, [songSuggestion, onSongSuggested, isConnected, isAppleRoom, t]);
+    if (!input && isConnected) {
+      // What to enter depends on the channel's music source. An Apple Music
+      // channel answers with the words the server uses for a wrong entry.
+      setSuggestionError(isAppleRoom ? t('errors.appleMusicRoom') : t('suggest.error'));
+      return;
+    }
+
+    send(input);
+  }, [songSuggestion, send, isConnected, isAppleRoom, t]);
 
   const handleKeyPress = useCallback(
     (event) => {
@@ -108,9 +116,10 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
     // Mark as processed
     processedMessageRef.current = serverMessage;
 
-    // Docked: an error that arrives while an entry is on its way answers it.
+    // An error that arrives while an entry is on its way answers it.
     if (serverMessage?.type === "error" && isSubmittingRef.current) {
       setAnswerError(serverError || serverMessage.message || "");
+      setOtherVersionOf(serverMessage.otherVersionOf || null);
     }
 
     if (serverError) {
@@ -155,7 +164,25 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   }, [docked, isSubmittingSuggestion, submissionSuccess, onShowSuggest]);
 
   const isDisabled = (!suggestionsEnabled && !isOwner) || !!lock;
-  const activeError = suggestionError || (docked ? answerError : serverError);
+  // The room forgets an error after five seconds: too soon for one that asks
+  // something.
+  const activeError = suggestionError || (docked || otherVersionOf ? answerError : serverError);
+  // A way out, not the form's main action: grey, and lower than the field. It
+  // stands beside the sentence where both fit in one row, and under it where
+  // they do not.
+  const otherVersionButton = otherVersionOf && !isDisabled && (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        send(otherVersionOf, { otherVersion: true });
+      }}
+      className="keep-open cv-btn cv-btn-quiet cv-hit h-auto min-h-8 max-w-full px-3 py-1"
+    >
+      <Search size={16} className="flex-none" aria-hidden="true" />
+      {t('suggest.otherVersion')}
+    </button>
+  );
   // One colour in every state: the icon and the words say what happened.
   const submitColor = "bg-accent text-accent-ink hover:bg-[#fb8b3c]";
 
@@ -232,15 +259,21 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
         // push the whole bar up for a moment. Errors and "waits for approval"
         // say something the button cannot, so they keep their line.
         (activeError || infoMessage) ? (
-          <p role="status" className={`keep-open px-3 pt-1.5 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>
-            {activeError || infoMessage}
-          </p>
+          <div className="keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 pt-1.5">
+            <p role="status" className={`keep-open min-w-0 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>
+              {activeError || infoMessage}
+            </p>
+            {otherVersionButton}
+          </div>
         ) : submissionSuccess && (
           <span role="status" className="sr-only">{t('suggest.added')}</span>
         )
       ) : (
         activeError && (
-          <p className="keep-open text-sm text-red-400">{activeError}</p>
+          <div className="keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <p role="status" className="keep-open min-w-0 text-sm text-red-400">{activeError}</p>
+            {otherVersionButton}
+          </div>
         )
       )}
 

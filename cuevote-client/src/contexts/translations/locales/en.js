@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "This channel requires a signed-in account.",
 		"accountRequired": "Please sign in to do that.",
 		"madeForKids": "This video is marked “made for kids” on YouTube. CueVote is for people aged 16 and over, so the video does not play here.",
+		"ageRestricted": "This video has an age limit on YouTube, so it does not play here.",
+		"onlyOnYouTube": "This video plays only on YouTube itself.",
+		"noOtherVersion": "No other version was found that plays here.",
 		"sessionNotReady": "Your session is not ready yet. Please reload the page.",
 		"guestLimit": "Too many new guests on this network. Please sign in to continue.",
 		"appleMusicUnavailable": "Apple Music is not available on this server.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Adding...",
 		"added": "Added",
 		"error": "Please enter a YouTube link or video name.",
+		"otherVersion": "Find another version",
 		"loginRequired": "Please log in to suggest videos.",
 		"loadSimilar": "Load Similar Videos",
 		"similarTo": "Similar to"

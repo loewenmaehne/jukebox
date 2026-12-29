@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "Ovaj kanal zahteva prijavljen nalog.",
 		"accountRequired": "Prijavite se da biste to uradili.",
 		"madeForKids": "Ovaj video je na YouTube-u označen kao „namenjen deci“. CueVote je za osobe od 16 i više godina, zato se video ovde ne pušta.",
+		"ageRestricted": "Ovaj video na YouTube-u ima starosno ograničenje, zato se ovde ne pušta.",
+		"onlyOnYouTube": "Ovaj video se pušta samo na samom YouTube-u.",
+		"noOtherVersion": "Nije pronađena druga verzija koja se ovde može pustiti.",
 		"sessionNotReady": "Vaša sesija još nije spremna. Osvežite stranicu.",
 		"guestLimit": "Previše novih gostiju na ovoj mreži. Prijavite se da nastavite.",
 		"appleMusicUnavailable": "Apple Music nije dostupan na ovom serveru.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Dodavanje...",
 		"added": "Dodato",
 		"error": "Molimo unesite YouTube link ili naslov.",
+		"otherVersion": "Pronađi drugu verziju",
 		"loginRequired": "Molimo prijavite se da predložite video.",
 		"loadSimilar": "Učitaj slične video snimke",
 		"similarTo": "Slično:"
