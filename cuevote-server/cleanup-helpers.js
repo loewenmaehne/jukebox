@@ -153,7 +153,7 @@ function scrubUserFromState(stateJson, userId, guestTag) {
  * A ban reaches a room that is not loaded: takes the people `isGone(id)` names
  * out of what is still to come in a persisted room_state JSON blob, by the
  * same rule as a loaded room (queue-order.withoutParticipants). What plays
- * now stays.
+ * now stays; a track a programme block interrupted is still to come.
  *
  * @returns {{ json: string, changed: boolean, removed: number }}
  */
@@ -165,7 +165,8 @@ function purgeParticipantsFromState(stateJson, isGone) {
     return { json: stateJson, changed: false, removed: 0 };
   }
   if (!state || typeof state !== 'object') return { json: stateJson, changed: false, removed: 0 };
-  const next = withoutParticipants(state.queue, state.pendingSuggestions, isGone);
+  const duringBlock = !!(state.currentTrack && state.currentTrack.programmeId);
+  const next = withoutParticipants(state.queue, state.pendingSuggestions, isGone, duringBlock);
   if (!next) return { json: stateJson, changed: false, removed: 0 };
   state.queue = next.queue;
   if (Array.isArray(state.pendingSuggestions)) state.pendingSuggestions = next.pendingSuggestions;
@@ -208,12 +209,19 @@ function deleteRooms(db, roomIds) {
   return gone;
 }
 
+// A channel the operator closed is idle because nobody gets in. It stays at
+// least six months, so that its owner can still object.
+const CLOSED_ROOM_KEEP_S = 184 * 24 * 60 * 60;
+
 /**
  * Deletes empty channels: a week old, and idle for a week. Idle matters,
  * because history rows only appear when a track finishes or is skipped, so a
  * channel whose owner prepares a queue without playing it through (or who
  * cleared the library) has none. Going by the history alone would delete a
- * channel in use, with its saved state (CASCADE). Call it in a transaction.
+ * channel in use, with its saved state (CASCADE). A channel with a programme
+ * is not empty either: its block may be weeks ahead. One that began more than
+ * 28 days ago keeps nothing. A closed channel waits longer
+ * (CLOSED_ROOM_KEEP_S). Call it in a transaction.
  */
 function deleteEmptyRooms(db, nowSeconds) {
   const weekAgo = nowSeconds - 7 * 24 * 60 * 60;
@@ -221,10 +229,21 @@ function deleteEmptyRooms(db, nowSeconds) {
     SELECT id FROM rooms
     WHERE created_at < ?
       AND COALESCE(last_active_at, 0) < ?
+      AND (closed_at IS NULL OR closed_at < ?)
       AND id NOT IN (SELECT DISTINCT room_id FROM room_history)
-  `).all(weekAgo, weekAgo);
+      AND id NOT IN (SELECT room_id FROM room_programmes WHERE starts_at >= ?)
+  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S, (nowSeconds - MAX_METADATA_AGE_S) * 1000);
   return deleteRooms(db, empty.map((room) => room.id)).rooms;
 }
+
+// Cleared 28 days after the block began (the parameter is a time in ms):
+// its lengths, which come partly from YouTube (an entry without an end runs
+// as long as the video; YouTube API TOS), and its region, the country of the
+// host's connection, which the check needs only until the block has run.
+const CLEAR_PAST_PROGRAMME_DATA_SQL = `
+  UPDATE room_programmes SET lengths_json = NULL, region = NULL
+  WHERE (lengths_json IS NOT NULL OR region IS NOT NULL) AND starts_at < ?
+`;
 
 // How long moderation data is kept (migration 013). The privacy policy names
 // these periods; change both together. Each is a day shorter here, because the
@@ -233,7 +252,7 @@ const MODERATION_RETENTION_DAYS = Object.freeze({
   // A report the operator has decided: long enough to see a pattern when the
   // same person or channel is reported again.
   decidedReport: 29,
-  // A report nobody decided. Reports are reviewed within 24 hours, so one this
+  // A report nobody decided. Most are reviewed within 24 hours, so one this
   // old was missed; it is not kept for ever because of that.
   openReport: 89,
   // An open report about an account that was deleted: long enough to finish
@@ -248,9 +267,11 @@ const MODERATION_RETENTION_DAYS = Object.freeze({
 });
 
 /**
- * Deletes moderation data past its retention. Takes the database handle,
- * because the daily cleanup runs on two connections: db.js and the write
- * worker (db-worker.js). Returns how many rows went, per kind.
+ * Deletes moderation data past its retention, and takes the titles of videos
+ * out of the reports that stay once they are too old to keep (YT_METADATA_FIELDS):
+ * open or decided, with the video id left. Takes the database handle, because
+ * the daily cleanup runs on two connections: db.js and the write worker
+ * (db-worker.js). Returns how many rows went, per kind, and how many titles.
  */
 function purgeModerationData(db, nowSeconds = Math.floor(Date.now() / 1000)) {
   const daysAgo = (days) => nowSeconds - days * 24 * 60 * 60;
@@ -279,7 +300,12 @@ function purgeModerationData(db, nowSeconds = Math.floor(Date.now() / 1000)) {
   const dismissals = db.prepare(
     'DELETE FROM report_dismissals WHERE until <= ?',
   ).run(nowSeconds).changes;
-  return { decided, open, deletedTargets, guestBans, banMarkers, blockMarkers, removalMarkers, dismissals };
+  // Counted from when YouTube or Apple gave the title, not from the report. A
+  // title of unknown age goes with the next cleanup.
+  const titles = db.prepare(
+    'UPDATE reports SET video_title = NULL, video_title_at = NULL WHERE video_title IS NOT NULL AND COALESCE(video_title_at, 0) < ?',
+  ).run(nowSeconds - MAX_METADATA_AGE_S).changes;
+  return { decided, open, deletedTargets, guestBans, banMarkers, blockMarkers, removalMarkers, dismissals, titles };
 }
 
 module.exports = {
@@ -295,6 +321,7 @@ module.exports = {
   forgetRoomInModeration,
   deleteRooms,
   deleteEmptyRooms,
+  CLEAR_PAST_PROGRAMME_DATA_SQL,
   purgeModerationData,
   MODERATION_RETENTION_DAYS,
 };

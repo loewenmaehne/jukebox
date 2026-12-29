@@ -11,7 +11,9 @@ import { RequestAction as Action, RequestSummary as Request } from './RequestPar
 export const PendingRequestsExports = {
 	// cardRef and videoTop: the video above keeps clear of this card (RoomBody.jsx)
 	// and is never lower than 200 px. videoTop: where the video begins, in pixels.
-	PendingRequests({ requests, onApprove, onReject, onBan, onPreview, onClose, cardRef, videoTop = null }) {
+	// column: how wide the list's column beside the video is, if there is one; the
+	// card stands in it then.
+	PendingRequests({ requests, onApprove, onReject, onBan, onPreview, onClose, cardRef, videoTop = null, column = null }) {
 		const { t } = Language.useLanguage();
 		if (!requests || requests.length === 0) return null;
 		return (
@@ -22,6 +24,7 @@ export const PendingRequestsExports = {
 			style={{
 				marginBottom: 'var(--bottom-bar-h, 0px)',
 				maxHeight: videoTop === null ? undefined : `calc(100dvh - 6.5rem - var(--bottom-bar-h, 0px) - ${videoTop + 200}px)`,
+				...(column && { right: '0.75rem', width: `calc(${column}px - 1.5rem)` }),
 			}}
 		>
 			<div className="flex flex-none items-center justify-between gap-2 border-b border-line py-1.5 pl-3 pr-1.5">

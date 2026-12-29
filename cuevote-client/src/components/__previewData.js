@@ -15,11 +15,28 @@
 //
 // With ?data in the address a plain switch shows at the bottom of the page
 // (__PreviewDataToggle.jsx).
+//
+// And for the texts, at the place they come from (the language's t()):
+//
+//   ?long         the texts that ask for a consent, the footer's entries, the
+//                 note that the consent is withdrawn and the create dialog's
+//                 line about the host at twice their length, as a language
+//                 with long words has them
 const PARAMS = new URLSearchParams(window.location.search);
 export const STATES = ['demo', 'worst', 'empty', 'one', 'many'];
 // The switch shows only when the address asks for a dataset.
 export const SHOW_SWITCH = PARAMS.has('data');
 export const DATA = STATES.includes(PARAMS.get('data')) ? PARAMS.get('data') : 'demo';
+
+const LONG_TEXTS = new Set([
+	'lobby.terms', 'cookie.withdraw', 'cookie.withdrawnTitle', 'cookie.withdrawnBody', 'cookie.withdrawnAppleHost', 'lobby.listedNote', 'lobby.showHost',
+	'cookie.title', 'cookie.signInName', 'cookie.later', 'cookie.accept', 'cookie.load', 'join.youtubeTitle', 'join.appleTitle', 'join.accept',
+	'consent.box', 'consent.details', 'consent.autoplay', 'consent.withdraw', 'consent.changed', 'consent.agreeByJoining', 'consent.agreeByAccepting',
+	'appleMusic.contentNotice', 'appleMusic.contentAccept',
+]);
+export const withLongTexts = (t) => (PARAMS.has('long')
+	? (key, params) => (LONG_TEXTS.has(key) ? `${t(key, params)} ${t(key, params)}` : t(key, params))
+	: t);
 
 // The longest channel name the server takes is 100 characters (schemas.js).
 export const WORST_CHANNEL_NAME = 'Geburtstagsüberraschungsparty für Aleksandra & Konstantin – Dachterrasse, 3. Stock (bitte leise) 🎉';
@@ -65,11 +82,11 @@ export const WORST_USER = { name: 'Christopher Alexander Montgomery III', pictur
 
 // [name, options] for the lobby's channel(): see __LobbyPreview.jsx.
 export const WORST_CHANNELS = [
-	[WORST_CHANNEL_NAME, { listeners: 1284, thumb: 0, flag: 'de', mine: true, track: WORST_SONGS[0] }],
-	['Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz', { provider: 'apple', listeners: 1, flag: 'de', mine: true }],
-	['Jo', { active: false, flag: 'zz' }],
+	[WORST_CHANNEL_NAME, { listeners: 1284, thumb: 0, flag: 'de', mine: true, host: WORST_USER.name, track: WORST_SONGS[0] }],
+	['Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz', { provider: 'apple', listeners: 1, flag: 'de', mine: true, host: 'Aleksandra Wiśniewska-Kowalczyk' }],
+	['Jo', { active: false, flag: 'zz', host: 'K' }],
 	['週末カラオケパーティー！みんなで歌おう', { listeners: 12, thumb: 1, flag: 'jp', track: WORST_SONGS[4] }],
-	['سهرة الخميس مع الأصدقاء', { listeners: 3, thumb: 2, flag: 'sa', track: WORST_SONGS[5] }],
+	['سهرة الخميس مع الأصدقاء', { listeners: 3, thumb: 2, flag: 'sa', host: 'نور الهدى عبد الرحمن', track: WORST_SONGS[5] }],
 	['<b>Bold</b> &amp; **Beautiful** <script>alert(1)</script>', { listeners: 2, thumb: 3, track: WORST_SONGS[6] }],
 	['🦊🔥🎉', { provider: 'apple', listeners: 7 }],
 	['Party', { listeners: 5, thumb: 4, flag: 'gb', track: WORST_SONGS[2] }],

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
+import { programmeErrorKey } from './programme.js';
 
 /**
  * Whether this viewer is backed by a real account.
@@ -20,6 +21,8 @@ export function participationErrorKey(code) {
 	switch (code) {
 		case 'LOGIN_REQUIRED': return 'errors.loginRequired';
 		case 'ACCOUNT_REQUIRED': return 'errors.accountRequired';
+		case 'MADE_FOR_KIDS': return 'errors.madeForKids';
+		case 'VIDEO_BLOCKED': return 'errors.videoBlocked';
 		case 'NO_IDENTITY': return 'errors.sessionNotReady';
 		case 'APPLE_MUSIC_UNAVAILABLE': return 'errors.appleMusicUnavailable';
 		case 'APPLE_MUSIC_NOT_CONNECTED': return 'errors.appleMusicNotConnected';
@@ -30,6 +33,7 @@ export function participationErrorKey(code) {
 		case 'APPLE_MUSIC_CATALOG_ERROR': return 'errors.appleMusicCatalogError';
 		case 'BANNED': return 'errors.banned';
 		case 'REMOVED_FROM_ROOM': return 'errors.removedFromRoom';
+		case 'ROOM_CLOSED': return 'errors.roomClosed';
 		case 'REPORT_LIMIT': return 'errors.reportLimit';
 		case 'REPORTS_OPEN': return 'errors.reportsOpen';
 		case 'REPORTS_FULL': return 'errors.reportsFull';
@@ -50,7 +54,10 @@ export function participationErrorKey(code) {
 		case 'PASSWORD_CHECK_FAILED':
 		case 'IDENTITY_CHANGED':
 		case 'UNREADABLE': return 'errors.failed';
-		default: return null;
+		// Needs the time guests can add again, which the room knows (RoomBody).
+		case 'QUEUE_OPENS_LATER': return 'suggest.opensAt';
+		// The owner's programme editor: a change the server refused.
+		default: return typeof code === 'string' && code.startsWith('PROGRAMME_') ? programmeErrorKey(code) : null;
 	}
 }
 
@@ -84,6 +91,7 @@ const UNCODED = [
  * words for shows as the server wrote it.
  */
 export function serverText({ code, message }, t) {
+	if (code === 'QUEUE_OPENS_LATER') return t('suggest.disabledPlaceholder');
 	const key = participationErrorKey(code);
 	if (key) return t(key);
 	for (const [words, uncodedKey] of UNCODED) {
@@ -169,4 +177,17 @@ export function personLabel(item, t) {
 	if (item.name) return item.name;
 	if (item.nameNotKept) return t('safety.nameNotKept');
 	return item.guestTag ? `${t('track.guest')} ${item.guestTag}` : t('track.guest');
+}
+
+/**
+ * Why a channel is not in the lobby, in the reader's language. The server says
+ * it to the owner alone (lobbyNotice in moderation.js); nobody learns who
+ * reported it or how many did.
+ */
+export function lobbyNoticeText(name, notice, t) {
+	if (notice.kind === 'name') return t('safety.lobbyName', { name });
+	// Between the reasons no comma, because some have one of their own, and no
+	// semicolon: in Greek that is the question mark.
+	const reasons = notice.reasons.map((reason) => t(`safety.reason.${reason}`)).join(' · ');
+	return t('safety.lobbyReports', { name, reasons });
 }

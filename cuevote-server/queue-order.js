@@ -49,21 +49,33 @@ function sortUpcoming(queue) {
 }
 
 /**
+ * The queue while a programme block plays (Room#isProgrammePlaying). Its head
+ * is not what plays then. It keeps its place only if the block interrupted it
+ * (then it has a start time); a title added during the block is ranked with
+ * the others.
+ */
+function sortDuringBlock(queue) {
+    if (queue.length > 0 && queue[0].startedAt == null) return [...queue].sort(compareUpcoming);
+    return sortUpcoming(queue);
+}
+
+/**
  * Takes people out of what is still to come: the entries they suggested after
  * index 0 and their pending suggestions leave, and their votes on the entries
- * that stay are taken back. The head plays on, votes and all. `isGone(id)`
- * says who goes. One rule for a loaded room (Room.purgeParticipant), a room
- * whose state is loaded (Room's constructor) and a stored state
- * (cleanup-helpers.purgeParticipantsFromState).
+ * that stay are taken back. The head plays on, votes and all, but not while a
+ * programme block plays (`duringBlock`): then it is still to come as well.
+ * `isGone(id)` says who goes. One rule for a loaded room
+ * (Room.purgeParticipant), a room whose state is loaded (Room's constructor)
+ * and a stored state (cleanup-helpers.purgeParticipantsFromState).
  *
  * Returns { queue, pendingSuggestions, removed }, or null when nothing changes.
  */
-function withoutParticipants(queue, pendingSuggestions, isGone) {
+function withoutParticipants(queue, pendingSuggestions, isGone, duringBlock = false) {
     const list = Array.isArray(queue) ? queue : [];
     const pending = Array.isArray(pendingSuggestions) ? pendingSuggestions : [];
     const goes = (track) => !!track && typeof track === 'object' && !!track.suggestedBy && isGone(track.suggestedBy);
-    const head = list.slice(0, 1);
-    const kept = list.slice(1).filter((track) => !goes(track));
+    const head = duringBlock ? [] : list.slice(0, 1);
+    const kept = list.slice(head.length).filter((track) => !goes(track));
     const keptPending = pending.filter((track) => !goes(track));
     const removed = (list.length - head.length - kept.length) + (pending.length - keptPending.length);
 
@@ -83,7 +95,8 @@ function withoutParticipants(queue, pendingSuggestions, isGone) {
         return { ...track, voters, score };
     });
     if (!removed && !votesTaken) return null;
-    return { queue: sortUpcoming([...head, ...upcoming]), pendingSuggestions: keptPending, removed };
+    const sort = duringBlock ? sortDuringBlock : sortUpcoming;
+    return { queue: sort([...head, ...upcoming]), pendingSuggestions: keptPending, removed };
 }
 
-module.exports = { sortUpcoming, compareUpcoming, withoutParticipants, AUTO_DJ };
+module.exports = { sortUpcoming, sortDuringBlock, withoutParticipants, AUTO_DJ };

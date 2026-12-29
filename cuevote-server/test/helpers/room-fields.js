@@ -9,9 +9,11 @@
 
 const EVERYBODY = [
   // The room
-  'roomId', 'activeChannel', 'provider', 'appleStorefront', 'isOwner',
+  'roomId', 'activeChannel', 'provider', 'appleStorefront', 'isOwner', 'hasPassword',
   // What plays, and what comes next
   'currentTrack', 'isPlaying', 'progress', 'waitingForHost', 'queue', 'history', 'isRefilling',
+  // The programme (guests see it as programmes.js cuts it), and which copy of the room this is
+  'programme', 'programmeAvailable', 'instance',
   // How the owner has set it up
   'suggestionsEnabled', 'suggestionMode', 'autoApproveKnown', 'musicOnly', 'maxDuration', 'maxQueueSize', 'duplicateCooldown',
   'smartQueue', 'autoRefill', 'votesEnabled', 'requireLogin', 'allowPrelisten', 'playlistViewMode', 'captionsEnabled',
@@ -19,7 +21,7 @@ const EVERYBODY = [
 ];
 
 const FIELDS = {
-  owner: [...EVERYBODY, 'ownerId', 'pendingSuggestions', 'bannedVideos'],
+  owner: [...EVERYBODY, 'ownerId', 'pendingSuggestions', 'bannedVideos', 'lobbyNotice'],
   member: EVERYBODY, // has an account
   guest: EVERYBODY, // has none
   visitor: EVERYBODY, // never signed in

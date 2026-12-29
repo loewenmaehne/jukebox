@@ -17,6 +17,9 @@ const db = require('./db');
 const dbAsync = require('./db-async');
 const { eraseAccount } = require('./gdpr');
 const moderation = require('./moderation');
+const programmes = require('./programme');
+const { appleTrackKey, parseTrackKey } = require('./track-keys');
+const { parseAppleMusicLink } = require('./apple-catalog');
 
 function sendJson(res, code, obj) {
     const body = JSON.stringify(obj);
@@ -153,6 +156,90 @@ function deleteRoom(rooms, roomId) {
     const result = db.deleteRoom(roomId);
     if (room) rooms.delete(roomId);
     return { ok: true, dbChanges: result.changes, wasActive: !!room };
+}
+
+// What the operator decides about one channel, with the way back. A decision
+// names one of the reasons for a report: the owner is told it, in their language.
+const ROOM_DECISIONS = {
+    unlist: { set: db.setRoomUnlisted, needsReason: true },
+    relist: { set: db.setRoomUnlisted },
+    close: { set: db.setRoomClosed, needsReason: true },
+    reopen: { set: db.setRoomClosed },
+};
+
+// Takes a channel out of the lobby or closes it for everybody, or takes that
+// back. Works on the stored channel, so that it need not be loaded and the
+// decision survives a restart. Nothing of the channel is deleted.
+function decideRoom(rooms, roomId, action, body) {
+    const { set, needsReason } = ROOM_DECISIONS[action];
+    if (needsReason && !moderation.REPORT_REASONS.includes(body.reason)) {
+        return { status: 400, json: { error: 'unknown_reason', message: `reason is one of: ${moderation.REPORT_REASONS.join(', ')}` } };
+    }
+    const decision = set(roomId, needsReason ? body.reason : null);
+    if (!decision) return { status: 404, json: { error: 'room_not_found' } };
+    const room = action === 'close' ? rooms.get(roomId) : null;
+    const left = room ? room.clients.size : 0;
+    if (room) {
+        // From here on nobody gets in (JOIN_ROOM). Whoever is inside leaves.
+        rooms.delete(roomId);
+        room.closeForAll();
+    }
+    moderation.refresh();
+    logger.info(`[Moderation] Channel ${roomId}: ${action}${needsReason ? ` (${body.reason})` : ''}.`);
+    return { status: 200, json: { ok: true, action, ...decision, ...(action === 'close' && { left }), hiddenFromLobby: moderation.isHiddenFromLobby(roomId) } };
+}
+
+// Ends the programme of one channel, loaded or not (moderation.stopProgramme).
+// Its host may plan the next one: closing the channel or a ban prevents that.
+function stopProgramme(roomId) {
+    const channel = db.getRoom(roomId);
+    if (!channel) return { status: 404, json: { error: 'room_not_found' } };
+    const stopped = moderation.stopProgramme(channel.id);
+    logger.info(`[Moderation] Channel ${roomId}: ${stopped ? 'programme stopped' : 'no programme to stop'}.`);
+    return { status: 200, json: { ok: true, action: 'stop-programme', stopped } };
+}
+
+// The programme of a channel that is not loaded, without its name: when it
+// starts, where it stands and which videos it plays. Nothing says their titles
+// then; a loaded channel has them in its state.
+function storedProgramme(roomId) {
+    const programme = programmes.programmeFromRow(db.getRoomProgramme(roomId));
+    if (!programme) return null;
+    return { phase: programmes.storedPhase(programme, Date.now()), startsAt: programme.startsAt, items: programme.items };
+}
+
+// The track key of the video or song that the operator means: a link to it on
+// YouTube or Apple Music, as a notice has it, or the key itself.
+function keyNamed(text) {
+    const given = typeof text === 'string' ? text.trim() : '';
+    if (parseTrackKey(given)) return given;
+    const link = parseAppleMusicLink(given);
+    if (link) return appleTrackKey(link.kind, link.id);
+    const video = /(?:youtube(?:-nocookie)?\.com\/(?:(?:shorts|embed|live|v)\/|[^\s]*[?&]v=)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(given);
+    return video ? video[1] : null;
+}
+
+// POST /admin/videos/block {video, reason} and /admin/videos/unblock {video}.
+function decideVideo(action, body) {
+    const key = keyNamed(body.video);
+    if (!key) return { status: 400, json: { error: 'unknown_video', message: 'video is a link to a video on YouTube, or to a song or music video on Apple Music, or its id' } };
+    if (action === 'unblock') return { status: 200, json: { ok: true, action, video: key, lifted: moderation.unblockVideo(key) } };
+    if (!moderation.REPORT_REASONS.includes(body.reason)) {
+        return { status: 400, json: { error: 'unknown_reason', message: `reason is one of: ${moderation.REPORT_REASONS.join(', ')}` } };
+    }
+    return { status: 200, json: { ok: true, action, video: key, reason: body.reason, channels: moderation.blockVideo(key, body.reason) } };
+}
+
+// Whom a path names: by id, or by the pseudonym (P-…) that the AI tools and
+// scripts/operator.js show in its place.
+function personNamed(name) {
+    if (!name || name.length > 200) return { refusal: [400, { error: 'missing_user' }] };
+    if (!/^P-[0-9a-f]{8}$/.test(name)) return { userId: name };
+    const ids = db.idsByPersonTag(name);
+    if (ids.length === 1) return { userId: ids[0] };
+    return ids.length === 0
+        ? { refusal: [404, { error: 'unknown_person', message: 'Nobody carries this pseudonym.' }] }
+        : { refusal: [409, { error: 'ambiguous_person', message: 'More than one person carries this pseudonym. Name them by id.' }] };
 }
 
 // Erases an account (or the traces of a guest id) as DELETE_ACCOUNT does
@@ -331,19 +418,39 @@ async function handle(req, res, { rooms, clients }, secrets) {
                 active: false,
                 metadata: safeMeta(meta),
                 snapshot: sanitizeState(db.loadRoomState(roomId)),
+                programme: storedProgramme(roomId),
             });
+        }
+
+        // POST /admin/rooms/:id/unlist|relist|close|reopen → loaded or not
+        if (parts.length === 4 && M === 'POST' && Object.hasOwn(ROOM_DECISIONS, parts[3])) {
+            const { status, json } = decideRoom(rooms, roomId, parts[3], await readBody(req));
+            return sendJson(res, status, json);
+        }
+
+        // POST /admin/rooms/:id/stop-programme → loaded or not
+        if (parts.length === 4 && M === 'POST' && parts[3] === 'stop-programme') {
+            const { status, json } = stopProgramme(roomId);
+            return sendJson(res, status, json);
         }
 
         // POST /admin/rooms/:id/:action → live moderation
         if (parts.length === 4 && M === 'POST') {
-            const room = rooms.get(roomId);
-            if (!room) {
-                return sendJson(res, 409, {
-                    error: 'room_not_active',
-                    message: 'Room is not loaded in memory; live actions require an active room.',
-                });
-            }
+            const notActive = () => sendJson(res, 409, {
+                error: 'room_not_active',
+                message: 'Room is not loaded in memory; live actions require an active room.',
+            });
+            // A destroyed room stays in the map when deleteRoom() fails.
+            const loaded = () => {
+                const found = rooms.get(roomId);
+                return found && !found.destroyed ? found : null;
+            };
+            if (!loaded()) return notActive();
             const body = await readBody(req);
+            // The room may have been unloaded, deleted or loaded anew while
+            // the body came in: act on the room loaded now.
+            const room = loaded();
+            if (!room) return notActive();
             const result = roomAction(room, parts[3], body, rooms, roomId);
             return sendJson(res, result.error ? 400 : 200, result);
         }
@@ -389,6 +496,15 @@ async function handle(req, res, { rooms, clients }, secrets) {
         return sendJson(res, 404, { error: 'not_found' });
     }
 
+    // GET /admin/videos/blocked: what plays in no channel, the newest first.
+    if (parts[1] === 'videos' && parts.length === 3 && parts[2] === 'blocked' && M === 'GET') {
+        return sendJson(res, 200, { videos: db.listBlockedVideos() });
+    }
+    if (parts[1] === 'videos' && parts.length === 3 && (parts[2] === 'block' || parts[2] === 'unblock') && M === 'POST') {
+        const { status, json } = decideVideo(parts[2], await readBody(req));
+        return sendJson(res, status, json);
+    }
+
     // GET /admin/bans, each with the person's pseudonym (P-…) as reports show it.
     if (parts[1] === 'bans' && parts.length === 2 && M === 'GET') {
         return sendJson(res, 200, { bans: db.listBans().map((b) => ({ ...b, user_tag: db.personTag(b.user_id) })) });
@@ -410,24 +526,24 @@ async function handle(req, res, { rooms, clients }, secrets) {
     // POST /admin/users/:id/ban {reason?, reportId?} and /unban. 404 for a ban
     // on an id that nobody has (moderation.banUser).
     if (parts[1] === 'users' && parts.length === 4 && (parts[3] === 'ban' || parts[3] === 'unban') && M === 'POST') {
-        const userId = segment(parts[2]);
-        if (!userId || userId.length > 200) return sendJson(res, 400, { error: 'missing_user' });
-        if (parts[3] === 'unban') return sendJson(res, 200, moderation.unbanUser(userId));
+        const { userId, refusal } = personNamed(segment(parts[2]));
+        if (refusal) return sendJson(res, ...refusal);
+        if (parts[3] === 'unban') return sendJson(res, 200, { ...moderation.unbanUser(userId), userId });
         const body = await readBody(req);
         const reportId = Number.isSafeInteger(body.reportId) && body.reportId > 0 ? body.reportId : null;
         const result = moderation.banUser(userId, { reason: shortText(body.reason), reportId });
         if (!result.ok) return sendJson(res, 404, { error: 'unknown_person', message: result.message });
-        return sendJson(res, 200, { ...result, person: db.personTag(userId) });
+        return sendJson(res, 200, { ...result, userId, person: db.personTag(userId) });
     }
 
     // POST /admin/users/:id/gdpr-delete; 404 when nothing is stored under the id.
     if (parts[1] === 'users' && parts.length === 4 && parts[3] === 'gdpr-delete' && M === 'POST') {
-        const userId = segment(parts[2]);
-        if (!userId || userId.length > 200) return sendJson(res, 400, { error: 'missing_user' });
         try {
+            const { userId, refusal } = personNamed(segment(parts[2]));
+            if (refusal) return sendJson(res, ...refusal);
             const result = gdprDelete({ rooms, clients }, userId);
             if (!result) return sendJson(res, 404, { error: 'user_not_found' });
-            return sendJson(res, 200, result);
+            return sendJson(res, 200, { ...result, userId });
         } catch (e) { return sendJson(res, 500, { error: 'gdpr_delete_failed', message: e.message }); }
     }
 

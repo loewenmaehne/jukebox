@@ -17,6 +17,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import {
   appendFileSync,
+  chmodSync,
   closeSync,
   linkSync,
   openSync,
@@ -41,6 +42,8 @@ const MAX_BYTES = Number(process.env.CUEVOTE_AUDIT_MAX_BYTES || 10 * 1024 * 1024
 const KEEP = Number(process.env.CUEVOTE_AUDIT_KEEP || 13);
 const MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// An entry says what an account did: only the service itself may read the log.
+const OWNER_ONLY = 0o600;
 
 // Keys whose value names an account (or a guest), at any depth of an entry.
 const ACCOUNT_KEYS = new Set([
@@ -74,7 +77,7 @@ function auditKey(): Buffer {
   }
   const tmp = `${file}.${process.pid}.tmp`;
   try {
-    writeFileSync(tmp, `${randomBytes(32).toString("hex")}\n`, { mode: 0o600, flag: "wx" });
+    writeFileSync(tmp, `${randomBytes(32).toString("hex")}\n`, { mode: OWNER_ONLY, flag: "wx" });
     try {
       linkSync(tmp, file);
     } catch (err) {
@@ -170,6 +173,14 @@ function rotatedFiles(): string[] {
   }
 }
 
+// Files made before the log was closed to others keep their old permissions,
+// the rotated ones too, so they are set once at start.
+function closeToOthers(): void {
+  for (const file of [config.auditLog, ...rotatedFiles()]) {
+    try { chmodSync(file, OWNER_ONLY); } catch { /* not there */ }
+  }
+}
+
 // Drops every rotated file whose first entry is a year old.
 function dropExpired(now: number): void {
   for (const file of rotatedFiles()) {
@@ -220,7 +231,7 @@ function scrubOldEntries(): void {
       const next = scrubbed(readFileSync(file, "utf8"));
       if (next === null) continue;
       const tmp = `${file}.${process.pid}.tmp`;
-      writeFileSync(tmp, next, { mode: statSync(file).mode & 0o777 });
+      writeFileSync(tmp, next, { mode: OWNER_ONLY });
       renameSync(tmp, file);
     } catch (err) {
       console.error("[audit] could not pseudonymize", basename(file), (err as Error).message);
@@ -239,6 +250,7 @@ function maintain(): void {
 }
 
 // At start, and daily for a process that runs for months without a write.
+closeToOthers();
 try {
   scrubOldEntries();
 } catch (err) {
@@ -252,7 +264,7 @@ export function audit(action: string, detail: Record<string, unknown> = {}): voi
     const now = Date.now();
     rotateIfNeeded(now);
     const entry = pseudonymize({ ts: new Date(now).toISOString(), action, ...detail });
-    appendFileSync(config.auditLog, JSON.stringify(entry) + "\n");
+    appendFileSync(config.auditLog, JSON.stringify(entry) + "\n", { mode: OWNER_ONLY });
   } catch (err) {
     // Never let auditing break a tool call; surface on stderr only.
     console.error("[audit] failed to write:", err);

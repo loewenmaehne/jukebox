@@ -342,7 +342,7 @@ describe('user-content safety over the wire', () => {
     });
 
     it('writes the host line from the account\'s name, never from the client', async () => {
-      const reply = await create(await signIn('alice', '192.0.2.81'), { name: 'Sunday Brunch', description: 'Hosted by Cunt Face' });
+      const reply = await create(await signIn('alice', '192.0.2.81'), { name: 'Sunday Brunch', description: 'Hosted by Cunt Face', showHost: true });
       assert.equal(reply.type, 'ROOM_CREATED');
       assert.equal(reply.payload.description, 'Hosted by Person alice');
       const row = (await request(await open('192.0.2.81'), { type: 'LIST_ROOMS', payload: { type: 'public' } }, (m) => m.type === 'ROOM_LIST'))
@@ -352,7 +352,7 @@ describe('user-content safety over the wire', () => {
 
     it('opens the channel without a host line when the account shows no name', async () => {
       for (const id of ['rude', 'nameless']) {
-        const reply = await create(await signIn(id, '192.0.2.82'), { name: `Night of ${id}`, description: 'Hosted by null' });
+        const reply = await create(await signIn(id, '192.0.2.82'), { name: `Night of ${id}`, description: 'Hosted by null', showHost: true });
         assert.equal(reply.type, 'ROOM_CREATED', id);
         assert.equal(reply.payload.description, null, id);
         const card = (await request(await open('192.0.2.82'), { type: 'LIST_ROOMS', payload: { type: 'public' } }, (m) => m.type === 'ROOM_LIST'))
@@ -395,9 +395,9 @@ describe('user-content safety over the wire', () => {
       for (let i = 0; i < 2; i++) assert.deepEqual((await reportRoom(alice, ROOM)).payload, { reviewed: false });
     });
 
-    // Neither the answers nor the limit may tell it: with it, a guest could
+    // Whoever hears that their report is in can rely on it, and nobody can
     // watch how a flood of reports against a channel is going.
-    it('does not tell a reporter that a target has so many reports that theirs was not stored', async () => {
+    it('stores every report it confirms, and answers the same however many there are', async () => {
       const Database = require('better-sqlite3');
       const raw = new Database(path.join(dir, 'cuevote.db'));
       const insert = raw.prepare("INSERT INTO reports (kind, reason, target_key, reporter, reporter_is_guest) VALUES ('room', 'hateful', 'room:old-host', ?, 1)");
@@ -413,21 +413,24 @@ describe('user-content safety over the wire', () => {
         return heard;
       };
       try {
-        const stored = await answers();
+        const first = await answers();
+        assert.deepEqual(first[0], ['REPORT_RECEIVED', undefined, { reviewed: false }]);
         assert.equal(onTarget(), 1);
-        for (let i = 1; i < 50; i++) insert.run(`crowd-${i}`); // REPORT_CAPS.perTargetAndReason
-        assert.deepEqual(await answers(), stored);
-        assert.equal(onTarget(), 50, 'thanked, not stored');
+        for (let i = 1; i < 200; i++) insert.run(`crowd-${i}`);
+        assert.deepEqual(await answers(), first);
+        assert.equal(onTarget(), 201);
       } finally {
         raw.prepare("DELETE FROM reports WHERE target_key = 'room:old-host'").run();
         raw.close();
       }
     });
 
-    it('turns away a malformed report', async () => {
+    it('turns away a malformed report, and a reason that is not in use yet', async () => {
       const ws = await signIn('carol');
-      const reply = await request(ws, { type: 'REPORT', payload: { kind: 'room', roomId: ROOM, reason: 'boring' } }, (m) => m.type === 'error');
-      assert.equal(reply.message, 'Invalid report.');
+      for (const reason of ['boring', 'mature']) {
+        const reply = await request(ws, { type: 'REPORT', payload: { kind: 'room', roomId: ROOM, reason } }, (m) => m.type === 'error');
+        assert.equal(reply.message, 'Invalid report.', reason);
+      }
     });
 
     it('takes a channel out of the public lobby at three voices, but not out of its owner\'s list', async () => {
@@ -520,7 +523,52 @@ describe('user-content safety over the wire', () => {
       const refused = await request(bob, { type: 'VOTE', payload: { trackId: '3', voteType: 'up' } }, (m) => m.type === 'error');
       assert.equal(refused.code, 'BANNED');
 
-      assert.deepEqual((await admin('POST', '/admin/users/bob/unban')).json, { ok: true, lifted: true });
+      assert.deepEqual((await admin('POST', '/admin/users/bob/unban')).json, { ok: true, lifted: true, userId: 'bob' });
+    });
+
+    // The tools and the operator's command show a person as P-…, never by id.
+    it('bans, unbans and deletes a person by pseudonym, and only one who carries it', async () => {
+      const Database = require('better-sqlite3');
+      const raw = new Database(path.join(dir, 'cuevote.db'));
+      const secret = raw.prepare("SELECT value FROM server_config WHERE key = 'report_key_secret'").pluck().get();
+      raw.prepare("INSERT INTO users (id, email, name) VALUES ('by-tag', 'by-tag@example.test', 'Person by-tag')").run();
+      try {
+        const tag = (id) => require('../pseudonyms').pseudonym(secret, 'P', id);
+        const banned = () => raw.prepare("SELECT user_id FROM user_bans WHERE user_id IN ('by-tag', 'guest:by-tag') ORDER BY 1").pluck().all();
+        const ban = await admin('POST', `/admin/users/${tag('by-tag')}/ban`, { reason: 'test' });
+        assert.deepEqual([ban.status, ban.json.person, ban.json.userId, banned()], [200, tag('by-tag'), 'by-tag', ['by-tag']]);
+        assert.deepEqual([(await admin('POST', `/admin/users/${tag('by-tag')}/unban`)).json.lifted, banned()], [true, []]);
+        // A guest has no account: known while a report or a ban is about them.
+        assert.equal((await admin('POST', `/admin/users/${tag('guest:by-tag')}/ban`)).status, 404);
+        await admin('POST', '/admin/users/guest%3Aby-tag/ban');
+        assert.deepEqual([(await admin('POST', `/admin/users/${tag('guest:by-tag')}/unban`)).json.lifted, banned()], [true, []]);
+
+        assert.equal((await admin('POST', `/admin/users/${tag('by-tag')}/gdpr-delete`)).status, 200);
+        assert.equal(raw.prepare("SELECT COUNT(*) FROM users WHERE id = 'by-tag'").pluck().get(), 0);
+        for (const action of ['ban', 'unban', 'gdpr-delete']) {
+          const { status, json } = await admin('POST', `/admin/users/${tag('by-tag')}/${action}`);
+          assert.deepEqual([status, json.error], [404, 'unknown_person'], action);
+        }
+
+        // A pseudonym is short: among a few hundred thousand ids two share one.
+        const seen = new Map();
+        let pair = null;
+        for (let i = 0; !pair; i++) {
+          const id = `many-${i}`;
+          if (seen.has(tag(id))) pair = [seen.get(tag(id)), id];
+          seen.set(tag(id), id);
+        }
+        const insert = raw.prepare('INSERT INTO users (id, email, name) VALUES (?, ?, ?)');
+        for (const id of pair) insert.run(id, `${id}@example.test`, id);
+        for (const action of ['ban', 'unban', 'gdpr-delete']) {
+          const { status, json } = await admin('POST', `/admin/users/${tag(pair[0])}/${action}`);
+          assert.deepEqual([status, json.error], [409, 'ambiguous_person'], action);
+        }
+        const left = (table, column) => raw.prepare(`SELECT COUNT(*) FROM ${table} WHERE ${column} IN (?, ?)`).pluck().get(...pair);
+        assert.deepEqual([left('users', 'id'), left('user_bans', 'user_id')], [2, 0]);
+      } finally {
+        raw.close();
+      }
     });
 
     it('bans the person behind a kept report after their account is gone, and stores no id', async () => {
@@ -585,7 +633,7 @@ describe('user-content safety over the wire', () => {
       assert.equal((await admin('POST', `/admin/users/${encodeURIComponent(id)}/ban`, { reason: 'spam' })).status, 200);
       const { json } = await admin('GET', '/admin/bans');
       assert.ok(json.bans.some((b) => b.user_id === id && b.reason === 'spam'));
-      assert.deepEqual((await admin('POST', `/admin/users/${encodeURIComponent(id)}/unban`)).json, { ok: true, lifted: true });
+      assert.deepEqual((await admin('POST', `/admin/users/${encodeURIComponent(id)}/unban`)).json, { ok: true, lifted: true, userId: id });
     });
 
     it('refuses everything without the token', async () => {

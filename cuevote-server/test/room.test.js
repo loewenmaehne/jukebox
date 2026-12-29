@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-const { describe, it, before, after } = require('node:test');
+const { describe, it, before, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
@@ -386,6 +386,26 @@ describe('Room', () => {
         assert.equal(room.state.isPlaying, true, 'the room keeps playing');
         assert.ok(!room.state.history.some(t => t.videoId === 'vidA'), 'a track that never played stays out of the history');
         assert.ok(owner._messages.some(m => m.type === 'VIDEO_STATUS' && m.payload.status === 'ip_blocked'));
+      } finally {
+        room.destroy();
+      }
+    });
+
+    it('tells only the host why a video did not play', async (t) => {
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      const room = new Room('pberr-why', 'PB Why', 'test-key', { owner_id: 'owner-1' });
+      seedQueue(room);
+      const [owner, guest, other] = [{ id: 'owner-1' }, { id: 'guest:1', isGuest: true }, null].map(user => mockWs(user));
+      for (const ws of [owner, guest, other]) room.clients.add(ws);
+      const heard = (ws) => ws._messages.filter(m => m.type === 'VIDEO_STATUS').map(m => [m.payload.videoId, m.payload.status, m.payload.title]);
+      const privateResponse = { ok: true, json: async () => ({ items: [{ status: { privacyStatus: 'private' } }] }) };
+      try {
+        await withFetch(playableResponse, () => room.handlePlaybackError(owner, { videoId: 'vidA', errorCode: 150 }));
+        await withFetch(playableResponse, () => room.handlePlaybackError(owner, { videoId: 'vidB', errorCode: 150 }));
+        t.mock.timers.tick(2000); // the second in a row waits
+        await withFetch(privateResponse, () => room.handlePlaybackError(owner, { videoId: 'vidC', errorCode: 150 }));
+        assert.deepEqual(heard(owner), [['vidA', 'ip_blocked', 'A'], ['vidB', 'ip_blocked', 'B'], ['vidC', 'private', 'C']]);
+        for (const ws of [guest, other]) assert.deepEqual(heard(ws), heard(owner).map(([id, , title]) => [id, 'unavailable', title]));
       } finally {
         room.destroy();
       }
@@ -1890,6 +1910,20 @@ describe('Room', () => {
       room.destroy();
     });
 
+    it('survives a database that fails while it fetches suggestions', async (t) => {
+      const room = new Room('suggest-broken', 'Broken', 'test-key', { owner_id: 'owner-1' });
+      const ws = mockWs({ id: 'user-1', name: 'User' });
+      room.addClient(ws);
+      t.mock.method(db, 'getVideo', () => { throw new Error('database is locked'); });
+
+      await room.handleMessage(ws, { type: 'FETCH_SUGGESTIONS', payload: { videoId: 'dQw4w9WgXcQ' } });
+      // A rejection nobody handles would end the process here, as in production.
+      await new Promise((resolve) => setImmediate(resolve));
+
+      assert.equal(db.getVideo.mock.callCount(), 1);
+      room.destroy();
+    });
+
     it('fetches no suggestions from YouTube once the day\'s searches are spent', async () => {
       const { createYouTubeQuota } = require('../youtube-quota');
       // A pot of no searches at all: the day's searches are spent.
@@ -2481,12 +2515,17 @@ describe('Room', () => {
 
       const owner = ownerWs();
       owner.country = 'nl';
+      const info = mock.method(require('../logger'), 'info', () => {});
       room.addClient(owner);
       assert.equal(room.metadata.apple_storefront, 'nl');
       assert.equal(room.state.appleStorefront, 'nl', 'guests get it for previews');
 
       await room.handleMessage(owner, { type: 'APPLE_STOREFRONT', payload: 'be' });
       assert.equal(room.state.appleStorefront, 'be');
+      const lines = info.mock.calls.map((call) => String(call.arguments[0])).filter((line) => /storefront/i.test(line));
+      info.mock.restore();
+      assert.equal(lines.length, 2);
+      assert.ok(lines.every((line) => !/\b(nl|be)\b/i.test(line)), 'the log never names the country');
       room.destroy();
     });
 

@@ -240,8 +240,8 @@ describe('what a room keeps', () => {
       assert.deepEqual([queue, pendingSuggestions], [[suggestion(1)], [waiting(4)]], save);
       assert.deepEqual(Object.keys(saved).sort(), [
         'allowPrelisten', 'autoApproveKnown', 'bannedVideos', 'currentTrack', 'duplicateCooldown', 'isPlaying', 'knownVideos',
-        'maxDuration', 'maxQueueSize', 'musicOnly', 'ownerBypass', 'ownerPopups', 'ownerQueueBypass', 'playlistViewMode',
-        'progress', 'smartQueue', 'suggestionMode', 'suggestionsEnabled', 'votesEnabled',
+        'maxDuration', 'maxQueueSize', 'musicOnly', 'nextTrackWaits', 'ownerBypass', 'ownerPopups', 'ownerQueueBypass',
+        'playlistViewMode', 'progress', 'smartQueue', 'suggestionMode', 'suggestionsEnabled', 'votesEnabled',
       ], save);
     }
   });
@@ -308,9 +308,11 @@ describe('what a room keeps', () => {
 
     it('nothing else that stands in the table', () => {
       const id = newRoomId();
-      const { ownerId, isRefilling, ...rest } = load(id).state;
-      putState(id, { ownerId: OTHER.id, isRefilling: true, roomId: 'another' });
-      assert.deepEqual(load(id).state, { ownerId, ...rest });
+      const { ownerId, isRefilling, instance, ...rest } = load(id).state;
+      putState(id, { ownerId: OTHER.id, isRefilling: true, roomId: 'another', instance });
+      const { instance: next, ...state } = load(id).state;
+      assert.deepEqual(state, { ownerId, ...rest });
+      assert.notEqual(next, instance, 'each copy of the room has its own');
       assert.equal(isRefilling, undefined);
     });
   });
@@ -515,10 +517,10 @@ describe('what a room keeps', () => {
       assert.deepEqual(tables.filter((table) => traces(JSON.stringify(rowsOf(table))).length > 0), ['reports']);
       const kept = rowsOf('reports').find((row) => row.target_user === member.id);
       assert.ok(kept.expires_at <= Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60, 'at most 30 more days');
-      assert.deepEqual({ ...kept, id: 0, created_at: 0, expires_at: 0 }, {
+      assert.deepEqual({ ...kept, id: 0, created_at: 0, expires_at: 0, video_title_at: 0 }, {
         id: 0, kind: 'person', reason: 'spam', note: 'Again and again', created_at: 0, expires_at: 0,
         target_key: `person:${member.id}`, target_user: member.id, target_name: member.name,
-        room_id: room.id, room_name: room.name, video_id: videoId(3), video_title: 'Song 3',
+        room_id: room.id, room_name: room.name, video_id: videoId(3), video_title: 'Song 3', video_title_at: 0,
         reporter: db.reporterKey(OTHER.id), reporter_is_guest: 0, reporter_established: 0,
         status: 'open', resolution: null, resolved_at: null,
       });
@@ -660,7 +662,7 @@ describe('what a room keeps', () => {
     });
 
     it('YouTube is not asked for a title that the videos table has and that is no older', async () => {
-      const store = raw.prepare('INSERT INTO videos (id, title, artist, thumbnail, duration, category_id, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+      const store = raw.prepare('INSERT INTO videos (id, title, artist, thumbnail, duration, category_id, fetched_at, checked) VALUES (?, ?, ?, ?, ?, ?, ?, 1)');
       const daysAgo = (days) => Math.floor(NOW / 1000 - days * 24 * 60 * 60);
       const [known, old, nothing] = [21, 22, 23].map(videoId);
       store.run(known, 'Known', 'Artist', 'https://i.ytimg.com/known.jpg', 180, '10', daysAgo(27.9));
@@ -691,9 +693,11 @@ describe('what a room keeps', () => {
     });
 
     it('one that is gone ends as well when it is the last, and nothing else changes', async () => {
-      const { room } = wake({ pendingSuggestions: [waiting(1), nameless(waiting(2))] }, {});
+      const { videoId: id, title, artist, thumbnail, duration } = waiting(31);
+      db.upsertVideo({ id, title, artist, thumbnail, duration, category_id: '10', language: null });
+      const { room } = wake({ pendingSuggestions: [waiting(31), nameless(waiting(2))] }, {});
       await room.rehydrateVisibleMetadata();
-      assert.deepEqual(room.state.pendingSuggestions, [waiting(1)]);
+      assert.deepEqual(room.state.pendingSuggestions, [waiting(31)]);
     });
 
     it('and for the songs the library shows; one that is gone leaves it for good', async () => {
@@ -725,9 +729,13 @@ describe('what a room keeps', () => {
       assert.deepEqual(owner.sent, []);
     });
 
-    it('what could not be checked stays, and the next join asks again', async () => {
+    it('what could not be checked stays, and a join a minute later asks again', async (t) => {
+      t.mock.timers.enable({ apis: ['Date'], now: NOW });
       const { room, asked } = wake({ bannedVideos: [nameless(ban(2, 1234))] }, { [videoId(2)]: null });
       await room.rehydrateVisibleMetadata();
+      await room.rehydrateVisibleMetadata();
+      assert.equal(asked.length, 1);
+      t.mock.timers.tick(60 * 1000);
       await room.rehydrateVisibleMetadata();
       assert.deepEqual(room.state.bannedVideos, [nameless(ban(2, 1234))]);
       assert.equal(asked.length, 2);

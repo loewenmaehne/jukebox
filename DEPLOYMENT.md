@@ -92,21 +92,24 @@ ACTIVE_CHANNEL_DAYS=60
 # ADMIN_PORT=8081
 # ADMIN_HOST=127.0.0.1
 #
-# Report notification (off by default). When set, a new report sends one POST
+# Report notification. Set it at the release and try it out (section 10,
+# "Reports need somebody who hears of them"): while it is unset, the server
+# tells nobody that a report came in. A new report sends one POST
 # with JSON {event: "report", id, kind, reason, openReports, hiddenFromLobby,
-# text}. At most one message a minute: reports that arrive within that minute
-# are sent together as {event: "reports", count, hiddenFromLobby, text}. When
+# text}. When somebody reports the same thing again as breaking the law, that
+# reason takes the place of their first one, and the message has it as
+# "replaces". At most one message a minute: reports that arrive within that
+# minute are sent together as {event: "reports", count, hiddenFromLobby, text},
+# with nowIllegal for how many earlier ones now say that it breaks the law. When
 # 2000 reports of guests and new accounts are open, the server refuses more of
 # them and says so at most once an hour, unless your decisions cleared half of
 # them since: as {event: "reports_full", openUnverified, text}, or as
 # reportsFull: true in the message about reports that wait too. A restart
 # drops what is still waiting, and a call that fails is logged, not repeated.
-# list_reports has every report the server stored. Once 50 reports about one
-# target for one reason are open, it stores no more of them from guests and new
-# accounts (the log says so). No names, ids, notes or channel names. Works with
-# Slack-style incoming webhooks (they read "text"). http or https only;
-# redirects are refused. The URL itself is a secret: keep it out of logs and
-# the repo.
+# list_reports has every report the app confirmed. No names, ids, notes or
+# channel names. Works with Slack-style incoming webhooks (they read "text").
+# http or https only; redirects are refused. The URL itself is a secret: keep
+# it out of logs and the repo.
 # REPORT_WEBHOOK_URL=https://hooks.example.com/your-secret-path
 #
 # Public remote DJ MCP (cuevote-mcp/DESIGN-remote-dj.md). MCP_SESSION_SECRET
@@ -128,6 +131,12 @@ ACTIVE_CHANNEL_DAYS=60
 # APPLE_MUSIC_TEAM_ID=ABCDE12345
 # APPLE_MUSIC_KEY_ID=FGHIJ67890
 # APPLE_MUSIC_PRIVATE_KEY_PATH=/etc/cuevote/AuthKey_FGHIJ67890.p8
+```
+
+The file holds keys, so only the server user may read it (the server does the
+same for its database by itself):
+```bash
+chmod 600 .env
 ```
 
 > **MCP ops server (optional):** rather than setting `ADMIN_TOKEN` by hand, run
@@ -219,7 +228,10 @@ Create a `.env` file **inside the `cuevote-client` directory** (`nano .env`):
 VITE_GOOGLE_CLIENT_ID=your_google_client_id_here
 
 # Legal & Contact Info (Optional - for Legal Page)
-# If omitted, KVK/VAT sections will be hidden.
+# If omitted, KVK/VAT sections will be hidden. A business sets the mode, too:
+# without it the page shows none of the values below except the two addresses
+# for contact and abuse.
+VITE_LEGAL_MODE="commercial"
 VITE_LEGAL_NAME="Your Official Name"
 VITE_LEGAL_ADDRESS_LINE1="Street Address 123"
 VITE_LEGAL_ADDRESS_LINE2="1000 AB Amsterdam"
@@ -628,6 +640,80 @@ A rollback restores the server, not the branch: `origin/main` still points at th
 bad commit, and the next run of this script will deploy it again. Revert or fix
 main before re-running.
 
+**Reports need somebody who hears of them.** People can report from the day this
+version is live, and the app promises them a review. The server sends the
+operator a message only when `REPORT_WEBHOOK_URL` is set (section 3): without it
+a report waits in the database and nobody notices. So this belongs to the
+release:
+
+1. Put `REPORT_WEBHOOK_URL` into `cuevote-server/.env` on the server, before the
+   deploy that brings reports.
+2. After the deploy, open the site in a private window and report one of your
+   own channels without signing in.
+3. A message has to arrive within a minute. If none does, look for `[Report]` in
+   the server's log: it says that the webhook answered with an error, could not
+   be reached, or that the URL is not valid. If the log has only the report
+   itself, the variable is missing or the server has not been restarted since.
+4. Close the test report (`list_reports`, `resolve_report`).
+
+**A decision about a person or a channel has to reach them.** Once its reports
+are decided, a channel is back in the lobby. To keep one out, there are two
+commands, each with its way back, as tools of the MCP server and in the admin
+API (`POST /admin/rooms/<id>/…` with `{"reason": "…"}`, one of the reasons of a
+report):
+
+| Command | Effect | Back with |
+|---|---|---|
+| `unlist_channel` (`unlist`) | not in the lobby; everybody with the link still gets in | `relist_channel` (`relist`) |
+| `close_channel` (`close`) | everybody in it leaves, and nobody gets in, not its owner either | `reopen_channel` (`reopen`) |
+
+Neither deletes anything. Both work for channels that nobody has open, and hold
+after a restart. An unused channel that is closed stays for 184 days before the
+daily clean-up may remove it.
+
+A private channel can have a programme: videos its host planned for a set time.
+`get_live_room` shows them. `stop_programme` ends it (without a reason:
+`POST /admin/rooms/<id>/stop-programme`): the block that runs stops at once, and
+one that is still to come does not start. There is no way back. The host keeps
+the list and can plan the next programme; closing the channel or a ban prevents
+that. A ban also ends the programmes in all channels of that person.
+
+One video or song can be blocked in every channel, after a notice or an order
+that names it. `block_video` does it (`POST /admin/videos/block` with
+`{"video": "<link or id>", "reason": "…"}`): nobody can suggest it, the Auto-DJ
+and programmes leave it out, and it leaves every queue, also in channels that
+nobody has open. `unblock_video` (`POST /admin/videos/unblock` with
+`{"video": "…"}`) allows it again, and `list_blocked_videos`
+(`GET /admin/videos/blocked`) shows what is blocked. A copy has an id of its own
+and has to be blocked as well.
+
+When software keeps a channel out of the lobby, because of reports or a word in
+its name, the app tells the owner by itself. What a person decided, you tell
+them by mail. The AI tools show no names, addresses or notes, so there is a
+command on the server for that. It only reads the database, sends nothing and
+writes no log:
+
+```bash
+cd /var/www/cuevote/cuevote-server
+node scripts/operator.js ban P-1a2b3c4d     # or the number of the report
+node scripts/operator.js channel <channel id>
+node scripts/operator.js programme <channel id>
+node scripts/operator.js video <video id>   # after you blocked it everywhere
+node scripts/operator.js report 17
+node scripts/operator.js account            # asks for a mail address
+```
+
+`ban`, `channel` and `programme` print the address and the mail in English and
+Dutch, with the date and the name filled in, and the reason where one is
+stored; what you saw, you write yourself. `video` does the same for whoever
+added a blocked video, as far as a report names them. A host can end a
+programme too, and nothing says who did: send that mail only after you stopped
+it yourself. `report` shows who and what a report is about, never who sent it.
+`account` finds the account of somebody who asks for its deletion by mail. It
+says how they prove that the account is theirs, because an address may have
+belonged to somebody else before. Then it prints the call that deletes the
+account and the pseudonym that the tool `gdpr_delete_user` takes.
+
 **Migrations do not roll back.** The new server applies its migrations when it
 starts (step 5), and a rollback runs the previous code on the database as the
 new version left it. Migrations only add tables and columns, so the previous
@@ -657,8 +743,15 @@ row ties to them wait for the normal retention (30 days once decided, 90 days
 open). So keep a rollback past 013 short: until the next forward deploy, those
 rows stay.
 
-Once 013 has run on the server, never edit it again: a change goes into a new
-migration.
+For migration 017 (one channel out of the lobby, or closed), a rollback leaves
+the decisions in the database, and the old code does not know them: such a
+channel is in the lobby again, a closed one opens for everybody, and the old
+clean-up deletes a closed one that was never used after a week. The next start
+of a version with 017 applies them again. The same goes for migration 018 (one
+video or song blocked in every channel): the old code plays it again.
+
+Once 013, 017 or 018 has run on the server, never edit it again: a change goes
+into a new migration.
 
 Consequences worth knowing:
 

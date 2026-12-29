@@ -20,11 +20,16 @@ const logger = require('./logger');
 const guest = require('./guest');
 const { BUDGETS, createTokenBuckets } = require('./limits');
 const { AUTO_DJ } = require('./queue-order');
+const { isObjectionable } = require('./content-filter');
+const programmes = require('./programme');
 
 // Raise when the terms change in a way people must accept again.
 const TERMS_VERSION = 1;
 
-const REPORT_REASONS = Object.freeze(['hateful', 'sexual', 'violent', 'harassment', 'spam', 'other']);
+const REPORT_REASONS = Object.freeze(['illegal', 'hateful', 'sexual', 'violent', 'harassment', 'spam', 'other']);
+// "Breaks the law" takes the place of what the same person reported about the
+// same target before, while that is open. Any other second reason is a repeat.
+const REPLACING_REASON = 'illegal';
 const REPORT_KINDS = Object.freeze(['room', 'track', 'person']);
 const REPORT_NOTE_MAX = 300;
 
@@ -44,18 +49,16 @@ const LOBBY_HIDE_MAX_S = 72 * 60 * 60;
 
 // What stays open at most (db.insertReport). A guest id costs nothing, so a
 // budget per reporter alone does not keep a script from filling the table.
+// A report over a cap is refused, never thanked: whoever hears that their
+// report is in can rely on it. There is no cap per target, because its refusal
+// would tell how many have reported that target.
 const REPORT_CAPS = Object.freeze({
     // One person's open reports.
     perReporter: 100,
-    // For guests and accounts younger than a week, reports about one target
-    // for one reason: at this many the operator has the matter in front of
-    // them, so one more is thanked and not stored. Another reason still counts.
-    perTargetAndReason: 50,
     // All open reports of guests and accounts younger than a week together:
     // far above what the parties of a day send. One more is refused, with the
     // address to write to, and the operator hears that it is full. This cap
-    // and the one before never stop an older account, because it counts toward
-    // the lobby.
+    // never stops an older account, because it counts toward the lobby.
     unverified: 2000,
 });
 
@@ -71,6 +74,7 @@ const FULL_NOTICE_GAP_MS = 60 * 60 * 1000;
 
 const ctx = { rooms: new Map(), clients: new Set() };
 let refreshTimer = null;
+let keepsFresh = false;
 
 function fail(code, message) {
     return { ok: false, code, message };
@@ -80,35 +84,37 @@ function fail(code, message) {
 function init({ rooms, clients }) {
     if (rooms) ctx.rooms = rooms;
     if (clients) ctx.clients = clients;
+    keepsFresh = true;
     refresh();
-    if (!refreshTimer) {
-        // The daily cleanup runs on another connection (db-worker.js) and may
-        // drop expired bans; pick that up without a restart.
-        refreshTimer = setInterval(refresh, REFRESH_MS);
-        refreshTimer.unref();
-    }
 }
 
 // ---- Bans and channels out of the lobby (kept in memory, read on every vote)
 
 let banned = null;
-// roomId -> until when (seconds) it stays out of the lobby.
+// roomId -> { until, reasons }: until when (seconds) it stays out of the
+// lobby, and what the reports that took it out name. No reasons when a person
+// decided it.
 let hidden = null;
 
-/** Channels the reports take out of the lobby, with the time they come back. */
+/**
+ * Channels the reports take out of the lobby, with the time they come back.
+ * The reasons are those of the reports it took, not of every one there is:
+ * their owner reads them (lobbyNotice), and more would tell how many reported.
+ */
 function hiddenByReports(rows, nowSeconds) {
-    const reporters = new Map();
-    const until = new Map();
+    const reasons = new Map(); // roomId -> reporter -> reason
+    const out = new Map();
     for (const row of rows) {
-        let seen = reporters.get(row.room_id);
-        if (!seen) reporters.set(row.room_id, (seen = new Set()));
-        if (seen.size >= LOBBY_HIDE_WEIGHT) continue;
-        seen.add(row.reporter);
+        let seen = reasons.get(row.room_id);
+        if (!seen) reasons.set(row.room_id, (seen = new Map()));
+        if (seen.size >= LOBBY_HIDE_WEIGHT || seen.has(row.reporter)) continue;
+        seen.set(row.reporter, row.reason);
         if (seen.size === LOBBY_HIDE_WEIGHT && row.created_at + LOBBY_HIDE_MAX_S > nowSeconds) {
-            until.set(row.room_id, row.created_at + LOBBY_HIDE_MAX_S);
+            const given = new Set(seen.values());
+            out.set(row.room_id, { until: row.created_at + LOBBY_HIDE_MAX_S, reasons: REPORT_REASONS.filter((reason) => given.has(reason)) });
         }
     }
-    return until;
+    return out;
 }
 
 function refresh() {
@@ -119,13 +125,33 @@ function refresh() {
         const bannedReporters = new Set(bans.map((b) => db.reporterKey(b.user_id)));
         const lobbyReports = db.openLobbyReports(LOBBY_MAX_DISMISSED).filter((row) => !bannedReporters.has(row.reporter));
         const next = hiddenByReports(lobbyReports, Math.floor(Date.now() / 1000));
-        for (const roomId of db.roomsOfBannedOwners()) next.set(roomId, Infinity);
+        for (const roomId of [...db.roomsOfBannedOwners(), ...db.roomsTakenOut()]) next.set(roomId, { until: Infinity, reasons: null });
         hidden = next;
     } catch (err) {
         logger.error({ err }, '[Moderation] Could not load bans and reports');
         banned = banned || new Set();
         hidden = hidden || new Map();
     }
+    for (const room of ctx.rooms.values()) {
+        try {
+            room.refreshLobbyNotice();
+        } catch (err) {
+            logger.error({ err }, `[Moderation] Could not tell the owner of ${room.id} about the lobby`);
+        }
+    }
+    if (keepsFresh) refreshLater();
+}
+
+/**
+ * The next refresh: within an hour, because the daily cleanup runs on another
+ * connection (db-worker.js) and may drop expired bans, and as soon as reports
+ * no longer keep a channel out of the lobby, so that its owner's notice goes.
+ */
+function refreshLater() {
+    const back = Math.min(...[...hidden.values()].map((out) => out.until)) * 1000 - Date.now();
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(refresh, Math.max(1000, Math.min(REFRESH_MS, back + 1000)));
+    refreshTimer.unref();
 }
 
 function isBanned(userId) {
@@ -133,11 +159,33 @@ function isBanned(userId) {
     return !!userId && banned.has(userId);
 }
 
-/** Whether a channel is out of the public lobby: reported, or its owner banned. */
+/**
+ * Whether a channel is out of the public lobby: reported, taken out or closed
+ * by the operator, or its owner banned.
+ */
 function isHiddenFromLobby(roomId) {
     if (!hidden) refresh();
-    const until = hidden.get(roomId);
-    return until !== undefined && until > Date.now() / 1000;
+    const out = hidden.get(roomId);
+    return out !== undefined && out.until > Date.now() / 1000;
+}
+
+/**
+ * Why software keeps a channel out of the lobby, for its owner and nobody
+ * else: a word in its name, or reports, with the reasons they gave. Null for a
+ * channel that is in the lobby or never listed there, and when a person
+ * decided it: the operator writes to the owner about that. Takes the channel's
+ * row, or a loaded channel's metadata.
+ */
+function lobbyNotice({ id, name, is_public: isPublic, password }) {
+    if (!isPublic && !password) return null;
+    const out = isHiddenFromLobby(id) ? hidden.get(id) : null;
+    if (out && !out.reasons) return null;
+    if (isObjectionable(name)) return { kind: 'name' };
+    return out && { kind: 'reports', reasons: out.reasons };
+}
+
+function closedRefusal() {
+    return fail('ROOM_CLOSED', 'This channel is closed.');
 }
 
 const BANNED_MESSAGE = 'Your account can no longer take part in CueVote. If you think this is a mistake, write to abuse@cuevote.com.';
@@ -171,13 +219,57 @@ function clearBannedEntries(userId) {
 }
 
 /**
- * Shuts a person out of taking part, everywhere: no voting, suggesting or
- * creating channels. What they still had coming leaves every channel
- * (clearBannedEntries). Their own channels leave the lobby. When the account
- * is already deleted and an open report about it waits, only a hash of its
- * sign-in identity is kept, until `keptUntil` (seconds): it bans the next
- * account of the same person. Any other id of no account is refused: it is
- * mistyped, or the deletion left nothing to decide.
+ * Ends the programme of a channel: the block that runs or is still to come, in
+ * a loaded channel or in the row of one that sleeps. The host keeps the list.
+ * Returns whether there was one. A database that cannot be read or written
+ * throws: the operator has to hear that nothing ended.
+ */
+function stopProgramme(roomId) {
+    const room = ctx.rooms.get(roomId);
+    if (room && !room.destroyed) return room.stopProgramme();
+    const now = Date.now();
+    const programme = programmes.programmeFromRow(db.getRoomProgramme(roomId));
+    if (!programme || programmes.storedPhase(programme, now) === 'ended') return false;
+    db.saveRoomProgramme(programmes.programmeToRow(roomId, { ...programme, endedAt: now }));
+    return true;
+}
+
+/**
+ * Blocks a video or song in every channel (video-rules.js): nobody can suggest
+ * it, the Auto-DJ and programmes leave it out, and it leaves the channels that
+ * are loaded now. One that sleeps leaves it out when it wakes. `key`: its track
+ * key (track-keys.js). Returns how many loaded channels had it.
+ */
+function blockVideo(key, reason) {
+    db.blockVideo(key, reason);
+    let channels = 0;
+    for (const room of ctx.rooms.values()) {
+        try {
+            if (!room.destroyed && room.dropBlocked(key)) channels += 1;
+        } catch (err) {
+            logger.error({ err }, `[Moderation] Could not take a blocked video out of ${room.id}`);
+        }
+    }
+    logger.info(`[Moderation] ${key} is blocked everywhere (${reason}). Channels that had it: ${channels}.`);
+    return channels;
+}
+
+/** Lets it play again. A library has it back when its channel loads, a queue does not. */
+function unblockVideo(key) {
+    const lifted = db.unblockVideo(key);
+    if (lifted) logger.info(`[Moderation] ${key} is not blocked any more.`);
+    return lifted;
+}
+
+/**
+ * Shuts a person out of taking part, everywhere: no voting, suggesting,
+ * creating channels or planning programmes. What they still had coming leaves
+ * every channel (clearBannedEntries), and the programmes in their channels
+ * end. Those channels leave the lobby. When the account is already deleted and
+ * an open report about it waits, only a hash of its sign-in identity is kept,
+ * until `keptUntil` (seconds): it bans the next account of the same person.
+ * Any other id of no account is refused: it is mistyped, or the deletion left
+ * nothing to decide.
  */
 function banUser(userId, { reason = null, reportId = null } = {}) {
     const id = String(userId);
@@ -190,8 +282,16 @@ function banUser(userId, { reason = null, reportId = null } = {}) {
     }
     refresh();
     const removedEntries = clearBannedEntries(id);
-    logger.info(`[Moderation] Ban added (id redacted${keptUntil === null ? '' : ', account already deleted'}). Entries removed: ${removedEntries}.`);
-    return { ok: true, removedEntries, ...(keptUntil !== null && { keptUntil }) };
+    let stoppedProgrammes = 0;
+    for (const roomId of db.roomIdsOfOwner(id)) {
+        try {
+            if (stopProgramme(roomId)) stoppedProgrammes += 1;
+        } catch (err) {
+            logger.error({ err }, `[Moderation] Could not stop a banned person's programme in ${roomId}`);
+        }
+    }
+    logger.info(`[Moderation] Ban added (id redacted${keptUntil === null ? '' : ', account already deleted'}). Entries removed: ${removedEntries}. Programmes stopped: ${stoppedProgrammes}.`);
+    return { ok: true, removedEntries, stoppedProgrammes, ...(keptUntil !== null && { keptUntil }) };
 }
 
 /** Whether a person is banned, or would be at their next sign-in. */
@@ -450,6 +550,8 @@ function reportTarget(ws, data) {
             room_name: room.name,
             video_id: track.videoId || null,
             video_title: track.title || null,
+            // The title goes 28 days after that (purgeModerationData).
+            video_title_at: track.title ? track.fetched_at || 0 : null,
             target_user: person ? person.id : null,
             target_name: person ? person.name : null,
         },
@@ -464,14 +566,13 @@ function isEstablishedAccount(user) {
 }
 
 /**
- * Files a report. A repeat of an open report by the same person counts once.
- * It costs as much from their budget as a new one: if it were free, the limit
- * would tell them whether the first was stored. Returns { ok, duplicate,
- * reviewed } or a refusal; reviewed says the operator already looked at this
- * person's report about the same target for the same reason and took no
- * action. A report one of the REPORT_CAPS keeps out is never dropped without a
- * trace: the reporter hears it, or the log says what was already reported often
- * enough.
+ * Files a report. A repeat of an open report by the same person counts once
+ * and costs as much from their budget as a new one. With REPLACING_REASON it
+ * is no repeat: the open report takes that reason and what is new, and the
+ * operator hears it. Returns { ok, duplicate, reviewed } or a refusal; reviewed
+ * says the operator already looked at this person's report about the same
+ * target for the same reason and took no action. A report that is not stored
+ * and has none that stands for it is never answered with ok.
  */
 function fileReport(ws, data) {
     if (!ws.user) return fail('NO_IDENTITY', 'Your session is not ready yet. Please reload the page.');
@@ -491,7 +592,7 @@ function fileReport(ws, data) {
         reporter: db.reporterKey(reporterId),
         reporter_is_guest: ws.user.isGuest ? 1 : 0,
         reporter_established: established ? 1 : 0,
-    }, REPORT_CAPS);
+    }, { ...REPORT_CAPS, replacing: REPLACING_REASON });
     // A repeat, or a report the operator dismissed less than 30 days ago
     // raised again for the same reason: counted nowhere. The reporter learns
     // the second case, so that they report something else under its reason.
@@ -501,10 +602,6 @@ function fileReport(ws, data) {
             logger.info(`[Report] ${target.row.kind}/${data.reason} raised again after a dismissal; not counted.`);
         }
         return { ok: true, duplicate: true, reviewed: result.quiet };
-    }
-    if (result.full === 'target') {
-        logger.info(`[Report] ${target.row.kind}/${data.reason} not stored: ${REPORT_CAPS.perTargetAndReason} like it are open on this target.`);
-        return { ok: true, duplicate: false, reviewed: false };
     }
     if (result.full === 'reporter') {
         reportBudget.refund(reporterId);
@@ -519,12 +616,13 @@ function fileReport(ws, data) {
     if (target.row.kind === 'room') refresh();
     const open = db.openReportCount(target.row.target_key);
     const hiddenNow = target.row.kind === 'room' && isHiddenFromLobby(target.row.room_id);
-    logger.info(`[Report] #${result.id} ${target.row.kind}/${data.reason}; open on this target: ${open.reports} from ${open.reporters}.${hiddenNow ? ' Channel out of the lobby.' : ''}`);
+    logger.info(`[Report] #${result.id} ${target.row.kind}/${data.reason}${result.replaced ? ` instead of ${result.replaced}` : ''}; open on this target: ${open.reports} from ${open.reporters}.${hiddenNow ? ' Channel out of the lobby.' : ''}`);
     if (process.env.REPORT_WEBHOOK_URL) notices.add({
         event: 'report',
         id: result.id,
         kind: target.row.kind,
         reason: data.reason,
+        ...(result.replaced && { replaces: result.replaced }),
         openReports: open.reports,
         hiddenFromLobby: hiddenNow,
     });
@@ -551,13 +649,14 @@ function dismissUnverifiedReports({ resolution = null } = {}) {
  * Spaces out the operator's messages for the whole server, not per person or
  * network: the first report goes out at once, and what follows within the gap
  * goes out together when it is over. However many reports arrive, that is one
- * message a minute, and none waits longer than that. That the server takes no
+ * message a minute, and none waits longer than that. Reports that now say
+ * "breaks the law" are counted apart from new ones. That the server takes no
  * more reports from guests and new accounts (reports_full) goes the same way
  * and is said in the grouped message too.
  */
 function createNotices({ send, gapMs = NOTICE_GAP_MS }) {
     let timer = null; // runs while the gap after a message is open
-    let held = null; // { first, count, hidden, full } since that message
+    let held = null; // { first, count, changed, hidden, full } since that message
 
     const deliver = (notice) => {
         timer = setTimeout(flush, gapMs);
@@ -568,11 +667,11 @@ function createNotices({ send, gapMs = NOTICE_GAP_MS }) {
     function flush() {
         timer = null;
         if (!held) return;
-        const { first, count, hidden, full } = held;
+        const { first, count, changed, hidden, full } = held;
         held = null;
-        if (count === 0) deliver(full);
-        else if (count === 1 && !full) deliver(first);
-        else deliver({ event: 'reports', count, hiddenFromLobby: hidden, ...(full && { reportsFull: true }) });
+        if (!first) deliver(full);
+        else if (count + changed === 1 && !full) deliver(first);
+        else deliver({ event: 'reports', count, ...(changed && { nowIllegal: changed }), hiddenFromLobby: hidden, ...(full && { reportsFull: true }) });
     }
 
     return {
@@ -581,13 +680,14 @@ function createNotices({ send, gapMs = NOTICE_GAP_MS }) {
                 deliver(notice);
                 return;
             }
-            held ??= { first: null, count: 0, hidden: false, full: null };
+            held ??= { first: null, count: 0, changed: 0, hidden: false, full: null };
             if (notice.event === 'reports_full') {
                 held.full = notice;
                 return;
             }
             held.first ??= notice;
-            held.count += 1;
+            if (notice.replaces) held.changed += 1;
+            else held.count += 1;
             held.hidden ||= !!notice.hiddenFromLobby;
         },
     };
@@ -615,9 +715,14 @@ function noticeText(event) {
         return `CueVote: ${event.openUnverified} reports from guests and new accounts are open. ${full}`;
     }
     if (event.event === 'reports') {
-        return `CueVote: ${event.count} more ${event.count === 1 ? 'report' : 'reports'} within a minute.${event.hiddenFromLobby ? ' At least one channel is out of the lobby until you decide.' : ''}${event.reportsFull ? ` ${full}` : ''}`;
+        const more = event.count ? ` ${event.count} more ${event.count === 1 ? 'report' : 'reports'} within a minute.` : '';
+        const changed = event.nowIllegal ? ` ${event.nowIllegal} earlier ${event.nowIllegal === 1 ? 'report now says' : 'reports now say'}: breaks the law.` : '';
+        return `CueVote:${more}${changed}${event.hiddenFromLobby ? ' At least one channel is out of the lobby until you decide.' : ''}${event.reportsFull ? ` ${full}` : ''}`;
     }
-    return `CueVote: new report #${event.id} (${event.kind}, ${event.reason}). Open reports on this target: ${event.openReports}.${event.hiddenFromLobby ? ' The channel is out of the lobby until you decide.' : ''}`;
+    const what = event.replaces
+        ? `report #${event.id} (${event.kind}) now says: breaks the law. It said ${event.replaces} before.`
+        : `new report #${event.id} (${event.kind}, ${event.reason}).`;
+    return `CueVote: ${what} Open reports on this target: ${event.openReports}.${event.hiddenFromLobby ? ' The channel is out of the lobby until you decide.' : ''}`;
 }
 
 // Off unless REPORT_WEBHOOK_URL is set. Carries no names, ids, notes or
@@ -742,6 +847,11 @@ module.exports = {
     isBanned,
     bannedRefusal,
     isHiddenFromLobby,
+    lobbyNotice,
+    closedRefusal,
+    stopProgramme,
+    blockVideo,
+    unblockVideo,
     banUser,
     hasBan,
     unbanUser,

@@ -86,6 +86,11 @@ describe("gdpr_delete_user against the real server", { skip }, () => {
     raw.prepare("INSERT INTO users (id, email, name, picture) VALUES (?, ?, ?, '')").run(id, `${randomBytes(4).toString("hex")}@example.test`, "Test Person");
     raw.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, unixepoch() + 3600)").run(randomBytes(32).toString("hex"), id);
   };
+  // What the operator's command on the server prints for an address.
+  const tag = (id) => {
+    const secret = raw.prepare("SELECT value FROM server_config WHERE key = 'report_key_secret'").pluck().get();
+    return require("../../cuevote-server/pseudonyms.js").pseudonym(secret, "P", id);
+  };
   const rows = (id) => raw.prepare("SELECT COUNT(*) AS n FROM users WHERE id = ?").get(id).n;
   const audited = () => (existsSync(auditLog) ? readFileSync(auditLog, "utf8") : "");
 
@@ -110,19 +115,25 @@ describe("gdpr_delete_user against the real server", { skip }, () => {
   });
 
   it("lets the operator tool fail on a missing account and log no deletion", async () => {
-    const result = await client.callTool({ name: "gdpr_delete_user", arguments: { userId: "apple:never-signed-in", confirm: true } });
+    const result = await client.callTool({ name: "gdpr_delete_user", arguments: { person: "P-00000000", confirm: true } });
     const text = result.content.map((c) => c.text).join("\n");
     assert.equal(result.isError, true);
-    assert.match(text, /404: user_not_found/);
+    assert.match(text, /404: unknown_person/);
     assert.ok(!audited().includes("gdpr_delete_user"));
 
     const id = "apple:000777.ffeeddccbbaa99887766554433221100.0777";
     account(id);
-    const done = await client.callTool({ name: "gdpr_delete_user", arguments: { userId: id, confirm: true } });
-    assert.ok(!done.isError);
+    assert.equal((await client.callTool({ name: "gdpr_delete_user", arguments: { person: id, confirm: true } })).isError, true, "no id");
+    assert.equal(rows(id), 1);
+    const done = await client.callTool({ name: "gdpr_delete_user", arguments: { person: tag(id), confirm: true } });
+    assert.ok(!done.isError, done.content[0].text);
     assert.equal(rows(id), 0);
-    assert.match(done.content[0].text, /GDPR-deleted user .* No reports about them are stored\./);
-    assert.match(audited(), /"action":"gdpr_delete_user"/);
+    assert.match(done.content[0].text, /GDPR-deleted P-[0-9a-f]{8}\. .* No reports about them are stored\./);
+    assert.ok(!done.content[0].text.includes(id));
+    // The log can still tell whose deletion it was, with its key.
+    const entry = JSON.parse(audited().trim().split("\n").at(-1));
+    assert.equal(entry.action, "gdpr_delete_user");
+    assert.match(entry.userId, /^acct:[0-9a-f]{16}$/);
   });
 
   it("names the open reports that outlast the deletion, also when asked again, until they are decided", async () => {
@@ -130,10 +141,10 @@ describe("gdpr_delete_user against the real server", { skip }, () => {
     account(id);
     raw.prepare(`INSERT INTO reports (kind, reason, target_key, target_user, target_name, reporter)
                  VALUES ('person', 'spam', ?, ?, 'Test Person', 'some-hash')`).run(`person:${id}`, id);
-    const erase = async () => (await client.callTool({ name: "gdpr_delete_user", arguments: { userId: id, confirm: true } }));
+    const erase = async () => (await client.callTool({ name: "gdpr_delete_user", arguments: { person: tag(id), confirm: true } }));
     const until = new Date(Date.now() + 29 * 86400_000).toISOString().slice(0, 10);
     const first = (await erase()).content[0].text;
-    assert.match(first, /^✓ GDPR-deleted user /);
+    assert.match(first, /^✓ GDPR-deleted P-/);
     assert.ok(first.includes(`still stored: 1, until ${until} at the latest`), first);
     const second = (await erase()).content[0].text;
     assert.match(second, /was deleted before; nothing else was stored/);

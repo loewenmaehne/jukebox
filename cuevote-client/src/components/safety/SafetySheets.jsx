@@ -126,6 +126,7 @@ export function ReportSheet({ open, target, busy, failed, onSend, onClose, onReo
 					);
 				})}
 			</div>
+			<p dir="auto" className="cv-bidi mt-2 text-xs leading-relaxed text-ink-3">{t("safety.reasonHint")}</p>
 
 			<label htmlFor={noteId} className="mb-2 mt-5 block text-sm font-medium text-ink">{t("safety.noteLabel")}</label>
 			<textarea

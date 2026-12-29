@@ -9,13 +9,19 @@
 CREATE TABLE reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   kind TEXT NOT NULL CHECK (kind IN ('room', 'track', 'person')),
-  reason TEXT NOT NULL CHECK (reason IN ('hateful', 'sexual', 'violent', 'harassment', 'spam', 'other')),
+  -- 'mature' (a channel that should carry an 18+ mark) is not in use yet:
+  -- server and app neither take nor show it. The list cannot grow later
+  -- without building the table anew.
+  reason TEXT NOT NULL CHECK (reason IN ('illegal', 'hateful', 'sexual', 'violent', 'harassment', 'spam', 'other', 'mature')),
   note TEXT,
   target_key TEXT NOT NULL,
   room_id TEXT,
   room_name TEXT,
   video_id TEXT,
+  -- The title, and when YouTube or Apple gave it (as videos.fetched_at). It goes
+  -- when it is too old to keep, whatever the report's status; the id stays.
   video_title TEXT,
+  video_title_at INTEGER,
   target_user TEXT,
   target_name TEXT,
   reporter TEXT NOT NULL,

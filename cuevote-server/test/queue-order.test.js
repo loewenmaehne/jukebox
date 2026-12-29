@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { sortUpcoming, withoutParticipants, AUTO_DJ } = require('../queue-order');
+const { sortUpcoming, sortDuringBlock, withoutParticipants, AUTO_DJ } = require('../queue-order');
 
 const track = (id, score = 0, extra = {}) => ({ id, score, ...extra });
 const ids = (queue) => queue.map((t) => t.id);
@@ -101,6 +101,20 @@ describe('sortUpcoming', () => {
   });
 });
 
+describe('sortDuringBlock', () => {
+  it('keeps the track the block interrupted at the head', () => {
+    const queue = [track('interrupted', -3, { startedAt: 1 }), track('low', 1), track('high', 9)];
+    assert.deepEqual(ids(sortDuringBlock(queue)), ['interrupted', 'high', 'low']);
+  });
+
+  it('ranks a head added during the block with the others, and never mutates the queue', () => {
+    const queue = [track('low', 1), track('high', 9)];
+    assert.deepEqual(ids(sortDuringBlock(queue)), ['high', 'low']);
+    assert.deepEqual(ids(queue), ['low', 'high']);
+    assert.deepEqual(sortDuringBlock([]), []);
+  });
+});
+
 describe('withoutParticipants', () => {
   const gone = new Set(['x', 'y']);
   const isGone = (id) => gone.has(id);
@@ -119,6 +133,25 @@ describe('withoutParticipants', () => {
     assert.equal(next.queue[2].score, 1);
     assert.deepEqual(ids(next.pendingSuggestions), ['q']);
     assert.equal(next.removed, 2);
+  });
+
+  it('takes the head too while a programme block plays, because it only waits then', () => {
+    const queue = [
+      track('interrupted', 0, { suggestedBy: 'x', startedAt: 1 }),
+      track('a', 1, { suggestedBy: 'z' }),
+      track('b', 3, { suggestedBy: 'z' }),
+    ];
+    const next = withoutParticipants(queue, [], isGone, true);
+    assert.deepEqual(ids(next.queue), ['b', 'a']);
+    assert.equal(next.removed, 1);
+    assert.equal(withoutParticipants(queue, [], isGone), null, 'without a block it plays on');
+  });
+
+  it('keeps an interrupted track of somebody else at the head, without the votes of who went', () => {
+    const queue = [track('interrupted', 1, { suggestedBy: 'z', voters: { x: 'up' }, startedAt: 1 }), track('a', 2, { suggestedBy: 'z' })];
+    const next = withoutParticipants(queue, [], isGone, true);
+    assert.deepEqual(next.queue.map(({ id, score, voters }) => [id, score, voters]), [['interrupted', 0, {}], ['a', 2, undefined]]);
+    assert.equal(next.removed, 0);
   });
 
   it('answers null when nobody is affected', () => {

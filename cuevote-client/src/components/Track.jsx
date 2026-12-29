@@ -23,8 +23,6 @@ const safetyButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto px-2
 const confirmButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto py-2 text-center leading-snug [overflow-wrap:anywhere]";
 const buildThumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
-// One row of a list: the cover, the title over the artist, who suggested it,
-// and the vote. A tap opens what can be done with the track.
 // A button that leaves the page while it holds the focus (Block after the
 // block) hands the focus to the first button left in its row, else to the
 // row's opener. Called before the button leaves, so it still has the focus.
@@ -37,6 +35,10 @@ function handOnFocus(button, buttonsRef, rowRef) {
   }, 0);
 }
 
+// One row of a list: the cover, the title over the artist, who suggested it,
+// and the vote. A tap opens what can be done with the track. `narrow`: the
+// row stands in a column as narrow as a phone (the room's list beside the
+// video) and is laid out as on a phone, whatever the window's width.
 export function Track({
   track,
   isActive,
@@ -62,6 +64,7 @@ export function Track({
   // Told when the row starts or stops asking to confirm a block or a
   // removal (PlaylistView hides its floating button meanwhile).
   onConfirmingChange,
+  narrow = false,
 }) {
   // Check prioritized status
   const isPriority = track.isOwnerPriority;
@@ -252,13 +255,13 @@ export function Track({
           {track.artist ? (
             <span className={`mt-0.5 flex min-w-0 items-center gap-x-2 text-[13px] leading-5 text-ink-2 ${isExpanded ? "flex-wrap" : ""}`}>
               <span dir="auto" className={`cv-bidi min-w-0 ${isExpanded ? "break-words" : "truncate"}`}>{track.artist}</span>
-              {/* Phones: who suggested it sits here, where a row with votes
-                  has no room for it on the right; so does every row with
-                  less than 13.75rem inside (very large text). When both are
-                  long, the artist keeps its room and this name gives way
-                  first. */}
+              {/* Phones and narrow columns: who suggested it sits here, where a
+                  row with votes has no room for it on the right; so does every
+                  row with less than 13.75rem inside (very large text). When
+                  both are long, the artist keeps its room and this name gives
+                  way first. */}
               {suggester && (
-                <span className={`min-w-[3rem] max-w-[6.5rem] shrink-[100] items-center gap-1 text-xs text-ink-3 [@container(max-width:13.74rem)]:flex ${showVotes ? "flex sm:hidden" : "hidden"}`}>
+                <span className={`min-w-[3rem] max-w-[6.5rem] shrink-[100] items-center gap-1 text-xs text-ink-3 [@container(max-width:13.74rem)]:flex ${showVotes ? (narrow ? "flex" : "flex sm:hidden") : "hidden"}`}>
                   <UserRound size={12} className="flex-none" aria-hidden="true" />
                   <span dir="auto" className="cv-bidi truncate">{suggesterShort}</span>
                 </span>
@@ -270,7 +273,7 @@ export function Track({
         </span>
 
         {suggester && (
-          <span dir="auto" className={`cv-bidi max-w-[6.5rem] flex-shrink-0 truncate text-xs text-ink-3 [@container(max-width:13.74rem)]:hidden ${showVotes ? "max-sm:hidden" : ""}`}>
+          <span dir="auto" className={`cv-bidi max-w-[6.5rem] flex-shrink-0 truncate text-xs text-ink-3 [@container(max-width:13.74rem)]:hidden ${showVotes ? (narrow ? "hidden" : "max-sm:hidden") : ""}`}>
             {suggester}
           </span>
         )}
@@ -548,4 +551,5 @@ Track.propTypes = {
   safetyActions: PropTypes.bool,
   isOwner: PropTypes.bool,
   onConfirmingChange: PropTypes.func,
+  narrow: PropTypes.bool,
 };

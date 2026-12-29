@@ -45,6 +45,14 @@ describe("the page's words for the server's answers", () => {
     assert.deepEqual(without, []);
   });
 
+  it('says of every refused programme why, and not only that it was not saved', () => {
+    const codes = new Set([...`${source('Room.js')}${source('programme.js')}`.matchAll(/(?:\bfail\(|\breturn )["'](PROGRAMME_[A-Z_]+)["']/g)].map(([, code]) => code));
+    assert.ok(codes.size > 7, `only ${codes.size} codes found`);
+    codes.delete('PROGRAMME_INVALID');
+    const plain = page.participationErrorKey('PROGRAMME_INVALID');
+    assert.deepEqual([...codes].filter((code) => page.participationErrorKey(code) === plain), []);
+  });
+
   it('has a text for every sentence without a code', () => {
     const sentences = new Set(['index.js', 'Room.js']
       .flatMap((file) => [...source(file).matchAll(/type: ?["'](?:error|info)["'],\s*message: ?(?:"([^"]+)"|'([^']+)'|`([^`]+)`)/g)])
@@ -57,6 +65,28 @@ describe("the page's words for the server's answers", () => {
       return !/^text: ./.test(says);
     });
     assert.deepEqual(without, []);
+  });
+
+  it('offers the reasons for a report that the server takes, each with a text', async () => {
+    const { REPORT_REASONS } = await load('constants/safety.js');
+    // Read, not loaded: moderation.js opens the database in this folder.
+    const [, inUse] = source('moderation.js').match(/^const REPORT_REASONS = Object\.freeze\((\[.*\])\);$/m);
+    assert.deepEqual(REPORT_REASONS, JSON.parse(inUse.replaceAll("'", '"')));
+    const { ReportPayload } = require('../schemas');
+    for (const reason of REPORT_REASONS) {
+      assert.ok(ReportPayload.safeParse({ kind: 'room', roomId: 'r1', reason }).success, reason);
+      assert.equal(typeof english(`safety.reason.${reason}`), 'string', reason);
+    }
+  });
+
+  it('tells an owner why a channel is not in the lobby, with the name and the reasons', () => {
+    const t = (key, params = {}) => english(key).replace(/\{(\w+)\}/g, (gap, param) => params[param] ?? gap);
+    const says = (notice) => page.lobbyNoticeText('Late {reasons}', notice, t);
+    assert.match(says({ kind: 'name' }), /^Your channel “Late \{reasons\}” is not in the lobby\. .* its name contains a word /);
+    assert.match(
+      says({ kind: 'reports', reasons: ['illegal', 'spam'] }),
+      /^Your channel “Late \{reasons\}” is not in the lobby right now\. .* Reasons given: Breaks the law \(for example copyright infringement\) · Spam or scam\. /,
+    );
   });
 
   it('knows its own messages from an announcement of the operator', () => {

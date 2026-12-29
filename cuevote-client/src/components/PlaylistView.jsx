@@ -8,6 +8,8 @@ import { Language } from '../contexts/LanguageContext';
 import { Track } from "./Track";
 import { ChannelLibrary } from "./ChannelLibrary";
 import { ReorderList } from "./ReorderList";
+import { BlockGroup, ListHeading } from "./ProgrammeList";
+import { LegalLinks } from "./LegalLinks";
 
 export function PlaylistView({
     history,
@@ -29,6 +31,9 @@ export function PlaylistView({
     onLibraryDelete,
     activeTab = "playlist",
     appFooterPresent = false,
+    programme = null,
+    block = null,
+    onEditProgramme,
 }) {
     const scrollRef = useRef(null);
     const [expandedTrackId, setExpandedTrackId] = useState(null);
@@ -122,6 +127,9 @@ export function PlaylistView({
     }, [currentTrack?.id, activeTab]);
 
     const filteredQueue = queue.filter(t => t.id !== currentTrack?.id);
+    // While an entry of a block plays, the block is what runs, and all of the
+    // queue waits for it.
+    const blockRuns = !!block?.entryPlays;
 
     const isLibrary = activeTab === "library";
 
@@ -148,7 +156,8 @@ export function PlaylistView({
                     className="flex-1 overflow-y-auto overscroll-contain pb-24 custom-scrollbar scroll-smooth relative"
                     ref={scrollRef}
                 >
-                    <div className="max-w-3xl mx-auto space-y-6 py-4 px-3 sm:px-4">
+                    {/* data-room-list: see Queue. */}
+                    <div data-room-list className="max-w-3xl mx-auto space-y-6 py-4 px-3 outline-none sm:px-4">
                         {/* History */}
                         {history.length > 0 && (
                             <div className="space-y-1 opacity-60 transition-opacity duration-200 hover:opacity-100">
@@ -185,7 +194,12 @@ export function PlaylistView({
                             </div>
                         )}
 
-                        {/* Current Track */}
+                        {/* Current Track: the block, when one of its entries plays. Its
+                            head stands where "Now playing" stands, and its first row
+                            is the entry that plays. */}
+                        {blockRuns ? (
+                            <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} withCurrent currentId="playlist-current-track" />
+                        ) : (<>
                         {currentTrack && (
                             <div id="playlist-current-track" className="space-y-1">
                                 <div className="px-3 pb-1">
@@ -213,14 +227,13 @@ export function PlaylistView({
                                 />
                             </div>
                         )}
+                        {block && <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} />}
+                        </>)}
 
                         {/* Queue */}
                         {filteredQueue.length > 0 ? (
                             <ReorderList className="relative space-y-1" order={filteredQueue.map(track => track.id).join(' ')}>
-                                <div className="flex items-baseline gap-2 px-3 pb-1">
-                                    <span className="text-[13px] font-medium text-ink-2">{t('playlist.upNext')}</span>
-                                    <span className="text-[13px] tabular-nums text-ink-3">{filteredQueue.length}</span>
-                                </div>
+                                <ListHeading label={blockRuns ? t('programme.thenQueue') : t('playlist.upNext')} count={filteredQueue.length} />
                                 {filteredQueue.map((track) => (
                                     <div key={track.id} data-reorder-id={track.id} className="relative">
                                     <Track
@@ -247,6 +260,8 @@ export function PlaylistView({
                                     </div>
                                 ))}
                             </ReorderList>
+                        ) : blockRuns ? (
+                            <ListHeading label={t('programme.thenQueue')} />
                         ) : (
                             !currentTrack && (
                                 <div className="flex h-64 w-full items-center justify-center text-ink-2">
@@ -254,6 +269,11 @@ export function PlaylistView({
                                 </div>
                             )
                         )}
+
+                        {/* The last line of the list, also of an empty one: the terms,
+                            and the way to withdraw a consent. Inside the list, above
+                            the room its padding keeps free for "Back to now". */}
+                        <LegalLinks newTab />
                     </div>
                 </div>
             )}
@@ -261,10 +281,11 @@ export function PlaylistView({
             {/* Back to Now Button - only in playlist tab.
                 When the Android app footer is present, bottom-20 lifts this clear of
                 AppPromoFooter (~52px tall) — keep in sync if that footer's height changes.
-                The margin keeps it clear of the room's bar at the bottom of a phone. */}
+                The margin keeps it clear of the room's bar at the bottom of a phone.
+                It lies under the consent card (z-[100]), or it would hide that card's buttons. */}
             {!isLibrary && showJumpToNow && currentTrack && !disableFloatingUI && confirmingRows === 0 && createPortal(
                 <div
-                    className={`fixed ${appFooterPresent ? 'bottom-20' : 'bottom-6'} right-4 z-[100] animate-fadeIn sm:right-8`}
+                    className={`fixed ${appFooterPresent ? 'bottom-20' : 'bottom-6'} right-4 z-[90] animate-fadeIn sm:right-8`}
                     style={{ marginBottom: 'var(--bottom-bar-h, 0px)' }}
                 >
                     <button
@@ -301,4 +322,7 @@ PlaylistView.propTypes = {
     disableFloatingUI: PropTypes.bool,
     onLibraryDelete: PropTypes.func,
     activeTab: PropTypes.string,
+    programme: PropTypes.object,
+    block: PropTypes.object,
+    onEditProgramme: PropTypes.func,
 };
