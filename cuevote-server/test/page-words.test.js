@@ -45,6 +45,14 @@ describe("the page's words for the server's answers", () => {
     assert.deepEqual(without, []);
   });
 
+  it('says of every refused programme why, and not only that it was not saved', () => {
+    const codes = new Set([...`${source('Room.js')}${source('programme.js')}`.matchAll(/(?:\bfail\(|\breturn )["'](PROGRAMME_[A-Z_]+)["']/g)].map(([, code]) => code));
+    assert.ok(codes.size > 7, `only ${codes.size} codes found`);
+    codes.delete('PROGRAMME_INVALID');
+    const plain = page.participationErrorKey('PROGRAMME_INVALID');
+    assert.deepEqual([...codes].filter((code) => page.participationErrorKey(code) === plain), []);
+  });
+
   it('has a text for every sentence without a code', () => {
     const sentences = new Set(['index.js', 'Room.js']
       .flatMap((file) => [...source(file).matchAll(/type: ?["'](?:error|info)["'],\s*message: ?(?:"([^"]+)"|'([^']+)'|`([^`]+)`)/g)])

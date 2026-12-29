@@ -456,10 +456,13 @@ function RoomBody() {
   // Firefox on a Mac give a button no focus on a click, so the editor cannot
   // read it from the page.
   const [programmeOpener, setProgrammeOpener] = useState(null);
-  const editProgramme = isOwner && programmeAvailable ? (event) => {
-    setProgrammeOpener(event?.currentTarget ?? null);
+  // Planning is taking part: the first time, the rules come before the editor.
+  const openProgramme = (opener) => safety.requireTerms(() => {
+    setProgrammeOpener(opener);
     setShowProgrammePage(true);
-  } : undefined;
+    setShowSettings(false);
+  });
+  const editProgramme = isOwner && programmeAvailable ? (event) => openProgramme(event?.currentTarget ?? null) : undefined;
   // The editor's saves go out under ids this tab picks, so that a stop or a
   // delete can name them.
   const programmeSaves = useProgrammeSaves(sendMessage, unsentRoomChange, roomId, programme?.id);
@@ -3347,11 +3350,7 @@ function RoomBody() {
               setShowPendingPage(true);
               setShowSettings(false);
             }}
-            onOpenProgramme={programmeAvailable ? () => {
-              setProgrammeOpener(null);
-              setShowProgrammePage(true);
-              setShowSettings(false);
-            } : undefined}
+            onOpenProgramme={programmeAvailable ? () => openProgramme(null) : undefined}
             onUpdateSettings={handleUpdateSettings}
             suggestionsEnabled={suggestionsEnabled}
             autoApproveKnown={autoApproveKnown}
