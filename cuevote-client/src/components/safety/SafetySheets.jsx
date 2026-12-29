@@ -201,8 +201,11 @@ BlockedSheet.propTypes = {
 
 // ---- Terms
 
-export function TermsSheet({ open, failed, onAccept, onClose, fallbackFocus }) {
+// `outdated`: the server has newer rules than this page, which has to load
+// anew to show them. The apps have no button of their own for that.
+export function TermsSheet({ open, outdated, failed, onAccept, onClose, fallbackFocus }) {
 	const { t } = Language.useLanguage();
+	const goOn = outdated ? () => window.location.reload() : onAccept;
 	return (
 		<Sheet
 			open={open}
@@ -211,35 +214,42 @@ export function TermsSheet({ open, failed, onAccept, onClose, fallbackFocus }) {
 			title={t("safety.termsTitle")}
 			footer={
 				<div className="flex min-w-0 flex-1 flex-col gap-3">
-					{failed && <NotSent text={t("errors.notSent")} />}
+					{failed && !outdated && <NotSent text={t("errors.notSent")} />}
 					<div className="flex flex-wrap-reverse gap-3">
 						<button type="button" onClick={onClose} className={`${footerButton} cv-btn-quiet`}>{t("lobby.cancel")}</button>
-						<button type="button" onClick={onAccept} className={`${footerButton} cv-btn-accent font-semibold`}>{t("safety.termsAgree")}</button>
+						<button type="button" onClick={goOn} className={`${footerButton} cv-btn-accent font-semibold`}>
+							{outdated ? t("player.ipBlockRetry") : t("safety.termsAgree")}
+						</button>
 					</div>
 				</div>
 			}
 		>
-			{/* dir="auto": "CueVote" in the middle would tear an Arabic or
-			    Hebrew sentence apart. */}
-			<div className="space-y-3 text-sm leading-relaxed text-ink-2">
-				<p dir="auto" className="cv-bidi font-medium text-ink">{t("safety.termsZeroTolerance")}</p>
-				<p dir="auto" className="cv-bidi">{t("safety.termsConsequences")}</p>
-				<p dir="auto" className="cv-bidi">{t("safety.termsTools")}</p>
-				<a
-					href="/legal"
-					target="_blank"
-					rel="noopener"
-					className="inline-block text-ink underline decoration-ink-3 underline-offset-4 transition-colors duration-150 hover:decoration-ink"
-				>
-					{t("safety.termsLink")}
-				</a>
-			</div>
+			{outdated ? (
+				<p dir="auto" className="cv-bidi text-sm leading-relaxed text-ink-2">{t("errors.termsOutdated")}</p>
+			) : (
+				// dir="auto": "CueVote" in the middle would tear an Arabic or
+				// Hebrew sentence apart.
+				<div className="space-y-3 text-sm leading-relaxed text-ink-2">
+					<p dir="auto" className="cv-bidi font-medium text-ink">{t("safety.termsZeroTolerance")}</p>
+					<p dir="auto" className="cv-bidi">{t("safety.termsConsequences")}</p>
+					<p dir="auto" className="cv-bidi">{t("safety.termsTools")}</p>
+					<a
+						href="/legal"
+						target="_blank"
+						rel="noopener"
+						className="inline-block text-ink underline decoration-ink-3 underline-offset-4 transition-colors duration-150 hover:decoration-ink"
+					>
+						{t("safety.termsLink")}
+					</a>
+				</div>
+			)}
 		</Sheet>
 	);
 }
 
 TermsSheet.propTypes = {
 	open: PropTypes.bool.isRequired,
+	outdated: PropTypes.bool,
 	failed: PropTypes.bool,
 	onAccept: PropTypes.func.isRequired,
 	onClose: PropTypes.func.isRequired,

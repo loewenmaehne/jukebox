@@ -65,12 +65,12 @@ const syncPayload = (list) => ({
 	items: list.slice(-MAX_BLOCKS).map(({ token, name }) => ({ token, name: typeof name === "string" ? name : null })),
 });
 
-// The value while it is set, and the last one after it went back to null, so
-// a closing sheet keeps its content until it has slid away.
 // After the rules, focus goes to the field for suggestions when the place it
 // came from is gone (the person was about to suggest a song).
 const suggestField = () => document.querySelector("[data-suggest-input]");
 
+// The value while it is set, and the last one after it went back to null, so
+// a closing sheet keeps its content until it has slid away.
 function useLastValue(value) {
 	const [last, setLast] = useState(value);
 	if (value != null && value !== last) setLast(value);
@@ -101,6 +101,8 @@ export function SafetyProvider({ children }) {
 	// The account that agreed on this page, until its next sign-in brings the
 	// stored version along.
 	const [agreedAccount, setAgreedAccount] = useState(null);
+	// The server has newer rules than this page, which only a reload shows.
+	const [termsOutdated, setTermsOutdated] = useState(false);
 	// When somebody agreed to the terms on this page, and when a guest blocked
 	// whom (by token), as long as nobody has signed out since. An account that
 	// signs in just after that takes it along (SAME_PERSON_MS).
@@ -249,8 +251,22 @@ export function SafetyProvider({ children }) {
 				// then does the server tell the owner whom they removed.
 				if (sheetRef.current?.type === "removed") sendMessage({ type: "LIST_REMOVED" });
 				break;
+			case "TERMS_ACCEPTED":
+				if (pendingRef.current === "terms") pendingRef.current = null;
+				break;
 			case "error":
 				if (NO_ANSWER.includes(message.code)) break;
+				// The sheet comes back with a button to reload: the apps have
+				// none of their own. An agreement this device passed on by
+				// itself interrupts nobody.
+				if (message.code === "TERMS_OUTDATED") {
+					setTermsOutdated(true);
+					if (pendingRef.current === "terms") {
+						pendingRef.current = null;
+						setSheet({ type: "terms" });
+					}
+					break;
+				}
 				// The server wants the current rules accepted before a
 				// suggestion or a new channel. Ask; the person tries again.
 				if (message.code === "TERMS_REQUIRED") {
@@ -321,6 +337,7 @@ export function SafetyProvider({ children }) {
 			setNotSentFrom(sheetRef.current);
 			return;
 		}
+		if (current) pendingRef.current = "terms";
 		// An account keeps its answer on the server only. A guest's stays on
 		// this device too, and goes to the server with every new guest identity.
 		if (current && !current.isGuest) {
@@ -500,6 +517,7 @@ export function SafetyProvider({ children }) {
 			/>
 			<TermsSheet
 				open={sheet?.type === "terms"}
+				outdated={termsOutdated}
 				failed={notSentIn("terms")}
 				onAccept={acceptTerms}
 				onClose={closeSheet}
