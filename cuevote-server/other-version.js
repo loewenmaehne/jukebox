@@ -20,7 +20,7 @@ const { isForKids, isLive, refusalOf } = require('./video-rules');
 
 const MUSIC = '10'; // YouTube's category
 const LONGEST = 120; // YouTube takes titles and names of up to 100 characters.
-const MOST_NAMES = 12;
+const MOST = 12; // parts of a title, and artists of a sound
 
 // Between the parts of a title: "Rihanna - Needed Me | ANTI", "Metallica: One",
 // "Ado「うっせぇわ」". A hyphen within a word belongs to it: "Anti-Hero".
@@ -31,42 +31,56 @@ const IN_QUOTES = /(^| )['‘](\S.*?) ?['’](?= |$)/;
 const BETWEEN_NAMES = /( ?[,;&+×✕✖]\uFE0F? ?| (?:x|and|und|y|et|con|mit|vs\.?|pres\.?|presents|meets) )/i;
 const BRACKETS = /[(（]([^)）]*)[)）]|[[［]([^\]］]*)[\]］]/g;
 const MARK = '\u0001'; // stands around the number of a bracket
-// Guests, producers and the album, up to the next part of the title.
-const CREDITS = / (?:feat|ft|featuring|prod|from the (?:album|ep|film|movie))\b.*?(?= [-–—] | ?[|｜]|$)/gi;
+// Guests, makers and the album, up to the next part of the title.
+const CREDITS = / (?:feat|ft|featuring|prod|shot by|dir\.? by|directed by|from the (?:album|ep|film|movie))\b.*?(?= [-–—] | ?[|｜]|$)/gi;
+const MADE_BY = /^\s*(?:prod|produced|shot by|dir\.? by|directed by)\b/i;
 const NOT_LATIN = /(?!\p{Script=Latin})\p{L}/u;
 
 const setOf = (...lists) => new Set(lists.join(' ').split(' '));
 
+// Whoever sings a cover, or a song on a show, hardly has these in the title.
+const OFFICIAL = setOf('official oficial officiel officielle offiziell offizielles offizieller ufficiale resmi officiele oficjalny',
+    'video videos videoclip videoclipe clip clipe klip klibi musikvideo teledysk mv audio lyric lyrics letra lyrical visualizer visualiser клип видео wshh');
 // At the end of a title these describe the video, not the song.
-const DESCRIBES = setOf('official oficial officiel officielle offiziell offizielles offizieller ufficiale resmi officiele oficjalny',
-    'video videos videoclip videoclipe clip clipe klip klibi musikvideo teledysk mv audio lyric lyrics letra lyrical visualizer visualiser клип видео',
-    'music promo full explicit uncensored censored unzensiert zensiert hd hq 4k 8k uhd');
+const DESCRIBES = setOf([...OFFICIAL].join(' '),
+    'music promo full explicit uncensored censored unzensiert zensiert hd hq 4k 8k uhd 1080p exclusive');
 // These leave the recording as it is: "(Radio Edit)", "- 2011 Remaster".
 const SAME_RECORDING = setOf([...DESCRIBES].join(' '), 'remaster remastered digital clean dirty edited amended',
-    'unrated uncut director directors radio single album original main short long mono stereo bonus track deluxe edition length soundtrack');
-const VERSION = setOf('mix edit version versione versao ver cut take');
-const SAYS_NOTHING = setOf('the a an of in at on by for to de da do la le les el los der die das den x y et con mit with vs pres presents meets');
+    'unrated uncut director directors radio single album original main short long mono stereo bonus track deluxe edition length soundtrack',
+    'albumversion singleversion radioversion');
+const VERSION = setOf('mix edit version versione versao versie versjon versio versiyon verze wersja ver cut take версия версія');
+const isVersionWord = (word) => VERSION.has(word) || word.endsWith('version'); // "Klavierversion"
+const SAYS_NOTHING = setOf('the a an of in at on by for to de da do la le les el los der die das den x y et con mit with vs pres presents meets',
+    'from aus uit feat ft featuring');
 // "2011 Remaster", but not "2011 Version", which may be sung again.
 const WITH_YEAR = setOf('remaster remastered digital stereo mono edition mix');
-// Every other kind of recording, or no song at all, in the words of several languages.
+// Every other kind of recording, or no song at all, in the words of several
+// languages as wordsOf() leaves them: "живой" without the sign on its last letter.
 const KINDS = new Map(Object.entries({
-    live: 'live vivo directo direct diretta concert concerto concierto konzert koncert canli unplugged session sessions show tour концерт концерте концерта живьем',
-    acoustic: 'acoustic acustico acustica acoustique akustik akustisch stripped piano orchestra orchestral orchester philharmonic symphony symphonic strings acapella cappella',
-    remix: 'remix remixes remixed rmx rework reworked bootleg mashup megamix medley flip vip dub club extended ремикс',
-    speed: 'sped speed slowed reverb nightcore daycore chopped screwed 8d boosted',
-    karaoke: 'karaoke instrumental instru playback backing',
-    cover: 'cover covers covered tribute parody parodie parodia',
-    again: 'demo rehearsal outtake alternate alternative remake rerecorded recorded loop',
-    talk: 'reaction interview trailer teaser documentary commentary scenes making backstage snippet preview',
+    live: 'live vivo directo direct diretta concert concerto concierto konzert koncert konser konsert konsertti canli session sessions show tour'
+        + ' mitschnitt konzertmitschnitt zywo nazivo uzivo naziv zive livena eloben концерт концерте концерта живьем вживую живои живо наживо уживо'
+        + ' ζωντανα συναυλια لايف مباشر حفلة לייב הופעה लाइव',
+    acoustic: 'acoustic acustico acustica acoustique acustic akustik akustisch akustisk akusticky akustyczna akustycznie akoestisch akustinen akusticno akusztikus stripped акустика акустическая акустична',
+    unplugged: 'unplugged', piano: 'piano klavier', orchestra: 'orchestra orchestral orchester philharmonic symphony symphonic sinfonico strings choir', voices: 'acapella cappella capella capela vocal vocals',
+    remix: 'remix remixes remixed rmx rework reworked refix bootleg flip vip hardstyle techno lofi ремикс ремікс ريمكس רמיקס रीमिक्स', medley: 'mashup megamix medley',
+    extended: 'extended', club: 'club', dub: 'dub',
+    fast: 'sped speed nightcore', slow: 'slowed reverb daycore chopped screwed', effects: '8d boosted',
+    karaoke: 'karaoke instrumental instrumentale strumentale enstrumantal instru inst playback backing pista караоке минус минусовка καραοκε كاريوكي קריוקי',
+    cover: 'cover covers covered tribute parody parodie parodia obrada кавер кавър كوفر קאבר',
+    demo: 'demo rehearsal outtake', alternate: 'alternate alternative', again: 'remake rerecorded recorded reimagined revisited neuaufnahme', loop: 'loop',
+    talk: 'audition auditions reaction interview trailer teaser documentary commentary scenes making backstage snippet preview',
     album: 'fullalbum mixtape playlist compilation',
 }).flatMap(([kind, all]) => all.split(' ').map((word) => [word, kind])));
 // Without spaces between the words: "ライブ映像".
 const KINDS_WITHIN = Object.entries({
-    live: /ライブ|ライヴ|라이브|现场|現場|演唱[会會]/, acoustic: /アコースティック|어쿠스틱|ピアノ|弾き語り/,
-    remix: /リミックス|리믹스/, karaoke: /カラオケ|노래방/, cover: /歌ってみた|커버|翻唱/,
+    live: /ライブ|ライヴ|コンサート|라이브|콘서트|직캠|现场|現場|演唱[会會]|แสดงสด|คอนเสิร์ต/, acoustic: /アコースティック|어쿠스틱|弾き語り|[弹彈]唱/,
+    unplugged: /不插[电電]/, piano: /ピアノ|피아노|[钢鋼]琴/, orchestra: /オーケストラ|오케스트라/, voices: /アカペラ|아카펠라/, remix: /リミックス|리믹스|混音|รีมิกซ์/,
+    karaoke: /カラオケ|オフボーカル|インスト|노래방|반주|연주곡|伴奏|卡拉ok|คาราโอเกะ/i, cover: /歌ってみた|弾いてみた|カバー|커버|翻唱/,
 });
-// Brackets that begin like this name people or a film: "(with Dua Lipa)".
-const NAMES_PEOPLE = setOf('feat ft featuring with from aus uit prod produced');
+// Brackets that begin like this name whoever takes part, "(with Dua Lipa)", ...
+const GUESTS = setOf('feat ft featuring with');
+// ... or what the song is from: '(From "Aashiqui 2")'.
+const SOURCES = setOf('from aus uit');
 // These belong to the name of the song: "(Pt. II)", "- Interlude".
 const COUNTED = setOf('part volume chapter episode act');
 const ENDS_NAME = setOf('interlude intro outro skit reprise prelude'); // Every album has one: no song by itself.
@@ -88,7 +102,7 @@ function wordsOf(text) {
         .replace(/['’‘`´]/g, '')
         .replace(/\$(?=\p{L})|(?<=\p{L})\$/gu, 's')
         .replace(/(?<=\p{L})!(?=\p{L})/gu, 'i')
-        .replace(/(^|\s)(\*+)([^*]+)\2(?=\s|$)/g, '$1$3') // "*Explicit*"
+        .replace(/(^|\s)(\*+)([^*]+)\2(?=\s|$)/g, '$1$3') // "**Official Video**"
         .split(/[^\p{L}\p{N}\p{M}*]+/u)
         .map((word) => word.replace(/^\*+/, '').replace(/([^*])\*$/, '$1'))
         .filter(Boolean)
@@ -100,7 +114,7 @@ function wordsOf(text) {
 }
 
 // Two names are the same if these are: "TikTok" and "Tik Tok" ...
-const keyOf = (text, words = wordsOf(text)) => words.join('') || text.trim();
+const keyOf = (text, words = wordsOf(text)) => words.join('') || text.replaceAll('*', '').trim();
 // ... and for artists also "The Prodigy" and "Prodigy".
 const artistKey = (text, words) => keyOf(text, words).replace(/^the(?=.{3})/, '');
 
@@ -112,33 +126,44 @@ function same(a, b) {
 const has = (words, word) => words.some((other) => same(word, other));
 
 const isOtherScript = (word, text) => NOT_LATIN.test(word) !== NOT_LATIN.test(text);
-// "周杰倫 Jay Chou" is one name in two scripts, "LOVE涙色" is not.
+// "周杰倫 Jay Chou" is one name in two scripts. "LOVE涙色" is not, and neither
+// are "アイドル LIVE", "アイドル Part 2" and "Кино & Rihanna".
 function byScript(text) {
     const runs = [];
     for (const word of text.split(' ')) {
         if (runs.length > 0 && !(/\p{L}/u.test(word) && isOtherScript(word, runs.at(-1)))) runs[runs.length - 1] += ` ${word}`;
         else runs.push(word);
     }
-    return runs.length > 1 ? runs : [];
+    const isOneName = runs.length > 1 && !BETWEEN_NAMES.test(text) && !runs.some((run) => whatItSays(run).isVersion || belongsToName(run));
+    return isOneName ? runs : [];
 }
 
 // Whose channel it is: "RihannaVEVO", "Rammstein Official".
 const artistOf = (channel) => channel.slice(0, LONGEST).replace(/\s+/g, ' ')
     .replace(/ ?VEVO$/i, '').replace(/\b(?:official|oficial|offiziell|officiel|ufficiale)\b/gi, ' ').trim();
 
-// What a text says about the recording: its `kinds`, and the words that `name`
-// something, "Kygo" of "(Kygo Remix)". Whoever takes part names nothing.
+const isYear = (word) => /^(19|20)\d\d$/.test(word);
+// What a text says about the recording: its `kinds`, the words that `name`
+// something, "Kygo" of "(Kygo Remix)", and the words of each of its `guests`.
 function whatItSays(text) {
-    const words = wordsOf(text);
-    if (['prod', 'produced'].includes(words[0])) return { kinds: [], names: [], isVersion: false };
+    const words = MADE_BY.test(text) ? [] : wordsOf(text);
+    const kindWords = words.filter((word) => KINDS.has(word));
     const kinds = [
-        ...words.map((word) => KINDS.get(word)), /\bfull (?:album|ep)\b/i.test(text) && 'album',
+        ...kindWords.map((word) => KINDS.get(word)), /\bfull (?:album|ep)\b/i.test(text) && 'album',
         ...KINDS_WITHIN.map(([kind, some]) => some.test(text.normalize('NFKC')) && kind),
     ].filter(Boolean);
     const withYear = words.some((word) => WITH_YEAR.has(word));
-    const isName = (word) => ![KINDS, SAME_RECORDING, VERSION, SAYS_NOTHING].some((known) => known.has(word)) && !(withYear && /^(19|20)\d\d$/.test(word));
-    return { kinds, names: NAMES_PEOPLE.has(words[0]) ? [] : words.filter(isName), isVersion: kinds.length > 0 || words.some((word) => VERSION.has(word)) };
+    const isName = (word) => ![KINDS, SAME_RECORDING, VERSION, SAYS_NOTHING].some((known) => known.has(word)) && !(withYear && isYear(word));
+    const isGuest = GUESTS.has(words[0]);
+    const names = isGuest ? [] : words.filter(isName);
+    const guests = isGuest ? text.split(BETWEEN_NAMES).map((guest) => wordsOf(guest).filter(isName)).filter((guest) => guest.length > 0) : [];
+    return {
+        kinds, kindWords, names, guests, isSource: SOURCES.has(words[0]),
+        // "(Glastonbury 2017)" is another take.
+        isVersion: kinds.length > 0 || words.some(isVersionWord) || (names.some(isYear) && !names.every(isYear)),
+    };
 }
+const kindsOf = (all) => [...new Set(all.flatMap(({ kinds }) => kinds))].sort().join();
 
 // "Interlude" or "Part 2" behind the name of a song.
 function belongsToName(text) {
@@ -162,9 +187,10 @@ function readTitle(title) {
         .replace(BRACKETS, (_, round, square) => `${MARK}${brackets.push(round ?? square) - 1}${MARK} `)
         .replace(/\bM\/V\b/gi, 'MV')
         .replace(CREDITS, (credits) => {
-            says.push(credits.replaceAll(MARK, ' '));
             // The brackets behind a guest are not about him.
-            return ` ${credits.split(MARK).filter((_, n) => n % 2 === 1).map((n) => MARK + n + MARK).join(' ')} `;
+            const [guest, behind] = [0, 1].map((odd) => credits.split(MARK).filter((_, n) => n % 2 === odd));
+            says.push(guest.join(' '));
+            return ` ${behind.map((n) => MARK + n + MARK).join(' ')} `;
         })
         .split(BETWEEN_PARTS).flatMap(function outOfQuotes(piece) {
             const quote = piece.match(IN_QUOTES);
@@ -200,7 +226,8 @@ function keysOf(text) {
     const keys = [{ key: keyOf(text, words), cut: '' }];
     for (let end = words.length - 1; end > 0; end--) {
         const word = words[end];
-        if (!(DESCRIBES.has(word) || KINDS.has(word) || (word === 'song' && DESCRIBES.has(words[end - 1])))) break;
+        const isVersion = [word, words[end + 1] || ''].some(isVersionWord); // "Needed Me Piano Version"
+        if (!(DESCRIBES.has(word) || KINDS.has(word) || isVersion || (word === 'song' && DESCRIBES.has(words[end - 1])))) break;
         keys.push({ key: words.slice(0, end).join(''), cut: words.slice(end).join(' ') });
     }
     return keys;
@@ -212,7 +239,7 @@ function artistsIn(text) {
     const pieces = text.split(BETWEEN_NAMES);
     const count = (pieces.length + 1) / 2;
     const names = [];
-    for (let size = count; size > 0; size = count > MOST_NAMES && size > 1 ? 1 : size - 1) {
+    for (let size = count; size > 0; size--) {
         for (let from = 0; from + size <= count; from++) {
             const run = pieces.slice(2 * from, 2 * (from + size) - 1).join('');
             const rest = [...pieces.slice(0, 2 * from), ' ', ...pieces.slice(2 * (from + size) - 1)].join('');
@@ -225,6 +252,7 @@ function artistsIn(text) {
 // What a video says: who may have made the song, and what it may be called.
 function readVideo({ title, channelTitle }) {
     const { parts, says } = readTitle(title);
+    const words = wordsOf(title.slice(0, LONGEST));
     const channel = artistOf(channelTitle || '');
     const artists = new Map();
     const songs = [];
@@ -236,12 +264,16 @@ function readVideo({ title, channelTitle }) {
             for (const { key, rest } of from === to ? [text, ...others].flatMap(artistsIn) : [{ key: artistKey(text), rest: '' }]) {
                 if (key && !artists.has(key)) artists.set(key, { from, to, rest });
             }
-            const second = [...others, ...(from === to ? byScript(text) : [])].map((name) => ({ key: keyOf(name), cut: '' }));
+            const names = from === to ? byScript(text) : [];
+            // "晴天 Sunny Day" is called 晴天. "Play 我呸" is not called Play.
+            const own = names.filter((name) => NOT_LATIN.test(name)).map((name) => ({ key: keyOf(name), cut: names.filter((other) => other !== name).join(' ') }));
+            const second = [...others.map((name) => ({ key: keyOf(name), cut: '' })), ...own];
             songs.push(...[...keysOf(text), ...second].map((song) => ({ ...song, from, to })));
         }
     }
     return {
-        parts, says, artists, songs, words: wordsOf(title.slice(0, LONGEST)),
+        parts: parts.map(({ text }, n) => ({ text, n, ...whatItSays(text) })), says: says.map((text) => ({ key: keyOf(text), ...whatItSays(text) })),
+        artists, songs, words, isOfficial: words.some((word) => OFFICIAL.has(word)),
         channel: [channel, ...byScript(channel)].map((name) => artistKey(name)).filter(Boolean), channelWords: wordsOf(channel),
     };
 }
@@ -262,10 +294,13 @@ function readSound({ title, channelTitle, description = '' }) {
         return ' ';
     });
     const names = [name, ...says.filter((text) => isNameToo(text, name))];
+    const said = [...says, ...more].filter((text) => !names.includes(text)).map(whatItSays);
+    const known = [...new Set(wordsOf(`${title.slice(0, LONGEST)} ${artist} ${about}`))];
     return {
-        artists: [...new Set([artist, ...credits.split(' · ').slice(1, MOST_NAMES)].map((one) => artistKey(one)))],
-        keys: [...names, title.slice(0, LONGEST)].map((one) => keyOf(one)), says: [...says, ...more].filter((text) => !names.includes(text)),
-        known: [...new Set(wordsOf(`${title.slice(0, LONGEST)} ${artist} ${about}`))],
+        artists: [...new Set([artist, ...credits.split(' · ').slice(1, MOST)].map((one) => artistKey(one)))],
+        keys: [...names, title.slice(0, LONGEST)].map((one) => keyOf(one)),
+        kinds: kindsOf(said), names: said.flatMap((one) => (one.isSource ? [] : one.names)), guests: said.flatMap((one) => one.guests.flat()),
+        isKnown: (word) => has(known, word),
     };
 }
 
@@ -283,12 +318,14 @@ function withoutArtist(text, artist) {
 // How well the title of `video` fits the song of `sound`: whether the artist
 // comes first, and how many words stay `open`. null if it is not the song.
 function fitOf(video, sound) {
+    if (!sound.names.every((word) => has(video.words, word))) return null;
     for (const artist of sound.artists) {
         const isChannel = video.channel.includes(artist);
         // "椎名林檎 - 罪と罰" on the channel "Sheena Ringo"
-        const isInOtherScript = isChannel && isOtherScript(video.parts[0].text, artist);
+        const isInOtherScript = isChannel && !video.parts[0].isVersion && isOtherScript(video.parts[0].text, artist);
         let at = video.artists.get(artist) || (isInOtherScript && { from: 0, to: 0, rest: '' });
         if (at && at.to - at.from + 1 === video.parts.length) at = null; // "Black Sabbath" by Black Sabbath
+        if (at && !wordsOf(at.rest).every((word) => SAYS_NOTHING.has(word) || sound.isKnown(word))) return null;
         const songs = [
             ...(at || isChannel ? video.songs : []),
             ...video.parts.flatMap(({ text }, n) => withoutArtist(text, artist).map((song) => ({ ...song, from: n, to: n }))),
@@ -297,34 +334,39 @@ function fitOf(video, sound) {
             if ((at && song.from <= at.to && song.to >= at.from) || !has(sound.keys, song.key) || ENDS_NAME.has(song.key)) continue;
             // "Rihanna - Umbrella" by Rihanna is not "Rihanna" by somebody called Umbrella.
             if (!isChannel && video.channel.includes(artistKey(song.key, [song.key]))) continue;
-            const open = openWords(video, sound, song, at);
-            if (open) return { isArtistFirst: !at || at.from < song.from, open: open.length };
+            const open = openWords(video, sound, song, at, video.isOfficial || isChannel);
+            if (open !== null) return { isArtistFirst: !at || at.from < song.from, open };
         }
     }
     return null;
 }
 
-// The words of the title that YouTube does not explain under the sound, or null
-// if it is another recording, or probably another song: "Metallica - Master of
-// Puppets - Battery" names the album of a song, or a song of the album.
-function openWords(video, sound, song, at) {
-    const isKnown = (word) => has(sound.known, word);
-    if (at && !wordsOf(at.rest).every((word) => SAYS_NOTHING.has(word) || isKnown(word))) return null;
-
+// How many words of the title YouTube does not explain under the sound, and
+// how many guests of the sound the title does not name. null if it is another
+// recording, or probably another song: "Metallica - Master of Puppets -
+// Battery" names the album of a song, or a song of the album.
+function openWords(video, sound, song, at, isOfficial) {
     const isIn = (n, place) => place && n >= place.from && n <= place.to;
-    const rest = video.parts.map(({ text }, n) => ({ ...whatItSays(text), n })).filter(({ n }) => !isIn(n, song) && !isIn(n, at));
-    const asked = [...rest, ...[...video.says, song.cut].map(whatItSays)];
-    const given = sound.says.map(whatItSays);
+    const rest = video.parts.filter(({ n }) => !isIn(n, song) && !isIn(n, at));
+    const asked = [...rest, ...video.says, whatItSays(song.cut)];
     // A remix stays that remix, and nothing becomes one.
-    const kinds = (all) => [...new Set(all.flatMap((one) => one.kinds))].sort().join();
-    if (kinds(asked) !== kinds(given) || !given.every(({ names }) => names.every((word) => has(video.words, word)))) return null;
+    if (kindsOf(asked) !== sound.kinds) return null;
 
-    const open = asked.flatMap(({ names, isVersion, n }) => names.filter((word) => !isKnown(word)).map((word) => ({ word, isVersion, n })));
-    // Brackets may say anything, and so may what comes behind the song in
-    // "Tum Hi Ho | Aashiqui 2 | Arijit Singh | Aditya Roy Kapur".
-    const mayStay = ({ word, isVersion, n }) => !isVersion && (n === undefined || (at && song.to < at.from && song.to < n)
-        || has(video.channelWords, word) || isOtherScript(word, song.key));
-    return open.every(mayStay) ? open : null;
+    // The title once more in another script: "Ah W Noss / نانسي عجرم - آه ونص".
+    const again = rest.filter(({ text }) => isOtherScript(text, song.key));
+    // In an official title brackets may say anything, and so may what comes behind
+    // song and artist: "Tum Hi Ho (Full Video) | Arijit Singh | Aditya Roy Kapur".
+    // In any other it may be a show, a lesson or somebody else who sings.
+    const mayStay = (part, word) => isOfficial && !part.isVersion && (part.n === undefined || (at && song.to < at.from && at.to < part.n)
+        || (again.length > 1 && again.includes(part)) || has(video.channelWords, word));
+    const isOpen = (word) => !sound.isKnown(word);
+    if (asked.some((part) => [...part.names, ...part.guests.flat()].some((word) => isOpen(word) && !mayStay(part, word)))) return null;
+
+    // "ft. Dizzee Rascal" is another recording than "(feat. El Cata)", and so is
+    // one with a guest more. But "Pharrell Williams" is Pharrell.
+    if (sound.guests.length > 0 && asked.some(({ guests }) => guests.some((guest) => guest.every(isOpen)))) return null;
+    const unnamed = sound.guests.filter((word) => !has(video.words, word));
+    return asked.flatMap(({ names, guests, kindWords }) => [...names, ...guests.flat(), ...kindWords]).filter(isOpen).length + unnamed.length;
 }
 
 /**
@@ -352,14 +394,20 @@ function songSearch({ snippet: { title, channelTitle } }) {
  */
 function otherVersion(video, items) {
     const asked = readVideo(video.snippet);
-    const found = items
+    if (asked.parts.length > MOST) return null;
+    const sounds = items
         .filter((item) => item.id !== video.id && / - Topic$/.test(item.snippet.channelTitle) && item.snippet.categoryId === MUSIC && !refusalOf(item))
-        .map((item) => ({ item, fit: fitOf(asked, readSound(item.snippet)) }))
-        .filter(({ fit }) => fit)
+        .map((item) => ({ item, ...readSound(item.snippet) }));
+    const found = sounds.map((sound) => ({ ...sound, fit: fitOf(asked, sound) })).filter(({ fit }) => fit)
         .sort((a, b) => b.fit.isArtistFirst - a.fit.isArtistFirst || a.fit.open - b.fit.open);
     if (found.length === 0) return null;
-    const { isArtistFirst, open } = found[0].fit;
-    const best = found.filter(({ fit }) => fit.isArtistFirst === isArtistFirst && fit.open === open).map(({ item }) => item);
+    const [{ fit, keys, isKnown }] = found;
+    // What it does not explain is perhaps another hit: "Reise, Reise (Mein Teil)"
+    // that song, and "Despacito ft. Justin Bieber" the remix.
+    const isAnother = ({ key, names, guests }) => ![...names, ...guests.flat()].every(isKnown)
+        && sounds.some((sound) => has(sound.keys, key) || (guests.length > 0 && guests.flat().every(sound.isKnown) && sound.keys[0] === keys[0]));
+    if (asked.says.some(isAnother)) return null;
+    const best = found.filter((one) => one.fit.isArtistFirst === fit.isArtistFirst && one.fit.open === fit.open).map(({ item }) => item);
     return best.find((item) => !item.contentDetails.regionRestriction) || best[0];
 }
 
