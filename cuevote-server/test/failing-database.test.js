@@ -120,4 +120,20 @@ describe('a database that fails for a moment', () => {
     assert.equal(answer.payload.roomId, created.payload.id);
     assert.deepEqual([...new Set(heard.filter((m) => m.type === 'error').map((m) => m.code))], ['SERVER_BUSY']);
   });
+
+  it('says so when a report or a block could not be stored, and takes it the next time', TIME_LIMIT, async () => {
+    await start('failing-safety.js');
+    const { ws } = await open();
+    await request(ws, { type: 'RESUME_SESSION', payload: { token } }, (m) => m.type === 'LOGIN_SUCCESS');
+    await joinRoom(ws, ROOM);
+    for (const [message, done] of [
+      [{ type: 'REPORT', payload: { kind: 'person', trackId: 's-waiting', reason: 'spam' } }, 'REPORT_RECEIVED'],
+      [{ type: 'BLOCK_USER', payload: { trackId: 's-waiting' } }, 'BLOCKED'],
+    ]) {
+      const answer = () => request(ws, message, (m) => m.type === 'error' || m.type === done);
+      const refused = await answer();
+      assert.deepEqual([refused.type, refused.message], ['error', 'Failed to do that. Please try again.'], message.type);
+      assert.equal((await answer()).type, done);
+    }
+  });
 });

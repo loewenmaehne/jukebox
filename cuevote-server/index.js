@@ -311,6 +311,10 @@ function wakeRoom(roomId) {
 
 const clients = new Set();
 
+// Whoever sends one of these waits for its answer: when it could not be
+// handled at all, the answer says so (the end of the message handler).
+const ANSWERED = new Set(['REPORT', 'BLOCK_USER', 'UNBLOCK_USER', 'LIST_BLOCKS', 'ACCEPT_TERMS', 'REMOVE_PARTICIPANT', 'UNREMOVE_PARTICIPANT', 'LIST_REMOVED']);
+
 // Localhost-only admin API for ops tooling (no-op unless ADMIN_TOKEN is set).
 // Its GDPR deletion signs the account out of every socket of the server
 // (gdpr.js): wss.clients, not `clients`. The sweep below takes a socket out of
@@ -572,6 +576,7 @@ wss.on("connection", (ws, req) => {
     });
 
     ws.on("message", async (message) => {
+        let type = null;
         try {
             // What a page sent right behind its session is not read either.
             if (ws.turnedAway || cutOffUnread(ws)) return;
@@ -597,6 +602,7 @@ wss.on("connection", (ws, req) => {
                 return;
             }
             const parsedMessage = envelopeResult.data;
+            type = parsedMessage.type;
             const msgId = parsedMessage.msgId;
 
             const sendAck = () => {
@@ -1484,6 +1490,11 @@ wss.on("connection", (ws, req) => {
 
         } catch (error) {
             logger.error({ err: error }, 'Failed to handle message');
+            // Nothing was stored, for example because the database was busy for
+            // too long: whoever waits for the answer hears so.
+            if (ANSWERED.has(type) && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: "error", message: "Failed to do that. Please try again." }));
+            }
         }
     });
 
