@@ -3,7 +3,7 @@ import XCTest
 /// Click-throughs of the running app, on a simulator set to English.
 ///
 /// The page alert, text size and Try again tests serve their own page
-/// (FixturePage). The lobby, share sheet and channel tests need a local
+/// (FixturePage), and so do those of an empty page and of a server error. The lobby, share sheet and channel tests need a local
 /// CueVote with a public channel `uitest`; pass its address with
 /// `TEST_RUNNER_CUEVOTE_BASE_URL=http://localhost:5173 xcodebuild test …`
 /// (README, "UI tests"). Without it they are skipped.
@@ -135,6 +135,42 @@ final class CueVoteUITests: XCTestCase {
             XCTAssertFalse(app.staticTexts["The page stopped"].exists)
             app.terminate()
         }
+    }
+
+    /// CueVote's page without its script stays empty. The app loads it again
+    /// by itself; empty once more, it waits for Try again.
+    @MainActor
+    func testEmptyPageLoadsAgain() async throws {
+        let empty = FixturePage.Answer(html: #"<!doctype html><html><body><div id="root"></div></body></html>"#)
+        for loads in 1...2 {
+            let page = try FixturePage(html: Self.alertPage, before: Array(repeating: empty, count: loads))
+            let app = launch(try await page.start())
+            defer { page.stop() }
+            if loads == 2 {
+                XCTAssertTrue(app.staticTexts["The page stopped"].waitForExistence(timeout: 2 * Self.timeout))
+                XCTAssertFalse(app.buttons["Alert"].exists)
+                app.buttons["Try again"].tap()
+            }
+            XCTAssertTrue(app.buttons["Alert"].waitForExistence(timeout: Self.timeout), "The page did not load again")
+            XCTAssertFalse(app.staticTexts["The page stopped"].exists)
+            app.terminate()
+        }
+    }
+
+    /// An error page of the server is no CueVote: the app says so, and Try
+    /// again loads the page.
+    @MainActor
+    func testServerErrorShowsTryAgain() async throws {
+        let error = FixturePage.Answer(status: "502 Bad Gateway", html: "<h1>502 Bad Gateway</h1>")
+        let page = try FixturePage(html: Self.alertPage, before: [error])
+        let app = launch(try await page.start())
+        defer { page.stop() }
+        XCTAssertTrue(app.staticTexts["CueVote can't be reached"].waitForExistence(timeout: Self.timeout))
+        XCTAssertFalse(app.staticTexts["502 Bad Gateway"].exists)
+        save(app, as: "server-error")
+        app.buttons["Try again"].tap()
+        XCTAssertTrue(app.buttons["Alert"].waitForExistence(timeout: Self.timeout))
+        XCTAssertFalse(app.staticTexts["CueVote can't be reached"].exists)
     }
 
     // MARK: The web client, from a local CueVote

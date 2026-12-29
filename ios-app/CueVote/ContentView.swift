@@ -38,17 +38,17 @@ struct ContentView: View {
             WebViewHost(webView: store.webView)
                 .ignoresSafeArea()
 
-            if store.isLoading && !store.isOffline {
+            if store.isLoading && store.problem == nil {
                 LoadingView()
                     .transition(.opacity)
             }
 
-            if store.isOffline {
-                OfflineView(pageStopped: store.pageStopped, retry: store.retry)
+            if let problem = store.problem {
+                ProblemView(problem: problem, retry: store.retry)
                     .transition(.opacity)
             }
 
-            if store.showsScanButton && !store.isOffline && !store.isLoading {
+            if store.showsScanButton && store.problem == nil && !store.isLoading {
                 ScanButton { store.isScanning = true }
                     .padding(.trailing, 20)
                     .padding(.bottom, 24)
@@ -56,7 +56,7 @@ struct ContentView: View {
             }
         }
         .animation(Motion.easeOut(0.2), value: store.isLoading)
-        .animation(Motion.easeOut(0.2), value: store.isOffline)
+        .animation(Motion.easeOut(0.2), value: store.problem)
         .animation(Motion.easeOut(0.2), value: store.showsScanButton)
         .sheet(isPresented: $store.isScanning) {
             QRScannerSheet(onLink: store.handleScanned)
@@ -87,10 +87,9 @@ private struct LoadingView: View {
     }
 }
 
-/// No network, or the page stopped twice in a row: what happened, and Try
-/// again.
-private struct OfflineView: View {
-    let pageStopped: Bool
+/// No page to show: what happened, and Try again.
+private struct ProblemView: View {
+    let problem: PageProblem
     let retry: () -> Void
 
     var body: some View {
@@ -105,18 +104,33 @@ private struct OfflineView: View {
         }
     }
 
+    private var title: LocalizedStringKey {
+        switch problem {
+        case .offline: "You're offline"
+        case .stopped: "The page stopped"
+        case .serverDown: "CueVote can't be reached"
+        }
+    }
+
+    private var explanation: LocalizedStringKey {
+        switch problem {
+        case .offline: "CueVote picks up where you left off once the connection is back."
+        case .stopped: "CueVote couldn't keep the page open. Try again to load it."
+        case .serverDown: "The server has a problem right now. Try again in a moment."
+        }
+    }
+
     private var message: some View {
         VStack(spacing: 12) {
-            Image(systemName: pageStopped ? "exclamationmark.triangle" : "wifi.slash")
+            Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
                 .font(.system(size: 34, weight: .regular))
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 4)
                 .accessibilityHidden(true)
-            Text(pageStopped ? "The page stopped" : "You're offline")
+            Text(title)
                 .font(.title3.weight(.semibold))
-            Text(pageStopped
-                 ? "CueVote couldn't keep the page open. Try again to load it."
-                 : "CueVote picks up where you left off once the connection is back.")
+                .multilineTextAlignment(.center)
+            Text(explanation)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

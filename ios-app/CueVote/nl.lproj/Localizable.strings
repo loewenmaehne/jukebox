@@ -5,6 +5,8 @@
 "Try again" = "Opnieuw proberen";
 "The page stopped" = "De pagina is gestopt";
 "CueVote couldn't keep the page open. Try again to load it." = "CueVote kon de pagina niet openhouden. Probeer het opnieuw.";
+"CueVote can't be reached" = "CueVote is niet bereikbaar";
+"The server has a problem right now. Try again in a moment." = "De server heeft op dit moment een probleem. Probeer het zo nog eens.";
 "Scan QR code" = "QR-code scannen";
 "Close" = "Sluiten";
 "Camera access is off" = "Cameratoegang staat uit";

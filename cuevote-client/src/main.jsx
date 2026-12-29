@@ -32,6 +32,8 @@ import { ConditionalGoogleOAuthProvider } from './components/ConditionalGoogleOA
 import { MobileRedirectGuard } from './components/MobileRedirectGuard.jsx';
 // ... previous imports
 
+// While #root is empty, the apps take the page for one whose script did not
+// come, and load it again (WebView.swift, MainActivity.kt).
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     <Consent.ConsentProvider>

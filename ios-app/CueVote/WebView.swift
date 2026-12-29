@@ -13,9 +13,8 @@ import WebKit
 @MainActor
 final class WebViewStore: NSObject, ObservableObject {
     @Published private(set) var isLoading = true
-    @Published private(set) var isOffline = false
-    /// The offline screen is up because the page stopped, not the network.
-    @Published private(set) var pageStopped = false
+    /// Why the screen with Try again covers the page, if it does.
+    @Published private(set) var problem: PageProblem?
     @Published private(set) var showsScanButton = false
     @Published var isScanning = false
 
@@ -32,6 +31,7 @@ final class WebViewStore: NSObject, ObservableObject {
     /// What to load on Retry when a page did not load.
     private var failedURL: URL?
     private var crashes = CrashRecovery()
+    private var emptyPageCheck: Task<Void, Never>?
     /// The page's zoom for the system's text size (TextZoom).
     private var textZoom: CGFloat = 1
     #if DEBUG
@@ -138,8 +138,7 @@ final class WebViewStore: NSObject, ObservableObject {
     }
 
     func retry() {
-        isOffline = false
-        pageStopped = false
+        problem = nil
         if let failedURL {
             load(failedURL)
         } else if pageLoaded {
@@ -150,9 +149,9 @@ final class WebViewStore: NSObject, ObservableObject {
     }
 
     func networkChanged(connected: Bool) {
-        switch NetworkRecovery.action(connected: connected, isOffline: isOffline, pageLoaded: pageLoaded, failedLoad: failedURL != nil) {
-        case .showOffline: pageStopped = false; isOffline = true
-        case .reconnect: isOffline = false; reconnect()
+        switch NetworkRecovery.action(connected: connected, isOffline: problem != nil, pageLoaded: pageLoaded, failedLoad: failedURL != nil) {
+        case .showOffline: problem = .offline
+        case .reconnect: problem = nil; reconnect()
         case .reload: retry()
         case .none: break
         }
@@ -165,6 +164,25 @@ final class WebViewStore: NSObject, ObservableObject {
     /// The web app's own reconnect: the socket comes back, the channel stays.
     private func reconnect() {
         webView.evaluateJavaScript("window.cuevoteReconnect && window.cuevoteReconnect()", completionHandler: nil)
+        checkForEmptyPage()
+    }
+
+    /// A page can load without its script, on a connection that broke off in
+    /// between: WebKit reports it as loaded, and it stays empty. Such a page
+    /// loads again, and gets Try again when that does not help.
+    private func checkForEmptyPage() {
+        emptyPageCheck?.cancel()
+        emptyPageCheck = Task { [weak self] in
+            for _ in 0..<EmptyPage.checks {
+                guard let self, self.pageLoaded, await EmptyPage.shows(in: self.webView) else { return }
+                // Still loading: the check that counts comes with didFinish.
+                if self.webView.isLoading { return }
+                try? await Task.sleep(for: EmptyPage.interval)
+                if Task.isCancelled { return }
+            }
+            guard let self, self.pageLoaded else { return }
+            self.loadAgain()
+        }
     }
 
     // MARK: Text size
@@ -303,6 +321,32 @@ final class WebViewStore: NSObject, ObservableObject {
         case .openInBrowser: showInBrowser(url)
         case .openInSystem: UIApplication.shared.open(url)
         case .allow, .block: break
+        }
+    }
+}
+
+/// What the screen with Try again has to say.
+enum PageProblem {
+    /// No network, or the page did not load.
+    case offline
+    /// The page stopped twice in a row.
+    case stopped
+    /// The server answered with an error page.
+    case serverDown
+}
+
+/// CueVote's page without the web app in it: its script did not come. The web
+/// app draws into `#root` (index.html, main.jsx) as soon as it runs.
+@MainActor
+enum EmptyPage {
+    static let script = "(() => { const root = document.getElementById('root'); return !!root && !root.childElementCount; })()"
+    /// The page gets this long to draw something once it has loaded.
+    static let checks = 10
+    static let interval: Duration = .seconds(1)
+
+    static func shows(in webView: WKWebView) async -> Bool {
+        await withCheckedContinuation { continuation in
+            webView.evaluateJavaScript(script) { answer, _ in continuation.resume(returning: answer as? Bool ?? false) }
         }
     }
 }
@@ -447,8 +491,9 @@ enum TextZoom {
     }
 }
 
-/// What to do when WebKit's page process stops: load the page again once,
-/// and when it stops again within a minute, show Try again.
+/// What to do when WebKit's page process stops, or the page stays empty: load
+/// the page again once, and when that happens again within a minute, show Try
+/// again.
 struct CrashRecovery {
     enum Action: Equatable {
         case reload, showRetry
@@ -497,6 +542,17 @@ extension WebViewStore: WKNavigationDelegate {
         follow(decision, to: url)
     }
 
+    /// An error page of the server, or of what stands in front of it while
+    /// it restarts, is no CueVote: Try again instead.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
+        if navigationResponse.isForMainFrame, let response = navigationResponse.response as? HTTPURLResponse, response.statusCode >= 500 {
+            decisionHandler(.cancel)
+            pageFailed(response.url, because: .serverDown)
+            return
+        }
+        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .cancel)
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         // A new document: the screen may sleep again until it says otherwise.
         UIApplication.shared.isIdleTimerDisabled = false
@@ -507,9 +563,9 @@ extension WebViewStore: WKNavigationDelegate {
         pageLoaded = true
         failedURL = nil
         isLoading = false
-        isOffline = false
-        pageStopped = false
+        problem = nil
         applyTextZoom()
+        checkForEmptyPage()
         #if DEBUG
         let stop = NSSelectorFromString("_killWebContentProcess")
         if debugPageStops > 0, webView.responds(to: stop) {
@@ -533,30 +589,34 @@ extension WebViewStore: WKNavigationDelegate {
         // above sent elsewhere.
         if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return }
         if error.domain == "WebKitErrorDomain" && error.code == 102 { return }
+        pageFailed(error.userInfo[NSURLErrorFailingURLErrorKey] as? URL, because: .offline)
+    }
+
+    /// The page did not come: Try again loads `url`.
+    private func pageFailed(_ url: URL?, because problem: PageProblem) {
         isLoading = false
-        failedURL = (error.userInfo[NSURLErrorFailingURLErrorKey] as? URL).flatMap { TrustedOrigin.isTrusted($0) ? $0 : nil }
-            ?? webView.url.flatMap { TrustedOrigin.isTrusted($0) ? $0 : nil }
-            ?? AppConfig.baseURL
+        failedURL = url.flatMap { TrustedOrigin.isTrusted($0) ? $0 : nil } ?? currentURL
         pageLoaded = false
-        pageStopped = false
-        isOffline = true
+        self.problem = problem
+    }
+
+    private var currentURL: URL {
+        webView.url.flatMap { TrustedOrigin.isTrusted($0) ? $0 : nil } ?? AppConfig.baseURL
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        // WebKit's page process stopped (memory, a crash). Load the same page
-        // again once; stopped again soon after, it waits for Try again
-        // instead of loading in a loop.
+        // WebKit's page process stopped (memory, a crash).
+        loadAgain()
+    }
+
+    /// Loads the same page again once; stopped or empty again soon after, it
+    /// waits for Try again instead of loading in a loop.
+    private func loadAgain() {
         UIApplication.shared.isIdleTimerDisabled = false
-        let current = webView.url.flatMap { TrustedOrigin.isTrusted($0) ? $0 : nil } ?? AppConfig.baseURL
         pageLoaded = false
         switch crashes.pageStopped() {
-        case .reload:
-            load(current)
-        case .showRetry:
-            failedURL = current
-            isLoading = false
-            pageStopped = true
-            isOffline = true
+        case .reload: load(currentURL)
+        case .showRetry: pageFailed(currentURL, because: .stopped)
         }
     }
 }

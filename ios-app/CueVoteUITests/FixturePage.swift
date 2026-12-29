@@ -5,28 +5,40 @@ import Network
 /// loads it as its start page (CUEVOTE_BASE_URL) and trusts it as it trusts
 /// a local CueVote, so the page alerts and the text size can be tested
 /// without a CueVote server. The port is whatever the system hands out.
+///
+/// `before`: what the first loads of the page get instead, one after the other.
 final class FixturePage: Sendable {
-    private let listener: NWListener
-    private let response: Data
+    struct Answer {
+        var status = "200 OK"
+        let html: String
+    }
 
-    init(html: String) throws {
+    private let listener: NWListener
+    private let responses: Responses
+
+    init(html: String, before: [Answer] = []) throws {
         let parameters = NWParameters.tcp
         parameters.requiredInterfaceType = .loopback
         listener = try NWListener(using: parameters, on: .any)
-        let body = Data(html.utf8)
-        let head = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
-        response = Data(head.utf8) + body
+        responses = Responses(first: before.map(Self.response), then: Self.response(Answer(html: html)))
+    }
+
+    private static func response(_ answer: Answer) -> Data {
+        let body = Data(answer.html.utf8)
+        let head = "HTTP/1.1 \(answer.status)\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+        return Data(head.utf8) + body
     }
 
     /// Starts serving; returns the page's address.
     func start() async throws -> URL {
         let queue = DispatchQueue(label: "com.cuevote.uitests.fixture")
-        let response = response
+        let responses = responses
         listener.newConnectionHandler = { connection in
             connection.start(queue: queue)
             // Any request gets the page: the app asks for "/" and its favicon.
-            connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { _, _, _, _ in
-                connection.send(content: response, completion: .contentProcessed { _ in connection.cancel() })
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { request, _, _, _ in
+                let isPage = request.map { String(decoding: $0, as: UTF8.self).hasPrefix("GET / ") } ?? false
+                connection.send(content: responses.next(isPage: isPage), completion: .contentProcessed { _ in connection.cancel() })
             }
         }
         let port: UInt16 = try await withCheckedThrowingContinuation { continuation in
@@ -47,6 +59,24 @@ final class FixturePage: Sendable {
 
     func stop() {
         listener.cancel()
+    }
+}
+
+/// The answers in their order; the last one stays.
+private final class Responses: @unchecked Sendable {
+    private let lock = NSLock()
+    private var first: [Data]
+    private let last: Data
+
+    init(first: [Data], then last: Data) {
+        self.first = first
+        self.last = last
+    }
+
+    func next(isPage: Bool) -> Data {
+        lock.lock()
+        defer { lock.unlock() }
+        return isPage && !first.isEmpty ? first.removeFirst() : last
     }
 }
 
