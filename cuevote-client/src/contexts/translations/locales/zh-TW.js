@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "目前無法登入，請稍後再試。",
 		"accountRequired": "請登入後再操作。",
 		"madeForKids": "此影片在 YouTube 上標示為「兒童專屬」。CueVote 適合 16 歲以上的使用者，因此不會在這裡播放此影片。",
+		"ageRestricted": "此影片在 YouTube 上有年齡限制，因此不會在這裡播放。",
+		"onlyOnYouTube": "此影片只能在 YouTube 上播放。",
+		"noOtherVersion": "找不到可以在這裡播放的其他版本。",
 		"sessionNotReady": "你的工作階段尚未就緒，請重新整理頁面。",
 		"appleMusicUnavailable": "此伺服器上無法使用 Apple Music。",
 		"appleMusicNotConnected": "主持人需要先連接 Apple Music。",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "此曲目因違反法律或我們的規則，已在 CueVote 上遭到封鎖。如有疑問，請聯絡 abuse@cuevote.com",
 		"videoTooLong": "此影片過長，最長為 {minutes} 分鐘。",
 		"musicOnly": "此頻道僅允許音樂影片。",
-		"notEmbeddable": "此影片只能在 YouTube 上觀看。",
-		"ageRestricted": "不允許有年齡限制的影片。",
 		"noLivestreams": "不允許直播。",
 		"votingOff": "此頻道已關閉投票。"
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "已新增",
 		"submitted": "已送出",
 		"error": "請輸入 YouTube 連結或標題。",
+		"otherVersion": "尋找其他版本",
 		"loginRequired": "請登入後點歌。",
 		"loadSimilar": "載入相似影片",
 		"similarTo": "類似於"

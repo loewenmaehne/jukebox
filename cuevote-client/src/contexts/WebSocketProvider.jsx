@@ -920,8 +920,14 @@ export function WebSocketProvider({ children }) {
   // last one did not write: it takes such a save when it comes again.
   const roomTookSave = useCallback((id) => !!id && (shownBlocks.current.ids.includes(id) || replacedSaves.current.includes(id)), []);
 
+  // What the room said before is no answer to what goes out now.
+  const clearError = useCallback(() => {
+    setLastError(null);
+    setLastErrorCode(null);
+  }, []);
+
   return (
-    <WebSocketContext.Provider value={{ state, isConnected, joins, playsTold, showRoom, forgetJoin, sendMessage, subscribe, waitingRoomChange, unsentRoomChange, roomChangeWaits, roomTookSave, lastError, lastErrorCode, lastErrorTimestamp, lastMessage, clientId, user, signInExpired, handleLoginSuccess, handleLogout, requestLoginNonce, showError, serverFeatures, clearMessage: () => setLastMessage(null), reconnectAttempt, forceReconnect: () => { if (window.cuevoteReconnect) window.cuevoteReconnect(); }, connectionQuality, progressRef, progressAtRef, applePlayerLease }}>
+    <WebSocketContext.Provider value={{ state, isConnected, joins, playsTold, showRoom, forgetJoin, sendMessage, subscribe, waitingRoomChange, unsentRoomChange, roomChangeWaits, roomTookSave, lastError, lastErrorCode, lastErrorTimestamp, lastMessage, clientId, user, signInExpired, handleLoginSuccess, handleLogout, requestLoginNonce, showError, serverFeatures, clearMessage: () => setLastMessage(null), clearError, reconnectAttempt, forceReconnect: () => { if (window.cuevoteReconnect) window.cuevoteReconnect(); }, connectionQuality, progressRef, progressAtRef, applePlayerLease }}>
       {children}
     </WebSocketContext.Provider>
   );

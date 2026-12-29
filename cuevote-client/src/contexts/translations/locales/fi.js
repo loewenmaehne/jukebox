@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Kirjautuminen ei onnistu juuri nyt. Yritä hetken päästä uudelleen.",
 		"accountRequired": "Kirjaudu sisään tehdäksesi tämän.",
 		"madeForKids": "Tämä video on merkitty YouTubessa lapsille tehdyksi. CueVote on tarkoitettu vähintään 16-vuotiaille, joten videota ei toisteta täällä.",
+		"ageRestricted": "Tällä videolla on YouTubessa ikäraja, joten sitä ei toisteta täällä.",
+		"onlyOnYouTube": "Tämä video toistuu vain suoraan YouTubessa.",
+		"noOtherVersion": "Muuta täällä toimivaa versiota ei löytynyt.",
 		"sessionNotReady": "Istuntosi ei ole vielä valmis. Lataa sivu uudelleen.",
 		"appleMusicUnavailable": "Apple Music ei ole käytettävissä tällä palvelimella.",
 		"appleMusicNotConnected": "Isännän täytyy ensin yhdistää Apple Music.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Tämä kappale on estetty CueVotessa, koska se rikkoo lakia tai sääntöjämme. Kysymykset: abuse@cuevote.com",
 		"videoTooLong": "Tämä video on liian pitkä. Enintään: {minutes} min",
 		"musicOnly": "Tällä kanavalla sallitaan vain musiikkivideot.",
-		"notEmbeddable": "Tämän videon voi katsoa vain YouTubessa.",
-		"ageRestricted": "Ikärajallisia videoita ei sallita.",
 		"noLivestreams": "Suoria lähetyksiä ei sallita.",
 		"votingOff": "Äänestys on poissa käytöstä tällä kanavalla."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Lisätty",
 		"submitted": "Lähetetty",
 		"error": "Syötä YouTube-linkki tai otsikko.",
+		"otherVersion": "Etsi toinen versio",
 		"loginRequired": "Kirjaudu sisään ehdottaaksesi videoita.",
 		"loadSimilar": "Lataa samankaltaisia videoita",
 		"similarTo": "Samankaltainen kuin"

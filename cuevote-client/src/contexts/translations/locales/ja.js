@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "現在ログインできません。少し待ってからもう一度お試しください。",
 		"accountRequired": "実行するにはログインしてください。",
 		"madeForKids": "この動画はYouTubeで「子ども向け」に設定されています。CueVoteは16歳以上の方が対象のため、この動画はここでは再生されません。",
+		"ageRestricted": "この動画にはYouTubeで年齢制限が設定されているため、ここでは再生されません。",
+		"onlyOnYouTube": "この動画はYouTube上でのみ再生できます。",
+		"noOtherVersion": "ここで再生できる別のバージョンは見つかりませんでした。",
 		"sessionNotReady": "セッションの準備ができていません。ページを再読み込みしてください。",
 		"appleMusicUnavailable": "このサーバーではApple Musicを利用できません。",
 		"appleMusicNotConnected": "主催者が先にApple Musicを接続する必要があります。",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "この曲は、法律またはCueVoteのルールに違反しているため、CueVoteではブロックされています。お問い合わせ: abuse@cuevote.com",
 		"videoTooLong": "この動画は長すぎます。上限は{minutes}分です。",
 		"musicOnly": "このチャンネルでは音楽動画のみ許可されています。",
-		"notEmbeddable": "この動画はYouTubeでのみ視聴できます。",
-		"ageRestricted": "年齢制限のある動画は許可されていません。",
 		"noLivestreams": "ライブ配信は許可されていません。",
 		"votingOff": "このチャンネルでは投票が無効になっています。"
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "追加完了",
 		"submitted": "送信完了",
 		"error": "YouTubeリンクかタイトルを入力してください。",
+		"otherVersion": "別のバージョンを探す",
 		"loginRequired": "動画をリクエストするにはログインしてください。",
 		"loadSimilar": "類似動画を読み込む",
 		"similarTo": "類似:"

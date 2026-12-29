@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Hindi available ang pag-sign in ngayon. Pakisubukang muli maya-maya.",
 		"accountRequired": "Mag-sign in para gawin iyon.",
 		"madeForKids": "Minarkahan ang video na ito bilang “para sa mga bata” sa YouTube. Para sa mga taong 16 taong gulang pataas ang CueVote, kaya hindi ito pine-play dito.",
+		"ageRestricted": "May limitasyon sa edad ang video na ito sa YouTube, kaya hindi ito pine-play dito.",
+		"onlyOnYouTube": "Sa YouTube lang mismo nagpe-play ang video na ito.",
+		"noOtherVersion": "Walang nahanap na ibang bersyon na nagpe-play dito.",
 		"sessionNotReady": "Hindi pa handa ang iyong session. I-reload ang pahina.",
 		"appleMusicUnavailable": "Hindi available ang Apple Music sa server na ito.",
 		"appleMusicNotConnected": "Kailangan munang ikonekta ng host ang Apple Music.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Naka-block ang kantang ito sa CueVote dahil labag ito sa batas o sa aming mga panuntunan. Mga tanong: abuse@cuevote.com",
 		"videoTooLong": "Masyadong mahaba ang video na ito. Hanggang {minutes} minuto lang.",
 		"musicOnly": "Mga music video lang ang pinapayagan sa channel na ito.",
-		"notEmbeddable": "Sa YouTube lang mapapanood ang video na ito.",
-		"ageRestricted": "Hindi pinapayagan ang mga video na may limitasyon sa edad.",
 		"noLivestreams": "Hindi pinapayagan ang mga livestream.",
 		"votingOff": "Naka-disable ang pagboto sa channel na ito."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Naidagdag",
 		"submitted": "Naipadala",
 		"error": "Mangyaring maglagay ng link sa YouTube o pamagat.",
+		"otherVersion": "Humanap ng ibang bersyon",
 		"loginRequired": "Mangyaring mag-log in upang magmungkahi ng mga video.",
 		"loadSimilar": "I-load ang mga katulad na video",
 		"similarTo": "Katulad ng"

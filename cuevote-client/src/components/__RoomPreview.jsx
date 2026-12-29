@@ -446,6 +446,17 @@ export default function RoomPreview() {
 						setLastMessage({ type: 'error', code: 'APPLE_MUSIC_ROOM', message });
 						return;
 					}
+					// Its answers to a music video with an age limit, whose
+					// link has "age" in it: another version, or with "none"
+					// in it as well, that there is none.
+					const refusal = !/age/i.test(payload.query) ? null
+						: !payload.otherVersion ? { code: 'AGE_RESTRICTED', message: 'Age-restricted videos are not allowed.', otherVersionOf: payload.query }
+							: /none/i.test(payload.query) ? { code: 'NO_OTHER_VERSION', message: 'No other version was found that plays here.' } : null;
+					if (refusal) {
+						setLastError({ message: refusal.message, code: refusal.code, at: Date.now() });
+						setLastMessage({ type: 'error', ...refusal });
+						return;
+					}
 					added.current += 1;
 					const index = 11 + added.current;
 					const isLink = /^https?:/.test(payload.query);
@@ -542,6 +553,7 @@ export default function RoomPreview() {
 		handleLogout: () => {},
 		signInExpired: false,
 		clearMessage: () => setLastMessage(null),
+		clearError: () => setLastError(null),
 		reconnectAttempt: connected ? 0 : (CONNECTION.endsWith('problem') ? 5 : 1),
 		forceReconnect: () => { setTimeout(() => setConnected(true), 1200); },
 		connectionQuality: 'good',

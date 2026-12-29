@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "ขณะนี้เข้าสู่ระบบไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
 		"accountRequired": "โปรดเข้าสู่ระบบเพื่อทำสิ่งนี้",
 		"madeForKids": "วิดีโอนี้ถูกทำเครื่องหมายบน YouTube ว่า “สร้างมาเพื่อเด็ก” CueVote มีไว้สำหรับผู้ที่มีอายุ 16 ปีขึ้นไป วิดีโอนี้จึงไม่เล่นที่นี่",
+		"ageRestricted": "วิดีโอนี้มีการจำกัดอายุบน YouTube จึงไม่เล่นที่นี่",
+		"onlyOnYouTube": "วิดีโอนี้เล่นได้เฉพาะบน YouTube เท่านั้น",
+		"noOtherVersion": "ไม่พบเวอร์ชันอื่นที่เล่นที่นี่ได้",
 		"sessionNotReady": "เซสชันของคุณยังไม่พร้อม โปรดโหลดหน้าใหม่",
 		"appleMusicUnavailable": "Apple Music ไม่พร้อมใช้งานบนเซิร์ฟเวอร์นี้",
 		"appleMusicNotConnected": "เจ้าภาพต้องเชื่อมต่อ Apple Music ก่อน",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "เพลงนี้ถูกบล็อกบน CueVote เพราะผิดกฎหมายหรือละเมิดกฎของเรา สอบถามได้ที่ abuse@cuevote.com",
 		"videoTooLong": "วิดีโอนี้ยาวเกินไป สูงสุด {minutes} นาที",
 		"musicOnly": "ช่องนี้อนุญาตเฉพาะวิดีโอเพลง",
-		"notEmbeddable": "วิดีโอนี้ดูได้เฉพาะบน YouTube",
-		"ageRestricted": "ไม่อนุญาตวิดีโอที่จำกัดอายุ",
 		"noLivestreams": "ไม่อนุญาตไลฟ์สตรีม",
 		"votingOff": "ช่องนี้ปิดการโหวตอยู่"
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "เพิ่มแล้ว",
 		"submitted": "ส่งแล้ว",
 		"error": "โปรดใส่ลิงก์ YouTube หรือชื่อวิดีโอ",
+		"otherVersion": "ค้นหาเวอร์ชันอื่น",
 		"loginRequired": "กรุณาเข้าสู่ระบบเพื่อแนะนำวิดีโอ",
 		"loadSimilar": "โหลดวิดีโอที่คล้ายกัน",
 		"similarTo": "คล้ายกับ"

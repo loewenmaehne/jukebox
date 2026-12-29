@@ -24,6 +24,9 @@ const blocked = new Set();
 /** Whether the operator blocked this video or song everywhere. */
 const isBlocked = (key) => blocked.has(key);
 
+const isForKids = (item) => !!item.status && item.status.madeForKids === true;
+const isLive = (item) => ['live', 'upcoming'].includes(item.snippet && item.snippet.liveBroadcastContent);
+
 /** Why a video of YouTube's answer never plays here, or null if it may. */
 function refusalOf(item) {
     if (isBlocked(item.id)) return 'blocked';
@@ -31,9 +34,9 @@ function refusalOf(item) {
     const rating = (item.contentDetails && item.contentDetails.contentRating) || {};
     if (status.embeddable === false) return 'not_embeddable';
     if (rating.ytRating === 'ytAgeRestricted') return 'age_restricted';
-    if (status.madeForKids === true) return 'made_for_kids';
-    if (['live', 'upcoming'].includes(item.snippet && item.snippet.liveBroadcastContent)) return 'live';
+    if (isForKids(item)) return 'made_for_kids';
+    if (isLive(item)) return 'live';
     return null;
 }
 
-module.exports = { blocked, isBlocked, refusalOf };
+module.exports = { blocked, isBlocked, isForKids, isLive, refusalOf };

@@ -10,6 +10,7 @@ import { ReorderList } from './ReorderList';
 import { Skeleton } from './Skeleton';
 import { Spinner } from './Spinner';
 import { useProgrammeDraft } from '../hooks/useProgrammeDraft';
+import { useLatestRef } from '../hooks/useLatestRef';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
 	PROGRAMME_LIMITS, formatTime, fromDateTimeInputs, linePieces, programmeErrorKey, startAtTime, toDateInput, toTimeInput,
@@ -218,7 +219,7 @@ Help.propTypes = {
 	open: PropTypes.bool,
 };
 
-function ProgrammeEditor({ programme, onSave, onItsWay, replaced, unanswered, kept, onOver, onStop, onDelete, onClose, links, setLinks, errorCode, errorAt, isConnected }) {
+function ProgrammeEditor({ programme, onSave, onFindOther, onItsWay, replaced, unanswered, kept, onOver, onStop, onDelete, onClose, links, setLinks, errorCode, errorAt, isConnected }) {
 	const { t, language } = Language.useLanguage();
 	const running = programme?.phase === 'running';
 	const ended = programme?.phase === 'ended';
@@ -428,6 +429,29 @@ function ProgrammeEditor({ programme, onSave, onItsWay, replaced, unanswered, ke
 		setLinks(rest.join('\n'));
 		setLinkNote(over > 0 || left === 0 ? null : ids.length === 0 ? 'notALink' : 'rest');
 	};
+	// What came of the search for another version of a video, by its id.
+	const [otherVersions, setOtherVersions] = useState({});
+	const replaceVideo = useLatestRef(editor.replaceVideo);
+	const pressedRow = useRef(null); // with the keyboard
+	const findOther = async (videoId, button) => {
+		const now = (state) => setOtherVersions(all => ({ ...all, [videoId]: state }));
+		pressedRow.current = button.matches(':focus-visible') ? button.closest('[role=listitem]') : null;
+		now('searching');
+		const { videoId: other, message, none } = await onFindOther(videoId);
+		now(message);
+		// Any reason but "there is none" may be over soon: the button comes back.
+		if (message && !none) setTimeout(now, 5000);
+		// Once the page is closed, its list has gone out. And the video itself
+		// comes back if it plays by now.
+		if (other && other !== videoId && page.current) replaceVideo.current(videoId, other);
+	};
+	// The focus went with the button or with the sentence in its place: it goes
+	// on in the same place of the row, or in the first field of the new video.
+	useEffect(() => {
+		if (document.activeElement !== document.body) return;
+		pressedRow.current?.querySelector('[data-offer], input')?.focus({ preventScroll: true });
+	}, [otherVersions]);
+
 	// Links wait in the field, and the block has no room for them.
 	const note = found > 0 && room === 0 ? 'full' : linkNote;
 
@@ -731,6 +755,8 @@ function ProgrammeEditor({ programme, onSave, onItsWay, replaced, unanswered, ke
 											onRemove={() => remove(row.key)}
 											onCut={(cut) => editor.setCut(row.key, cut)}
 											onHold={(cut, before) => editor.holdCut(row.key, cut, before)}
+											onFindOther={programme ? (event) => findOther(row.videoId, event.currentTarget) : undefined}
+											otherVersion={otherVersions[row.videoId]}
 										/>
 									))}
 								</ReorderList>
@@ -801,6 +827,7 @@ function ProgrammeEditor({ programme, onSave, onItsWay, replaced, unanswered, ke
 ProgrammeEditor.propTypes = {
 	programme: PropTypes.object,
 	onSave: PropTypes.func.isRequired,
+	onFindOther: PropTypes.func.isRequired,
 	onItsWay: PropTypes.func,
 	replaced: PropTypes.func,
 	unanswered: PropTypes.func,
@@ -900,6 +927,9 @@ ProgrammePage.propTypes = {
 	// The button the page was opened with, if any.
 	openedFrom: PropTypes.object,
 	onSave: PropTypes.func.isRequired,
+	// Another version of a music video: resolves to its { videoId }, or to the
+	// { message } that says why not, with `none` when there is no other version.
+	onFindOther: PropTypes.func.isRequired,
 	// The plan a save from this device still carries to the server, or null.
 	onItsWay: PropTypes.func,
 	// Whether the room took a save of this device and shows another plan since.

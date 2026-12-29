@@ -68,6 +68,9 @@ const ListRoomsPayload = z.object({
 
 const SuggestSongPayload = z.object({
   query: z.string().min(1).max(500),
+  // Not the linked video, which YouTube shows only on its own site, but
+  // another version of its song.
+  otherVersion: z.boolean().optional(),
 });
 
 const VotePayload = z.object({
@@ -192,6 +195,11 @@ const ProgrammeTargetPayload = z.object({
   saves: z.array(ProgrammeId).max(50).optional(),
 });
 
+// A music video of the plan to find another version of.
+const OtherVersionPayload = z.object({
+  videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
+});
+
 // Remote DJ MCP: the web consent page sends this (over the user's authenticated
 // socket) to approve an OAuth authorization. The server adds the user id and
 // finalizes with the MCP server-to-server, so the finalize secret never reaches
@@ -283,6 +291,7 @@ module.exports = {
   PlayPausePayload,
   ProgrammeSavePayload,
   ProgrammeTargetPayload,
+  OtherVersionPayload,
   McpAuthorizePayload,
   GuestSessionPayload,
   ReportPayload,

@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Inloggen kan nu even niet. Probeer het zo meteen opnieuw.",
 		"accountRequired": "Log in om dat te doen.",
 		"madeForKids": "Deze video is op YouTube gemarkeerd als “gemaakt voor kinderen”. CueVote is voor mensen vanaf 16 jaar. Daarom wordt de video hier niet afgespeeld.",
+		"ageRestricted": "Deze video heeft op YouTube een leeftijdsgrens. Daarom wordt hij hier niet afgespeeld.",
+		"onlyOnYouTube": "Deze video kan alleen op YouTube zelf worden afgespeeld.",
+		"noOtherVersion": "Er is geen andere versie gevonden die hier kan worden afgespeeld.",
 		"sessionNotReady": "Je sessie is nog niet klaar. Herlaad de pagina.",
 		"appleMusicUnavailable": "Apple Music is niet beschikbaar op deze server.",
 		"appleMusicNotConnected": "De host moet eerst Apple Music verbinden.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Deze titel is geblokkeerd op CueVote omdat die in strijd is met de wet of onze regels. Vragen: abuse@cuevote.com",
 		"videoTooLong": "Deze video is te lang. Maximum: {minutes} min",
 		"musicOnly": "In dit kanaal zijn alleen muziekvideo's toegestaan.",
-		"notEmbeddable": "Deze video is alleen op YouTube te bekijken.",
-		"ageRestricted": "Video's met een leeftijdsbeperking zijn niet toegestaan.",
 		"noLivestreams": "Livestreams zijn niet toegestaan.",
 		"votingOff": "Stemmen staat uit in dit kanaal."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Toegevoegd",
 		"submitted": "Ingediend",
 		"error": "Voer een YouTube-link of titel in.",
+		"otherVersion": "Andere versie zoeken",
 		"loginRequired": "Log in om video's voor te stellen.",
 		"loadSimilar": "Vergelijkbare video's laden",
 		"similarTo": "Vergelijkbaar met"

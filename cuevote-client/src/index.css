@@ -106,9 +106,9 @@ button,
 }
 
 @layer components {
-  /* Text that people wrote (titles, names), used with dir="auto": its own
-     writing direction decides at which end it is cut off, the page's
-     direction where it is aligned. */
+  /* Text that may be in another language than the page (titles, names, what
+     the server says), used with dir="auto": its own writing direction decides
+     at which end it is cut off, the page's direction where it is aligned. */
   .cv-bidi {
     text-align: left;
     text-align: -webkit-match-parent;
@@ -159,7 +159,7 @@ button,
 
   /* A window too low for the header, the player's 200 px and this bar with an
      answer in it: the bar scrolls with the room, not over the video. */
-  @media (max-height: calc(200px + 16rem)) {
+  @media (max-height: calc(200px + 18.5rem)) {
     .cv-suggest-bar.sticky {
       position: relative;
     }

@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Přihlášení teď není k dispozici. Zkuste to za chvíli znovu.",
 		"accountRequired": "Pro tuto akci se prosím přihlaste.",
 		"madeForKids": "Toto video je na YouTube označené jako „určené pro děti“. CueVote je pro lidi od 16 let, proto se tu video nepřehraje.",
+		"ageRestricted": "Toto video má na YouTube věkové omezení, proto se tu nepřehraje.",
+		"onlyOnYouTube": "Toto video hraje jen přímo na YouTube.",
+		"noOtherVersion": "Jiná verze, která by tu hrála, nebyla nalezena.",
 		"sessionNotReady": "Vaše relace ještě není připravena. Načtěte stránku znovu.",
 		"appleMusicUnavailable": "Apple Music není na tomto serveru k dispozici.",
 		"appleMusicNotConnected": "Hostitel musí nejdřív připojit Apple Music.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Tato skladba je na CueVote blokovaná, protože porušuje zákon nebo naše pravidla. Dotazy: abuse@cuevote.com",
 		"videoTooLong": "Toto video je příliš dlouhé. Maximum: {minutes} min",
 		"musicOnly": "V tomto kanálu jsou povolena jen hudební videa.",
-		"notEmbeddable": "Toto video lze přehrát jen na YouTube.",
-		"ageRestricted": "Videa s věkovým omezením nejsou povolena.",
 		"noLivestreams": "Živá vysílání nejsou povolena.",
 		"votingOff": "Hlasování je v tomto kanálu vypnuté."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Přidáno",
 		"submitted": "Odesláno",
 		"error": "Zadejte odkaz na YouTube nebo název.",
+		"otherVersion": "Najít jinou verzi",
 		"loginRequired": "Pro navrhování videí se prosím přihlaste.",
 		"loadSimilar": "Načíst podobná videa",
 		"similarTo": "Podobné jako"

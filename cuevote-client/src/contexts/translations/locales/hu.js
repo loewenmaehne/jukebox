@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Most nem lehet bejelentkezni. Próbáld újra egy pillanat múlva.",
 		"accountRequired": "Jelentkezz be, hogy ezt megtedd.",
 		"madeForKids": "Ez a videó a YouTube-on “gyerekeknek készült” jelölést kapott. A CueVote 16 éves kortól használható, ezért a videó itt nem játszható le.",
+		"ageRestricted": "Ez a videó a YouTube-on korhatáros, ezért itt nem játszható le.",
+		"onlyOnYouTube": "Ez a videó csak magán a YouTube-on játszható le.",
+		"noOtherVersion": "Nem található másik változat, amely itt lejátszható.",
 		"sessionNotReady": "A munkameneted még nem áll készen. Töltsd újra az oldalt.",
 		"appleMusicUnavailable": "Az Apple Music nem érhető el ezen a szerveren.",
 		"appleMusicNotConnected": "A házigazdának előbb csatlakoztatnia kell az Apple Musicot.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Ez a szám le van tiltva a CueVote-on, mert sérti a törvényt vagy a szabályainkat. Kérdések: abuse@cuevote.com",
 		"videoTooLong": "Ez a videó túl hosszú. Legfeljebb: {minutes} perc",
 		"musicOnly": "Ezen a csatornán csak zenei videók engedélyezettek.",
-		"notEmbeddable": "Ez a videó csak a YouTube-on nézhető meg.",
-		"ageRestricted": "Korhatáros videók nem engedélyezettek.",
 		"noLivestreams": "Élő közvetítések nem engedélyezettek.",
 		"votingOff": "A szavazás ki van kapcsolva ezen a csatornán."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Hozzáadva",
 		"submitted": "Elküldve",
 		"error": "Kérlek adj meg egy YouTube linket vagy címet.",
+		"otherVersion": "Másik változat keresése",
 		"loginRequired": "Videók javasolásához kérjük, jelentkezz be.",
 		"loadSimilar": "Hasonló videók betöltése",
 		"similarTo": "Hasonló:"

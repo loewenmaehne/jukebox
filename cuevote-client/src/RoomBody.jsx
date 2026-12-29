@@ -205,6 +205,7 @@ function RoomBody() {
     lastError,
     lastErrorCode,
     lastErrorTimestamp,
+    clearError,
     lastMessage,
     user,
     signInExpired,
@@ -2415,15 +2416,52 @@ function RoomBody() {
   // Returns false when nothing was sent, so the form does not wait for an answer.
   // The first time, the terms come first; after "Agree" the entry goes out,
   // and the server's answer reaches the form as usual.
-  const handleSongSuggested = useCallback((query) => {
+  // `otherVersion`: not the linked video, but another version of its song.
+  const handleSongSuggested = useCallback((query, { otherVersion } = {}) => {
     if (!canParticipate(user, requireLogin)) {
       setToast({ message: t(user ? 'errors.loginRequired' : 'errors.sessionNotReady'), type: 'error' });
       return false;
     }
     return safety.requireTerms(() => {
-      sendMessage({ type: "SUGGEST_SONG", payload: { query, userId: user?.id } });
+      clearError();
+      sendMessage({ type: "SUGGEST_SONG", payload: { query, otherVersion, userId: user?.id } });
     });
-  }, [user, requireLogin, sendMessage, t, safety]);
+  }, [user, requireLogin, sendMessage, clearError, t, safety]);
+
+  // The programme's editor asks for another version of a music video (Room.js,
+  // findOtherVersion). Several at once may be more than one person can search
+  // for: the room says when to ask again. No answer comes over a line that
+  // has gone down, or once this room was left.
+  const versionsAsked = useRef(new Set());
+  useEffect(() => {
+    if (!isConnected) return undefined;
+    const asked = versionsAsked.current;
+    return () => asked.forEach(giveUp => giveUp());
+  }, [isConnected]);
+  const findOtherVersion = useCallback((videoId) => new Promise((resolve) => {
+    let timer;
+    const ask = () => {
+      sendMessage({ type: 'PROGRAMME_OTHER_VERSION', payload: { videoId } });
+      timer = setTimeout(() => answer({ message: t('app.takingTooLong') }), 20000);
+    };
+    const stop = subscribe(({ type, payload }) => {
+      if (type !== 'OTHER_VERSION' || payload.of !== videoId) return;
+      const { refusal, videoId: other } = payload;
+      clearTimeout(timer);
+      if (refusal?.code === 'SEARCH_RATE_LIMITED') timer = setTimeout(ask, refusal.retryAfter * 1000);
+      else answer(refusal ? { message: refusalText(refusal.code, refusal.message), none: refusal.code === 'NO_OTHER_VERSION' } : { videoId: other });
+    });
+    const answer = (result) => {
+      clearTimeout(timer);
+      stop();
+      versionsAsked.current.delete(giveUp);
+      resolve(result);
+    };
+    const giveUp = () => answer({ message: t('app.noInternet') });
+    versionsAsked.current.add(giveUp);
+    if (isConnected) ask();
+    else giveUp();
+  }), [subscribe, sendMessage, refusalText, isConnected, t]);
 
   const handleLibraryAdd = useCallback((videoId) => {
     // Re-suggest by link, which the server resolves without a search. Apple
@@ -3036,6 +3074,7 @@ function RoomBody() {
           programme={programme}
           roomId={roomId}
           onSave={programmeSaves.save}
+          onFindOther={findOtherVersion}
           onItsWay={() => waitingRoomChange("PROGRAMME_SAVE")?.payload ?? null}
           // A save the room took and replaced since went in: the editor goes
           // on from the newer plan the room shows (useProgrammeDraft).

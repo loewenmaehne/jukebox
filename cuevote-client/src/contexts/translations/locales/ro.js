@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Autentificarea nu este disponibilă acum. Încearcă din nou în câteva momente.",
 		"accountRequired": "Autentifică-te pentru a face asta.",
 		"madeForKids": "Acest videoclip este marcat pe YouTube ca fiind “destinat copiilor”. CueVote este pentru persoane de la 16 ani în sus, așa că videoclipul nu se redă aici.",
+		"ageRestricted": "Acest videoclip are restricție de vârstă pe YouTube, așa că nu se redă aici.",
+		"onlyOnYouTube": "Acest videoclip se redă doar direct pe YouTube.",
+		"noOtherVersion": "Nu a fost găsită o altă versiune care să poată fi redată aici.",
 		"sessionNotReady": "Sesiunea ta nu este încă gata. Reîncarcă pagina.",
 		"appleMusicUnavailable": "Apple Music nu este disponibil pe acest server.",
 		"appleMusicNotConnected": "Gazda trebuie mai întâi să conecteze Apple Music.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Această melodie este blocată pe CueVote pentru că încalcă legea sau regulile noastre. Întrebări: abuse@cuevote.com",
 		"videoTooLong": "Acest videoclip este prea lung. Maximum: {minutes} min",
 		"musicOnly": "În acest canal sunt permise doar videoclipuri muzicale.",
-		"notEmbeddable": "Acest videoclip poate fi vizionat doar pe YouTube.",
-		"ageRestricted": "Videoclipurile cu restricție de vârstă nu sunt permise.",
 		"noLivestreams": "Transmisiunile în direct nu sunt permise.",
 		"votingOff": "Votarea este dezactivată în acest canal."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Adăugat",
 		"submitted": "Trimis",
 		"error": "Te rog introdu un link YouTube sau titlu.",
+		"otherVersion": "Caută altă versiune",
 		"loginRequired": "Te rugăm să te conectezi pentru a sugera videoclipuri.",
 		"loadSimilar": "Încarcă videoclipuri similare",
 		"similarTo": "Similar cu"

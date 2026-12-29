@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Вхід зараз недоступний. Спробуйте ще раз трохи пізніше.",
 		"accountRequired": "Увійдіть, щоб це зробити.",
 		"madeForKids": "На YouTube це відео позначене як «для дітей». CueVote — для людей від 16 років, тому тут це відео не відтворюється.",
+		"ageRestricted": "Це відео має на YouTube вікове обмеження, тому тут воно не відтворюється.",
+		"onlyOnYouTube": "Це відео відтворюється лише на самому YouTube.",
+		"noOtherVersion": "Іншої версії, яка відтворюється тут, не знайдено.",
 		"sessionNotReady": "Ваш сеанс ще не готовий. Оновіть сторінку.",
 		"appleMusicUnavailable": "Цей сервер не підтримує Apple Music.",
 		"appleMusicNotConnected": "Організатор має спершу підключити Apple Music.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Цей трек заблоковано в CueVote, бо він порушує закон або наші правила. Запитання: abuse@cuevote.com",
 		"videoTooLong": "Це відео задовге. Максимум: {minutes} хв",
 		"musicOnly": "У цьому каналі дозволено лише музичні відео.",
-		"notEmbeddable": "Це відео можна дивитися лише на YouTube.",
-		"ageRestricted": "Відео з віковими обмеженнями не дозволено.",
 		"noLivestreams": "Прямі трансляції не дозволено.",
 		"votingOff": "Голосування в цьому каналі вимкнено."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Додано",
 		"submitted": "Надіслано",
 		"error": "Будь ласка, введіть посилання на YouTube або назву.",
+		"otherVersion": "Знайти іншу версію",
 		"loginRequired": "Будь ласка, увійдіть, щоб пропонувати відео.",
 		"loadSimilar": "Завантажити схожі відео",
 		"similarTo": "Схоже на"

@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Ahora mismo no se puede iniciar sesión. Inténtalo de nuevo en un momento.",
 		"accountRequired": "Inicia sesión para hacer eso.",
 		"madeForKids": "Este video está marcado como “creado para niños” en YouTube. CueVote es para personas de 16 años o más, por eso el video no se reproduce aquí.",
+		"ageRestricted": "Este video tiene límite de edad en YouTube, por eso no se reproduce aquí.",
+		"onlyOnYouTube": "Este video solo se reproduce en el propio YouTube.",
+		"noOtherVersion": "No se encontró otra versión que se reproduzca aquí.",
 		"sessionNotReady": "Tu sesión aún no está lista. Recarga la página.",
 		"appleMusicUnavailable": "Apple Music no está disponible en este servidor.",
 		"appleMusicNotConnected": "El anfitrión tiene que conectar Apple Music primero.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Este título está bloqueado en CueVote porque infringe la ley o nuestras normas. Preguntas: abuse@cuevote.com",
 		"videoTooLong": "Este video es demasiado largo. Máximo: {minutes} min",
 		"musicOnly": "En este canal solo se permiten videos musicales.",
-		"notEmbeddable": "Este video solo se puede ver en YouTube.",
-		"ageRestricted": "No se permiten videos con restricción de edad.",
 		"noLivestreams": "No se permiten transmisiones en vivo.",
 		"votingOff": "Las votaciones están desactivadas en este canal."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Añadido",
 		"submitted": "Enviado",
 		"error": "Introduce un enlace de YouTube o título.",
+		"otherVersion": "Buscar otra versión",
 		"loginRequired": "Por favor inicia sesión para sugerir videos.",
 		"loadSimilar": "Cargar videos similares",
 		"similarTo": "Similar a"

@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Du kan ikke logge inn akkurat nå. Prøv igjen om litt.",
 		"accountRequired": "Logg inn for å gjøre det.",
 		"madeForKids": "Denne videoen er merket som “laget for barn” på YouTube. CueVote er for personer som er 16 år eller eldre, så videoen spilles ikke av her.",
+		"ageRestricted": "Denne videoen har en aldersgrense på YouTube, så den spilles ikke av her.",
+		"onlyOnYouTube": "Denne videoen spilles bare av på selve YouTube.",
+		"noOtherVersion": "Fant ingen annen versjon som kan spilles av her.",
 		"sessionNotReady": "Økten din er ikke klar ennå. Last inn siden på nytt.",
 		"appleMusicUnavailable": "Apple Music er ikke tilgjengelig på denne serveren.",
 		"appleMusicNotConnected": "Verten må koble til Apple Music først.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Denne sangen er blokkert på CueVote fordi den bryter loven eller våre regler. Spørsmål: abuse@cuevote.com",
 		"videoTooLong": "Denne videoen er for lang. Maks: {minutes} min",
 		"musicOnly": "Bare musikkvideoer er tillatt i denne kanalen.",
-		"notEmbeddable": "Denne videoen kan bare ses på YouTube.",
-		"ageRestricted": "Videoer med aldersgrense er ikke tillatt.",
 		"noLivestreams": "Direktesendinger er ikke tillatt.",
 		"votingOff": "Avstemning er slått av i denne kanalen."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Lagt til",
 		"submitted": "Sendt inn",
 		"error": "Vennligst skriv inn en YouTube-lenke eller tittel.",
+		"otherVersion": "Finn en annen versjon",
 		"loginRequired": "Logg inn for å foreslå videoer.",
 		"loadSimilar": "Last lignende videoer",
 		"similarTo": "Lignende"

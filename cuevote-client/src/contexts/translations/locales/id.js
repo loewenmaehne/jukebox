@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Proses masuk sedang tidak tersedia. Silakan coba beberapa saat lagi.",
 		"accountRequired": "Silakan masuk untuk melakukannya.",
 		"madeForKids": "Video ini ditandai sebagai “dibuat untuk anak-anak” di YouTube. CueVote ditujukan untuk orang berusia 16 tahun ke atas, jadi video ini tidak diputar di sini.",
+		"ageRestricted": "Video ini punya batasan usia di YouTube, jadi tidak diputar di sini.",
+		"onlyOnYouTube": "Video ini hanya bisa diputar langsung di YouTube.",
+		"noOtherVersion": "Tidak ditemukan versi lain yang bisa diputar di sini.",
 		"sessionNotReady": "Sesi Anda belum siap. Silakan muat ulang halaman.",
 		"appleMusicUnavailable": "Apple Music tidak tersedia di server ini.",
 		"appleMusicNotConnected": "Tuan rumah harus menghubungkan Apple Music terlebih dahulu.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Lagu ini diblokir di CueVote karena melanggar hukum atau aturan kami. Pertanyaan: abuse@cuevote.com",
 		"videoTooLong": "Video ini terlalu panjang. Maksimum: {minutes} menit",
 		"musicOnly": "Hanya video musik yang diizinkan di kanal ini.",
-		"notEmbeddable": "Video ini hanya bisa ditonton di YouTube.",
-		"ageRestricted": "Video dengan batasan usia tidak diizinkan.",
 		"noLivestreams": "Siaran langsung tidak diizinkan.",
 		"votingOff": "Voting dinonaktifkan di kanal ini."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Ditambahkan",
 		"submitted": "Terkirim",
 		"error": "Masukkan link YouTube atau judul.",
+		"otherVersion": "Cari versi lain",
 		"loginRequired": "Silakan login untuk menyarankan video.",
 		"loadSimilar": "Muat video serupa",
 		"similarTo": "Serupa dengan"

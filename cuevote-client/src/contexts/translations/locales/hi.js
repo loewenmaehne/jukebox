@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "साइन इन अभी उपलब्ध नहीं है। कृपया थोड़ी देर में पुनः प्रयास करें।",
 		"accountRequired": "ऐसा करने के लिए कृपया साइन इन करें।",
 		"madeForKids": "YouTube पर यह वीडियो “बच्चों के लिए बनाया गया” के रूप में चिह्नित है। CueVote 16 साल और उससे ज़्यादा उम्र के लोगों के लिए है, इसलिए यह वीडियो यहाँ नहीं चलता।",
+		"ageRestricted": "YouTube पर इस वीडियो के लिए आयु सीमा लागू है, इसलिए यह यहाँ नहीं चलता।",
+		"onlyOnYouTube": "यह वीडियो केवल YouTube पर ही चलता है।",
+		"noOtherVersion": "यहाँ चलने वाला कोई दूसरा वर्शन नहीं मिला।",
 		"sessionNotReady": "आपका सत्र अभी तैयार नहीं है। कृपया पेज रीलोड करें।",
 		"appleMusicUnavailable": "इस सर्वर पर Apple Music उपलब्ध नहीं है।",
 		"appleMusicNotConnected": "होस्ट को पहले Apple Music कनेक्ट करना होगा।",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "यह गाना CueVote पर ब्लॉक है, क्योंकि यह कानून या हमारे नियम तोड़ता है। सवालों के लिए: abuse@cuevote.com",
 		"videoTooLong": "यह वीडियो बहुत लंबा है। अधिकतम: {minutes} मिनट",
 		"musicOnly": "इस चैनल में केवल संगीत वीडियो की अनुमति है।",
-		"notEmbeddable": "यह वीडियो केवल YouTube पर देखा जा सकता है।",
-		"ageRestricted": "आयु प्रतिबंध वाले वीडियो की अनुमति नहीं है।",
 		"noLivestreams": "लाइव स्ट्रीम की अनुमति नहीं है।",
 		"votingOff": "इस चैनल में वोटिंग बंद है।"
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "जोड़ा गया",
 		"submitted": "भेजा गया",
 		"error": "कृपया YouTube लिंक या शीर्षक दर्ज करें।",
+		"otherVersion": "दूसरा वर्शन खोजें",
 		"loginRequired": "वीडियो सुझाने के लिए कृपया लॉगिन करें।",
 		"loadSimilar": "समान वीडियो लोड करें",
 		"similarTo": "समान:"

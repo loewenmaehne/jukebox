@@ -23,6 +23,9 @@ export function participationErrorKey(code) {
 		case 'ACCOUNT_REQUIRED': return 'errors.accountRequired';
 		case 'MADE_FOR_KIDS': return 'errors.madeForKids';
 		case 'VIDEO_BLOCKED': return 'errors.videoBlocked';
+		case 'AGE_RESTRICTED': return 'errors.ageRestricted';
+		case 'NOT_EMBEDDABLE': return 'errors.onlyOnYouTube';
+		case 'NO_OTHER_VERSION': return 'errors.noOtherVersion';
 		case 'NO_IDENTITY': return 'errors.sessionNotReady';
 		case 'APPLE_MUSIC_UNAVAILABLE': return 'errors.appleMusicUnavailable';
 		case 'APPLE_MUSIC_NOT_CONNECTED': return 'errors.appleMusicNotConnected';
@@ -80,8 +83,6 @@ const UNCODED = [
 	[/^This video has been banned/, 'errors.videoBanned'],
 	[/^Video is too long\. Max duration is (?<minutes>\d+)/, 'errors.videoTooLong'],
 	[/^Only music videos/, 'errors.musicOnly'],
-	[/\(Not Embeddable\)/, 'errors.notEmbeddable'],
-	[/^Age-restricted videos/, 'errors.ageRestricted'],
 	[/^Livestreams/, 'errors.noLivestreams'],
 	[/^Voting is currently disabled/, 'errors.votingOff'],
 	[/^(Failed to|Invalid|Server could not|Database|Unauthorized)\b/, 'errors.failed'],

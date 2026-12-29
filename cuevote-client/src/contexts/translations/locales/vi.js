@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Hiện không thể đăng nhập. Vui lòng thử lại sau giây lát.",
 		"accountRequired": "Vui lòng đăng nhập để làm điều đó.",
 		"madeForKids": "Video này được đánh dấu là “dành cho trẻ em” trên YouTube. CueVote dành cho người từ 16 tuổi trở lên, nên video này không phát ở đây.",
+		"ageRestricted": "Video này có giới hạn độ tuổi trên YouTube nên không phát ở đây.",
+		"onlyOnYouTube": "Video này chỉ phát được trên chính YouTube.",
+		"noOtherVersion": "Không tìm thấy phiên bản nào khác phát được ở đây.",
 		"sessionNotReady": "Phiên của bạn chưa sẵn sàng. Vui lòng tải lại trang.",
 		"appleMusicUnavailable": "Apple Music không khả dụng trên máy chủ này.",
 		"appleMusicNotConnected": "Người tổ chức cần kết nối Apple Music trước.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Bài hát này bị chặn trên CueVote vì vi phạm pháp luật hoặc quy tắc của chúng tôi. Thắc mắc xin gửi đến: abuse@cuevote.com",
 		"videoTooLong": "Video này quá dài. Tối đa: {minutes} phút",
 		"musicOnly": "Kênh này chỉ cho phép video âm nhạc.",
-		"notEmbeddable": "Video này chỉ xem được trên YouTube.",
-		"ageRestricted": "Không cho phép video có giới hạn độ tuổi.",
 		"noLivestreams": "Không cho phép phát trực tiếp.",
 		"votingOff": "Kênh này đang tắt bình chọn."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Đã thêm",
 		"submitted": "Đã gửi",
 		"error": "Vui lòng nhập link YouTube hoặc tiêu đề.",
+		"otherVersion": "Tìm phiên bản khác",
 		"loginRequired": "Vui lòng đăng nhập để đề xuất video.",
 		"loadSimilar": "Tải video tương tự",
 		"similarTo": "Tương tự với"

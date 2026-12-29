@@ -8,6 +8,9 @@ export default {
 		"signInUnavailable": "Prijava u račun trenutno nije dostupna. Pokušajte ponovno za koji trenutak.",
 		"accountRequired": "Prijavite se da biste to učinili.",
 		"madeForKids": "Ovaj video na YouTubeu je označen kao „izrađen za djecu”. CueVote je za osobe od 16 i više godina, pa se video ovdje ne reproducira.",
+		"ageRestricted": "Ovaj video na YouTubeu ima dobno ograničenje, pa se ovdje ne reproducira.",
+		"onlyOnYouTube": "Ovaj se video reproducira samo na samom YouTubeu.",
+		"noOtherVersion": "Nije pronađena druga verzija koja se ovdje može reproducirati.",
 		"sessionNotReady": "Vaša sesija još nije spremna. Ponovno učitajte stranicu.",
 		"appleMusicUnavailable": "Apple Music nije dostupan na ovom poslužitelju.",
 		"appleMusicNotConnected": "Domaćin najprije mora povezati Apple Music.",
@@ -42,8 +45,6 @@ export default {
 		"videoBlocked": "Ova je pjesma blokirana na CueVoteu jer krši zakon ili naša pravila. Pitanja: abuse@cuevote.com",
 		"videoTooLong": "Ovaj je video predug. Maksimum: {minutes} min",
 		"musicOnly": "Na ovom su kanalu dopušteni samo glazbeni videi.",
-		"notEmbeddable": "Ovaj se video može gledati samo na YouTubeu.",
-		"ageRestricted": "Videi s dobnim ograničenjem nisu dopušteni.",
 		"noLivestreams": "Prijenosi uživo nisu dopušteni.",
 		"votingOff": "Glasanje je isključeno na ovom kanalu."
 	},
@@ -204,6 +205,7 @@ export default {
 		"added": "Dodano",
 		"submitted": "Poslano",
 		"error": "Molimo unesite YouTube poveznicu ili naslov.",
+		"otherVersion": "Pronađi drugu verziju",
 		"loginRequired": "Molimo prijavite se za predlaganje videa.",
 		"loadSimilar": "Učitaj slične videe",
 		"similarTo": "Slično kao"
