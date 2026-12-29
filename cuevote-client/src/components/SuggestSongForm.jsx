@@ -30,7 +30,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   const isSubmittingRef = useLatestRef(isSubmittingSuggestion);
   const inputRef = useRef(null);
   const answerRef = useRef(null);
-  // Whether the offer was taken up with the keyboard.
+  // Whether the keyboard is on the button of the offer.
   const byKeyboardRef = useRef(false);
   // The end of "Added". It comes without the form as well: until then the room
   // holds back its own notices.
@@ -121,14 +121,6 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
     return () => clearTimeout(timer);
   }, [offer, suggestionError, answerError]);
 
-  // The button of the offer goes with the answer. Whoever pressed it with the
-  // keyboard goes on in the field.
-  useEffect(() => {
-    if (isSubmittingSuggestion || !byKeyboardRef.current) return;
-    byKeyboardRef.current = false;
-    if (document.activeElement === document.body) inputRef.current?.focus();
-  }, [isSubmittingSuggestion]);
-
   const handleKeyPress = useCallback(
     (event) => {
       if (event.key === "Enter") {
@@ -198,6 +190,13 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   const error = suggestionError || (docked ? answerError : serverError);
   const isOffered = !!offer && !isDisabled && (!error || error === offer.text);
   const isSearching = isOffered && isSubmittingSuggestion;
+  // The button of the offer goes with the answer, or while another error is
+  // read. Whoever was on it with the keyboard goes on in the field.
+  useEffect(() => {
+    if (isOffered || isSubmittingSuggestion || !byKeyboardRef.current) return;
+    byKeyboardRef.current = false;
+    if (document.activeElement === document.body) inputRef.current?.focus();
+  }, [isOffered, isSubmittingSuggestion]);
   const activeError = isOffered ? offer.text : error;
   // A plain "added" shows in the button alone: a line of text here would push
   // the docked bar up for a moment. Errors and "waits for approval" say
@@ -294,11 +293,10 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
               <button
                 type="button"
                 aria-disabled={isSearching}
+                onFocus={(event) => { byKeyboardRef.current = event.currentTarget.matches(':focus-visible'); }}
                 onClick={(event) => {
                   event.stopPropagation();
-                  if (isSearching) return;
-                  byKeyboardRef.current = event.currentTarget.matches(':focus-visible');
-                  send(offer.link, { otherVersion: true });
+                  if (!isSearching) send(offer.link, { otherVersion: true });
                 }}
                 className={`keep-open cv-btn ${isSearching ? "cv-btn-waiting cursor-not-allowed" : "cv-btn-quiet"} cv-hit h-auto min-h-8 max-w-full px-3 py-1`}
               >
