@@ -8,7 +8,7 @@ import { GoogleGIcon } from './GoogleGIcon';
 import { AgreeLine, SMALL_PRINT, TermsChanged } from './ConsentParts';
 import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
-import { signInWithAppleInIOSApp } from '../utils/nativeBridge';
+import { QUIET_IOS_ERRORS, signInWithAppleInIOSApp } from '../utils/nativeBridge';
 
 // The two ways to sign in inside the iOS app. Both buttons have one size and
 // one radius; Apple's comes first, in Apple's white style for dark
@@ -54,8 +54,9 @@ export function SignInSheet({ open, onClose, onLoginSuccess }) {
 	};
 
 	const signInWithApple = () => run(async () => {
-		const credential = await signInWithAppleInIOSApp();
+		const { credential, error } = await signInWithAppleInIOSApp();
 		if (credential) finish({ apple: credential });
+		else if (!QUIET_IOS_ERRORS.has(error)) setProblem(t('errors.signInUnavailable'));
 	});
 
 	return (

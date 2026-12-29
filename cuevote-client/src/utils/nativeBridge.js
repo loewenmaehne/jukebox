@@ -127,6 +127,13 @@ async function askIOSApp(message) {
 	}
 }
 
+// Answers of the iOS app that need no word from the page: the person closed the
+// sign-in, one is open already, or the app has shown its own message
+// (WebView.swift).
+export const QUIET_IOS_ERRORS = new Set(['canceled', 'busy', 'failed']);
+
+const signInError = (reply) => (typeof reply.error === 'string' && reply.error ? reply.error : 'unreachable');
+
 /**
  * Signs in with Google in the iOS app (ASWebAuthenticationSession). `nonce`,
  * from the server (GET_LOGIN_NONCE), ends up in the ID token, so the server
@@ -145,23 +152,24 @@ export async function signInWithGoogleInIOSApp(nonce) {
 	if (typeof nonce !== 'string' || !nonce) return { error: 'nonce_required' };
 	const reply = await askIOSApp({ type: 'googleSignIn', nonce });
 	if (typeof reply.idToken === 'string' && reply.idToken) return { idToken: reply.idToken };
-	return { error: typeof reply.error === 'string' && reply.error ? reply.error : 'unreachable' };
+	return { error: signInError(reply) };
 }
 
 /**
- * Signs in with Apple in the iOS app. Resolves with what the server checks
- * (identity token, raw nonce, authorization code, and the name Apple shares
- * on the first sign-in only), or null when the person closed it or it failed.
+ * Signs in with Apple in the iOS app. Resolves with { credential }, what the
+ * server checks (identity token, raw nonce, authorization code, and the name
+ * Apple shares on the first sign-in only), or with { error }, as Google's
+ * sign-in above.
  */
 export async function signInWithAppleInIOSApp() {
-	if (!iosAppCan('appleSignIn')) return null;
+	if (!iosAppCan('appleSignIn')) return { error: 'unreachable' };
 	const reply = await askIOSApp({ type: 'appleSignIn' });
-	if (typeof reply.identityToken !== 'string' || typeof reply.nonce !== 'string') return null;
+	if (typeof reply.identityToken !== 'string' || typeof reply.nonce !== 'string') return { error: signInError(reply) };
 	const credential = { identityToken: reply.identityToken, nonce: reply.nonce };
 	for (const key of ['authorizationCode', 'givenName', 'familyName']) {
 		if (typeof reply[key] === 'string' && reply[key]) credential[key] = reply[key];
 	}
-	return credential;
+	return { credential };
 }
 
 /**

@@ -5,15 +5,11 @@ import PropTypes from 'prop-types';
 import { Consent } from '../contexts/ConsentContext';
 import { GoogleSignInContext } from '../contexts/GoogleSignInContext';
 import { GoogleGIcon } from './GoogleGIcon';
-import { canSignInWithAndroidApp, iosAppCan, signInWithAndroidApp, signInWithGoogleInIOSApp } from '../utils/nativeBridge';
+import { canSignInWithAndroidApp, iosAppCan, QUIET_IOS_ERRORS, signInWithAndroidApp, signInWithGoogleInIOSApp } from '../utils/nativeBridge';
 import { useWebSocketContext } from '../hooks/useWebSocketContext';
 import { useLoginNonce } from '../hooks/useLoginNonce';
 import { Language } from '../contexts/LanguageContext';
 
-// Answers of the iOS app that need no word from the page: the person closed
-// Google's sign-in, a sign-in is open already, or the app has shown its own
-// message (WebView.swift).
-const QUIET_IOS_ERRORS = new Set(['canceled', 'busy', 'failed']);
 // Answers after which no sign-in has used the nonce: the app did not take
 // the request, did not open Google's sign-in, or the person closed it before
 // Google gave a token. The next try reuses that nonce.
