@@ -386,6 +386,8 @@ function viewerId(ws) {
 // ids are gone (libraryAfter in Room.js).
 function setSocketBlocks(ws, ids) {
     ws.blocks = new Set(ids);
+    // Accounts hidden along with a guest (guestSignedIn).
+    for (const accountId of ws.hiddenWith?.keys() ?? []) if (!ws.blocks.has(accountId)) ws.hiddenWith.delete(accountId);
     ws.blockedTags = new Set([...ws.blocks].filter(isGuestId).map(guest.tagOf));
     ws.blockSig = ws.blocks.size
         ? crypto.createHash('sha256').update([...ws.blocks].sort().join('\n')).digest('base64url').slice(0, 16)
@@ -402,7 +404,7 @@ function updateViewerBlocks(id, change) {
     for (const client of ctx.clients) {
         if (viewerId(client) !== id) continue;
         const next = new Set(client.blocks || []);
-        change(next);
+        change(next, client.hiddenWith);
         setSocketBlocks(client, next);
         resendState(client);
     }
@@ -410,6 +412,7 @@ function updateViewerBlocks(id, change) {
 
 /** After sign-in: the account's blocks. A guest's come from its device (syncBlocks). */
 function loadBlocks(ws) {
+    ws.hiddenWith = undefined;
     if (!ws.user || ws.user.isGuest) {
         setSocketBlocks(ws, []);
         return;
@@ -433,7 +436,10 @@ function block(ws, trackId) {
     if (person.id === ws.user.id) return fail('CANNOT_TARGET_SELF', 'That is you.');
     if ((ws.blocks?.size || 0) >= MAX_BLOCKS) return fail('BLOCK_LIMIT', 'Your block list is full.');
     if (!ws.user.isGuest) db.addBlock(ws.user.id, person.id, isGuestId(person.id) ? null : person.name);
-    updateViewerBlocks(ws.user.id, (set) => set.add(person.id));
+    updateViewerBlocks(ws.user.id, (set, hiddenWith) => {
+        set.add(person.id);
+        hiddenWith?.delete(person.id); // blocked themselves now
+    });
     return { ok: true, item: blockItem(person.id, person.name, Math.floor(Date.now() / 1000)) };
 }
 
@@ -443,7 +449,12 @@ function unblock(ws, token) {
     // An unreadable token blocks nobody; the client drops it from its list.
     if (id) {
         if (!ws.user.isGuest) db.removeBlock(ws.user.id, id);
-        updateViewerBlocks(ws.user.id, (set) => set.delete(id));
+        updateViewerBlocks(ws.user.id, (set, hiddenWith) => {
+            set.delete(id);
+            for (const [accountId, guestId] of hiddenWith || []) {
+                if (guestId === id) set.delete(accountId);
+            }
+        });
     }
     return { ok: true, token };
 }
@@ -477,8 +488,14 @@ function syncBlocks(ws, items) {
         return { ok: true, imported: false };
     }
     // An account deleted since the device blocked it becomes a marker
-    // (db.importBlock), so neither its id nor its name is stored again.
-    for (const e of entries) db.importBlock(ws.user.id, e.id, isGuestId(e.id) ? null : e.name);
+    // (db.importBlock), so neither its id nor its name is stored again. A full
+    // list takes no more, as in block().
+    const had = new Set(db.listBlocks(ws.user.id).map((b) => b.blocked_id));
+    for (const e of entries) {
+        if (had.size >= MAX_BLOCKS) break;
+        db.importBlock(ws.user.id, e.id, isGuestId(e.id) ? null : e.name);
+        had.add(e.id);
+    }
     const ids = db.listBlocks(ws.user.id).map((b) => b.blocked_id);
     updateViewerBlocks(ws.user.id, (set) => {
         set.clear();
@@ -495,11 +512,31 @@ function blockAgain(userId, blockers) {
     for (const blocker of blockers || []) updateViewerBlocks(blocker, (set) => set.add(userId));
 }
 
-/** Account deletion: nobody keeps hiding an id that no longer exists. */
+/**
+ * A guest has signed in, and its songs carry the account's name from now on.
+ * Whoever hides the guest on a page that is open goes on hiding them there.
+ * The block itself stays with the guest id, like a removal from a channel and
+ * a ban, and the account counts as a new person: at a tablet that everybody
+ * uses, the next one to sign in must not get what the guest before them did.
+ */
+function guestSignedIn(guestId, accountId) {
+    for (const client of ctx.clients) {
+        if (!client.blocks?.has(guestId) || client.blocks.has(accountId) || viewerId(client) === accountId) continue;
+        client.hiddenWith = (client.hiddenWith || new Map()).set(accountId, guestId);
+        setSocketBlocks(client, [...client.blocks, accountId]);
+    }
+}
+
+/**
+ * Account deletion: nobody keeps hiding an id that no longer exists. A guest's
+ * list is on its device and goes on naming the id; should the person come back
+ * under it, the guest's open page hides them as before (an account's:
+ * blockAgain).
+ */
 function forgetUser(userId) {
     refresh();
     for (const client of ctx.clients) {
-        if (!client.blocks || !client.blocks.has(userId)) continue;
+        if (client.user?.isGuest || !client.blocks || !client.blocks.has(userId)) continue;
         const next = new Set(client.blocks);
         next.delete(userId);
         setSocketBlocks(client, next);
@@ -873,6 +910,7 @@ module.exports = {
     hasAcceptedTerms,
     forgetTerms,
     blockAgain,
+    guestSignedIn,
     parseCaps,
     needsTerms,
     termsRefusal,

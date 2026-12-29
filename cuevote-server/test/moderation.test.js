@@ -581,6 +581,18 @@ describe('moderation', () => {
       assert.deepEqual(lastState(later).queue.map((t) => t.id), ['blk-guest-c', 'blk-guest-u2']);
     });
 
+    it('takes no more from a device than an account\'s list holds', () => {
+      oldAccount('henk');
+      const list = (from, count) => Array.from({ length: count }, (_, n) => ({ token: moderation.sealId(`guest:many-${from + n}`), name: null }));
+      const ws = socket(db.getUser('henk'));
+      assert.equal(moderation.syncBlocks(ws, list(0, 200)).items.length, 200);
+      const { items } = moderation.syncBlocks(ws, [...list(150, 50), ...list(200, 200)]);
+      assert.deepEqual([items.length, ws.blocks.size, db.listBlocks('henk').length], [300, 300, 300]);
+      openRoom('blk-full', 'owner', [track('fu0', 'bob')]);
+      ws.roomId = 'blk-full';
+      assert.equal(moderation.block(ws, 'fu0').code, 'BLOCK_LIMIT');
+    });
+
     it('moves a device\'s list into the account once it has signed in', () => {
       const ws = socket(account('dave'));
       const result = moderation.syncBlocks(ws, [{ token: moderation.sealId('bob'), name: 'Person bob' }, { token: moderation.sealId('dave') }]);
@@ -636,6 +648,50 @@ describe('moderation', () => {
       assert.ok(!JSON.stringify(frank._messages).includes('Person bob'));
       moderation.unblock(frank, item.token);
       assert.equal(lastState(frank).queue.length, 3, 'and back at once');
+    });
+
+    it('goes on hiding a guest who signs in, on the pages that are open', () => {
+      const visitor = guest.userFromId('signs-in');
+      const room = openRoom('blk-in', 'owner', [
+        track('in0', 'owner'),
+        track('in1', visitor.id, { suggestedByUsername: visitor.name, suggestedByIsGuest: true, suggestedByGuestTag: visitor.guestTag }),
+        track('in2', 'alice'),
+      ]);
+      const [erin, phone, lena, tom] = [oldAccount('erin-in'), guest.userFromId('phone-in'), account('lena'), oldAccount('tom')].map((user) => socket(user, { roomId: 'blk-in' }));
+      for (const ws of [erin, phone, lena, tom]) room.addClient(ws);
+      const blocked = [erin, phone, tom].map((ws) => moderation.block(ws, 'in1').item);
+      const queueOf = (ws) => {
+        room.sendStateTo(ws);
+        return lastState(ws).queue.map((t) => t.id);
+      };
+
+      // As index.js does it.
+      moderation.guestSignedIn(visitor.id, 'tom');
+      room.mergeIdentity(visitor.id, 'tom', 'Person tom');
+      room.flushBroadcast();
+      for (const ws of [erin, phone]) {
+        assert.deepEqual(queueOf(ws), ['in0', 'in2']);
+        assert.ok(!JSON.stringify(ws._messages).includes('Person tom'));
+      }
+      assert.equal(lastState(lena).queue.length, 3);
+      assert.ok(JSON.stringify(lena._messages).includes('Person tom'), 'everybody else sees who it is');
+      assert.deepEqual([[...tom.blocks], queueOf(tom)], [[visitor.id], ['in0', 'in1', 'in2']], 'nobody is hidden from themselves');
+
+      // The block itself is the guest's, as it was: whoever signs in next on
+      // the same device is another person.
+      assert.deepEqual(db.listBlocks('erin-in').map((b) => b.blocked_id), [visitor.id]);
+      const later = socket(db.getUser('erin-in'), { roomId: 'blk-in' });
+      moderation.loadBlocks(later);
+      assert.deepEqual([...later.blocks], [visitor.id]);
+
+      // Unblocked, the guest is back with the account.
+      moderation.unblock(phone, blocked[1].token);
+      assert.deepEqual([[...phone.blocks], queueOf(phone)], [[], ['in0', 'in1', 'in2']]);
+      // Somebody who blocks the account as well keeps that block.
+      assert.equal(moderation.block(later, 'in1').ok, true);
+      moderation.unblock(erin, blocked[0].token);
+      assert.deepEqual([[...erin.blocks], queueOf(erin)], [['tom'], ['in0', 'in2']]);
+      assert.deepEqual(db.listBlocks('erin-in').map((b) => b.blocked_id), ['tom']);
     });
 
     it('names a blocked guest by its tag', () => {
@@ -741,6 +797,15 @@ describe('moderation', () => {
       moderation.setSocketBlocks(ws, ['gone-user', 'bob']);
       moderation.forgetUser('gone-user');
       assert.deepEqual([...ws.blocks], ['bob']);
+    });
+
+    it('goes on hiding, for a guest, an account that is deleted and comes back', () => {
+      // An account's block becomes a marker for that; a guest's list is on its
+      // device and still names the id.
+      const ws = socket(guest.userFromId('holds-on'));
+      moderation.setSocketBlocks(ws, ['gone-user', 'bob']);
+      moderation.forgetUser('gone-user');
+      assert.deepEqual([...ws.blocks], ['gone-user', 'bob']);
     });
   });
 

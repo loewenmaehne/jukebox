@@ -336,6 +336,8 @@ function adoptGuestIdentity(ws, previousIdentity) {
     if (!guest.isGuestUser(previousIdentity)) return;
     if (!ws.user || ws.user.id === previousIdentity.id) return;
     ws.guestToken = undefined;
+    // Before the account's name can reach the channel.
+    moderation.guestSignedIn(previousIdentity.id, ws.user.id);
     if (!ws.roomId || !rooms.has(ws.roomId)) return;
     try {
         const room = rooms.get(ws.roomId);
