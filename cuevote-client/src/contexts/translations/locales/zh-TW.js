@@ -94,7 +94,7 @@ export default {
 		"signInGoogle": "透過 Google 登入",
 		"deleteAccount": "刪除帳號",
 		"deleteAccountConfirm": "確定要刪除嗎？",
-		"deleteAccountWarning": "此操作無法復原。將永久刪除你的帳號和<strong>所有頻道</strong>。",
+		"deleteAccountWarning": "此操作無法復原。將永久刪除你的帳號和你建立的<strong>所有頻道</strong>。",
 		"deleteAccountType": "輸入",
 		"deleteAccountPhrase": "永久刪除此帳號及所有頻道",
 		"deleteAccountToConfirm": "以確認",

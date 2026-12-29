@@ -94,7 +94,7 @@ export default {
 		"signInGoogle": "通过 Google 登录",
 		"deleteAccount": "删除账号",
 		"deleteAccountConfirm": "确定要删除吗？",
-		"deleteAccountWarning": "此操作无法撤销。将永久删除你的账号和<strong>所有频道</strong>。",
+		"deleteAccountWarning": "此操作无法撤销。将永久删除你的账号和你创建的<strong>所有频道</strong>。",
 		"deleteAccountType": "输入",
 		"deleteAccountPhrase": "永久删除此账号及所有频道",
 		"deleteAccountToConfirm": "以确认",

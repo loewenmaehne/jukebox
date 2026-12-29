@@ -44,9 +44,9 @@ export default {
 		"videoBanned": "Cette vidéo est bannie de cette chaîne.",
 		"videoBlocked": "Ce titre est bloqué sur CueVote parce qu'il enfreint la loi ou nos règles. Questions : abuse@cuevote.com",
 		"videoTooLong": "Cette vidéo est trop longue. Maximum : {minutes} min",
-		"musicOnly": "Seules les vidéos musicales sont autorisées dans cette chaîne.",
+		"musicOnly": "Seules les vidéos musicales sont autorisées sur cette chaîne.",
 		"noLivestreams": "Les diffusions en direct ne sont pas autorisées.",
-		"votingOff": "Les votes sont désactivés dans cette chaîne."
+		"votingOff": "Les votes sont désactivés sur cette chaîne."
 	},
 	"connectAi": {
 		"willSendTo": "L'autorisation sera envoyée à",
