@@ -22,6 +22,7 @@ export function participationErrorKey(code) {
 		case 'LOGIN_REQUIRED': return 'errors.loginRequired';
 		case 'ACCOUNT_REQUIRED': return 'errors.accountRequired';
 		case 'MADE_FOR_KIDS': return 'errors.madeForKids';
+		case 'VIDEO_BLOCKED': return 'errors.videoBlocked';
 		case 'NO_IDENTITY': return 'errors.sessionNotReady';
 		case 'APPLE_MUSIC_UNAVAILABLE': return 'errors.appleMusicUnavailable';
 		case 'APPLE_MUSIC_NOT_CONNECTED': return 'errors.appleMusicNotConnected';

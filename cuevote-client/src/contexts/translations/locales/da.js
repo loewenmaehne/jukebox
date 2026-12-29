@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Dine andre forslag venter stadig. Vent, til værten har set på dem.",
 		"recentlyPlayed": "Dette nummer er blevet spillet for nylig eller er allerede i køen.",
 		"videoBanned": "Denne video er forbudt i denne kanal.",
+		"videoBlocked": "Dette nummer er blokeret på CueVote, fordi det bryder loven eller vores regler. Spørgsmål: abuse@cuevote.com",
 		"videoTooLong": "Denne video er for lang. Maksimum: {minutes} min",
 		"musicOnly": "Kun musikvideoer er tilladt i denne kanal.",
 		"notEmbeddable": "Denne video kan kun ses på YouTube.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Annuller",
 		"status": {
 			"missing": "Ikke tilgængelig på YouTube",
+			"blocked": "Blokeret på CueVote",
 			"not_embeddable": "Afspilles kun på selve YouTube",
 			"age_restricted": "Har en aldersgrænse",
 			"made_for_kids": "Markeret som “lavet til børn”",

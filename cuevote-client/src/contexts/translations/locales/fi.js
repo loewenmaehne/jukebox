@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Muut ehdotuksesi odottavat vielä. Odota, kunnes isäntä on tarkistanut ne.",
 		"recentlyPlayed": "Tämä kappale on soitettu äskettäin tai on jo jonossa.",
 		"videoBanned": "Tämä video on estetty tällä kanavalla.",
+		"videoBlocked": "Tämä kappale on estetty CueVotessa, koska se rikkoo lakia tai sääntöjämme. Kysymykset: abuse@cuevote.com",
 		"videoTooLong": "Tämä video on liian pitkä. Enintään: {minutes} min",
 		"musicOnly": "Tällä kanavalla sallitaan vain musiikkivideot.",
 		"notEmbeddable": "Tämän videon voi katsoa vain YouTubessa.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Peruuta",
 		"status": {
 			"missing": "Ei saatavilla YouTubessa",
+			"blocked": "Estetty CueVotessa",
 			"not_embeddable": "Toistuu vain suoraan YouTubessa",
 			"age_restricted": "Ikärajoitettu",
 			"made_for_kids": "Merkitty lapsille tehdyksi",

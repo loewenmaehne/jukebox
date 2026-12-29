@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Naghihintay pa ang iba mong mungkahi. Pakihintay hanggang masuri ng host ang mga ito.",
 		"recentlyPlayed": "Kamakailan lang pinatugtog ang kantang ito o nasa pila na ito.",
 		"videoBanned": "Ipinagbabawal ang video na ito sa channel na ito.",
+		"videoBlocked": "Naka-block ang kantang ito sa CueVote dahil labag ito sa batas o sa aming mga panuntunan. Mga tanong: abuse@cuevote.com",
 		"videoTooLong": "Masyadong mahaba ang video na ito. Hanggang {minutes} minuto lang.",
 		"musicOnly": "Mga music video lang ang pinapayagan sa channel na ito.",
 		"notEmbeddable": "Sa YouTube lang mapapanood ang video na ito.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Kanselahin",
 		"status": {
 			"missing": "Hindi available sa YouTube",
+			"blocked": "Naka-block sa CueVote",
 			"not_embeddable": "Sa YouTube lang mismo nagpe-play",
 			"age_restricted": "May limitasyon sa edad",
 			"made_for_kids": "Minarkahang “para sa mga bata”",

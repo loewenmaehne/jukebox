@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Celelalte sugestii ale tale sunt încă în așteptare. Așteaptă până le verifică gazda.",
 		"recentlyPlayed": "Această melodie a fost redată recent sau este deja în coadă.",
 		"videoBanned": "Acest videoclip este interzis în acest canal.",
+		"videoBlocked": "Această melodie este blocată pe CueVote pentru că încalcă legea sau regulile noastre. Întrebări: abuse@cuevote.com",
 		"videoTooLong": "Acest videoclip este prea lung. Maximum: {minutes} min",
 		"musicOnly": "În acest canal sunt permise doar videoclipuri muzicale.",
 		"notEmbeddable": "Acest videoclip poate fi vizionat doar pe YouTube.",
@@ -523,6 +524,7 @@ export default {
 		"cancel": "Anulează",
 		"status": {
 			"missing": "Indisponibil pe YouTube",
+			"blocked": "Blocat pe CueVote",
 			"not_embeddable": "Se redă doar direct pe YouTube",
 			"age_restricted": "Are restricție de vârstă",
 			"made_for_kids": "Marcat ca “destinat copiilor”",

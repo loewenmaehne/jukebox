@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Інші ваші пропозиції ще чекають. Зачекайте, доки організатор їх перевірить.",
 		"recentlyPlayed": "Цей трек нещодавно грав або вже є в черзі.",
 		"videoBanned": "Це відео заблоковано в цьому каналі.",
+		"videoBlocked": "Цей трек заблоковано в CueVote, бо він порушує закон або наші правила. Запитання: abuse@cuevote.com",
 		"videoTooLong": "Це відео задовге. Максимум: {minutes} хв",
 		"musicOnly": "У цьому каналі дозволено лише музичні відео.",
 		"notEmbeddable": "Це відео можна дивитися лише на YouTube.",
@@ -528,6 +529,7 @@ export default {
 		"cancel": "Скасувати",
 		"status": {
 			"missing": "Недоступне на YouTube",
+			"blocked": "Заблоковано в CueVote",
 			"not_embeddable": "Відтворюється лише на самому YouTube",
 			"age_restricted": "Має вікове обмеження",
 			"made_for_kids": "Позначене як «для дітей»",

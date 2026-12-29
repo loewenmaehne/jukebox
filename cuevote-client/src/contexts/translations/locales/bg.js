@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Другите ви предложения още чакат. Изчакайте домакинът да ги прегледа.",
 		"recentlyPlayed": "Тази песен беше пусната наскоро или вече е в опашката.",
 		"videoBanned": "Това видео е забранено в този канал.",
+		"videoBlocked": "Тази песен е блокирана в CueVote, защото нарушава закона или правилата ни. Въпроси: abuse@cuevote.com",
 		"videoTooLong": "Това видео е твърде дълго. Максимум: {minutes} мин",
 		"musicOnly": "В този канал са разрешени само музикални видеа.",
 		"notEmbeddable": "Това видео може да се гледа само в YouTube.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Отказ",
 		"status": {
 			"missing": "Не е достъпно в YouTube",
+			"blocked": "Блокирано в CueVote",
 			"not_embeddable": "Свири само в самия YouTube",
 			"age_restricted": "Има възрастово ограничение",
 			"made_for_kids": "Означено като „създадено за деца“",

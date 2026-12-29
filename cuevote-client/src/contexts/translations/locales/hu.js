@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "A többi javaslatod még várakozik. Várd meg, amíg a házigazda megnézi őket.",
 		"recentlyPlayed": "Ez a szám nemrég szólt, vagy már a sorban van.",
 		"videoBanned": "Ez a videó le van tiltva ezen a csatornán.",
+		"videoBlocked": "Ez a szám le van tiltva a CueVote-on, mert sérti a törvényt vagy a szabályainkat. Kérdések: abuse@cuevote.com",
 		"videoTooLong": "Ez a videó túl hosszú. Legfeljebb: {minutes} perc",
 		"musicOnly": "Ezen a csatornán csak zenei videók engedélyezettek.",
 		"notEmbeddable": "Ez a videó csak a YouTube-on nézhető meg.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Mégse",
 		"status": {
 			"missing": "Nem érhető el a YouTube-on",
+			"blocked": "A CueVote-on le van tiltva",
 			"not_embeddable": "Csak magán a YouTube-on játszható le",
 			"age_restricted": "Korhatáros",
 			"made_for_kids": "“Gyerekeknek készült” jelölésű",

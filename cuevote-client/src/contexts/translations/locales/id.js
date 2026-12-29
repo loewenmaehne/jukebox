@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Saran Anda yang lain masih menunggu. Harap tunggu sampai tuan rumah meninjaunya.",
 		"recentlyPlayed": "Lagu ini baru saja diputar atau sudah ada di antrean.",
 		"videoBanned": "Video ini diblokir di kanal ini.",
+		"videoBlocked": "Lagu ini diblokir di CueVote karena melanggar hukum atau aturan kami. Pertanyaan: abuse@cuevote.com",
 		"videoTooLong": "Video ini terlalu panjang. Maksimum: {minutes} menit",
 		"musicOnly": "Hanya video musik yang diizinkan di kanal ini.",
 		"notEmbeddable": "Video ini hanya bisa ditonton di YouTube.",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "Batal",
 		"status": {
 			"missing": "Tidak tersedia di YouTube",
+			"blocked": "Diblokir di CueVote",
 			"not_embeddable": "Hanya bisa diputar langsung di YouTube",
 			"age_restricted": "Ada batasan usia",
 			"made_for_kids": "Ditandai “dibuat untuk anak-anak”",

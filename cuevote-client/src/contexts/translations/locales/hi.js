@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "आपके दूसरे सुझाव अभी इंतज़ार में हैं। कृपया होस्ट के देखने तक इंतज़ार करें।",
 		"recentlyPlayed": "यह गाना हाल ही में बज चुका है या पहले से कतार में है।",
 		"videoBanned": "यह वीडियो इस चैनल में प्रतिबंधित है।",
+		"videoBlocked": "यह गाना CueVote पर ब्लॉक है, क्योंकि यह कानून या हमारे नियम तोड़ता है। सवालों के लिए: abuse@cuevote.com",
 		"videoTooLong": "यह वीडियो बहुत लंबा है। अधिकतम: {minutes} मिनट",
 		"musicOnly": "इस चैनल में केवल संगीत वीडियो की अनुमति है।",
 		"notEmbeddable": "यह वीडियो केवल YouTube पर देखा जा सकता है।",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "रद्द करें",
 		"status": {
 			"missing": "YouTube पर उपलब्ध नहीं",
+			"blocked": "CueVote पर ब्लॉक है",
 			"not_embeddable": "केवल YouTube पर ही चलता है",
 			"age_restricted": "आयु सीमा लागू है",
 			"made_for_kids": "“बच्चों के लिए बनाया गया” के रूप में चिह्नित",

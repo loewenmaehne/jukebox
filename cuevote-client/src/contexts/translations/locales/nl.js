@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Je andere suggesties wachten nog. Wacht tot de host ze heeft bekeken.",
 		"recentlyPlayed": "Dit nummer is onlangs gespeeld of staat al in de wachtrij.",
 		"videoBanned": "Deze video is geblokkeerd in dit kanaal.",
+		"videoBlocked": "Deze titel is geblokkeerd op CueVote omdat die in strijd is met de wet of onze regels. Vragen: abuse@cuevote.com",
 		"videoTooLong": "Deze video is te lang. Maximum: {minutes} min",
 		"musicOnly": "In dit kanaal zijn alleen muziekvideo's toegestaan.",
 		"notEmbeddable": "Deze video is alleen op YouTube te bekijken.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Annuleren",
 		"status": {
 			"missing": "Niet beschikbaar op YouTube",
+			"blocked": "Geblokkeerd op CueVote",
 			"not_embeddable": "Speelt alleen op YouTube zelf",
 			"age_restricted": "Heeft een leeftijdsgrens",
 			"made_for_kids": "Gemarkeerd als “gemaakt voor kinderen”",

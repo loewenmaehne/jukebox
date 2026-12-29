@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Gli altri tuoi suggerimenti sono ancora in attesa. Aspetta che l'host li esamini.",
 		"recentlyPlayed": "Questo brano è stato riprodotto di recente o è già in coda.",
 		"videoBanned": "Questo video è bloccato in questo canale.",
+		"videoBlocked": "Questo brano è bloccato su CueVote perché viola la legge o le nostre regole. Domande: abuse@cuevote.com",
 		"videoTooLong": "Questo video è troppo lungo. Massimo: {minutes} min",
 		"musicOnly": "In questo canale sono ammessi solo video musicali.",
 		"notEmbeddable": "Questo video si può guardare solo su YouTube.",
@@ -523,6 +524,7 @@ export default {
 		"cancel": "Annulla",
 		"status": {
 			"missing": "Non disponibile su YouTube",
+			"blocked": "Bloccato su CueVote",
 			"not_embeddable": "Si riproduce solo su YouTube",
 			"age_restricted": "Ha un limite di età",
 			"made_for_kids": "Contrassegnato come “destinato ai bambini”",

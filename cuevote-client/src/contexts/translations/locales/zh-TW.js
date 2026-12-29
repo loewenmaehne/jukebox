@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "你的其他點歌仍待審核，請等主持人處理完。",
 		"recentlyPlayed": "此曲目最近播放過，或已在佇列中。",
 		"videoBanned": "此影片在此頻道已被封鎖。",
+		"videoBlocked": "此曲目因違反法律或我們的規則，已在 CueVote 上遭到封鎖。如有疑問，請聯絡 abuse@cuevote.com",
 		"videoTooLong": "此影片過長，最長為 {minutes} 分鐘。",
 		"musicOnly": "此頻道僅允許音樂影片。",
 		"notEmbeddable": "此影片只能在 YouTube 上觀看。",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "取消",
 		"status": {
 			"missing": "在 YouTube 上無法使用",
+			"blocked": "在 CueVote 上遭到封鎖",
 			"not_embeddable": "只能在 YouTube 上播放",
 			"age_restricted": "有年齡限制",
 			"made_for_kids": "標示為「兒童專屬」",

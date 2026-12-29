@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Diğer önerileriniz hâlâ bekliyor. Lütfen ev sahibinin bunları incelemesini bekleyin.",
 		"recentlyPlayed": "Bu parça kısa süre önce çaldı veya zaten kuyrukta.",
 		"videoBanned": "Bu video bu kanalda yasaklı.",
+		"videoBlocked": "Bu parça, yasalara veya kurallarımıza aykırı olduğu için CueVote'ta engellendi. Sorular için: abuse@cuevote.com",
 		"videoTooLong": "Bu video çok uzun. En fazla: {minutes} dakika",
 		"musicOnly": "Bu kanalda yalnızca müzik videolarına izin veriliyor.",
 		"notEmbeddable": "Bu video yalnızca YouTube'da izlenebilir.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "İptal",
 		"status": {
 			"missing": "YouTube'da mevcut değil",
+			"blocked": "CueVote'ta engellenmiş",
 			"not_embeddable": "Yalnızca doğrudan YouTube'da çalar",
 			"age_restricted": "Yaş sınırı var",
 			"made_for_kids": "“Çocuklara özel” olarak işaretli",

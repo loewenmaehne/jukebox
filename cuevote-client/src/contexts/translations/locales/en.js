@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Your other suggestions are still waiting. Please wait until the host has looked at them.",
 		"recentlyPlayed": "This title was played recently or is already in the queue.",
 		"videoBanned": "This video is banned from this channel.",
+		"videoBlocked": "This title is blocked on CueVote because it breaks the law or our rules. Questions: abuse@cuevote.com",
 		"videoTooLong": "This video is too long. Maximum: {minutes} min",
 		"musicOnly": "Only music videos are allowed in this channel.",
 		"notEmbeddable": "This video can only be watched on YouTube.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Cancel",
 		"status": {
 			"missing": "Not available on YouTube",
+			"blocked": "Blocked on CueVote",
 			"not_embeddable": "Plays only on YouTube itself",
 			"age_restricted": "Has an age limit",
 			"made_for_kids": "Marked “made for kids”",

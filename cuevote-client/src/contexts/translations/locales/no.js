@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "De andre forslagene dine venter fortsatt. Vent til verten har sett på dem.",
 		"recentlyPlayed": "Denne sangen ble spilt nylig eller er allerede i køen.",
 		"videoBanned": "Denne videoen er bannlyst i denne kanalen.",
+		"videoBlocked": "Denne sangen er blokkert på CueVote fordi den bryter loven eller våre regler. Spørsmål: abuse@cuevote.com",
 		"videoTooLong": "Denne videoen er for lang. Maks: {minutes} min",
 		"musicOnly": "Bare musikkvideoer er tillatt i denne kanalen.",
 		"notEmbeddable": "Denne videoen kan bare ses på YouTube.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Avbryt",
 		"status": {
 			"missing": "Ikke tilgjengelig på YouTube",
+			"blocked": "Blokkert på CueVote",
 			"not_embeddable": "Spilles bare av på selve YouTube",
 			"age_restricted": "Har en aldersgrense",
 			"made_for_kids": "Merket som “laget for barn”",

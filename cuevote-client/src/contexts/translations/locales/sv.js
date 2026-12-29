@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Dina andra förslag väntar fortfarande. Vänta tills värden har granskat dem.",
 		"recentlyPlayed": "Den här låten har spelats nyligen eller finns redan i kön.",
 		"videoBanned": "Den här videon är bannad i den här kanalen.",
+		"videoBlocked": "Den här låten är blockerad på CueVote eftersom den bryter mot lagen eller våra regler. Frågor: abuse@cuevote.com",
 		"videoTooLong": "Den här videon är för lång. Max: {minutes} min",
 		"musicOnly": "Endast musikvideor är tillåtna i den här kanalen.",
 		"notEmbeddable": "Den här videon går bara att se på YouTube.",
@@ -518,6 +519,7 @@ export default {
 		"cancel": "Avbryt",
 		"status": {
 			"missing": "Inte tillgänglig på YouTube",
+			"blocked": "Blockerad på CueVote",
 			"not_embeddable": "Spelas bara upp på själva YouTube",
 			"age_restricted": "Har en åldersgräns",
 			"made_for_kids": "Markerad som “barnanpassad”",

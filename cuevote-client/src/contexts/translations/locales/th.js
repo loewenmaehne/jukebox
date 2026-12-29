@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "คำแนะนำอื่นของคุณยังรออยู่ โปรดรอจนกว่าเจ้าภาพจะตรวจสอบ",
 		"recentlyPlayed": "เพลงนี้เพิ่งเล่นไปหรืออยู่ในคิวแล้ว",
 		"videoBanned": "วิดีโอนี้ถูกแบนในช่องนี้",
+		"videoBlocked": "เพลงนี้ถูกบล็อกบน CueVote เพราะผิดกฎหมายหรือละเมิดกฎของเรา สอบถามได้ที่ abuse@cuevote.com",
 		"videoTooLong": "วิดีโอนี้ยาวเกินไป สูงสุด {minutes} นาที",
 		"musicOnly": "ช่องนี้อนุญาตเฉพาะวิดีโอเพลง",
 		"notEmbeddable": "วิดีโอนี้ดูได้เฉพาะบน YouTube",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "ยกเลิก",
 		"status": {
 			"missing": "ไม่พร้อมใช้งานบน YouTube",
+			"blocked": "ถูกบล็อกบน CueVote",
 			"not_embeddable": "เล่นได้เฉพาะบน YouTube เท่านั้น",
 			"age_restricted": "มีการจำกัดอายุ",
 			"made_for_kids": "ทำเครื่องหมายว่า “สร้างมาเพื่อเด็ก”",

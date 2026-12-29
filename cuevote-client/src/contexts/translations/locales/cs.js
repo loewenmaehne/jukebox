@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Vaše další návrhy ještě čekají. Počkejte prosím, než je hostitel prověří.",
 		"recentlyPlayed": "Tato skladba se nedávno hrála nebo už je ve frontě.",
 		"videoBanned": "Toto video je v tomto kanálu zakázané.",
+		"videoBlocked": "Tato skladba je na CueVote blokovaná, protože porušuje zákon nebo naše pravidla. Dotazy: abuse@cuevote.com",
 		"videoTooLong": "Toto video je příliš dlouhé. Maximum: {minutes} min",
 		"musicOnly": "V tomto kanálu jsou povolena jen hudební videa.",
 		"notEmbeddable": "Toto video lze přehrát jen na YouTube.",
@@ -528,6 +529,7 @@ export default {
 		"cancel": "Zrušit",
 		"status": {
 			"missing": "Na YouTube není k dispozici",
+			"blocked": "Blokováno na CueVote",
 			"not_embeddable": "Hraje jen přímo na YouTube",
 			"age_restricted": "Má věkové omezení",
 			"made_for_kids": "Označeno jako „určené pro děti“",

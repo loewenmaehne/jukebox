@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "ההצעות האחרות שלך עדיין ממתינות. יש להמתין עד שהמארח יבדוק אותן.",
 		"recentlyPlayed": "השיר הזה הושמע לאחרונה או שהוא כבר בתור.",
 		"videoBanned": "הסרטון הזה חסום בערוץ הזה.",
+		"videoBlocked": "השיר הזה חסום ב-CueVote כי הוא מפר את החוק או את הכללים שלנו. לשאלות: abuse@cuevote.com",
 		"videoTooLong": "הסרטון הזה ארוך מדי. המקסימום בדקות: {minutes}",
 		"musicOnly": "בערוץ הזה מותרים רק סרטוני מוזיקה.",
 		"notEmbeddable": "אפשר לצפות בסרטון הזה רק ב-YouTube.",
@@ -523,6 +524,7 @@ export default {
 		"cancel": "ביטול",
 		"status": {
 			"missing": "לא זמין ב-YouTube",
+			"blocked": "חסום ב-CueVote",
 			"not_embeddable": "מתנגן רק ב-YouTube עצמו",
 			"age_restricted": "יש הגבלת גיל",
 			"made_for_kids": "מסומן “מיועד לילדים”",

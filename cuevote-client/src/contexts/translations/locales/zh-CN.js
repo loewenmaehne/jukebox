@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "你的其他点歌仍待审核，请等主持人处理完。",
 		"recentlyPlayed": "此曲目最近播放过，或已在队列中。",
 		"videoBanned": "此视频在此频道已被禁止。",
+		"videoBlocked": "此曲目因违反法律或我们的规则，已在 CueVote 上被封锁。如有疑问，请联系 abuse@cuevote.com",
 		"videoTooLong": "此视频过长，最长为 {minutes} 分钟。",
 		"musicOnly": "此频道仅允许音乐视频。",
 		"notEmbeddable": "此视频只能在 YouTube 上观看。",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "取消",
 		"status": {
 			"missing": "在 YouTube 上不可用",
+			"blocked": "在 CueVote 上被封锁",
 			"not_embeddable": "只能在 YouTube 上播放",
 			"age_restricted": "有年龄限制",
 			"made_for_kids": "被标记为“面向儿童”",

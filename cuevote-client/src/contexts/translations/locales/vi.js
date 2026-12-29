@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Các đề xuất khác của bạn vẫn đang chờ. Vui lòng đợi người tổ chức xem xét.",
 		"recentlyPlayed": "Bài hát này mới được phát gần đây hoặc đã có trong hàng đợi.",
 		"videoBanned": "Video này bị cấm trong kênh này.",
+		"videoBlocked": "Bài hát này bị chặn trên CueVote vì vi phạm pháp luật hoặc quy tắc của chúng tôi. Thắc mắc xin gửi đến: abuse@cuevote.com",
 		"videoTooLong": "Video này quá dài. Tối đa: {minutes} phút",
 		"musicOnly": "Kênh này chỉ cho phép video âm nhạc.",
 		"notEmbeddable": "Video này chỉ xem được trên YouTube.",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "Hủy",
 		"status": {
 			"missing": "Không khả dụng trên YouTube",
+			"blocked": "Bị chặn trên CueVote",
 			"not_embeddable": "Chỉ phát được trên chính YouTube",
 			"age_restricted": "Có giới hạn độ tuổi",
 			"made_for_kids": "Được đánh dấu “dành cho trẻ em”",

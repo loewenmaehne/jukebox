@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "ほかのリクエストがまだ確認待ちです。主催者が確認するまでお待ちください。",
 		"recentlyPlayed": "この曲は最近再生されたか、すでにキューに入っています。",
 		"videoBanned": "この動画はこのチャンネルで禁止されています。",
+		"videoBlocked": "この曲は、法律またはCueVoteのルールに違反しているため、CueVoteではブロックされています。お問い合わせ: abuse@cuevote.com",
 		"videoTooLong": "この動画は長すぎます。上限は{minutes}分です。",
 		"musicOnly": "このチャンネルでは音楽動画のみ許可されています。",
 		"notEmbeddable": "この動画はYouTubeでのみ視聴できます。",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "キャンセル",
 		"status": {
 			"missing": "YouTubeで利用できません",
+			"blocked": "CueVoteではブロックされています",
 			"not_embeddable": "YouTube上でのみ再生できます",
 			"age_restricted": "年齢制限があります",
 			"made_for_kids": "「子ども向け」に設定されています",

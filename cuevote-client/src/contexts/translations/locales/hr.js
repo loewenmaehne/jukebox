@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Vaši drugi prijedlozi još čekaju. Pričekajte dok ih domaćin ne pregleda.",
 		"recentlyPlayed": "Ova je pjesma nedavno puštena ili je već u redu.",
 		"videoBanned": "Ovaj je video zabranjen na ovom kanalu.",
+		"videoBlocked": "Ova je pjesma blokirana na CueVoteu jer krši zakon ili naša pravila. Pitanja: abuse@cuevote.com",
 		"videoTooLong": "Ovaj je video predug. Maksimum: {minutes} min",
 		"musicOnly": "Na ovom su kanalu dopušteni samo glazbeni videi.",
 		"notEmbeddable": "Ovaj se video može gledati samo na YouTubeu.",
@@ -523,6 +524,7 @@ export default {
 		"cancel": "Odustani",
 		"status": {
 			"missing": "Nije dostupno na YouTubeu",
+			"blocked": "Blokirano na CueVoteu",
 			"not_embeddable": "Svira samo na samom YouTubeu",
 			"age_restricted": "Ima dobno ograničenje",
 			"made_for_kids": "Označen kao „izrađen za djecu”",

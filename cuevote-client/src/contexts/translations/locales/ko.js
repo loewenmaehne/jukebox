@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "다른 신청이 아직 대기 중입니다. 주최자가 확인할 때까지 기다려 주세요.",
 		"recentlyPlayed": "이 곡은 최근에 재생되었거나 이미 대기열에 있습니다.",
 		"videoBanned": "이 동영상은 이 채널에서 차단되었습니다.",
+		"videoBlocked": "이 곡은 법률 또는 CueVote의 규칙을 위반하여 CueVote에서 차단되었습니다. 문의: abuse@cuevote.com",
 		"videoTooLong": "이 동영상은 너무 깁니다. 최대 {minutes}분까지 가능합니다.",
 		"musicOnly": "이 채널에서는 음악 동영상만 허용됩니다.",
 		"notEmbeddable": "이 동영상은 YouTube에서만 볼 수 있습니다.",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "취소",
 		"status": {
 			"missing": "YouTube에서 사용할 수 없음",
+			"blocked": "CueVote에서 차단됨",
 			"not_embeddable": "YouTube에서만 재생 가능",
 			"age_restricted": "연령 제한 있음",
 			"made_for_kids": "“아동용”으로 표시됨",

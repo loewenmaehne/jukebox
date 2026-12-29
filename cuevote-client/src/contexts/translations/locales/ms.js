@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "Cadangan anda yang lain masih menunggu. Sila tunggu sehingga hos menyemaknya.",
 		"recentlyPlayed": "Lagu ini baru sahaja dimainkan atau sudah ada dalam barisan.",
 		"videoBanned": "Video ini dilarang di saluran ini.",
+		"videoBlocked": "Lagu ini disekat di CueVote kerana melanggar undang-undang atau peraturan kami. Pertanyaan: abuse@cuevote.com",
 		"videoTooLong": "Video ini terlalu panjang. Maksimum: {minutes} minit",
 		"musicOnly": "Hanya video muzik dibenarkan di saluran ini.",
 		"notEmbeddable": "Video ini hanya boleh ditonton di YouTube.",
@@ -513,6 +514,7 @@ export default {
 		"cancel": "Batal",
 		"status": {
 			"missing": "Tidak tersedia di YouTube",
+			"blocked": "Disekat di CueVote",
 			"not_embeddable": "Hanya boleh dimainkan terus di YouTube",
 			"age_restricted": "Ada had umur",
 			"made_for_kids": "Ditandakan “dibuat untuk kanak-kanak”",

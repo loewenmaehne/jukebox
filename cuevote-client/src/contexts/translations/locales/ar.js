@@ -38,6 +38,7 @@ export default {
 		"suggestionsWaiting": "لا تزال اقتراحاتك الأخرى قيد الانتظار. يرجى الانتظار حتى يراجعها المضيف.",
 		"recentlyPlayed": "تم تشغيل هذا المقطع مؤخرًا أو أنه موجود بالفعل في قائمة الانتظار.",
 		"videoBanned": "هذا الفيديو محظور في هذه القناة.",
+		"videoBlocked": "هذا المقطع محظور على CueVote لأنه يخالف القانون أو قواعدنا. للاستفسار: abuse@cuevote.com",
 		"videoTooLong": "هذا الفيديو طويل جدًا. الحد الأقصى بالدقائق: {minutes}",
 		"musicOnly": "لا يُسمح في هذه القناة إلا بالفيديوهات الموسيقية.",
 		"notEmbeddable": "لا يمكن مشاهدة هذا الفيديو إلا على YouTube.",
@@ -538,6 +539,7 @@ export default {
 		"cancel": "إلغاء",
 		"status": {
 			"missing": "غير متاح على YouTube",
+			"blocked": "محظور على CueVote",
 			"not_embeddable": "يعمل على YouTube نفسه فقط",
 			"age_restricted": "له حد عمري",
 			"made_for_kids": "مصنَّف “مخصّص للأطفال”",
