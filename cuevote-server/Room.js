@@ -3024,7 +3024,9 @@ class Room {
                             ws.send(JSON.stringify(answer));
                             return;
                         }
-                        for (const key of [query, videoLink(videoId)]) db.cacheSearchTerm(key, other.id);
+                        // For these words alone: what somebody typed decides nothing
+                        // for whoever has the link.
+                        db.cacheSearchTerm(query, other.id);
                         videoData = other;
                         videoId = other.id;
                         if (isBanned()) return;

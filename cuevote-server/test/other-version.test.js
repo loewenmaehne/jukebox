@@ -494,8 +494,10 @@ describe('a music video that YouTube shows only on its own site', () => {
     }
     assert.deepEqual(searches.map(({ maxResults }) => maxResults), ['25']);
     assert.deepEqual(asked, [[1], [2, 3]], 'the second time the words are enough');
+    // What one person typed decides nothing for whoever has the link.
+    assert.equal(db.getSearchTermVideo(link(1)), null);
     assert.equal((await suggest(load(), person(), link(1), true)).message, 'Added');
-    assert.deepEqual([searches.length, asked.slice(2)], [1, [[3]]], 'and so is the link of the video');
+    assert.equal(searches.length, 2);
   });
 
   it('gives way to nothing further down than words are meant for', async () => {
