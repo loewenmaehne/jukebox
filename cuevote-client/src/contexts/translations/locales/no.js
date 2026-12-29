@@ -166,7 +166,7 @@ export default {
 		"autoRefill": "Auto-DJ",
 		"autoRefillTooltip": "Holder kanalen din live — spiller automatisk tilfeldige spor fra biblioteket når køen er tom.",
 		"venueMode": "Festmodus",
-		"venueModeTooltip": "Festmodus: Gjester ser kun spillelisten (ingen video)",
+		"venueModeTooltip": "Festmodus: gjester ser kun spillelisten (ingen video)",
 		"allowPrelisten": "Tillat forhåndslytting",
 		"allowVoting": "Tillat avstemning",
 		"ownerBypassRules": "Eier omgår regler",
@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "Er du sikker på at du vil gå tilbake til lobbyen?",
 		"leave": "Forlat",
 		"copyUrl": "Kopier URL",
+		"shareLink": "Del lenke",
 		"close": "Lukk",
 		"back": "Tilbake",
 		"suggestions": "Forslag",
@@ -222,7 +223,7 @@ export default {
 		"incorrectPasswordOrNotFound": "Feil passord eller kanalen ble ikke funnet.",
 		"unlock": "Lås opp",
 		"listenMusic": "Hør på musikk",
-		"unmuteAndPlay": "Lyd på & Spill",
+		"unmuteAndPlay": "Lyd på & spill",
 		"retrying": "Prøver igjen...",
 		"signInExpired": "Innloggingen din er utløpt. Logg inn igjen for å administrere kanalen.",
 		"reconnecting": "Kobler til på nytt",
@@ -301,11 +302,11 @@ export default {
 		"channelSuffix": "Kanal"
 	},
 	"mobile": {
-		"tagline": "Den Demokratiske Jukeboksen",
+		"tagline": "Den demokratiske jukeboksen",
 		"tvDescription": "Gjør denne skjermen til den ultimate jukeboksen. La gjestene dine stemme på musikken.",
 		"mobileDescription": "Stem på sanger, bygg spillelisten sammen, og la den beste musikken vinne.",
 		"tvFeatureTitle": "Kinomodus",
-		"mobileFeatureTitle": "Vær Vert for Festen",
+		"mobileFeatureTitle": "Vær vert for festen",
 		"downloadTv": "Last ned TV-app",
 		"downloadMobile": "Last ned Android-app",
 		"requirement": "Krever Android 7.0+",
@@ -430,6 +431,15 @@ export default {
 		"termsLink": "Les tjenestevilkårene",
 		"termsAgree": "Godta og fortsett"
 	},
+	"auth": {
+		"signIn": "Logg inn",
+		"title": "Logg inn på CueVote",
+		"why": "Med en konto kan du opprette dine egne kanaler. I de fleste kanaler kan du også delta uten konto.",
+		"apple": "Logg på med Apple",
+		"yourAccount": "Kontoen din",
+		"unavailableInApp": "Du kan ikke logge inn i appen akkurat nå.",
+		"guestsCanJoin": "Du kan fortsatt bli med i kanaler og stemme som gjest."
+	},
 	"programme": {
 		"title": "Program",
 		"settingsHint": "En liste med videoer på et fast tidspunkt",
@@ -551,6 +561,7 @@ export default {
 		"withdraw": "Du kan når som helst trekke tilbake samtykket ditt: på slutten av listen i en kanal eller nederst i lobbyen.",
 		"agreeByJoining": "Ved å bli med bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"agreeByAccepting": "Ved å godta bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
+		"agreeBySigningIn": "Ved å logge inn bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"terms": "tjenestevilkår",
 		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for innhold og programmer, hvordan du rapporterer noe eller blokkerer noen, og hva vi lagrer i den forbindelse.",
 		"policy": "personvernregler",

@@ -85,12 +85,14 @@ export const WORST_CHANNELS = [
 	[WORST_CHANNEL_NAME, { listeners: 1284, thumb: 0, flag: 'de', mine: true, host: WORST_USER.name, track: WORST_SONGS[0] }],
 	['Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz', { provider: 'apple', listeners: 1, flag: 'de', mine: true, host: 'Aleksandra Wiśniewska-Kowalczyk' }],
 	['Jo', { active: false, flag: 'zz', host: 'K' }],
-	['週末カラオケパーティー！みんなで歌おう', { listeners: 12, thumb: 1, flag: 'jp', track: WORST_SONGS[4] }],
+	// Lines that older apps wrote for accounts without a name. None of them
+	// may show "null" or an empty "Hosted by".
+	['週末カラオケパーティー！みんなで歌おう', { listeners: 12, thumb: 1, flag: 'jp', track: WORST_SONGS[4], line: 'Hosted by null' }],
 	['سهرة الخميس مع الأصدقاء', { listeners: 3, thumb: 2, flag: 'sa', host: 'نور الهدى عبد الرحمن', track: WORST_SONGS[5] }],
-	['<b>Bold</b> &amp; **Beautiful** <script>alert(1)</script>', { listeners: 2, thumb: 3, track: WORST_SONGS[6] }],
-	['🦊🔥🎉', { provider: 'apple', listeners: 7 }],
+	['<b>Bold</b> &amp; **Beautiful** <script>alert(1)</script>', { listeners: 2, thumb: 3, track: WORST_SONGS[6], line: 'Hosted by undefined' }],
+	['🦊🔥🎉', { provider: 'apple', listeners: 7, line: 'Hosted by ' }],
 	['Party', { listeners: 5, thumb: 4, flag: 'gb', track: WORST_SONGS[2] }],
-	['Party', { listeners: 5, thumb: 4, flag: 'gb', track: WORST_SONGS[2] }],
+	['Party', { listeners: 5, thumb: 4, flag: 'gb', track: WORST_SONGS[2], line: 'null' }],
 	['Đêm Nhạc Trẻ Sài Gòn', { listeners: 12345, thumb: 5, flag: 'vn', isPublic: false, password: true, mine: true }],
 	['  Sam   Lee ', { provider: 'apple', isPublic: false, password: true, flag: 'us' }],
 ];

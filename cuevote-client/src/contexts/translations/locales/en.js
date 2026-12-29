@@ -189,6 +189,7 @@ export default {
 		"leaveChannelConfirm": "Are you sure you want to return to the lobby?",
 		"leave": "Leave",
 		"copyUrl": "Copy URL",
+		"shareLink": "Share link",
 		"close": "Close",
 		"changeLanguage": "Change Language",
 		"requireLogin": "Login required",
@@ -430,6 +431,15 @@ export default {
 		"termsLink": "Read the Terms of Service",
 		"termsAgree": "Agree and continue"
 	},
+	"auth": {
+		"signIn": "Sign in",
+		"title": "Sign in to CueVote",
+		"why": "An account lets you create channels of your own. You can take part in most channels without one.",
+		"apple": "Sign in with Apple",
+		"yourAccount": "Your account",
+		"unavailableInApp": "Sign-in is not available in the app right now.",
+		"guestsCanJoin": "You can still join channels and vote as a guest."
+	},
 	"programme": {
 		"title": "Programme",
 		"settingsHint": "A list of videos at a set time",
@@ -551,6 +561,7 @@ export default {
 		"withdraw": "You can withdraw your consent at any time: at the end of the list in a channel, or at the bottom of the lobby.",
 		"agreeByJoining": "By joining, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
+		"agreeBySigningIn": "By signing in, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"terms": "Terms of Service",
 		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for content and programmes, how to report something or block someone, and what we store for that.",
 		"policy": "Privacy Policy",

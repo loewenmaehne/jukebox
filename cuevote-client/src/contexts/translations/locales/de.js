@@ -188,6 +188,7 @@ export default {
 		"leaveChannelConfirm": "Möchtest du wirklich zur Lobby zurückkehren?",
 		"leave": "Verlassen",
 		"copyUrl": "URL kopieren",
+		"shareLink": "Link teilen",
 		"close": "Schließen",
 		"captionsTooltip": "Untertitel standardmäßig für alle Nutzer anzeigen, wenn sie den Player laden.",
 		"changeLanguage": "Sprache ändern",
@@ -430,6 +431,15 @@ export default {
 		"termsLink": "Nutzungsbedingungen lesen",
 		"termsAgree": "Zustimmen und weiter"
 	},
+	"auth": {
+		"signIn": "Anmelden",
+		"title": "Bei CueVote anmelden",
+		"why": "Mit einem Konto kannst du eigene Kanäle erstellen. In den meisten Kanälen kannst du auch ohne Konto mitmachen.",
+		"apple": "Mit Apple anmelden",
+		"yourAccount": "Dein Konto",
+		"unavailableInApp": "In der App kannst du dich gerade nicht anmelden.",
+		"guestsCanJoin": "Als Gast kannst du trotzdem Kanälen beitreten und abstimmen."
+	},
 	"programme": {
 		"title": "Programm",
 		"settingsHint": "Eine Videoliste zu einer festen Zeit",
@@ -551,6 +561,7 @@ export default {
 		"withdraw": "Du kannst deine Zustimmung jederzeit widerrufen: am Ende der Liste in einem Kanal oder ganz unten in der Lobby.",
 		"agreeByJoining": "Mit dem Mitmachen bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"agreeByAccepting": "Mit dem Akzeptieren bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
+		"agreeBySigningIn": "Mit der Anmeldung bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"terms": "Nutzungsbedingungen",
 		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: Regeln für Inhalte und Programme, wie man etwas meldet oder jemanden blockiert, und was wir dafür speichern.",
 		"policy": "Datenschutzerklärung",

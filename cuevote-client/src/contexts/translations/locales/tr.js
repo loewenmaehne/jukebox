@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "Lobiye dönmek istediğinizden emin misiniz?",
 		"leave": "Ayrıl",
 		"copyUrl": "URL Kopyala",
+		"shareLink": "Bağlantıyı paylaş",
 		"close": "Kapat",
 		"back": "Geri",
 		"suggestions": "Öneriler",
@@ -430,6 +431,15 @@ export default {
 		"termsLink": "Hizmet Şartlarını oku",
 		"termsAgree": "Kabul et ve devam et"
 	},
+	"auth": {
+		"signIn": "Giriş Yap",
+		"title": "CueVote'a giriş yap",
+		"why": "Hesabınız varsa kendi kanallarınızı oluşturabilirsiniz. Kanalların çoğuna hesap olmadan da katılabilirsiniz.",
+		"apple": "Apple ile Giriş Yap",
+		"yourAccount": "Hesabınız",
+		"unavailableInApp": "Şu anda uygulamada giriş yapılamıyor.",
+		"guestsCanJoin": "Yine de misafir olarak kanallara katılabilir ve oy verebilirsiniz."
+	},
 	"programme": {
 		"title": "Program",
 		"settingsHint": "Belirlenen saatte bir video listesi",
@@ -551,6 +561,7 @@ export default {
 		"withdraw": "Rızanızı istediğiniz zaman geri alabilirsiniz: bir kanalda listenin sonunda veya lobinin en altında.",
 		"agreeByJoining": "Katılarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"agreeByAccepting": "“Kabul et” düğmesine basarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
+		"agreeBySigningIn": "Giriş yaparak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"terms": "Hizmet Şartları",
 		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: içerikler ve programlar için kurallar, bir şeyi nasıl şikâyet edeceğiniz veya birini nasıl engelleyeceğiniz ve bunun için neleri sakladığımız.",
 		"policy": "Gizlilik Politikası",

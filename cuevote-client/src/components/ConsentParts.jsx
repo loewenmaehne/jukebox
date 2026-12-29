@@ -163,13 +163,15 @@ TermsChanged.propTypes = {
 	className: PropTypes.string,
 };
 
-/** What else a press on the button means. `words`: "join" or "accept", as the button says. */
+const AGREE_BY = { join: 'consent.agreeByJoining', accept: 'consent.agreeByAccepting', signIn: 'consent.agreeBySigningIn' };
+
+/** What else a press on the button means. `words`: "join", "accept" or "signIn", as the button says. */
 export function AgreeLine({ words, className = "" }) {
 	const { t } = Language.useLanguage();
 	return (
 		<p dir="auto" className={`${SMALL_PRINT} ${className}`}>
 			<WithLinks
-				text={t(words === 'join' ? 'consent.agreeByJoining' : 'consent.agreeByAccepting')}
+				text={t(AGREE_BY[words])}
 				links={{
 					terms: { href: '/legal?tab=terms', label: t('consent.terms') },
 					policy: { href: '/legal?tab=privacy', label: t('consent.policy') },
@@ -180,6 +182,6 @@ export function AgreeLine({ words, className = "" }) {
 }
 
 AgreeLine.propTypes = {
-	words: PropTypes.oneOf(['join', 'accept']).isRequired,
+	words: PropTypes.oneOf(Object.keys(AGREE_BY)).isRequired,
 	className: PropTypes.string,
 };

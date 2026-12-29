@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "Pasti ingin kembali ke lobi?",
 		"leave": "Keluar",
 		"copyUrl": "Salin URL",
+		"shareLink": "Kongsi pautan",
 		"close": "Tutup",
 		"back": "Kembali",
 		"suggestions": "Cadangan",
@@ -428,6 +429,15 @@ export default {
 		"termsLink": "Baca Terma Perkhidmatan",
 		"termsAgree": "Setuju dan teruskan"
 	},
+	"auth": {
+		"signIn": "Log masuk",
+		"title": "Log masuk ke CueVote",
+		"why": "Dengan akaun, anda boleh mencipta saluran anda sendiri. Anda boleh menyertai kebanyakan saluran tanpa akaun.",
+		"apple": "Daftar masuk dengan Apple",
+		"yourAccount": "Akaun anda",
+		"unavailableInApp": "Log masuk tidak tersedia dalam apl buat masa ini.",
+		"guestsCanJoin": "Anda masih boleh menyertai saluran dan mengundi sebagai tetamu."
+	},
 	"programme": {
 		"title": "Atur cara",
 		"settingsHint": "Senarai video pada masa yang ditetapkan",
@@ -546,6 +556,7 @@ export default {
 		"withdraw": "Anda boleh menarik balik persetujuan anda pada bila-bila masa: di hujung senarai dalam saluran, atau di bahagian bawah lobi.",
 		"agreeByJoining": "Dengan menyertai saluran, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"agreeByAccepting": "Dengan memilih “Terima”, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
+		"agreeBySigningIn": "Dengan log masuk, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"terms": "Terma Perkhidmatan",
 		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk kandungan dan atur cara, cara melaporkan sesuatu atau menyekat seseorang, dan apa yang kami simpan untuk tujuan itu.",
 		"policy": "Dasar Privasi",

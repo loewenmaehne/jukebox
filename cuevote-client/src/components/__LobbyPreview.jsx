@@ -72,16 +72,17 @@ const HOSTS = new URLSearchParams(window.location.search).get('hosts');
 // Shaped like the server's ROOM_LIST entries. Apple channels and channels with
 // a password never carry a track there, so they never have a thumbnail. The
 // host's line is there only where the host turned it on: an active channel
-// sends '' without it, a sleeping one null.
+// sends '' without it, a sleeping one null. `line`: that text as an older app
+// left it.
 function channel(id, name, {
 	provider = 'youtube', listeners = 0, active = listeners > 0, thumb = null, flag = 'international',
-	isPublic = true, password = false, mine = false, host = null, track = ['Preview', 'Preview'],
+	isPublic = true, password = false, mine = false, host = null, track = ['Preview', 'Preview'], line,
 } = {}) {
 	const named = HOSTS === 'none' ? null : host || (HOSTS === 'all' ? 'Alex' : null);
 	return {
 		id,
 		name,
-		description: named ? `Hosted by ${named}` : (active ? '' : null),
+		description: line === undefined || HOSTS ? (named ? `Hosted by ${named}` : (active ? '' : null)) : line,
 		color: COLOR,
 		listeners,
 		currentTrack: thumb && provider !== 'apple' && !password ? { thumbnail: thumb, title: track[0], artist: track[1] } : null,

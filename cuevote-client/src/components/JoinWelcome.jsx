@@ -42,13 +42,14 @@ export function JoinWelcome({ provider, onJoin }) {
 		// Lower than what it shows (a phone on its side, large text), the
 		// screen scrolls, and its top stays in reach. On a low screen, as a
 		// TV has it (960 x 540), the title is small, so that the box and the
-		// button are in sight from the start.
-		<div ref={screen} className="h-screen overflow-y-auto overscroll-contain bg-page text-ink supports-[height:100dvh]:h-[100dvh]">
+		// button are in sight from the start. In the apps it keeps clear of the
+		// clock above and the line below.
+		<div ref={screen} className="h-screen overflow-y-auto overscroll-contain bg-page pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)] text-ink supports-[height:100dvh]:h-[100dvh]">
 			<div className="flex min-h-full flex-col items-center justify-center p-4 sm:p-6 [@media(max-height:40rem)]:p-4">
 				<div className="w-full max-w-md space-y-5 text-center sm:space-y-8 [@media(max-height:40rem)]:space-y-5">
 					<div className="space-y-1.5 sm:space-y-2 [@media(max-height:40rem)]:space-y-1">
 						<h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl [@media(max-height:40rem)]:text-3xl">
-							{welcomeBefore}<span className="text-accent">CueVote</span>{welcomeAfter}
+							{welcomeBefore}<span className="whitespace-nowrap text-accent">CueVote</span>{welcomeAfter}
 						</h1>
 						<p className="text-base text-ink-2 sm:text-lg [@media(max-height:40rem)]:text-base">{t('mobile.tagline')}</p>
 					</div>

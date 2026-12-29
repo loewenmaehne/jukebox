@@ -18,11 +18,13 @@
 
 const readline = require('node:readline');
 const Database = require('better-sqlite3');
-const { KEY_NAME, pseudonym } = require('../pseudonyms');
+const { KEY_NAME, pseudonym, addressHash } = require('../pseudonyms');
 
 // An account without an address of its own holds one that no mail can reach
-// (db.js isPlaceholderEmail).
+// (db.js isPlaceholderEmail). One of the second kind had an address until
+// another account signed in with it.
 const PLACEHOLDER_EMAIL_END = '.invalid';
+const MOVED_EMAIL_END = '@moved.invalid';
 
 // The reasons as the app words them (safety.reason in its en.js and nl.js).
 const REASONS = {
@@ -116,10 +118,15 @@ function sayPerson(id) {
       : 'Mail address: none. The account is deleted.');
     return false;
   }
-  const reachable = !user.email.endsWith(PLACEHOLDER_EMAIL_END);
+  // Sign in with Apple can hide the address, and Apple passes mail on to the
+  // person until they switch that off (apple-notifications.js).
+  const switchedOff = db.prepare("SELECT 1 FROM user_identities WHERE user_id = ? AND relay_email = 'disabled'").get(id);
+  const why = user.email.endsWith(MOVED_EMAIL_END) ? 'Another account has signed in with it since.'
+    : user.email.endsWith(PLACEHOLDER_EMAIL_END) ? 'The account has no confirmed address.'
+      : switchedOff ? 'They get no mail through Apple any more.' : null;
   say(`Name:         ${plain(user.name) || 'none'}`);
-  say(`Mail address: ${reachable ? plain(user.email) : 'none. The account has no confirmed address.'}`);
-  return reachable;
+  say(`Mail address: ${why ? `none. ${why}` : plain(user.email)}`);
+  return !why;
 }
 
 function sayMail(kind, details) {
@@ -211,6 +218,15 @@ function sayReport(id) {
   sayPerson(report.target_user);
 }
 
+// Every account of an address: the one that holds it, and each whose last
+// sign-in came with it, of which a keyed hash is kept. The address itself is
+// with whoever signed in with it last (db.js upsertUser).
+const accountsWith = (email) => db.prepare(`
+  SELECT id, created_at FROM users
+  WHERE id <> 'system' AND (email = @email COLLATE NOCASE OR id IN (SELECT user_id FROM user_identities WHERE email_hash = @hash))
+  ORDER BY created_at, id
+`).all({ email, hash: secret ? addressHash(secret, email) : null });
+
 async function sayAccount() {
   process.stderr.write('Mail address: ');
   let email = '';
@@ -218,22 +234,30 @@ async function sayAccount() {
     email = line.trim();
     break;
   }
-  const user = email && db.prepare('SELECT id, created_at FROM users WHERE email = ? COLLATE NOCASE').get(email);
-  if (!user) throw new NotFound('No account has this address.');
-  sayPerson(user.id);
-  const channels = db.prepare('SELECT id, name, is_public FROM rooms WHERE owner_id = ? ORDER BY name').all(user.id);
-  say(`Since:        ${datesOf(user.created_at)[0]}`, `Channels:     ${channels.length}`);
-  for (const room of channels) say(`              ${plain(room.name)} (${room.id}${room.is_public ? '' : ', private'})`);
+  const users = email ? accountsWith(email) : [];
+  if (users.length === 0) throw new NotFound('No account has this address.');
+  if (users.length > 1) say(`${users.length} accounts go with this address. They can belong to different people.`, '');
+  for (const user of users) {
+    sayPerson(user.id);
+    const signIns = db.prepare('SELECT provider FROM user_identities WHERE user_id = ? ORDER BY provider').pluck().all(user.id);
+    say(`Signs in with: ${signIns.map((provider) => (provider === 'apple' ? 'Apple' : 'Google')).join(', ') || 'Google'}`);
+    const channels = db.prepare('SELECT id, name, is_public FROM rooms WHERE owner_id = ? ORDER BY name').all(user.id);
+    say(`Since:        ${datesOf(user.created_at)[0]}`, `Channels:     ${channels.length}`);
+    for (const room of channels) say(`              ${plain(room.name)} (${room.id}${room.is_public ? '' : ', private'})`);
+    say('');
+  }
   // The address alone proves nothing: whoever has it now may not be the one
   // who made the account with it.
-  say('', 'First make sure that the account is theirs. A mail from this address is not enough: it may have belonged to somebody else before.');
+  say(`First make sure that the account is theirs${users.length > 1 ? ', each one that you delete' : ''}. A mail from this address is not enough: it may have belonged to somebody else before.`);
   say('- They can still sign in: they delete the account themselves, in the menu behind their picture. Or they create a channel with a name you send them, and "node scripts/operator.js channel <id>" has to show the pseudonym above.');
   say('- They cannot: ask for something that only its owner knows, for example the name of a private channel.');
   say('', 'Then, to delete the account with all its data:');
-  // By pseudonym, so that the shell's history keeps no account id.
-  const person = personTag(user.id) ?? encodeURIComponent(user.id);
-  say(`curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://127.0.0.1:${process.env.ADMIN_PORT || 8081}/admin/users/${person}/gdpr-delete`);
-  if (personTag(user.id)) say(`Or the tool gdpr_delete_user of cuevote-mcp, person: ${person}`);
+  for (const user of users) {
+    // By pseudonym, so that the shell's history keeps no account id.
+    const person = personTag(user.id) ?? encodeURIComponent(user.id);
+    say(`curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://127.0.0.1:${process.env.ADMIN_PORT || 8081}/admin/users/${person}/gdpr-delete`);
+    if (personTag(user.id)) say(`Or the tool gdpr_delete_user of cuevote-mcp, person: ${person}`);
+  }
 }
 
 const COMMANDS = { ban: [sayBan, 1], channel: [sayChannel, 1], programme: [sayProgramme, 1], video: [sayVideo, 1], report: [sayReport, 1], account: [sayAccount, 0] };

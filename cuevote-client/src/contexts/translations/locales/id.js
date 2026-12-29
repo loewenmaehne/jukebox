@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "Yakin ingin kembali ke lobi?",
 		"leave": "Keluar",
 		"copyUrl": "Salin URL",
+		"shareLink": "Bagikan link",
 		"close": "Tutup",
 		"back": "Kembali",
 		"suggestions": "Saran",
@@ -428,6 +429,15 @@ export default {
 		"termsLink": "Baca Ketentuan Layanan",
 		"termsAgree": "Setuju dan lanjutkan"
 	},
+	"auth": {
+		"signIn": "Masuk",
+		"title": "Masuk ke CueVote",
+		"why": "Dengan akun, Anda dapat membuat kanal sendiri. Di sebagian besar kanal, Anda dapat ikut serta tanpa akun.",
+		"apple": "Masuk dengan Apple",
+		"yourAccount": "Akun Anda",
+		"unavailableInApp": "Proses masuk sedang tidak tersedia di aplikasi.",
+		"guestsCanJoin": "Anda tetap dapat bergabung ke kanal dan memilih lagu sebagai tamu."
+	},
 	"programme": {
 		"title": "Acara",
 		"settingsHint": "Daftar video pada waktu yang ditentukan",
@@ -546,6 +556,7 @@ export default {
 		"withdraw": "Anda dapat menarik kembali persetujuan Anda kapan saja: di akhir daftar dalam kanal, atau di bagian bawah lobi.",
 		"agreeByJoining": "Dengan bergabung, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
 		"agreeByAccepting": "Dengan memilih “Terima”, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
+		"agreeBySigningIn": "Dengan masuk, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
 		"terms": "Ketentuan Layanan",
 		"changed": "Kami mengubah Ketentuan Layanan dan Kebijakan Privasi kami pada {date}. Yang baru: aturan untuk konten dan acara, cara melaporkan sesuatu atau memblokir seseorang, dan apa yang kami simpan untuk keperluan itu.",
 		"policy": "Kebijakan Privasi",

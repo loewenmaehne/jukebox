@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "确定要返回大厅吗？",
 		"leave": "离开",
 		"copyUrl": "复制链接",
+		"shareLink": "分享链接",
 		"close": "关闭",
 		"back": "返回",
 		"suggestions": "点歌",
@@ -428,6 +429,15 @@ export default {
 		"termsLink": "阅读服务条款",
 		"termsAgree": "同意并继续"
 	},
+	"auth": {
+		"signIn": "登录",
+		"title": "登录 CueVote",
+		"why": "有了账号，你就可以创建自己的频道。大多数频道无需账号也能参与。",
+		"apple": "通过 Apple 登录",
+		"yourAccount": "你的账号",
+		"unavailableInApp": "目前无法在应用中登录。",
+		"guestsCanJoin": "你仍然可以用访客身份加入频道并投票。"
+	},
 	"programme": {
 		"title": "节目单",
 		"settingsHint": "在设定时间播放的视频列表",
@@ -546,6 +556,7 @@ export default {
 		"withdraw": "你可以随时撤回同意：在频道内列表的末尾，或在大厅页面的底部。",
 		"agreeByJoining": "加入即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"agreeByAccepting": "接受即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
+		"agreeBySigningIn": "登录即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"terms": "服务条款",
 		"changed": "我们于{date}更改了服务条款和隐私政策。更新内容：新增有关内容和节目单的规则，并说明了如何提交举报、如何屏蔽他人，以及我们为此存储哪些信息。",
 		"policy": "隐私政策",

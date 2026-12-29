@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "Gusto mo bang bumalik sa lobby?",
 		"leave": "Umalis",
 		"copyUrl": "Kopyahin ang URL",
+		"shareLink": "Ibahagi ang link",
 		"close": "Isara",
 		"back": "Bumalik",
 		"suggestions": "Mga mungkahi",
@@ -430,6 +431,15 @@ export default {
 		"termsLink": "Basahin ang Mga Tuntunin ng Serbisyo",
 		"termsAgree": "Sumang-ayon at magpatuloy"
 	},
+	"auth": {
+		"signIn": "Mag-sign in",
+		"title": "Mag-sign in sa CueVote",
+		"why": "Kapag may account ka, makakagawa ka ng sarili mong mga channel. Makakasali ka sa karamihan ng mga channel kahit walang account.",
+		"apple": "Mag-sign in gamit ang Apple",
+		"yourAccount": "Ang account mo",
+		"unavailableInApp": "Hindi available ang pag-sign in sa app ngayon.",
+		"guestsCanJoin": "Puwede ka pa ring sumali sa mga channel at bumoto bilang bisita."
+	},
 	"programme": {
 		"title": "Programa",
 		"settingsHint": "Listahan ng mga video sa takdang oras",
@@ -551,6 +561,7 @@ export default {
 		"withdraw": "Maaari mong bawiin ang iyong pahintulot anumang oras: sa dulo ng listahan sa isang channel, o sa ibaba ng lobby.",
 		"agreeByJoining": "Sa pagsali, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"agreeByAccepting": "Sa pagtanggap, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
+		"agreeBySigningIn": "Sa pag-sign in, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"terms": "Mga Tuntunin ng Serbisyo",
 		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mga panuntunan sa content at sa mga programa, kung paano mag-report ng isang bagay o mag-block ng isang tao, at kung ano ang iniimbak namin para rito.",
 		"policy": "Patakaran sa Privacy",

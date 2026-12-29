@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "確定要返回大廳嗎？",
 		"leave": "離開",
 		"copyUrl": "複製連結",
+		"shareLink": "分享連結",
 		"close": "關閉",
 		"back": "返回",
 		"suggestions": "點歌",
@@ -428,6 +429,15 @@ export default {
 		"termsLink": "閱讀服務條款",
 		"termsAgree": "同意並繼續"
 	},
+	"auth": {
+		"signIn": "登入",
+		"title": "登入 CueVote",
+		"why": "有了帳號，你就能建立自己的頻道。大多數頻道不需要帳號也能參與。",
+		"apple": "使用 Apple 登入",
+		"yourAccount": "你的帳號",
+		"unavailableInApp": "目前無法在應用程式中登入。",
+		"guestsCanJoin": "你仍然可以用訪客身分加入頻道並投票。"
+	},
 	"programme": {
 		"title": "節目單",
 		"settingsHint": "在設定時間播放的影片清單",
@@ -546,6 +556,7 @@ export default {
 		"withdraw": "你可以隨時撤回同意：在頻道內清單的最後，或在大廳頁面的最下方。",
 		"agreeByJoining": "加入即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"agreeByAccepting": "接受即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
+		"agreeBySigningIn": "登入即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"terms": "服務條款",
 		"changed": "我們於{date}變更了服務條款和隱私政策。更新內容：新增有關內容和節目單的規則，並說明如何送出檢舉、如何封鎖他人，以及我們為此儲存哪些資訊。",
 		"policy": "隱私政策",

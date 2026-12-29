@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "ロビーに戻りますか？",
 		"leave": "退出",
 		"copyUrl": "URLをコピー",
+		"shareLink": "リンクを共有",
 		"close": "閉じる",
 		"back": "戻る",
 		"suggestions": "リクエスト",
@@ -428,6 +429,15 @@ export default {
 		"termsLink": "利用規約を読む",
 		"termsAgree": "同意して続ける"
 	},
+	"auth": {
+		"signIn": "ログイン",
+		"title": "CueVoteにログイン",
+		"why": "アカウントがあれば、自分のチャンネルを作成できます。ほとんどのチャンネルには、アカウントなしでも参加できます。",
+		"apple": "Appleでサインイン",
+		"yourAccount": "あなたのアカウント",
+		"unavailableInApp": "現在、アプリではログインできません。",
+		"guestsCanJoin": "引き続き、ゲストとしてチャンネルに参加して投票できます。"
+	},
 	"programme": {
 		"title": "プログラム",
 		"settingsHint": "決まった時刻に再生する動画のリスト",
@@ -546,6 +556,7 @@ export default {
 		"withdraw": "同意は、チャンネル内のリストの最後、またはロビーのいちばん下から、いつでも撤回できます。",
 		"agreeByJoining": "チャンネルに参加すると、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
 		"agreeByAccepting": "「同意する」を押すと、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
+		"agreeBySigningIn": "ログインすると、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
 		"terms": "利用規約",
 		"changed": "{date}に、CueVote の利用規約とプライバシーポリシーを変更しました。変更点：コンテンツとプログラムに関するルールを加え、何かを報告したり誰かをブロックしたりする方法と、そのために保存する情報を説明しています。",
 		"policy": "プライバシーポリシー",

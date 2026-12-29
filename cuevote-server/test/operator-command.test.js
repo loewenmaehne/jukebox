@@ -234,6 +234,33 @@ We hebben “A [31m Song” op 2 januari 2026 van CueVote verwijderd. Het kan in
     assert.ok(!early.includes('gdpr_delete_user'));
   });
 
+  it('finds every account of an address, whichever of them holds it, and how it signs in', () => {
+    const signIn = (provider, subject, extra) => db.signInWithIdentity({
+      provider, subject, email: 'Both@example.test', emailVerified: true, name: `Person ${subject}`, picture: '',
+      newUserId: provider === 'apple' ? `apple:${subject}` : subject, ...extra,
+    }, crypto.randomBytes(32).toString('hex'), Math.floor(Date.now() / 1000) + 3600).user.id;
+    const ids = [signIn('google', 'g-both'), signIn('apple', 'a-both')];
+    raw.prepare("UPDATE users SET created_at = ? WHERE id = 'g-both'").run(JANUARY);
+    signIn('google', 'g-claims', { emailVerified: false });
+    const { stdout } = run(['account'], { typed: ' both@EXAMPLE.test\n' });
+    const [google, apple] = ids.map((id) => db.personTag(id));
+    assert.match(stdout, /^2 accounts go with this address\. They can belong to different people\.\n/);
+    assert.ok(stdout.includes(`Pseudonym:    ${google}\nName:         Person g-both\nMail address: none. Another account has signed in with it since.\nSigns in with: Google\n`), stdout);
+    assert.ok(stdout.includes(`Pseudonym:    ${apple}\nName:         Person a-both\nMail address: Both@example.test\nSigns in with: Apple\n`), stdout);
+    for (const person of [google, apple]) assert.ok(stdout.includes(`/admin/users/${person}/gdpr-delete\n`));
+    assert.match(stdout, /First make sure that the account is theirs, each one that you delete\./);
+    for (const id of ids) assert.ok(!stdout.includes(`users/${id}`), 'no account id in the history of the shell');
+
+    // Apple stops passing mail on when the person switches it off.
+    db.setAppleRelayEmail('a-both', 'disabled');
+    db.addBan(ids[1], { reason: 'spam' });
+    const ban = run(['ban', apple]).stdout;
+    assert.match(ban, /Mail address: none\. They get no mail through Apple any more\.\n/);
+    assert.ok(!ban.includes('Subject:'));
+    for (const id of [...ids, 'g-claims']) db.deleteUser(id);
+    db.removeBan(ids[1]);
+  });
+
   it('changes nothing, and says plainly what it could not find', () => {
     raw.pragma('wal_checkpoint(TRUNCATE)');
     const digest = () => crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'cuevote.db'))).digest('hex');

@@ -183,6 +183,7 @@ export default {
 		"leaveChannelConfirm": "로비로 돌아가시겠습니까?",
 		"leave": "나가기",
 		"copyUrl": "URL 복사",
+		"shareLink": "링크 공유",
 		"close": "닫기",
 		"back": "뒤로",
 		"suggestions": "신청",
@@ -428,6 +429,15 @@ export default {
 		"termsLink": "서비스 약관 읽기",
 		"termsAgree": "동의하고 계속하기"
 	},
+	"auth": {
+		"signIn": "로그인",
+		"title": "CueVote에 로그인",
+		"why": "계정이 있으면 나만의 채널을 만들 수 있습니다. 대부분의 채널은 계정 없이도 참여할 수 있습니다.",
+		"apple": "Apple로 로그인",
+		"yourAccount": "내 계정",
+		"unavailableInApp": "지금은 앱에서 로그인할 수 없습니다.",
+		"guestsCanJoin": "게스트로는 여전히 채널에 참여하고 투표할 수 있습니다."
+	},
 	"programme": {
 		"title": "프로그램",
 		"settingsHint": "정해진 시간에 재생하는 동영상 목록",
@@ -546,6 +556,7 @@ export default {
 		"withdraw": "동의는 채널의 목록 맨 끝이나 로비 맨 아래에서 언제든지 철회할 수 있습니다.",
 		"agreeByJoining": "참여하면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"agreeByAccepting": "“동의”를 누르면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
+		"agreeBySigningIn": "로그인하면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"terms": "서비스 약관",
 		"changed": "{date}에 CueVote의 서비스 약관과 개인정보 처리방침을 변경했습니다. 달라진 점: 콘텐츠와 프로그램에 관한 규칙을 추가하고, 무언가를 신고하거나 누군가를 차단하는 방법과 이를 위해 저장하는 정보를 설명했습니다.",
 		"policy": "개인정보 처리방침",

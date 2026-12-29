@@ -247,11 +247,11 @@ function personNamed(name) {
 // row and nothing about it in the database, and no open socket. Open reports
 // about the person outlast the deletion until they are decided or their date;
 // the answer names them, also when the account itself went earlier.
-function gdprDelete({ rooms, clients }, userId) {
+function gdprDelete({ rooms, clients, appleSignIn }, userId) {
     // Started without index.js's list of the sockets, as a test may start it,
     // this server can sign out none: `signedOut` is then null, not a count.
     if (!clients) logger.warn('[Admin][GDPR] Started without the open sockets: none signed out.');
-    const erased = eraseAccount({ rooms, clients }, userId);
+    const erased = eraseAccount({ rooms, clients, appleSignIn }, userId);
     const { deleted, purge, signedOut, reportsKept, reportsKeptUntil } = erased;
     if (!erased.found && !reportsKept && !signedOut) {
         logger.info('[Admin][GDPR] Nothing stored under the id (redacted); nothing deleted.');
@@ -353,7 +353,7 @@ function mintSession(userId, approvedAt) {
     return { ok: true, token, expiresAt };
 }
 
-async function handle(req, res, { rooms, clients }, secrets) {
+async function handle(req, res, { rooms, clients, appleSignIn }, secrets) {
     const url = new URL(req.url, 'http://localhost');
     const parts = url.pathname.split('/').filter(Boolean); // e.g. ['admin','rooms','id','skip']
     const M = req.method;
@@ -541,7 +541,7 @@ async function handle(req, res, { rooms, clients }, secrets) {
         try {
             const { userId, refusal } = personNamed(segment(parts[2]));
             if (refusal) return sendJson(res, ...refusal);
-            const result = gdprDelete({ rooms, clients }, userId);
+            const result = gdprDelete({ rooms, clients, appleSignIn }, userId);
             if (!result) return sendJson(res, 404, { error: 'user_not_found' });
             return sendJson(res, 200, { ...result, userId });
         } catch (e) { return sendJson(res, 500, { error: 'gdpr_delete_failed', message: e.message }); }
@@ -581,8 +581,10 @@ async function handle(req, res, { rooms, clients }, secrets) {
  * server's sockets, each until it has closed (index.js): a GDPR deletion signs
  * the account out of them. Without them, it signs out none and says so
  * (gdprDelete).
+ * `appleSignIn` (apple-sign-in.js) ends CueVote's access at Apple for an
+ * account that signed in with Apple.
  */
-function start({ rooms, clients = null }) {
+function start({ rooms, clients = null, appleSignIn = null }) {
     const adminToken = process.env.ADMIN_TOKEN || '';
     const mcpSecret = process.env.MCP_SESSION_SECRET || '';
     if (!adminToken && !mcpSecret) {
@@ -602,7 +604,7 @@ function start({ rooms, clients = null }) {
     }
 
     const server = http.createServer((req, res) => {
-        handle(req, res, { rooms, clients }, { adminToken, mcpSecret }).catch((err) => {
+        handle(req, res, { rooms, clients, appleSignIn }, { adminToken, mcpSecret }).catch((err) => {
             logger.error('[Admin] handler error:', err);
             try { sendJson(res, 500, { error: 'internal_error' }); } catch { /* ignore */ }
         });

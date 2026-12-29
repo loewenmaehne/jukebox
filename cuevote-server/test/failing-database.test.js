@@ -57,12 +57,16 @@ describe('a database that fails for a moment', () => {
     server = await startServer({ cwd: dir, preload: [path.join(__dirname, 'helpers', helper)] });
   }
 
-  // A socket, what it has heard, and with which code the server closed it.
+  // A socket, what it has heard (without the greeting every socket gets: what
+  // this server offers), and with which code the server closed it.
   async function open() {
     const ws = await connect(server.port);
     sockets.push(ws);
     const page = { ws, heard: [], closed: null };
-    ws.on('message', (data) => page.heard.push(JSON.parse(data)));
+    ws.on('message', (data) => {
+      const message = JSON.parse(data);
+      if (message.type !== 'FEATURES') page.heard.push(message);
+    });
     ws.on('close', (code) => { page.closed = code; });
     return page;
   }
