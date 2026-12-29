@@ -404,11 +404,20 @@ final class CueVoteUITests: XCTestCase {
         return probe.frame.width
     }
 
-    /// Past the consent screen of a channel, as a guest.
+    /// Past the first screen of a channel, as a guest. The box that lets
+    /// YouTube load stays empty: taking part works without it, and no test
+    /// here needs a video.
     @MainActor
     private func joinChannel(_ app: XCUIApplication) {
-        let join = app.buttons["Enable & Join Party"]
-        if join.waitForExistence(timeout: Self.timeout) { join.tap() }
+        let join = app.buttons["Join channel"]
+        guard join.waitForExistence(timeout: Self.timeout) else { return }
+        // The button is off while the page checks the channel, and the page
+        // passes over a tap in the first moment of the screen.
+        for _ in 0..<10 {
+            if join.exists, join.isEnabled { join.tap() }
+            if join.waitForNonExistence(timeout: 1) { return }
+        }
+        XCTFail("The channel did not open")
     }
 
     @MainActor
