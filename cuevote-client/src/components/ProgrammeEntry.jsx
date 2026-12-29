@@ -326,7 +326,7 @@ export function ProgrammeEntry({
 	const offer = !editable || !onFindOther || !info?.mayHaveOther ? null : (
 		<div role="status" className={`flex items-center ${compact ? 'min-h-11' : OFFER_COLUMNS}`}>
 			{otherVersion && otherVersion !== 'searching' ? (
-				<p data-offer tabIndex={-1} dir={textDirection(language)} className="min-w-0 text-balance text-[13px] leading-5 text-ink-2">{otherVersion}</p>
+				<p data-offer tabIndex={-1} dir="auto" className="min-w-0 text-balance text-[13px] leading-5 text-ink-2">{otherVersion}</p>
 			) : (
 				<button
 					type="button"

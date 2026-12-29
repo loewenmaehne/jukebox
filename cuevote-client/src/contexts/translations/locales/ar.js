@@ -12,7 +12,7 @@ export default {
 		"noOtherVersion": "لم يتم العثور على نسخة أخرى تعمل هنا.",
 		"sessionNotReady": "جلستك ليست جاهزة بعد. يرجى إعادة تحميل الصفحة.",
 		"guestLimit": "عدد كبير جدًا من الضيوف الجدد على هذه الشبكة. يرجى تسجيل الدخول للمتابعة.",
-		"appleMusicUnavailable": "Apple Music غير متاح على هذا الخادم.",
+		"appleMusicUnavailable": "\u200FApple Music غير متاح على هذا الخادم.",
 		"appleMusicNotConnected": "يجب على المضيف ربط Apple Music أولاً.",
 		"appleMusicRoom": "تشغّل هذه القناة Apple Music. يرجى لصق رابط من music.apple.com أو البحث بالاسم.",
 		"appleMusicNotFound": "تعذّر العثور على هذا في Apple Music.",
