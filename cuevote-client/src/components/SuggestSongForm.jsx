@@ -260,7 +260,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
         // say something the button cannot, so they keep their line.
         (activeError || infoMessage) ? (
           <div className="keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 pt-1.5">
-            <p role="status" className={`keep-open min-w-0 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>
+            <p role="status" dir="auto" className={`keep-open cv-bidi min-w-0 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>
               {activeError || infoMessage}
             </p>
             {otherVersionButton}
@@ -271,7 +271,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
       ) : (
         activeError && (
           <div className="keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <p role="status" className="keep-open min-w-0 text-sm text-red-400">{activeError}</p>
+            <p role="status" dir="auto" className="keep-open cv-bidi min-w-0 text-sm text-red-400">{activeError}</p>
             {otherVersionButton}
           </div>
         )
