@@ -18,7 +18,9 @@ const readline = require('node:readline');
 const Database = require('better-sqlite3');
 const { KEY_NAME, pseudonym } = require('../pseudonyms');
 
-const PLACEHOLDER_EMAIL_DOMAIN = '@no-email.cuevote.invalid'; // as in db.js
+// An account without an address of its own holds one that no mail can reach
+// (db.js isPlaceholderEmail).
+const PLACEHOLDER_EMAIL_END = '.invalid';
 
 // The reasons as the app words them (safety.reason in its en.js and nl.js).
 const REASONS = {
@@ -98,7 +100,7 @@ function sayPerson(id) {
       : 'Mail address: none. The account is deleted.');
     return false;
   }
-  const reachable = !user.email.endsWith(PLACEHOLDER_EMAIL_DOMAIN);
+  const reachable = !user.email.endsWith(PLACEHOLDER_EMAIL_END);
   say(`Name:         ${plain(user.name) || 'none'}`);
   say(`Mail address: ${reachable ? plain(user.email) : 'none. The account has no confirmed address.'}`);
   return reachable;

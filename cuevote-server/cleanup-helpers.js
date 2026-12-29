@@ -217,7 +217,9 @@ const CLOSED_ROOM_KEEP_S = 184 * 24 * 60 * 60;
  * because history rows only appear when a track finishes or is skipped, so a
  * channel whose owner prepares a queue without playing it through (or who
  * cleared the library) has none. Going by the history alone would delete a
- * channel in use, with its saved state (CASCADE). A closed one waits longer
+ * channel in use, with its saved state (CASCADE). A channel with a programme
+ * is not empty either: its block may be weeks ahead. One that began more than
+ * 28 days ago keeps nothing. A closed channel waits longer
  * (CLOSED_ROOM_KEEP_S). Call it in a transaction.
  */
 function deleteEmptyRooms(db, nowSeconds) {
@@ -228,9 +230,19 @@ function deleteEmptyRooms(db, nowSeconds) {
       AND COALESCE(last_active_at, 0) < ?
       AND (closed_at IS NULL OR closed_at < ?)
       AND id NOT IN (SELECT DISTINCT room_id FROM room_history)
-  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S);
+      AND id NOT IN (SELECT room_id FROM room_programmes WHERE starts_at >= ?)
+  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S, (nowSeconds - MAX_METADATA_AGE_S) * 1000);
   return deleteRooms(db, empty.map((room) => room.id)).rooms;
 }
+
+// Cleared 28 days after the block began (the parameter is a time in ms):
+// its lengths, which come partly from YouTube (an entry without an end runs
+// as long as the video; YouTube API TOS), and its region, the country of the
+// host's connection, which the check needs only until the block has run.
+const CLEAR_PAST_PROGRAMME_DATA_SQL = `
+  UPDATE room_programmes SET lengths_json = NULL, region = NULL
+  WHERE (lengths_json IS NOT NULL OR region IS NOT NULL) AND starts_at < ?
+`;
 
 // How long moderation data is kept (migration 013). The privacy policy names
 // these periods; change both together. Each is a day shorter here, because the
@@ -308,6 +320,7 @@ module.exports = {
   forgetRoomInModeration,
   deleteRooms,
   deleteEmptyRooms,
+  CLEAR_PAST_PROGRAMME_DATA_SQL,
   purgeModerationData,
   MODERATION_RETENTION_DAYS,
 };

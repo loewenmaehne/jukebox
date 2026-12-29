@@ -17,6 +17,8 @@ const PASSWORD = 'party-4711';
 const PEOPLE = ['owner', 'alice', 'bob', 'carol'];
 const token = (id) => id.padEnd(64, '0').slice(0, 64);
 const CLOSED = { type: 'error', code: 'ROOM_CLOSED', message: 'This channel is closed.' };
+// The answer to a join names the channel that was asked for, as it was asked.
+const closed = (roomId) => ({ ...CLOSED, roomId });
 
 describe('one channel, its owner and the operator', () => {
   const sockets = [];
@@ -170,16 +172,16 @@ describe('one channel, its owner and the operator', () => {
     for (const ws of people) {
       await waitFor(() => ws.heard.length > 0, { what: 'the word that it is closed' });
       assert.deepEqual(ws.heard, [CLOSED]);
-      assert.deepEqual(await join(ws, 'busy'), CLOSED);
+      assert.deepEqual(await join(ws, 'busy'), closed('busy'));
       // In any case, as links are typed.
-      assert.deepEqual(await join(ws, 'BUSY'), CLOSED);
+      assert.deepEqual(await join(ws, 'BUSY'), closed('BUSY'));
     }
     assert.equal(await isLoaded('busy'), false, 'nobody wakes it');
 
     await restart();
     const again = [await open('owner'), await open('alice'), await open('guest'), await open()];
     for (const ws of again) {
-      assert.deepEqual(await join(ws, 'busy'), CLOSED);
+      assert.deepEqual(await join(ws, 'busy'), closed('busy'));
       for (const type of ['public', 'private']) assert.equal(await card(ws, 'busy', type), undefined);
     }
     const own = await card(again[0], 'busy');
@@ -196,11 +198,11 @@ describe('one channel, its owner and the operator', () => {
     const [owner, guest, late] = [await open('owner'), await open('guest'), await open('alice')];
     const answer = join(late, 'locked', PASSWORD);
     assert.equal((await decide('locked', 'close', 'spam')).json.left, 0, 'the check is still running');
-    assert.deepEqual(await answer, CLOSED);
+    assert.deepEqual(await answer, closed('locked'));
     assert.equal(await isLoaded('locked'), false);
     // Before the password: neither a wrong one nor none is worth asking for.
-    for (const password of [PASSWORD, 'wrong', undefined]) assert.deepEqual(await join(guest, 'locked', password), CLOSED);
-    assert.deepEqual(await join(owner, 'locked'), CLOSED);
+    for (const password of [PASSWORD, 'wrong', undefined]) assert.deepEqual(await join(guest, 'locked', password), closed('locked'));
+    assert.deepEqual(await join(owner, 'locked'), closed('locked'));
     await decide('locked', 'reopen');
     for (const [ws, password] of [[owner], [guest, PASSWORD]]) assert.equal((await join(ws, 'locked', password)).type, 'state');
   });

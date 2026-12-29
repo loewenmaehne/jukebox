@@ -8,6 +8,7 @@ import { Language } from '../contexts/LanguageContext';
 
 export function PlaybackControls({
   isPlaying,
+  // Without it there is no Play button: nothing plays on this device.
   onPlayPause,
   progress,
   currentTrack,
@@ -32,6 +33,9 @@ export function PlaybackControls({
   // The mute button and the volume slider. Off where they would change
   // nothing that is heard.
   showVolume = true,
+  // Shown in cinema mode too, without fading out: the Play button is the
+  // next thing to press (a block that waits to be switched on).
+  stayShown = false,
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [tempVisible, setTempVisible] = useState(false);
@@ -91,7 +95,7 @@ export function PlaybackControls({
 
 
   // Calculate visibility before using it in effects
-  const shouldShow = (!isCinemaMode || isHovered || tempVisible) && canShowControls;
+  const shouldShow = (!isCinemaMode || isHovered || tempVisible || stayShown) && canShowControls;
 
   // Notify parent of visibility changes
   useEffect(() => {
@@ -161,7 +165,8 @@ export function PlaybackControls({
 
     const updateHeight = () => {
       if (footerRef.current && onHeightChange) {
-        onHeightChange(footerRef.current.offsetHeight);
+        // Rounded up: rounded down, it would lie over the video's last pixels.
+        onHeightChange(Math.ceil(footerRef.current.getBoundingClientRect().height));
       }
     };
 
@@ -224,18 +229,20 @@ export function PlaybackControls({
             next to them the title would keep a few letters at most. */}
         <div className="flex items-center justify-between gap-x-3 gap-y-2 [@container(max-width:14.99rem)]:flex-wrap">
           <div className="flex items-center gap-3 flex-1 min-w-0 [@container(max-width:14.99rem)]:basis-full">
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                onPlayPause();
-              }}
-              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-[background-color,transform,opacity] duration-150 ease-cv hover:bg-[#fb8b3c] active:scale-95 disabled:opacity-50"
-              disabled={!currentTrack}
-              aria-label={isPlaying ? t('playlist.pause') : t('playlist.play')}
-              title={isPlaying ? t('playlist.pause') : t('playlist.play')}
-            >
-              {isPlaying ? <Pause size={20} fill="currentColor" strokeWidth={0} /> : <Play size={20} fill="currentColor" strokeWidth={0} className="translate-x-px" />}
-            </button>
+            {onPlayPause && (
+              <button
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onPlayPause();
+                }}
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-[background-color,transform,opacity] duration-150 ease-cv hover:bg-[#fb8b3c] active:scale-95 disabled:opacity-50"
+                disabled={!currentTrack}
+                aria-label={isPlaying ? t('playlist.pause') : t('playlist.play')}
+                title={isPlaying ? t('playlist.pause') : t('playlist.play')}
+              >
+                {isPlaying ? <Pause size={20} fill="currentColor" strokeWidth={0} /> : <Play size={20} fill="currentColor" strokeWidth={0} className="translate-x-px" />}
+              </button>
+            )}
 
             <div className="flex-1 min-w-0">
               {/* The title leads. That it is playing shows in the bar itself:
@@ -302,7 +309,7 @@ export function PlaybackControls({
                 {isQueueMinimized ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               </button>
             )}
-            {(!deviceDetection.isMobile() || deviceDetection.isTablet()) && (
+            {onToggleCinemaMode && (!deviceDetection.isMobile() || deviceDetection.isTablet()) && (
               <button
                 onClick={(event) => {
                   event.stopPropagation();
@@ -324,7 +331,7 @@ export function PlaybackControls({
 
 PlaybackControls.propTypes = {
   isPlaying: PropTypes.bool.isRequired,
-  onPlayPause: PropTypes.func.isRequired,
+  onPlayPause: PropTypes.func,
   progress: PropTypes.number.isRequired,
   currentTrack: PropTypes.object,
   activeChannel: PropTypes.string.isRequired,
@@ -343,4 +350,5 @@ PlaybackControls.propTypes = {
   upcomingCount: PropTypes.number,
   docked: PropTypes.bool,
   showVolume: PropTypes.bool,
+  stayShown: PropTypes.bool,
 };

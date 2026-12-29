@@ -20,6 +20,7 @@ export function Toast({ message, shown = message, type = 'info', onClose, durati
 	const hasPlace = useMessagePlace(shown);
 
 	useEffect(() => {
+		if (duration === null) return undefined; // it stays until it is closed
 		const timer = setTimeout(onClose, duration);
 		return () => clearTimeout(timer);
 	}, [shown, duration, onClose]);

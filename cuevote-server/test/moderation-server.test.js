@@ -342,7 +342,7 @@ describe('user-content safety over the wire', () => {
     });
 
     it('writes the host line from the account\'s name, never from the client', async () => {
-      const reply = await create(await signIn('alice', '192.0.2.81'), { name: 'Sunday Brunch', description: 'Hosted by Cunt Face' });
+      const reply = await create(await signIn('alice', '192.0.2.81'), { name: 'Sunday Brunch', description: 'Hosted by Cunt Face', showHost: true });
       assert.equal(reply.type, 'ROOM_CREATED');
       assert.equal(reply.payload.description, 'Hosted by Person alice');
       const row = (await request(await open('192.0.2.81'), { type: 'LIST_ROOMS', payload: { type: 'public' } }, (m) => m.type === 'ROOM_LIST'))
@@ -352,7 +352,7 @@ describe('user-content safety over the wire', () => {
 
     it('opens the channel without a host line when the account shows no name', async () => {
       for (const id of ['rude', 'nameless']) {
-        const reply = await create(await signIn(id, '192.0.2.82'), { name: `Night of ${id}`, description: 'Hosted by null' });
+        const reply = await create(await signIn(id, '192.0.2.82'), { name: `Night of ${id}`, description: 'Hosted by null', showHost: true });
         assert.equal(reply.type, 'ROOM_CREATED', id);
         assert.equal(reply.payload.description, null, id);
         const card = (await request(await open('192.0.2.82'), { type: 'LIST_ROOMS', payload: { type: 'public' } }, (m) => m.type === 'ROOM_LIST'))

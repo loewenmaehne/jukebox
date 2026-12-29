@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
 import { GoogleAuthButton } from "./GoogleAuthButton";
 import { GoogleGIcon } from "./GoogleGIcon";
-import { LogOut, Settings, List, Send, QrCode, Library, Copy, Check, Scale, ChevronLeft, Ellipsis } from "lucide-react";
+import { LogOut, Settings, List, Send, QrCode, Library, Copy, Check, Scale, ChevronLeft, Ellipsis, Lock } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Language } from '../contexts/LanguageContext';
 import { deviceDetection } from '../utils/deviceDetection';
@@ -37,6 +37,7 @@ export function Header({
   onClosePlaylist,
   showSuggest,
   suggestionsEnabled,
+  suggestLock,
   ownerBypass,
   playlistViewMode,
   onFullscreenOverlay,
@@ -239,7 +240,46 @@ export function Header({
     </span>
   );
 
-  const renderPills = ({ includeSuggest = !isTouchDevice } = {}) => {
+  // The suggest button and the lock take each other's place. Focus on the one
+  // that goes moves to the one that comes, or a keyboard user is put back at
+  // the top of the page. A button that loses focus while still in the page,
+  // or to another element, lets go of it.
+  const lockRef = useRef(null);
+  const suggestRef = useRef(null);
+  const swapFocus = useRef(false);
+  const holdFocus = () => { swapFocus.current = true; };
+  const releaseFocus = (event) => {
+    if (event.relatedTarget || event.currentTarget.isConnected) swapFocus.current = false;
+  };
+  useEffect(() => {
+    if (!swapFocus.current) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    (suggestLock ? lockRef : suggestRef).current?.focus();
+  }, [suggestLock]);
+  const suggestFocus = { ref: suggestRef, onFocus: holdFocus, onBlur: releaseFocus };
+
+  // While guests cannot add titles, the suggest button gives way to the time
+  // they can again. It follows the row of buttons but stands outside it, so
+  // the time stays in sight when the row scrolls.
+  const suggestLockButton = suggestLock && (
+    // aria-disabled, not disabled: a disabled button is out of the Tab order,
+    // and a keyboard user would never hear when suggesting opens again.
+    <button ref={lockRef} onFocus={holdFocus} onBlur={releaseFocus} type="button" aria-disabled="true" className="-ml-0.5 flex h-8 flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium tabular-nums text-ink-2">
+      <Lock size={16} className="text-ink-3" aria-hidden="true" />
+      <span>{suggestLock}</span>
+    </button>
+  );
+
+  // A tablet's browser shows it next to the playlist and the library. Upright,
+  // most languages have no room for a third word there: the icon stands alone.
+  const settingsPill = isOwner && (
+    <button ref={settingsPillRef} data-room-settings onClick={onToggleSettings} title={hasPlayerView ? undefined : settingsLabel} aria-label={settingsLabel} className={pillClass(showSettings)}>
+      {settingsIcon(16)}<span className={`${requestsUnseen ? "ms-2.5" : ""} ${hasPlayerView ? "" : "max-lg:hidden"}`}>{t('header.settings')}</span>
+    </button>
+  );
+
+  const renderPills = ({ includeSuggest = !isTouchDevice && !suggestLock } = {}) => {
     if (isPlaylistMode) {
       return (
         <>
@@ -249,10 +289,13 @@ export function Header({
           <button onClick={onLibrary} className={pillClass(mode === "library")}>
             <Library size={16} /><span>{t('header.library')}</span>
           </button>
+          {/* Without a player view (a tablet's browser) there is no other row
+              of buttons to go back to. */}
+          {!hasPlayerView && settingsPill}
           {/* Desktop guests in the playlist view (venue mode, every Apple
               room) suggest from here; touch devices have their own button. */}
           {includeSuggest && (
-            <button onClick={onSuggest} disabled={suggestDisabled} className={`${pillClass(showSuggest, true)} ${suggestDisabled ? "opacity-40" : ""}`}>
+            <button {...suggestFocus} onClick={onSuggest} disabled={suggestDisabled} className={`${pillClass(showSuggest, true)} ${suggestDisabled ? "opacity-40" : ""}`}>
               <Send size={16} /><span>{t('header.suggest')}</span>
             </button>
           )}
@@ -267,16 +310,14 @@ export function Header({
             <List size={16} /><span>{t('header.playlist')}</span>
           </button>
         )}
-        <button onClick={onShare} className={pillClass(false)}>
-          <QrCode size={16} /><span>{t('header.share')}</span>
+        {/* Next to the words about the lock a narrow window has no room for
+            its own: the icon stands alone there. */}
+        <button onClick={onShare} title={suggestLock ? t('header.share') : undefined} aria-label={t('header.share')} className={pillClass(false)}>
+          <QrCode size={16} /><span className={suggestLock ? "max-lg:hidden" : undefined}>{t('header.share')}</span>
         </button>
-        {isOwner && (
-          <button ref={settingsPillRef} onClick={onToggleSettings} aria-label={settingsLabel} className={pillClass(showSettings)}>
-            {settingsIcon(16)}<span className={requestsUnseen ? "ms-2.5" : ""}>{t('header.settings')}</span>
-          </button>
-        )}
+        {settingsPill}
         {includeSuggest && (
-          <button onClick={onSuggest} disabled={suggestDisabled} className={`${pillClass(showSuggest, true)} ${suggestDisabled ? "opacity-40" : ""}`}>
+          <button {...suggestFocus} onClick={onSuggest} disabled={suggestDisabled} className={`${pillClass(showSuggest, true)} ${suggestDisabled ? "opacity-40" : ""}`}>
             <Send size={16} /><span>{t('header.suggest')}</span>
           </button>
         )}
@@ -285,7 +326,7 @@ export function Header({
   };
 
   const suggestButton = (
-    <button onClick={onSuggest} disabled={suggestDisabled} className={`${pillClass(showSuggest, true)} ${suggestDisabled ? "opacity-40" : ""}`}>
+    <button {...suggestFocus} onClick={onSuggest} disabled={suggestDisabled} className={`${pillClass(showSuggest, true)} ${suggestDisabled ? "opacity-40" : ""}`}>
       <Send size={16} /><span>{t('header.suggest')}</span>
     </button>
   );
@@ -362,7 +403,7 @@ export function Header({
         <button
           onClick={() => performLogin()}
           className={`cv-hit flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full border border-line bg-raised transition-[opacity,transform] duration-150 ease-cv ${disabled ? 'opacity-50' : 'active:scale-90'}`}
-          title={disabled ? t('header.acceptCookies') : t('header.signIn')}
+          title={t('header.signIn')}
         >
           <GoogleGIcon className="w-4 h-4" />
         </button>
@@ -385,11 +426,16 @@ export function Header({
 
         <div
           ref={pillsRef}
-          className={`flex-1 overflow-x-auto no-scrollbar overscroll-x-contain touch-pan-x touch-pan-y flex items-center gap-1.5 min-w-0 select-none ${isPillDragging ? "cursor-grabbing" : "cursor-grab"}`}
+          className={`${suggestLock ? "flex-initial" : "flex-1"} overflow-x-auto no-scrollbar overscroll-x-contain touch-pan-x touch-pan-y flex items-center gap-1.5 min-w-0 select-none ${isPillDragging ? "cursor-grabbing" : "cursor-grab"}`}
         >
           {renderPills()}
         </div>
-        {isTouchDevice && (
+        {suggestLock ? (
+          <>
+            {suggestLockButton}
+            <div className="flex-1" />
+          </>
+        ) : isTouchDevice && (
           <div className="flex-shrink-0">
             {suggestButton}
           </div>
@@ -447,6 +493,7 @@ export function Header({
             )}
             {isOwner && (
               <button
+                data-room-settings
                 onClick={onToggleSettings}
                 title={settingsLabel}
                 aria-label={settingsLabel}
@@ -662,6 +709,7 @@ Header.propTypes = {
   onClosePlaylist: PropTypes.func,
   showSuggest: PropTypes.bool,
   suggestionsEnabled: PropTypes.bool,
+  suggestLock: PropTypes.string,
   ownerBypass: PropTypes.bool,
   playlistViewMode: PropTypes.bool,
   showYouTubeAttribution: PropTypes.bool,

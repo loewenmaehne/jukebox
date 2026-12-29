@@ -2,6 +2,12 @@
 // Copyright (c) 2026 Julian Zienert
 const pino = require('pino');
 
+// Some lines name what a visitor sent, such as the id of their connection. The
+// log is kept by its size: without this, a few long messages could push the
+// lines of all other days out of it.
+const LONGEST = 1000;
+const cut = (part) => (typeof part === 'string' && part.length > LONGEST ? `${part.slice(0, LONGEST)}…` : part);
+
 const logger = pino({
   level: process.env.LOG_LEVEL || 'info',
   transport: process.env.NODE_ENV !== 'production'
@@ -13,6 +19,11 @@ const logger = pino({
     },
   },
   timestamp: pino.stdTimeFunctions.isoTime,
+  hooks: {
+    logMethod(parts, log) {
+      log.apply(this, parts.map(cut));
+    },
+  },
   // Redaction paths cover top-level fields AND one nested layer deep,
   // because the previous top-level-only config would not catch the
   // common pattern logger.info({ user: { email } }, "..."). Pino paths

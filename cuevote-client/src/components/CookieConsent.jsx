@@ -1,46 +1,109 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React from "react";
-import { Cookie } from "lucide-react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import PropTypes from "prop-types";
 import { Language } from "../contexts/LanguageContext";
-import { useLocation } from "react-router-dom";
+import { AgreeLine, LIGHT_RING, SMALL_PRINT, TermsChanged, YouTubeBox } from "./ConsentParts";
+import { useTooSoon } from "../hooks/useTooSoon";
+import { isCovered, isFocusNowhere, stepFocus } from "../utils/arrowFocus";
+import { deviceDetection } from "../utils/deviceDetection";
 
-// In a room only when asked for by a sign-in button (`forSignIn`): an Apple
-// channel has no welcome screen that asks for it.
-export function CookieConsent({ onAccept, forSignIn = false }) {
+// Both buttons of the card: one size in one row, whatever their words. A long
+// word breaks before it makes its button the wider one.
+const BUTTON = "cv-btn h-auto min-h-11 min-w-0 px-2 py-2 [overflow-wrap:anywhere]";
+
+// `forSignIn`: a sign-in button has opened the card, in a room too, because an
+// Apple channel has no welcome screen that asks for it.
+export function CookieConsent({ onAccept, onLater, forSignIn = false }) {
 	const { t } = Language.useLanguage();
-	const location = useLocation();
+	const [allowed, setAllowed] = useState(false);
+	const title = useId();
+	const boxLabel = useId();
+	const card = useRef(null);
+	const box = useRef(null);
+	const isTooSoon = useTooSoon();
 
-	if (location.pathname.startsWith("/room/") && !forSignIn) return null;
+	// Closed, the card hands the focus back to the button that opened it.
+	const [opener] = useState(() => (document.activeElement?.matches('button, a[href]') ? document.activeElement : null));
+	useEffect(() => () => {
+		if (isFocusNowhere() && opener?.isConnected) opener.focus({ preventScroll: true });
+	}, [opener]);
 
-	// The words are the consent text and stay as they are; the card, the icon
-	// and the button follow the design of the lobby and the room. On a small
-	// screen (compact) the card is tighter, so that it covers less of the page
-	// and its messages; the button keeps its size.
+	// With the focus nowhere, an arrow key leads to the box. The page behind
+	// has arrow keys of its own (Lobby.jsx): while the card is open they do
+	// not move anything behind it. A field somebody writes in and a button
+	// that Tab has reached keep their keys. The button that opened the card
+	// has no use for Escape: a finger's press may leave the focus on it. Under
+	// a dialog they stay with the dialog.
+	useEffect(() => {
+		const onKey = (event) => {
+			if (isCovered(card.current)) return;
+			const isNowhere = isFocusNowhere();
+			if (event.key === 'Escape' && (isNowhere || document.activeElement === opener)) onLater();
+			else if (!isNowhere || !stepFocus(card.current, event, card.current?.querySelector('input'))) return;
+			event.stopPropagation();
+		};
+		window.addEventListener('keydown', onKey, true);
+		return () => window.removeEventListener('keydown', onKey, true);
+	}, [onLater, opener]);
+
 	return (
-		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 md:bottom-4 md:left-auto md:right-6 md:w-[400px]">
-			<div className="rounded-t-2xl border border-line bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl shadow-black/50 compact:p-3 compact:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:rounded-2xl md:p-5">
-				<div className="flex items-start gap-3">
-					<Cookie size={22} strokeWidth={1.75} className="mt-0.5 flex-none text-accent compact:hidden" aria-hidden="true" />
-					<div className="min-w-0 flex-1 space-y-3 compact:space-y-2">
-						<div>
-							<h3 className="text-base font-semibold text-ink compact:text-sm">{t('cookie.title')}</h3>
-							<p className="mt-1 text-sm leading-relaxed text-ink-2 compact:text-[13px] compact:leading-snug">
-								{/* Asked for to sign in: no YouTube player is involved. */}
-								{t(forSignIn ? 'cookie.signInDescription' : 'cookie.description')}
-								<br className="compact:hidden" />{" "}
-								<a href="/legal" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2 transition-colors duration-150 hover:text-[#fb8b3c]">{t('cookie.policy')}</a>.
-							</p>
-						</div>
-						<button
-							onClick={onAccept}
-							className="cv-btn cv-btn-accent h-11 w-full font-semibold"
-						>
-							{t(forSignIn ? 'cookie.signInAccept' : 'cookie.accept')}
-						</button>
-					</div>
+		<div className="fixed bottom-0 left-0 right-0 z-[100] animate-in slide-in-from-bottom-4 fade-in duration-300 motion-reduce:animate-none md:bottom-4 md:left-auto md:right-6 md:w-[25rem] md:max-w-[calc(100vw-3rem)]">
+			{/* Never higher than the screen: on a low one it scrolls in itself.
+			    On a narrow phone its sides give the text a few pixels, which
+			    saves lines. The keys stay in the card while the focus is in
+			    it: the page behind has arrow keys of its own (Lobby.jsx). */}
+			<div
+				ref={card}
+				role="dialog"
+				aria-labelledby={title}
+				onKeyDown={(event) => {
+					if (isCovered(card.current)) return;
+					event.stopPropagation();
+					if (event.key === 'Escape') onLater();
+					else stepFocus(card.current, event, card.current?.querySelector('input'));
+				}}
+				className="max-h-screen space-y-2.5 overflow-y-auto overscroll-contain rounded-t-2xl border border-line bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-[379px]:px-3 shadow-2xl shadow-black/50 supports-[height:100dvh]:max-h-[100dvh] md:max-h-[calc(100vh-2rem)] md:space-y-3 md:rounded-2xl md:p-5"
+			>
+				<TermsChanged className="bg-page" />
+				<h3 id={title} dir="auto" className="text-base font-semibold leading-snug text-ink">{t(forSignIn ? 'header.signIn' : 'cookie.title')}</h3>
+				{/* Whoever signs in is named to the others in a channel. */}
+				{forSignIn && <p dir="auto" className={SMALL_PRINT}>{t('cookie.signInName')}</p>}
+				{/* The box takes the focus when a sign-in button has opened the
+				    card, and on a TV, which has no other way in. On a page that
+				    has just opened nothing points at it: no ring asks for a
+				    consent nobody has to give. */}
+				<YouTubeBox ref={box} checked={allowed} onChange={setAllowed} takesFocus={forSignIn || deviceDetection.isTV()} labelId={boxLabel} />
+				{/* Saying no is as easy as saying yes: one press, right beside
+				    it, the same size. */}
+				<div className="grid grid-cols-2 gap-2">
+					<button type="button" onClick={onLater} className={`${BUTTON} cv-btn-quiet`}>
+						{t('cookie.later')}
+					</button>
+					{/* With the box empty it stays in reach, and a press on it
+					    points at the box. */}
+					<button
+						type="button"
+						aria-disabled={!allowed}
+						aria-describedby={allowed ? undefined : boxLabel}
+						onClick={(event) => {
+							if (isTooSoon(event)) return;
+							if (allowed) onAccept();
+							else box.current?.ask();
+						}}
+						className={`${BUTTON} font-semibold ${allowed ? `cv-btn-accent border border-transparent ${LIGHT_RING}` : "cv-btn-waiting"}`}
+					>
+						{t('cookie.accept')}
+					</button>
 				</div>
+				<AgreeLine words="accept" />
 			</div>
 		</div>
 	);
 }
+
+CookieConsent.propTypes = {
+	onAccept: PropTypes.func.isRequired,
+	onLater: PropTypes.func.isRequired,
+	forSignIn: PropTypes.bool,
+};

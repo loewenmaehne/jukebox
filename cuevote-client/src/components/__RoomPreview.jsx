@@ -24,7 +24,22 @@
 //   ?auto=connect     press "Connect Apple Music" right away
 //   ?suggest          open the suggest field (on a phone: put the cursor in it)
 //   ?waiting          an Apple channel paused until the host plays again
+//   ?join             the first screen of a YouTube channel, for someone who
+//                     has agreed to nothing yet. The box is optional on every
+//                     device. =checking: the channel is still looked up.
+//                     "Join channel" opens the room.
+//   ?returning        someone who agreed to the texts before they changed: the
+//                     first screen and the consent card say what is new
+//   ?banner           the consent card as a sign-in button asks for it;
+//                     "Sign in with Google" without a consent opens it as well
 //   ?appleConsent=0   a guest who has not turned Apple content on
+//   ?consent=0        YouTube and Google are not accepted on this device, the
+//                     terms are: a note stands in the player's place. With
+//                     ?appleConsent=0 too, there is nothing to withdraw, and
+//                     the last line of the list is the terms alone.
+//                     "Withdraw my consent" there deletes nothing here and
+//                     leads to /__lobby-preview?withdrawn.
+//   ?list             open the song list (on a computer it starts closed)
 //   ?empty            nothing queued
 //   ?requireLogin     a channel where only signed-in users vote and suggest
 //   ?pending          two suggestions wait for the host's answer (with
@@ -42,16 +57,24 @@
 //   ?data=...         a stress test (see __previewData.js): worst (the
 //                     realistic worst case for every value), empty, one, many
 //                     (300 titles); a switch at the bottom changes it
+//   ?programme=...    a block of the programme, as the server projects it:
+//                     locked (it runs; guests add titles again in its last ten
+//                     minutes), soon (that time comes at the next full
+//                     minute), open (it has come), upcoming (later today)
+//   ?long             some texts at twice their length (see __previewData.js)
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RoomBody from '../RoomBody';
+import { JoinWelcome } from './JoinWelcome';
+import { CookieConsent } from './CookieConsent';
 import { WebSocketContext } from '../contexts/WebSocketContext';
 import { SafetyProvider } from '../contexts/SafetyProvider';
 import { ConsentContext } from '../contexts/ConsentContextValue';
 import { Consent } from '../contexts/ConsentContext';
+import { LanguageContext } from '../contexts/LanguageContextValue';
 import { Language } from '../contexts/LanguageContext';
 import { DEVELOPER_TOKEN_URL } from '../utils/musicKit';
 import { deviceDetection } from '../utils/deviceDetection';
-import { DATA, WORST_CHANNEL_NAME, WORST_SCORES, WORST_SONGS, WORST_SUGGESTERS, WORST_USER } from './__previewData';
+import { DATA, WORST_CHANNEL_NAME, WORST_SCORES, WORST_SONGS, WORST_SUGGESTERS, WORST_USER, withLongTexts } from './__previewData';
 import { DataToggle } from './__PreviewDataToggle';
 
 const PARAMS = new URLSearchParams(window.location.search);
@@ -132,7 +155,68 @@ function track(provider, index, extra = {}) {
 	};
 }
 
-// queue[0] mirrors currentTrack, as in a live room.
+// A block of six videos of six minutes, with the fields the server's
+// projection has (programme.js on the server). "locked" began 8 minutes ago,
+// "open" 31, "soon" ends ten minutes after the next full minute, "upcoming"
+// begins at the next full hour but one.
+const PROGRAMME_ID = 'preview-programme';
+const ENTRY_SECONDS = 360;
+const PROGRAMME_SONGS = [
+	['Midnight City', 'M83'], ['Electric Feel', 'MGMT'], ['Breathe', 'Télépopmusik'],
+	['Teardrop', 'Massive Attack'], ['Porcelain', 'Moby'], ['Strobe', 'deadmau5'],
+];
+function previewProgramme(kind) {
+	const minute = 60 * 1000;
+	const now = Date.now();
+	const length = PROGRAMME_SONGS.length * ENTRY_SECONDS * 1000;
+	const startsAt = kind === 'upcoming'
+		? Math.ceil(now / (60 * minute)) * 60 * minute + 60 * minute
+		: kind === 'soon'
+			? Math.ceil((now + 1000) / minute) * minute + 10 * minute + 1000 - length
+			: now - (kind === 'open' ? 31 : 8) * minute;
+	const items = PROGRAMME_SONGS.map(([title, artist], index) => ({
+		videoId: `prgm${String(index).padStart(7, '0')}`,
+		start: 0,
+		end: null,
+		status: 'ok',
+		title,
+		artist,
+		duration: ENTRY_SECONDS,
+		length: ENTRY_SECONDS,
+		startsAt: startsAt + index * ENTRY_SECONDS * 1000,
+	}));
+	const endsAt = startsAt + length;
+	const running = kind !== 'upcoming';
+	const opensAt = Math.floor((endsAt - 10 * minute) / minute) * minute;
+	return {
+		id: PROGRAMME_ID,
+		title: 'Sunday warm-up',
+		startsAt,
+		endsAt,
+		phase: running ? 'running' : 'upcoming',
+		current: running ? Math.min(items.length - 1, Math.floor((now - startsAt) / (ENTRY_SECONDS * 1000))) : 0,
+		queueOpensAt: running && opensAt > startsAt ? opensAt : null,
+		checking: false,
+		items,
+	};
+}
+
+// The entry of a running block that plays, as the room's current track.
+function programmeEntryTrack(programme) {
+	const item = programme.items[programme.current];
+	return {
+		id: `p:${programme.id}:${programme.current}:${item.videoId}`,
+		videoId: item.videoId,
+		title: item.title,
+		artist: item.artist,
+		thumbnail: cover(20 + programme.current),
+		duration: item.length,
+		programmeId: programme.id,
+	};
+}
+
+// queue[0] mirrors currentTrack, as in a live room. While an entry of a block
+// plays, it is the current track and the whole queue waits.
 function initialRoom(provider, { owner, empty, waiting, requireLogin, pending }) {
 	const now = Date.now();
 	// How many titles were played, and the scores of the upcoming ones, per
@@ -144,8 +228,10 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending })
 		many: Array.from({ length: 300 }, (_, i) => Math.max(0, 40 - Math.floor(i / 3))),
 	}[DATA] || [6, 4, 3, 2, 1, 0, 0];
 	const history = empty ? [] : Array.from({ length: played }, (_, i) => track(provider, i, { id: `played-${i}`, playedAt: now - (played * 4 - i * 4) * 60000 }));
+	const programme = PARAMS.get('programme') ? previewProgramme(PARAMS.get('programme')) : null;
+	const entryPlays = programme?.phase === 'running';
 	const queue = empty ? [] : [
-		track(provider, 3),
+		...(entryPlays ? [] : [track(provider, 3)]),
 		...scores.map((score, i) => track(provider, 4 + i, { score, myVote: i === 1 ? 'up' : undefined })),
 	];
 	return {
@@ -156,8 +242,9 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending })
 		...(owner ? { ownerId: OWNER.id } : {}),
 		provider,
 		queue,
-		currentTrack: queue[0] || null,
-		isPlaying: queue.length > 0,
+		currentTrack: entryPlays ? programmeEntryTrack(programme) : (queue[0] || null),
+		isPlaying: entryPlays || queue.length > 0,
+		programme,
 		progress: queue.length > 0 ? 47 : 0,
 		history,
 		suggestionsEnabled: true,
@@ -370,7 +457,8 @@ export default function RoomPreview() {
 					});
 					setRoom(current => {
 						const queue = [...current.queue, entry];
-						return { ...current, queue, currentTrack: queue[0], isPlaying: true };
+						// An entry of a block keeps playing; the title waits for it.
+						return { ...current, queue, currentTrack: current.currentTrack?.programmeId ? current.currentTrack : queue[0], isPlaying: true };
 					});
 					setLastMessage({ type: 'success', message: 'Added' });
 				}, 400);
@@ -378,7 +466,7 @@ export default function RoomPreview() {
 			case 'DELETE_SONG':
 				setRoom(current => {
 					const queue = current.queue.filter(entry => entry.id !== payload.trackId);
-					return { ...current, queue, currentTrack: queue[0] || null };
+					return { ...current, queue, currentTrack: current.currentTrack?.programmeId ? current.currentTrack : (queue[0] || null) };
 				});
 				break;
 			case 'PLAY_PAUSE':
@@ -433,8 +521,16 @@ export default function RoomPreview() {
 	const socket = useMemo(() => ({
 		state: locked || (!connected && CONNECTION.startsWith('opening')) ? null : room,
 		isConnected: connected,
+		joins: 1,
+		showRoom: () => () => {},
 		sendMessage,
 		subscribe,
+		playsTold: 1,
+		// The room below takes no change of the programme and answers none.
+		waitingRoomChange: () => null,
+		unsentRoomChange: () => null,
+		roomChangeWaits: () => false,
+		roomTookSave: () => false,
 		lastError: lastError?.message || null,
 		lastErrorCode: lastError?.code || null,
 		lastErrorTimestamp: lastError?.at || 0,
@@ -443,6 +539,7 @@ export default function RoomPreview() {
 		user: isOwner ? OWNER : GUEST,
 		handleLoginSuccess: () => {},
 		handleLogout: () => {},
+		signInExpired: false,
 		clearMessage: () => setLastMessage(null),
 		reconnectAttempt: connected ? 0 : (CONNECTION.endsWith('problem') ? 5 : 1),
 		forceReconnect: () => { setTimeout(() => setConnected(true), 1200); },
@@ -459,14 +556,30 @@ export default function RoomPreview() {
 		if (outerConsent.showBanner) outerConsent.setShowBanner(false);
 	}, [outerConsent]);
 	const [appleConsent, setAppleConsent] = useState(PARAMS.get('appleConsent') !== '0');
+	const [accepted, setAccepted] = useState({ youtube: PARAMS.get('consent') !== '0' && !PARAMS.has('join'), terms: !PARAMS.has('join') });
+	const [banner, setBanner] = useState(PARAMS.has('banner'));
 	const consent = useMemo(() => ({
 		...outerConsent,
-		hasConsent: true,
-		showBanner: false,
-		askForConsent: () => {},
+		hasConsent: accepted.youtube,
+		hasAgreed: accepted.terms,
+		isReturning: PARAMS.has('returning'),
+		agree: () => setAccepted((current) => ({ ...current, terms: true })),
+		giveConsent: () => {
+			setAccepted({ youtube: true, terms: true });
+			setBanner(false);
+		},
+		showBanner: banner,
+		askForConsent: () => setBanner(true),
+		postponeConsent: () => setBanner(false),
 		hasAppleConsent: appleConsent,
 		giveAppleConsent: () => setAppleConsent(true),
-	}), [outerConsent, appleConsent]);
+		canWithdraw: accepted.youtube || appleConsent,
+		// The real one deletes what YouTube, Google and Apple have stored and
+		// loads the start page. Here it only shows that page as it is after.
+		withdrawConsent: () => window.location.assign('/__lobby-preview?withdrawn'),
+	}), [outerConsent, appleConsent, accepted, banner]);
+	// Taking part needs the terms, not YouTube.
+	const isReady = accepted.youtube || accepted.terms;
 
 	// Stand-ins for everything the room would load from YouTube and Apple. Put
 	// in place while this component renders for the first time, before the
@@ -488,10 +601,12 @@ export default function RoomPreview() {
 	});
 	useEffect(() => () => { window.fetch = realFetch; }, [realFetch]);
 
-	const { setLanguage } = Language.useLanguage();
+	const language = Language.useLanguage();
+	const { setLanguage } = language;
 	useEffect(() => {
 		if (lang) setLanguage(lang);
 	}, [lang, setLanguage]);
+	const longLanguage = useMemo(() => ({ ...language, t: withLongTexts(language.t) }), [language]);
 
 	// ?suggest and ?auto=connect press the room's own buttons once it is up.
 	useEffect(() => {
@@ -518,17 +633,26 @@ export default function RoomPreview() {
 			// The only button of the host's player while signed out.
 			timers.push(press(() => document.getElementById('apple-music-video-container')?.parentElement?.querySelector('button')));
 		}
+		if (PARAMS.has('list')) {
+			// The list button of the playback controls, while the list is closed.
+			timers.push(press(() => document.querySelector('footer button[aria-expanded="false"]:has(svg.lucide-list-music)')));
+		}
 		return () => timers.forEach(clearInterval);
 	}, []);
 
 	return (
-		<ConsentContext.Provider value={consent}>
-			<WebSocketContext.Provider value={socket}>
-				<SafetyProvider>
-					<RoomBody />
-				</SafetyProvider>
-				<DataToggle many="300 rows" />
-			</WebSocketContext.Provider>
-		</ConsentContext.Provider>
+		<LanguageContext.Provider value={longLanguage}>
+			<ConsentContext.Provider value={consent}>
+				<WebSocketContext.Provider value={socket}>
+					<SafetyProvider>
+						{isReady
+							? <RoomBody />
+							: <JoinWelcome provider={PARAMS.get('join') === 'checking' ? null : 'youtube'} onJoin={(withYouTube) => (withYouTube ? consent.giveConsent() : consent.agree())} />}
+					</SafetyProvider>
+					{banner && <CookieConsent onAccept={consent.giveConsent} onLater={consent.postponeConsent} forSignIn />}
+					<DataToggle many="300 rows" />
+				</WebSocketContext.Provider>
+			</ConsentContext.Provider>
+		</LanguageContext.Provider>
 	);
 }

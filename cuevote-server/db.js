@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 const crypto = require('crypto');
+const fs = require('fs');
 const Database = require('better-sqlite3');
 const logger = require('./logger');
 const {
   tracksOf, fetchedAt, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState, purgeParticipantsFromState,
-  forgetRoomInModeration, deleteRooms, deleteEmptyRooms, purgeModerationData, MODERATION_RETENTION_DAYS,
+  forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS,
 } = require('./cleanup-helpers');
 const { keptSettings } = require('./room-settings');
 const { KEY_NAME: REPORT_KEY, pseudonym } = require('./pseudonyms');
@@ -13,6 +14,16 @@ const db = new Database('cuevote.db'); // Creates the file if missing
 
 // Enable WAL mode for better concurrency
 db.pragma('journal_mode = WAL');
+
+// Names, e-mail addresses and session tokens are in here: only the account the
+// server runs as may read them. SQLite gives new files beside it the same mode.
+for (const file of ['cuevote.db', 'cuevote.db-wal', 'cuevote.db-shm']) {
+  try {
+    if (fs.existsSync(file)) fs.chmodSync(file, 0o600);
+  } catch (err) {
+    logger.warn(`[DB] Could not limit ${file} to its owner: ${err.message}`);
+  }
+}
 
 // Wait up to 5s for write locks instead of failing immediately with SQLITE_BUSY.
 // A transaction that reads before it writes needs .immediate() for that: after
@@ -200,22 +211,34 @@ function reportView(row) {
 module.exports = {
   getUser: (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id),
   getUserByEmail: (email) => db.prepare('SELECT * FROM users WHERE email = ?').get(email),
+  // We write to the address of an account, and at Google it can change or pass
+  // on to somebody else. It belongs to the one who signed in with it last: an
+  // account that had it before gets its own when its owner signs in again.
   // Without an `email` the account gets a placeholder: the column is required.
   // An `unconfirmed` address is one Google does not vouch for. It is not
-  // stored, and an account that still holds it from before loses it.
-  upsertUser: ({ email, unconfirmed = null, ...user }) => {
-    const stmt = db.prepare(`
+  // stored, takes nothing from another account, and an account that still
+  // holds it from before loses it.
+  upsertUser: db.transaction(({ email, unconfirmed = null, ...user }) => {
+    if (email) {
+      db.prepare(`
+        UPDATE users SET email = id || '@moved.invalid'
+        WHERE lower(email) = lower(@email) AND id <> @id
+      `).run({ email, id: user.id });
+    }
+    db.prepare(`
       INSERT INTO users (id, email, name, picture)
       VALUES (@id, @email, @name, @picture)
       ON CONFLICT(id) DO UPDATE SET
         name = @name,
         picture = @picture,
-        email = CASE WHEN email = @unconfirmed THEN @email ELSE email END
-    `);
-    stmt.run({ ...user, email: email || placeholderEmail('google', user.id), unconfirmed });
+        email = CASE WHEN @confirmed = 1 OR lower(email) = lower(@unconfirmed) THEN @email ELSE email END
+    `).run({ ...user, email: email || placeholderEmail('google', user.id), unconfirmed, confirmed: email ? 1 : 0 });
     return db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
-  },
-  isPlaceholderEmail: (email) => typeof email === 'string' && email.endsWith(PLACEHOLDER_EMAIL_DOMAIN),
+  }),
+  // An address the server made up, because the account has none of its own (no
+  // confirmed one, or its last one belongs to another account by now). `.invalid`
+  // is reserved (RFC 2606): no mail can reach it, and nobody may write to one.
+  isPlaceholderEmail: (email) => typeof email === 'string' && email.endsWith('.invalid'),
   createSession: (token, userId, expiresAt) => {
     db.prepare('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)').run(token, userId, expiresAt);
   },
@@ -352,8 +375,8 @@ module.exports = {
   // older goes in with its date (storePlayedVideo).
   upsertVideo: (video) => {
     const stmt = db.prepare(`
-      INSERT INTO videos (id, title, artist, thumbnail, duration, category_id, language, fetched_at)
-      VALUES (@id, @title, @artist, @thumbnail, @duration, @category_id, @language, unixepoch())
+      INSERT INTO videos (id, title, artist, thumbnail, duration, category_id, language, fetched_at, checked)
+      VALUES (@id, @title, @artist, @thumbnail, @duration, @category_id, @language, unixepoch(), 1)
       ON CONFLICT(id) DO UPDATE SET
         title = @title,
         artist = @artist,
@@ -361,26 +384,39 @@ module.exports = {
         duration = @duration,
         category_id = @category_id,
         language = @language,
-        fetched_at = unixepoch()
+        fetched_at = unixepoch(),
+        checked = 1
     `);
     stmt.run(video);
   },
   getVideo: (id) => {
     return db.prepare('SELECT * FROM videos WHERE id = ?').get(id);
   },
+  // YouTube just said that the video may not play here (video-rules.js) or is
+  // gone: whoever suggests it next asks again.
+  refuseVideo: (id) => {
+    db.prepare('UPDATE videos SET checked = 0 WHERE id = ?').run(id);
+  },
+  // Those of `ids` that nobody asked YouTube about in the last 28 days with
+  // its rules in mind (migrations/015).
+  uncheckedVideos: (ids) => {
+    const checked = db.prepare('SELECT 1 FROM videos WHERE id = ? AND checked = 1').pluck();
+    return ids.filter((id) => !checked.get(id));
+  },
+  // The first hit for these words. It has a row in the videos table from now
+  // on, without a title until YouTube was asked about it.
   cacheSearchTerm: (term, videoId) => {
-    const stmt = db.prepare(`
+    db.prepare('INSERT OR IGNORE INTO videos (id) VALUES (?)').run(videoId);
+    db.prepare(`
       INSERT INTO search_cache (term, video_id, created_at)
       VALUES (?, ?, unixepoch())
       ON CONFLICT(term) DO UPDATE SET
         video_id = excluded.video_id,
         created_at = unixepoch()
-    `);
-    try {
-      stmt.run(term, videoId);
-    } catch (err) {
-      if (err.code !== 'SQLITE_CONSTRAINT_FOREIGNKEY') throw err;
-    }
+    `).run(term, videoId);
+  },
+  forgetSearchTerm: (term) => {
+    db.prepare('DELETE FROM search_cache WHERE term = ?').run(term);
   },
   getSearchTermVideo: (term) => {
     const row = db.prepare('SELECT video_id FROM search_cache WHERE term = ?').get(term);
@@ -397,6 +433,10 @@ module.exports = {
         fetched_at = unixepoch()
     `);
     stmt.run(sourceVideoId, data);
+  },
+  // The list without some of its videos. It is no younger for that.
+  trimRelatedVideos: (sourceVideoId, relatedVideos) => {
+    db.prepare('UPDATE related_videos_cache SET data = ? WHERE source_video_id = ?').run(JSON.stringify(relatedVideos), sourceVideoId);
   },
   getRelatedVideos: (sourceVideoId) => {
     const row = db.prepare('SELECT data, fetched_at FROM related_videos_cache WHERE source_video_id = ?').get(sourceVideoId);
@@ -567,7 +607,7 @@ module.exports = {
 
   getRoomHistory: (roomId) => {
     const rows = db.prepare(`
-        SELECT v.*, h.played_at 
+        SELECT v.id, v.title, v.artist, v.thumbnail, v.duration, v.category_id, v.language, v.fetched_at, h.played_at
         FROM room_history h
         JOIN videos v ON h.video_id = v.id
         WHERE h.room_id = ?
@@ -602,6 +642,7 @@ module.exports = {
       currentTrack: state.currentTrack || null,
       progress: state.progress || 0,
       isPlaying: state.isPlaying || false,
+      nextTrackWaits: state.nextTrackWaits || false,
       ...keptSettings(state),
       pendingSuggestions: state.pendingSuggestions || [],
       knownVideos: [...knownVideos].slice(-500), // The room itself holds more.
@@ -646,6 +687,40 @@ module.exports = {
     transaction();
   },
 
+  // A room's programme (migrations/012): one list block, or undefined.
+  getRoomProgramme: (roomId) => db.prepare('SELECT * FROM room_programmes WHERE room_id = ?').get(roomId),
+
+  saveRoomProgramme: (row) => {
+    db.prepare(`
+      INSERT INTO room_programmes (room_id, id, title, starts_at, items_json, lengths_json, ended_at, region, updated_at)
+      VALUES (@room_id, @id, @title, @starts_at, @items_json, @lengths_json, @ended_at, @region, unixepoch())
+      ON CONFLICT(room_id) DO UPDATE SET
+        id = excluded.id,
+        title = excluded.title,
+        starts_at = excluded.starts_at,
+        items_json = excluded.items_json,
+        lengths_json = excluded.lengths_json,
+        ended_at = excluded.ended_at,
+        region = excluded.region,
+        updated_at = unixepoch()
+    `).run(row);
+  },
+
+  deleteRoomProgramme: (roomId) => db.prepare('DELETE FROM room_programmes WHERE room_id = ?').run(roomId),
+
+  // A block's lengths are fixed when it starts, and an entry without an end
+  // runs as long as YouTube says the video is (YouTube API TOS); the region
+  // is the country of the host's connection. Both go 28 days after the
+  // start; the block is long over by then.
+  cleanupPastProgrammes: () => {
+    const threshold = Date.now() - (28 * 24 * 60 * 60 * 1000);
+    const result = db.prepare(CLEAR_PAST_PROGRAMME_DATA_SQL).run(threshold);
+    if (result.changes > 0) {
+      logger.info(`[DB Cleanup] Cleared the lengths and countries of ${result.changes} past programme(s).`);
+    }
+    return result.changes;
+  },
+
   cleanupRoomHistory: () => {
     // No-op: room_history stores room-video associations (application data),
     // not cached YouTube metadata. TOS compliance is handled by
@@ -660,7 +735,7 @@ module.exports = {
     const result = db.prepare(`
       UPDATE videos
       SET title = NULL, artist = NULL, thumbnail = NULL,
-          duration = NULL, category_id = NULL, language = NULL
+          duration = NULL, category_id = NULL, language = NULL, checked = 0
       WHERE fetched_at < ? AND title IS NOT NULL
     `).run(threshold);
     logger.info(`[DB Cleanup] Cleared metadata from ${result.changes} stale video entries.`);
@@ -696,12 +771,14 @@ module.exports = {
   // previews of rooms dormant for 28+ days — delete them too, so the cached
   // data doesn't outlive its display window in rooms that are never reloaded.
   // The title may be older than that: a preview tells when it was fetched.
+  // A room with a password shows none (Room.hidesTrackInLobby), so one from
+  // before that rule goes at once.
   cleanupStaleLobbyPreviews: () => {
     const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
     const result = db.prepare(`
       UPDATE rooms SET lobby_preview = NULL
       WHERE lobby_preview IS NOT NULL
-        AND COALESCE(json_extract(lobby_preview, '$.fetched_at'), last_active_at, 0) < ?
+        AND (password <> '' OR COALESCE(json_extract(lobby_preview, '$.fetched_at'), last_active_at, 0) < ?)
     `).run(threshold);
     if (result.changes > 0) {
       logger.info(`[DB Cleanup] Cleared ${result.changes} stale lobby preview(s).`);
@@ -1196,6 +1273,7 @@ module.exports = {
       module.exports.cleanupSearchCache();
       module.exports.cleanupRelatedVideosCache();
       module.exports.cleanupStaleLobbyPreviews();
+      module.exports.cleanupPastProgrammes();
       module.exports.cleanupEmptyRooms();
       module.exports.cleanupModerationData();
     });

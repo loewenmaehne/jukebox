@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
+import { programmeErrorKey } from './programme.js';
 
 /**
  * Whether this viewer is backed by a real account.
@@ -20,6 +21,7 @@ export function participationErrorKey(code) {
 	switch (code) {
 		case 'LOGIN_REQUIRED': return 'errors.loginRequired';
 		case 'ACCOUNT_REQUIRED': return 'errors.accountRequired';
+		case 'MADE_FOR_KIDS': return 'errors.madeForKids';
 		case 'NO_IDENTITY': return 'errors.sessionNotReady';
 		case 'APPLE_MUSIC_UNAVAILABLE': return 'errors.appleMusicUnavailable';
 		case 'APPLE_MUSIC_NOT_CONNECTED': return 'errors.appleMusicNotConnected';
@@ -51,7 +53,10 @@ export function participationErrorKey(code) {
 		case 'PASSWORD_CHECK_FAILED':
 		case 'IDENTITY_CHANGED':
 		case 'UNREADABLE': return 'errors.failed';
-		default: return null;
+		// Needs the time guests can add again, which the room knows (RoomBody).
+		case 'QUEUE_OPENS_LATER': return 'suggest.opensAt';
+		// The owner's programme editor: a change the server refused.
+		default: return typeof code === 'string' && code.startsWith('PROGRAMME_') ? programmeErrorKey(code) : null;
 	}
 }
 
@@ -85,6 +90,7 @@ const UNCODED = [
  * words for shows as the server wrote it.
  */
 export function serverText({ code, message }, t) {
+	if (code === 'QUEUE_OPENS_LATER') return t('suggest.disabledPlaceholder');
 	const key = participationErrorKey(code);
 	if (key) return t(key);
 	for (const [words, uncodedKey] of UNCODED) {

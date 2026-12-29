@@ -25,6 +25,7 @@ export function useMessagePlace(shown) {
 			changed();
 		};
 	}, [self, shown]);
+	// Not messages.at(-1): older TV browsers do not have it.
 	return useSyncExternalStore(watch, () => messages[messages.length - 1] === self);
 }
 

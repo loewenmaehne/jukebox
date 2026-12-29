@@ -7,8 +7,8 @@ const moderation = require('./moderation');
 /**
  * GDPR Art. 17 — remove a deleted user's footprint from the IN-MEMORY rooms.
  *
- *  - Destroys rooms the user owns (broadcasts ROOM_DELETED, stops timers,
- *    removes them from the live map).
+ *  - Destroys rooms the user owns (notes that their rows are gone,
+ *    broadcasts ROOM_DELETED, stops timers, removes them from the live map).
  *  - Scrubs the user's votes / suggestedBy entries from every remaining
  *    loaded room so their id and display name stop being broadcast.
  *
@@ -27,6 +27,9 @@ function purgeUserFromMemory(rooms, userId) {
         const owner = String(room.metadata.owner_id || '').trim();
         if (owner === targetId) {
             try {
+                // Its rows went with the account (db.deleteUser): the room
+                // writes nothing on its way out (Room.persistProgramme).
+                room.rowsGone = true;
                 room.broadcast({ type: "error", code: "ROOM_DELETED", message: "Room has been deleted by owner." });
                 room.destroy();
                 rooms.delete(id);
@@ -55,6 +58,25 @@ function purgeUserFromMemory(rooms, userId) {
     return { destroyedRooms, scrubbedRooms };
 }
 
+// One entry for each sign-in that waits for Google: the accounts deleted
+// meanwhile.
+const waitingSignIns = new Set();
+
+/**
+ * GDPR Art. 17 — a sign-in that waits for Google while its account is deleted
+ * on another device, or by the admin, must not create the account again.
+ * Start it before asking Google. `erased(userId)` tells afterwards whether
+ * that account has been deleted since; call `done()` in any case.
+ */
+function watchSignIn() {
+    const erased = new Set();
+    waitingSignIns.add(erased);
+    return {
+        erased: (userId) => erased.has(String(userId).trim()),
+        done: () => waitingSignIns.delete(erased),
+    };
+}
+
 /**
  * GDPR Art. 17 — sign a deleted account out of every socket that still
  * carries it: the person's other tabs and devices, and the remote DJ.
@@ -68,7 +90,8 @@ function purgeUserFromMemory(rooms, userId) {
  * a room it goes on as a guest. An open one in one of `rooms` also gets its
  * state again, which was made for the account. `except` is the socket that
  * asked for the deletion: index.js answers it with DELETE_ACCOUNT_SUCCESS.
- * `clients` must hold a socket until it has closed.
+ * `clients` must hold a socket until it has closed. A sign-in to the account
+ * that still waits for Google ends too (watchSignIn).
  * A deletion does this after purgeUserFromMemory (eraseAccount), so that no
  * state sent here still names the account. A guest id has no session to end:
  * its device comes back with it.
@@ -77,6 +100,7 @@ function purgeUserFromMemory(rooms, userId) {
  */
 function signOutSockets(clients, userId, { except = null, rooms = null } = {}) {
     const targetId = String(userId).trim();
+    for (const erased of waitingSignIns) erased.add(targetId);
     let signedOut = 0;
     for (const ws of clients) {
         if (!ws.user || ws.user.isGuest || ws.user.id !== targetId) continue;
@@ -117,4 +141,4 @@ function eraseAccount({ rooms, clients = null }, userId, { except = null } = {})
     return { found, deleted, reportsKept, reportsKeptUntil, purge, signedOut };
 }
 
-module.exports = { purgeUserFromMemory, signOutSockets, eraseAccount };
+module.exports = { purgeUserFromMemory, signOutSockets, eraseAccount, watchSignIn };
