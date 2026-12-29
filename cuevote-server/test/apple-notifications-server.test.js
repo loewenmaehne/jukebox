@@ -13,10 +13,11 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const Database = require('better-sqlite3');
-const { makeWorkDir, startServer, connect, request, joinRoom, waitFor } = require('./helpers/server');
+const { makeWorkDir, freePort, startServer, connect, request, joinRoom, waitFor } = require('./helpers/server');
 const { sha256Hex } = require('../apple-sign-in');
 
 const BUNDLE_ID = 'com.cuevote.app';
+const MCP_SECRET = 'mcp-secret-mcp-secret-mcp-secret';
 const PATH = '/api/apple/server-notifications';
 let jose;
 let appleKey;
@@ -51,6 +52,7 @@ describe('Apple server notifications', () => {
   let dir;
   let log;
   let server;
+  let adminPort;
   const sockets = [];
 
   const post = (body, headers = {}) => fetch(`http://127.0.0.1:${server.port}${PATH}`, {
@@ -100,6 +102,7 @@ describe('Apple server notifications', () => {
     fs.writeFileSync(path.join(dir, 'AuthKey.p8'), await jose.exportPKCS8(siwa.privateKey));
     log = path.join(dir, 'apple-calls.log');
     fs.writeFileSync(log, '');
+    adminPort = await freePort();
     server = await startServer({
       cwd: dir,
       preload: ['apple-probe.js', 'fast-sweep.js'].map((file) => path.join(__dirname, 'helpers', file)),
@@ -108,6 +111,10 @@ describe('Apple server notifications', () => {
         APPLE_SIWA_KEY_ID: 'KEY1234567',
         APPLE_SIWA_PRIVATE_KEY_PATH: path.join(dir, 'AuthKey.p8'),
         APPLE_BUNDLE_ID: BUNDLE_ID,
+        ADMIN_TOKEN: 'admin-token-admin-token-admin-token',
+        ADMIN_PORT: String(adminPort),
+        ADMIN_HOST: '127.0.0.1',
+        MCP_SESSION_SECRET: MCP_SECRET,
         CUEVOTE_TEST_APPLE_JWKS: jwks,
         CUEVOTE_TEST_APPLE_LOG: log,
       },
@@ -218,6 +225,31 @@ describe('Apple server notifications', () => {
     assert.equal((await signIn('203.apple')).userId, userId);
   });
 
+  it('gives an AI assistant connected before no session any more, until they approve it anew', async () => {
+    const seconds = () => Math.floor(Date.now() / 1000);
+    const { userId } = await signIn('211.apple');
+    const mint = async (approvedAt) => {
+      const res = await fetch(`http://127.0.0.1:${adminPort}/internal/mint-session`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${MCP_SECRET}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, approvedAt }),
+      });
+      return [res.status, (await res.json()).error];
+    };
+    const approvedAt = seconds();
+    assert.deepEqual(await mint(approvedAt), [200, undefined]);
+    assert.equal(await notify('consent-revoked', '211.apple'), 200);
+    const over = [404, 'user_not_found']; // the MCP server drops the approval at that
+    assert.deepEqual(await mint(approvedAt), over);
+    assert.deepEqual(await mint(undefined), over, 'an MCP server that sends no time');
+
+    await signIn('211.apple');
+    assert.deepEqual(await mint(approvedAt), over, 'the sign-in does not bring it back');
+    const [{ endedAt }] = read("SELECT consent_ended_at AS endedAt FROM user_identities WHERE subject = '211.apple'");
+    await waitFor(() => seconds() > endedAt, { what: 'the next second' });
+    assert.deepEqual(await mint(seconds()), [200, undefined], 'a new approval');
+  });
+
   it('leaves somebody who stopped using Sign in with Apple in the channel they are in, as nobody', async () => {
     const host = await signIn('206.apple');
     const created = await request(host.ws, { type: 'CREATE_ROOM', payload: { name: 'Still Open' } }, (m) => m.type === 'ROOM_CREATED' || m.type === 'error');
@@ -262,7 +294,7 @@ describe('Apple server notifications', () => {
 
   it('writes no Apple ID and no address to the log', () => {
     const output = server.output();
-    for (const sub of ['200.apple', '201.apple', '202.apple', '203.apple', '204.apple', '205.apple', '206.apple', '207.apple', '208.apple', '209.apple', '210.apple']) {
+    for (const sub of ['200.apple', '201.apple', '202.apple', '203.apple', '204.apple', '205.apple', '206.apple', '207.apple', '208.apple', '209.apple', '210.apple', '211.apple']) {
       assert.ok(!output.includes(sub), `${sub} is in the log`);
     }
     assert.ok(!output.includes('privaterelay'));

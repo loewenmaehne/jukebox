@@ -344,6 +344,10 @@ function banFromReport(reportId, body) {
 function mintSession(userId, approvedAt) {
     const user = db.getUser(userId);
     if (!user || (approvedAt !== undefined && !(user.created_at <= approvedAt))) return { error: 'user_not_found' };
+    // Approved before the person ended CueVote's access at Apple: over, as if
+    // the account were gone. Signed in again, they can approve it anew.
+    const endedAt = db.consentEndedAt(userId);
+    if (endedAt !== null && !(approvedAt > endedAt)) return { error: 'user_not_found' };
     // A banned person's AI cannot act for them either.
     if (moderation.isBanned(userId)) return { error: 'user_banned' };
     const token = crypto.randomBytes(32).toString('hex');

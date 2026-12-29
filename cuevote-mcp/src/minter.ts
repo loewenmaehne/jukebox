@@ -7,7 +7,8 @@
 //
 // The time of the approval goes along. The server answers an approval from
 // before the account as it answers no account at all (404): a deleted account
-// ends the approvals it gave, also when the same person signs in again. The
+// ends the approvals it gave, also when the same person signs in again. So
+// does somebody who stops using Sign in with Apple with CueVote. The
 // approval's keys go then, so the AI client has to ask the person anew.
 import { config } from "./config.js";
 import { endGrant, type Grant } from "./oauth/provider.js";

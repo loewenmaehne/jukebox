@@ -23,6 +23,10 @@ CREATE TABLE user_identities (
   -- The last sign-in, so a late consent-revoked notification from Apple does
   -- not end the sessions of a sign-in that came after it.
   signed_in_at INTEGER,
+  -- Apple only: when Apple last said that the person stopped using Sign in with
+  -- Apple with CueVote (consent-revoked). An AI assistant they connected before
+  -- that gets no session any more (admin.js mintSession).
+  consent_ended_at INTEGER,
   created_at INTEGER NOT NULL DEFAULT (unixepoch()),
   PRIMARY KEY (provider, subject)
 );

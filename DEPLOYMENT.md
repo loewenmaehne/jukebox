@@ -499,12 +499,12 @@ work without any of this.
 Apple's notifications: `account-delete` (the person deleted their Apple
 account) erases the CueVote account of that Apple ID as a deletion in the app
 does; `consent-revoked` (they stopped using Sign in with Apple with CueVote)
-ends every session of the account and drops its stored refresh token, and the
-account stays until they sign in again or delete it; `email-disabled` and
-`email-enabled` store whether Apple forwards mail to their private relay
-address. The log names the type and what was done, never an id. Without the
-endpoint Apple cannot tell the server: an account deleted at Apple stays in
-CueVote.
+ends every session of the account, also of an AI assistant they connected, and
+drops its stored refresh token, and the account stays until they sign in again
+or delete it; `email-disabled` and `email-enabled` store whether Apple forwards
+mail to their private relay address. The log names the type and what was done,
+never an id. Without the endpoint Apple cannot tell the server: an account
+deleted at Apple stays in CueVote.
 
 Deleting an account revokes its Apple refresh token at Apple: the token waits,
 still encrypted, in the table `apple_revocations` and is tried at once. When

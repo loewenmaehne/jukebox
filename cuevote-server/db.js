@@ -345,12 +345,18 @@ module.exports = {
 
   // Apple's consent-revoked: the person stopped using Sign in with Apple with
   // CueVote. Every session of the account ends and the refresh token goes
-  // (Apple ended it; nothing to revoke); the account stays. Returns how many
-  // sessions ended.
+  // (Apple ended it; nothing to revoke); the account stays. An AI assistant
+  // connected before gets no session any more either (consentEndedAt).
+  // Returns how many sessions ended.
   endAppleConsent: (subject, userId) => db.transaction(() => {
-    db.prepare("UPDATE user_identities SET refresh_token = NULL WHERE provider = 'apple' AND subject = ?").run(subject);
+    db.prepare("UPDATE user_identities SET refresh_token = NULL, consent_ended_at = unixepoch() WHERE provider = 'apple' AND subject = ?").run(subject);
     return db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId).changes;
   })(),
+
+  // When that last happened to an account (seconds), or null.
+  consentEndedAt: (userId) => db.prepare(
+    'SELECT MAX(consent_ended_at) FROM user_identities WHERE user_id = ?',
+  ).pluck().get(userId),
 
   // Apple's email-enabled and email-disabled: 'enabled' or 'disabled'.
   setAppleRelayEmail: (subject, state) => db.prepare(
