@@ -248,6 +248,7 @@ describe('the same song as plain sound', () => {
     for (const part of ['(Part 2)', '(Pt. II)', '| Part 2', '(Chapter 2)', '(Interlude)']) assert.equal(found(`Rihanna - Needed Me ${part}`, 'RihannaVEVO'), null, part);
     const second = upload(['Needed Me (Pt. 2) [feat. Drake]', 'Rihanna - Topic'], 0);
     assert.equal(found('Rihanna - Needed Me (Part 2)', 'RihannaVEVO', [...uploads, second]), named(second));
+    assert.equal(found('Rihanna - Needed Me (Part of the ANTI album)', 'RihannaVEVO'), 'Needed Me | Rihanna');
   });
 
   it('plays here itself and is music', () => {
