@@ -55,8 +55,8 @@ describe('a programme and moderation in one channel', () => {
   };
 
   // A channel in the middle of its block. `person` suggested the song it
-  // interrupted; the owner's waits behind that.
-  const duringBlock = async (person, voters = {}) => {
+  // interrupted; the owner's waits behind that. `watching` are there before.
+  const duringBlock = async (person, voters = {}, watching = []) => {
     const id = `quiz-${count}`;
     db.createRoom({ id, name: 'Quiz night', description: '', owner_id: OWNER, color: 'x', is_public: 0, password: null, provider: 'youtube' });
     const room = wake(id);
@@ -64,6 +64,7 @@ describe('a programme and moderation in one channel', () => {
     room.state.queue = [interrupted, song('other', OWNER)];
     room.state.currentTrack = interrupted;
     room.state.isPlaying = true;
+    for (const ws of watching) room.addClient(ws);
     await room.handleMessage(socket(OWNER), { type: 'PROGRAMME_SAVE', payload: { title: 'Quiz', startsAt: T0, items: [{ videoId: VIDEO, start: 0, end: null }] } });
     for (let i = 0; i < 5; i++) await new Promise(setImmediate);
     mock.timers.tick(5 * MIN + 10 * SECOND);
@@ -144,6 +145,36 @@ describe('a programme and moderation in one channel', () => {
     moderation.banUser(voter, { reason: 'spam' });
     assert.deepEqual(room.state.queue.map(({ id, score, voters }) => [id, score, voters]), [['theirs', 0, {}], ['other', 0, {}]]);
     assert.equal(afterBlock(room), 'theirs');
+  });
+
+  it('hides the song it interrupted from whoever blocks its suggester, until that song plays again', async () => {
+    const person = somebody();
+    const [blocker, other] = [socket(somebody()), socket(somebody())];
+    moderation.setSocketBlocks(blocker, [person]);
+    // What a page holds: the last whole state and every change after it.
+    const held = (ws) => ws.heard.filter(({ type }) => ['state', 'state_delta'].includes(type)).reduce((state, { type, payload }) => (type === 'state' ? payload : { ...state, ...payload }), {});
+    const queue = (ws) => held(ws).queue.map((track) => track.id);
+
+    const room = await duringBlock(person, {}, [blocker, other]);
+    room.flushBroadcast();
+    assert.equal(held(blocker).currentTrack.videoId, VIDEO);
+    assert.deepEqual([queue(blocker), queue(other)], [['other'], ['theirs', 'other']]);
+    // Somebody who comes in the middle of it, and any change after that.
+    const late = socket(somebody());
+    moderation.setSocketBlocks(late, [person]);
+    room.addClient(late);
+    assert.deepEqual(queue(late), ['other']);
+    room.updateState({ queue: [...room.state.queue] });
+    room.flushBroadcast();
+    assert.deepEqual([queue(blocker), queue(late), queue(other)], [['other'], ['other'], ['theirs', 'other']]);
+
+    assert.equal(afterBlock(room), 'theirs');
+    room.flushBroadcast();
+    for (const ws of [blocker, late]) {
+      assert.deepEqual([held(ws).currentTrack.id, held(ws).currentTrack.hiddenSuggester, queue(ws)], ['theirs', true, ['theirs', 'other']]);
+      assert.ok(!JSON.stringify(ws.heard).includes(`Person ${person}`));
+    }
+    assert.equal(held(other).currentTrack.suggestedByUsername, `Person ${person}`);
   });
 
   for (const [how, ban] of [

@@ -261,9 +261,10 @@ function parseISO8601Duration(duration) {
 const TRACK_COLLECTIONS = ['queue', 'history', 'pendingSuggestions', 'bannedVideos'];
 
 // Someone the viewer blocked: their upcoming entries and pending suggestions
-// are left out of what the viewer gets (queue[0] plays for everyone and
-// stays), and the entries that stay carry no name. Nobody else is affected,
-// and the blocked person cannot tell.
+// are left out of what the viewer gets (queue[0] plays for everyone and stays,
+// but not while a programme block plays: then it waits like the others), and
+// the entries that stay carry no name. Nobody else is affected, and the
+// blocked person cannot tell.
 //
 // In place of the id, a viewer learns what it may do with an entry: `mine`
 // (it suggested it), `byPerson` (somebody else did, not the Auto-DJ, so the
@@ -325,8 +326,8 @@ function withoutGuest(track) {
 // (metadata.owner_id): a delta carries no `ownerId`. What waits for approval
 // and what is banned goes to the owner alone, who decides on it, and so does
 // why the channel is not in the lobby. Everyone else gets the programme as
-// guests see it.
-function projectState(state, viewer, roomOwnerId) {
+// guests see it. `headPlays`: the head of the queue is what plays now.
+function projectState(state, viewer, roomOwnerId, headPlays = true) {
     if (!state || typeof state !== 'object') return state;
     const out = { ...state };
     if (!viewer.id || viewer.id !== roomOwnerId) {
@@ -339,7 +340,7 @@ function projectState(state, viewer, roomOwnerId) {
         if (!Array.isArray(out[key])) continue;
         const canLeaveOut = key === 'queue' || key === 'pendingSuggestions';
         out[key] = out[key]
-            .map((t, i) => projectTrack(t, viewer, canLeaveOut && !(key === 'queue' && i === 0)))
+            .map((t, i) => projectTrack(t, viewer, canLeaveOut && !(headPlays && key === 'queue' && i === 0)))
             .filter((t) => t !== LEFT_OUT);
     }
     if ('ownerId' in out) {
@@ -1049,7 +1050,10 @@ class Room {
     changesMessage({ whole, keys }, viewer) {
         const payload = {};
         if (!whole) for (const key of keys) payload[key] = this.state[key];
-        const seen = projectState(whole ? this.state : payload, viewer, this.metadata.owner_id);
+        // When a programme block starts or ends, the queue stays as it is, but
+        // whoever blocks people may see another one (projectTrack).
+        if ('currentTrack' in payload && (viewer.blocks || viewer.blockedTags)) payload.queue = this.state.queue;
+        const seen = projectState(whole ? this.state : payload, viewer, this.metadata.owner_id, !this.isProgrammePlaying());
         if (Object.keys(seen).length === 0) return null;
         return JSON.stringify({ type: whole ? "state" : "state_delta", payload: seen });
     }
