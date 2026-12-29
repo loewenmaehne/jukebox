@@ -3272,18 +3272,18 @@ class Room {
 
             // Check Queue + recent History. Skip entries whose title was cleared by
             // the 28-day metadata cleanup (null) — t.title.toLowerCase() would throw.
-            const queueTitles = this.state.queue
-                .filter(t => t.title)
-                .map(t => t.title.toLowerCase().trim());
-            const historyToCheck = this.state.history.slice(-cooldown)
-                .filter(t => t.title)
-                .map(t => t.title.toLowerCase().trim());
+            const queueTitles = this.state.queue.filter(t => t.title);
+            const historyToCheck = this.state.history.slice(-cooldown).filter(t => t.title);
 
             // Logic: Check combined list of recent history + current queue
             const combinedList = [...historyToCheck, ...queueTitles];
             const recentTracks = combinedList.slice(-cooldown);
 
-            const isDuplicate = recentTracks.some(t => t === titleToCheck);
+            // On a channel YouTube made for an artist the title is only the name of
+            // the song: "Hello" on "Adele - Topic" is not the one of Lionel Richie.
+            const namesNoArtist = (t) => / - Topic$/.test(t.artist || '');
+            const isDuplicate = recentTracks.some(t => t.title.toLowerCase().trim() === titleToCheck
+                && (t.artist === track.artist || !(namesNoArtist(t) || namesNoArtist(track))));
 
             if (isDuplicate) {
                 ws.send(JSON.stringify({ type: "error", message: `This video was recently played (Limit: ${cooldown}).` }));
