@@ -436,11 +436,10 @@ export function SafetyProvider({ children }) {
 		requireTerms,
 		openReport,
 		openRoomMenu,
-		openBlocked,
 		openRemoved,
 		block,
 		removeParticipant,
-	}), [sheetOpen, termsAccepted, requireTerms, openReport, openRoomMenu, openBlocked, openRemoved, block, removeParticipant]);
+	}), [sheetOpen, termsAccepted, requireTerms, openReport, openRoomMenu, openRemoved, block, removeParticipant]);
 
 	const room = useLastValue(sheet?.type === "room" ? sheet.room : null);
 	const reportTarget = useLastValue(sheet?.type === "report" ? sheet.target : null);

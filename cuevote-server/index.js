@@ -917,7 +917,7 @@ wss.on("connection", (ws, req) => {
                     try {
                         room = rooms.get(target.id) || wakeRoom(target.id);
                     } catch (err) {
-                        roomUnread(ws, target.id, err);
+                        roomUnread(ws, roomId, err);
                         return;
                     }
                     if (!room) {
