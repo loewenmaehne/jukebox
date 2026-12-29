@@ -2558,6 +2558,12 @@ function RoomBody() {
   // through `lastMessage`: the answer to a report they sent right before can
   // follow at once.
   useEffect(() => subscribe((message) => {
+    if (message.type === "state" && roomKey(message.payload?.roomId) === roomKey(activeRoomId)) {
+      // In the channel again: the owner let them back in, or it is open again.
+      setRemovedFromRoom(false);
+      setRoomClosed(false);
+      return;
+    }
     if (message.type !== "error" || (message.roomId && roomKey(message.roomId) !== roomKey(activeRoomId))) return;
     if (message.code === "ROOM_NOT_FOUND") setRoomNotFound(true);
     if (message.code === "REMOVED_FROM_ROOM" || message.code === "ROOM_CLOSED") {
