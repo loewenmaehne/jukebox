@@ -145,7 +145,7 @@ button,
 
   /* A window too low for the header, the player's 200 px and this bar with an
      answer in it: the bar scrolls with the room, not over the video. */
-  @media (max-height: calc(200px + 16rem)) {
+  @media (max-height: calc(200px + 18.5rem)) {
     .cv-suggest-bar.sticky {
       position: relative;
     }
