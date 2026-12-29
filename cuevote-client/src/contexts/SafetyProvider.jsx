@@ -39,6 +39,12 @@ function writeLocal(key, value) {
 	}
 }
 
+// What a guest did on this page counts for an account that signs in within
+// this time: most likely it is the same person. Later it may be the next one
+// at a tablet that everybody at the party uses.
+const SAME_PERSON_MS = 10 * 60 * 1000;
+const isJustNow = (at) => typeof at === "number" && Math.abs(Date.now() - at) < SAME_PERSON_MS;
+
 // How long a report may wait for the server's answer before the sheet says
 // it was not sent. The answer normally comes within a second.
 const REPORT_TIMEOUT_MS = 15000;
@@ -75,7 +81,7 @@ export function SafetyProvider({ children }) {
 	const { t } = Language.useLanguage();
 	const { sendMessage, subscribe, isConnected, user } = useWebSocketContext();
 	const userRef = useLatestRef(user);
-	const { hasAgreed } = Consent.useConsent();
+	const { hasAgreed, agreedAt } = Consent.useConsent();
 	const hasAgreedRef = useLatestRef(hasAgreed);
 
 	// One sheet at a time: { type: 'report' | 'blocked' | 'terms' | 'room' | 'removed', ... }.
@@ -95,11 +101,13 @@ export function SafetyProvider({ children }) {
 	// The account that agreed on this page, until its next sign-in brings the
 	// stored version along.
 	const [agreedAccount, setAgreedAccount] = useState(null);
-	// Whether somebody agreed to the terms on this page, and nobody signed out
-	// since: an account that signs in here now is theirs. An agreement from an
-	// earlier visit says nothing about an account: a party tablet is shared.
-	const agreedHereRef = useRef(false);
-	const agreedBeforeRef = useRef(hasAgreed);
+	// When somebody agreed to the terms on this page, and when a guest blocked
+	// whom (by token), as long as nobody has signed out since. An account that
+	// signs in just after that takes it along (SAME_PERSON_MS).
+	const agreedAtRef = useRef(null);
+	const blockedAtRef = useRef(new Map());
+	// The blocks on their way from this device into the account.
+	const movingRef = useRef(new Set());
 	// What the next answer from the server belongs to.
 	const pendingRef = useRef(null);
 	const termsNextRef = useRef(null);
@@ -144,26 +152,27 @@ export function SafetyProvider({ children }) {
 	}, [sendMessage]);
 
 	useEffect(() => {
-		if (!hasAgreed || agreedBeforeRef.current) return;
-		agreedBeforeRef.current = true;
-		agreedHereRef.current = true;
+		if (agreedAt === null) return;
+		agreedAtRef.current = agreedAt;
 		// Without an identity yet, the one it gets brings it along (below).
 		passOnAgreement(userRef.current);
-	}, [hasAgreed, passOnAgreement, userRef]);
+	}, [agreedAt, passOnAgreement, userRef]);
 
 	useEffect(() => subscribe((message) => {
 		const payload = message.payload || {};
 		switch (message.type) {
 			case "LOGIN_SUCCESS": {
-				// A list kept on this device while signed out moves into the
-				// account (the server answers with BLOCK_LIST, imported).
-				const list = storedBlocks();
+				// Whom this person blocked here as a guest just now moves into
+				// the account (the server answers with BLOCK_LIST, imported).
+				// The rest of the list stays with the device, for its guests.
+				const list = storedBlocks().filter(({ token }) => isJustNow(blockedAtRef.current.get(token)));
+				movingRef.current = new Set(list.map(({ token }) => token));
 				if (list.length) sendMessage({ type: "BLOCKS_SYNC", payload: syncPayload(list) });
-				// Only an answer given on this page a moment ago is the
-				// account's too. The device's own is a guest's, and the
-				// account's (on the server, in payload.user) never lands on
-				// the device, which the next person may use as a guest.
-				if (agreedHereRef.current) passOnAgreement(payload.user);
+				// Only an answer given on this page just now is the account's
+				// too. The device's own is a guest's, and the account's (on
+				// the server, in payload.user) never lands on the device,
+				// which the next person may use as a guest.
+				if (isJustNow(agreedAtRef.current)) passOnAgreement(payload.user);
 				setAccountBlocks(null);
 				// A phone that was locked signs in again when it is back.
 				if (sheetRef.current?.type === "blocked") sendMessage({ type: "LIST_BLOCKS" });
@@ -206,6 +215,7 @@ export function SafetyProvider({ children }) {
 			case "BLOCKED": {
 				if (pendingRef.current === "block") pendingRef.current = null;
 				if (userRef.current?.isGuest) {
+					blockedAtRef.current.set(payload.token, Date.now());
 					saveLocalBlocks([...storedBlocks(), payload].slice(-MAX_BLOCKS));
 				} else {
 					setAccountBlocks((list) => (list ? [payload, ...list] : list));
@@ -223,7 +233,7 @@ export function SafetyProvider({ children }) {
 			}
 			case "BLOCK_LIST":
 				if (payload.local) break;
-				if (payload.imported) saveLocalBlocks([]);
+				if (payload.imported) saveLocalBlocks(storedBlocks().filter(({ token }) => !movingRef.current.has(token)));
 				setAccountBlocks(Array.isArray(payload.items) ? payload.items : []);
 				break;
 			case "PARTICIPANT_REMOVED":
@@ -281,7 +291,8 @@ export function SafetyProvider({ children }) {
 		const before = accountRef.current;
 		accountRef.current = accountId;
 		if (before === null || before === accountId) return;
-		agreedHereRef.current = false;
+		agreedAtRef.current = null;
+		blockedAtRef.current.clear();
 		setAccountBlocks(null);
 		setRemoved(null);
 		setSheet((current) => (current?.type === "blocked" || current?.type === "removed" ? null : current));

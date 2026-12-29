@@ -20,7 +20,7 @@ const BUTTON = 'flex h-11 w-full items-center justify-center gap-2 rounded-xl px
 
 export function SignInSheet({ open, onClose, onLoginSuccess }) {
 	const { t } = Language.useLanguage();
-	const { hasAgreed, agree } = Consent.useConsent();
+	const { agree } = Consent.useConsent();
 	// One sign-in at a time: both buttons rest while one runs.
 	const [busy, setBusy] = useState(false);
 	const busyRef = useRef(false);
@@ -32,9 +32,10 @@ export function SignInSheet({ open, onClose, onLoginSuccess }) {
 		onClose();
 	};
 
-	// Signed in is agreed: the line under the buttons says so.
+	// Signed in is agreed: the line under the buttons says so to whoever signs
+	// in, also where somebody else has agreed on this device before.
 	const finish = (response) => {
-		if (!hasAgreed) agree();
+		agree();
 		close();
 		onLoginSuccess(response);
 	};

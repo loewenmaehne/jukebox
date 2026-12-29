@@ -77,9 +77,14 @@ export const Consent = {
 			};
 		}, [stopLoading]);
 
+		// When somebody last agreed on this page, null before that. An account
+		// that signs in goes with an answer from just now, not with one of an
+		// earlier visit (SafetyProvider).
+		const [agreedAt, setAgreedAt] = useState(null);
 		const agree = () => {
 			putOnRecord(AGREEMENT);
 			setHasAgreed(true);
+			setAgreedAt(Date.now());
 		};
 		// A card that asks somebody who has not agreed yet says next to its
 		// button what else a press on it means: agreeing to the terms and the
@@ -107,7 +112,7 @@ export const Consent = {
 		// The card is open, or opens in a moment.
 		const isAsking = showBanner || (!hasConsent && asksOnItsOwn);
 		return (
-			<ConsentContext.Provider value={{ hasConsent, hasAgreed, isReturning, agree, showBanner, isAsking, giveConsent, askForConsent, postponeConsent, requestedOn, setShowBanner, hasAppleConsent, giveAppleConsent, canWithdraw, withdrawConsent: withdraw, withdrawn, closeWithdrawn }}>
+			<ConsentContext.Provider value={{ hasConsent, hasAgreed, agreedAt, isReturning, agree, showBanner, isAsking, giveConsent, askForConsent, postponeConsent, requestedOn, setShowBanner, hasAppleConsent, giveAppleConsent, canWithdraw, withdrawConsent: withdraw, withdrawn, closeWithdrawn }}>
 				{children}
 			</ConsentContext.Provider>
 		);
