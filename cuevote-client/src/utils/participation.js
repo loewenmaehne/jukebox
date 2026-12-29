@@ -186,7 +186,8 @@ export function personLabel(item, t) {
  */
 export function lobbyNoticeText(name, notice, t) {
 	if (notice.kind === 'name') return t('safety.lobbyName', { name });
-	// Between the reasons no comma: some have one of their own.
-	const reasons = notice.reasons.map((reason) => t(`safety.reason.${reason}`)).join('; ');
+	// Between the reasons no comma, because some have one of their own, and no
+	// semicolon: in Greek that is the question mark.
+	const reasons = notice.reasons.map((reason) => t(`safety.reason.${reason}`)).join(' · ');
 	return t('safety.lobbyReports', { name, reasons });
 }

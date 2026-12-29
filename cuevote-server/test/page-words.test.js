@@ -85,7 +85,7 @@ describe("the page's words for the server's answers", () => {
     assert.match(says({ kind: 'name' }), /^Your channel “Late \{reasons\}” is not in the lobby\. .* its name contains a word /);
     assert.match(
       says({ kind: 'reports', reasons: ['illegal', 'spam'] }),
-      /^Your channel “Late \{reasons\}” is not in the lobby right now\. .* Reasons given: Breaks the law \(for example copyright infringement\); Spam or scam\. /,
+      /^Your channel “Late \{reasons\}” is not in the lobby right now\. .* Reasons given: Breaks the law \(for example copyright infringement\) · Spam or scam\. /,
     );
   });
 
