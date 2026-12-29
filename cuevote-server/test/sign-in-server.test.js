@@ -191,7 +191,7 @@ describe('signing in with Google', () => {
       for (const [sub, table] of [['evader', 'user_bans'], ['leaver', 'room_removals']]) {
         const ws = await open();
         await whileFailing(table, async () => {
-          assert.equal((await signInWithGoogle(ws, profile(sub))).message, 'Login failed. Please try again.');
+          assert.equal((await signInWithGoogle(ws, profile(sub))).code, 'LOGIN_FAILED');
         });
         assert.equal((await createRoom(ws)).code, 'ACCOUNT_REQUIRED', sub);
         await signIn(profile(sub), ws);

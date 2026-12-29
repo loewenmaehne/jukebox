@@ -618,7 +618,7 @@ wss.on("connection", (ws, req) => {
                 case "LOGIN": {
                     const loginResult = schemas.LoginPayload.safeParse(parsedMessage.payload);
                     if (!loginResult.success) {
-                        ws.send(JSON.stringify({ type: "error", message: "Invalid login payload." }));
+                        ws.send(JSON.stringify({ type: "error", code: "LOGIN_FAILED", message: "Invalid login payload." }));
                         return;
                     }
                     sendAck();
@@ -725,7 +725,7 @@ wss.on("connection", (ws, req) => {
                         if (ws.roomId && rooms.has(ws.roomId)) rooms.get(ws.roomId).sendStateTo(ws);
                     } catch (e) {
                         logger.error("[LOGIN FAILURE] Error Details:", e);
-                        ws.send(JSON.stringify({ type: "error", message: "Login failed. Please try again." }));
+                        ws.send(JSON.stringify({ type: "error", code: "LOGIN_FAILED", message: "Login failed. Please try again." }));
                     } finally {
                         signIn.done();
                     }

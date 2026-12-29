@@ -52,6 +52,7 @@ export function participationErrorKey(code) {
 		case 'SERVER_BUSY': return 'errors.passwordBusy';
 		case 'PASSWORD_REQUIRED': return 'lobby.enterPassword';
 		case 'APPLE_SIGN_IN_OFF': return 'errors.signInUnavailable';
+		case 'LOGIN_FAILED': return 'appleMusic.signInFailed';
 		case 'ROOM_NOT_FOUND':
 		case 'ROOM_DELETED': return 'app.channelNotFound';
 		case 'SERVER_RESTARTING': return 'app.reconnecting';
@@ -69,7 +70,6 @@ export function participationErrorKey(code) {
 // worded anew there would show in English: page-words.test.js, in the server's
 // tests, fails until it is changed here, too.
 const UNCODED = [
-	[/^Login failed/, 'appleMusic.signInFailed'],
 	[/^This channel has been deleted/, 'app.channelNotFound'],
 	[/^Not connected to a channel/, 'errors.sessionNotReady'],
 	[/^Submitted$/, 'suggest.submitted'],

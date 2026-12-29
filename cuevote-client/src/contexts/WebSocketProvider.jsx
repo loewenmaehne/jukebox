@@ -39,9 +39,8 @@ const QUEUEABLE_TYPES = ["VOTE", "SUGGEST_SONG", "JOIN_ROOM", "PLAY_PAUSE", "NEX
 // the first time. The server takes a token from an app once: had it taken this
 // one already, it answers that the sign-in failed, and the person tries again.
 const LOGIN_RESEND_MS = 5 * 60 * 1000;
-// What the server says when a sign-in did not work (index.js, LOGIN).
-const LOGIN_FAILED = "Login failed. Please try again.";
-const answersLogin = ({ code, message }) => code === "APPLE_SIGN_IN_OFF" || message === LOGIN_FAILED || message === "Invalid login payload.";
+// The server's answers to a sign-in that did not work.
+const LOGIN_REFUSALS = ["LOGIN_FAILED", "APPLE_SIGN_IN_OFF"];
 // Changes that need the room and must outlive a short gap in the connection.
 // Each waits until this page is back in the room it was made in (the room's
 // state after the next join) and goes out then, in the order they were made.
@@ -561,7 +560,7 @@ export function WebSocketProvider({ children }) {
           socket.send(JSON.stringify(login.message));
         } else if (login) {
           loginRef.current = null;
-          showError(LOGIN_FAILED);
+          showError("Login failed. Please try again.", "LOGIN_FAILED");
         }
         while (messageQueue.current.length > 0) {
           const queued = messageQueue.current.shift();
@@ -787,7 +786,7 @@ export function WebSocketProvider({ children }) {
             handleLogout();
           } else {
             setLastMessage(message);
-            if (message.type === "error" && answersLogin(message)) loginRef.current = null;
+            if (message.type === "error" && LOGIN_REFUSALS.includes(message.code)) loginRef.current = null;
             // A join the server is too busy for goes again by itself, and the
             // password prompt says so (useJoinRetry): nothing went wrong yet.
             if (message.type === "error" && message.code !== "SERVER_BUSY") {
