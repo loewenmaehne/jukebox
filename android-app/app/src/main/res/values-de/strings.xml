@@ -8,6 +8,7 @@
 
     <string name="offline_title">Keine Internetverbindung</string>
     <string name="page_stopped">Die Seite wurde unerwartet beendet</string>
+    <string name="server_down">CueVote ist gerade nicht erreichbar</string>
     <string name="offline_retry">Erneut versuchen</string>
     <string name="loading">Wird geladen…</string>
     <string name="qr_not_cuevote">Dieser QR-Code ist kein CueVote-Link.</string>

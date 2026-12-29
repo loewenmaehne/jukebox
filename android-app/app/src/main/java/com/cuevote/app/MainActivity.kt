@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -11,6 +12,7 @@ import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
@@ -26,10 +28,10 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.app.UiModeManager
 import android.graphics.Color
-import android.net.ConnectivityManager
-import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.net.ConnectivityManager
+import android.net.Network
 
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -75,12 +77,27 @@ private var devOrigin: String? = null
 // Where the app starts: CueVote's lobby, or the development web client.
 private fun startUrl(): String = devOrigin?.let { "$it/" } ?: START_URL
 
-// When the WebView's renderer was last lost, for the whole app process, so a
-// recreated activity still knows. A loss within this window of the previous
-// one shows the offline view instead of starting the page once more, which
-// could otherwise repeat without end.
-private const val RENDERER_RETRY_WINDOW_MS = 60_000L
-private var lastRendererLoss = 0L
+// When the page was last lost (its renderer gone, or empty), for the whole app
+// process, so a recreated activity still knows. A loss within this window of
+// the previous one shows the offline view instead of starting the page once
+// more, which could otherwise repeat without end.
+private const val PAGE_RETRY_WINDOW_MS = 60_000L
+private var lastPageLoss = 0L
+
+private fun pageLostAgain(): Boolean {
+    val now = android.os.SystemClock.elapsedRealtime()
+    val again = lastPageLoss != 0L && now - lastPageLoss < PAGE_RETRY_WINDOW_MS
+    lastPageLoss = now
+    return again
+}
+
+// CueVote's page without the web app in it: its script did not come, on a
+// connection that broke off in between. The WebView reports it as finished all
+// the same. The web app draws into #root (index.html, main.jsx) as soon as it
+// runs; it gets this many seconds for that.
+private const val EMPTY_PAGE = "(function(){var root=document.getElementById('root');return !!root&&!root.childElementCount})()"
+private const val EMPTY_PAGE_CHECKS = 10
+private const val EMPTY_PAGE_INTERVAL_MS = 1000L
 
 private fun isCueVoteUrl(uri: android.net.Uri?): Boolean {
     if (uri == null) return false
@@ -140,16 +157,35 @@ internal fun keepClearOfSystemBars(root: View) {
 class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
 
     private lateinit var webView: WebView
+    private lateinit var offlineView: View
+    private lateinit var loadingView: View
     private lateinit var fab: FloatingActionButton
+    // Whether the page asks for the QR button.
+    private var qrWanted = false
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var wasOffline = false
-    // The page itself failed to load, so the WebView holds only its error page.
+    // The page itself failed to load, or the server answered with an error, so
+    // the WebView holds no CueVote page. Retry loads it again.
     private var pageFailed = false
     // The WebView's renderer is gone and the WebView destroyed. Only Retry,
     // which recreates the activity, brings the page back.
     private var rendererGone = false
     private var reconnectHandler: android.os.Handler? = null
     private var reconnectRunnable: Runnable? = null
+
+    private val pageHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var emptyPageChecks = 0
+    private val emptyPageCheck = object : Runnable {
+        override fun run() {
+            if (rendererGone || pageFailed) return
+            webView.evaluateJavascript(EMPTY_PAGE) { empty ->
+                // Still loading: the check that counts comes with onPageFinished.
+                if (empty != "true" || rendererGone || pageFailed || isDestroyed || webView.progress < 100) return@evaluateJavascript
+                emptyPageChecks += 1
+                if (emptyPageChecks < EMPTY_PAGE_CHECKS) pageHandler.postDelayed(this, EMPTY_PAGE_INTERVAL_MS) else pageStaysEmpty()
+            }
+        }
+    }
 
     // The last CueVote page the main frame showed. A change of font size,
     // language, display density or keyboard recreates the activity; it then
@@ -264,12 +300,12 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
 
         // 3. Inject Offline Layout
         val inflater = android.view.LayoutInflater.from(this)
-        val offlineView = inflater.inflate(R.layout.layout_offline, container, false)
+        offlineView = inflater.inflate(R.layout.layout_offline, container, false)
         offlineView.visibility = android.view.View.GONE
         container.addView(offlineView)
         
         // 4. Inject Loading Layout
-        val loadingView = inflater.inflate(R.layout.layout_loading, container, false)
+        loadingView = inflater.inflate(R.layout.layout_loading, container, false)
         loadingView.visibility = android.view.View.VISIBLE // Show initially
         container.addView(loadingView)
         
@@ -280,7 +316,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                 return
             }
             pageFailed = false
-            offlineView.visibility = android.view.View.GONE
+            hideProblem()
             loadingView.visibility = android.view.View.VISIBLE // Show loader
             webView.visibility = android.view.View.VISIBLE
             webView.reload()
@@ -312,10 +348,11 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                 super.onPageStarted(view, url, favicon)
                 // A new document: the screen may sleep again until it asks.
                 keepScreenOn(false)
+                pageHandler.removeCallbacks(emptyPageCheck)
                 // The page before this one cannot take its QR button back any
                 // more, and in a channel it would cover the page's own Send
                 // button. The lobby asks for it again when it opens.
-                if (::fab.isInitialized) fab.hide()
+                showQrButton(false)
                 if (isCueVoteUrl(url)) return
                 webView.stopLoading()
                 this@MainActivity.openExternally(
@@ -334,6 +371,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                     webView.clearHistory()
                 }
                 historyBack.isEnabled = canGoBackInApp()
+                checkForEmptyPage()
             }
 
             // Also called for the page's own pushState navigations.
@@ -346,12 +384,15 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
                 super.onReceivedError(view, request, error)
                 if (request?.isForMainFrame != true) return
-                runOnUiThread {
-                    pageFailed = true
-                    loadingView.visibility = android.view.View.GONE
-                    webView.visibility = android.view.View.GONE
-                    offlineView.visibility = android.view.View.VISIBLE
-                }
+                runOnUiThread { pageDidNotLoad(R.string.offline_title) }
+            }
+
+            // An error page of the server, or of what stands in front of it
+            // while it restarts, is no CueVote.
+            override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, errorResponse: WebResourceResponse?) {
+                super.onReceivedHttpError(view, request, errorResponse)
+                if (request?.isForMainFrame != true || (errorResponse?.statusCode ?: 0) < 500) return
+                runOnUiThread { pageDidNotLoad(R.string.server_down) }
             }
 
             // The page's renderer crashed, or Android ended it to free memory.
@@ -364,20 +405,12 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                 webView.destroy()
                 rendererGone = true
                 historyBack.isEnabled = false
-                val now = android.os.SystemClock.elapsedRealtime()
-                val again = lastRendererLoss != 0L && now - lastRendererLoss < RENDERER_RETRY_WINDOW_MS
-                lastRendererLoss = now
-                if (again) {
+                if (pageLostAgain()) {
                     android.util.Log.w("CueVote", "WebView renderer gone again; showing the offline view")
                     keepScreenOn(false)
                     pageFailed = true
-                    // The network is fine: the view says what happened, without
-                    // its no-connection icon. Retry starts the screen afresh.
-                    offlineView.findViewById<TextView>(R.id.offline_title).setText(R.string.page_stopped)
-                    offlineView.findViewById<View>(R.id.offline_icon).visibility = View.GONE
-                    fab.hide()
-                    loadingView.visibility = android.view.View.GONE
-                    offlineView.visibility = android.view.View.VISIBLE
+                    // Retry starts the screen afresh.
+                    showProblem(R.string.page_stopped)
                 } else {
                     android.util.Log.w("CueVote", "WebView renderer gone; starting the page again")
                     recreate()
@@ -506,6 +539,9 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
 
         // 4. Create Floating Action Button (QR Scan)
         fab = FloatingActionButton(this)
+        val request = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
         val fabParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
@@ -539,9 +575,6 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
 
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         reconnectHandler = android.os.Handler(mainLooper)
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
         networkCallback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 runOnUiThread {
@@ -555,7 +588,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                         reconnectRunnable = runnable
                         reconnectHandler?.postDelayed(runnable, 1000)
                     } else if (::webView.isInitialized) {
-                        offlineView.visibility = android.view.View.GONE
+                        hideProblem()
                         webView.visibility = android.view.View.VISIBLE
                         // Only reconnect if we were actually offline, debounced
                         if (wasOffline) {
@@ -614,11 +647,13 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
         if (::webView.isInitialized && !rendererGone) {
             webView.onResume()
             webView.evaluateJavascript("window.cuevoteReconnect && window.cuevoteReconnect()", null)
+            checkForEmptyPage()
         }
     }
 
     override fun onPause() {
         super.onPause()
+        pageHandler.removeCallbacks(emptyPageCheck)
         if (::webView.isInitialized && !rendererGone) {
             webView.onPause()
         }
@@ -628,6 +663,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
         appleSignIn?.close()
         openingPopups.forEach { it.destroy() }
         openingPopups.clear()
+        pageHandler.removeCallbacks(emptyPageCheck)
         reconnectRunnable?.let { reconnectHandler?.removeCallbacks(it) }
         reconnectHandler = null
         networkCallback?.let {
@@ -656,6 +692,45 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.loadUrl("about:blank")
         webView.destroy()
+    }
+
+    // Covers the page with what happened and the Retry button.
+    private fun showProblem(@StringRes title: Int) {
+        offlineView.findViewById<TextView>(R.id.offline_title).setText(title)
+        // The icon stands for a missing connection.
+        offlineView.findViewById<View>(R.id.offline_icon).visibility =
+            if (title == R.string.offline_title) View.VISIBLE else View.GONE
+        loadingView.visibility = View.GONE
+        offlineView.visibility = View.VISIBLE
+        updateQrButton()
+    }
+
+    private fun hideProblem() {
+        offlineView.visibility = View.GONE
+        updateQrButton()
+    }
+
+    // What the WebView holds instead of the page stays hidden.
+    private fun pageDidNotLoad(@StringRes title: Int) {
+        pageFailed = true
+        webView.visibility = View.GONE
+        showProblem(title)
+    }
+
+    private fun checkForEmptyPage() {
+        emptyPageChecks = 0
+        pageHandler.removeCallbacks(emptyPageCheck)
+        pageHandler.post(emptyPageCheck)
+    }
+
+    // Loads the page again once; empty again soon after, it waits for Retry.
+    private fun pageStaysEmpty() {
+        if (pageLostAgain()) {
+            pageDidNotLoad(R.string.page_stopped)
+        } else {
+            loadingView.visibility = View.VISIBLE
+            webView.reload()
+        }
     }
 
     private fun installBridge() {
@@ -695,10 +770,17 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
     }
 
     private fun showQrButton(show: Boolean) {
+        qrWanted = show
+        updateQrButton()
+    }
+
+    private fun updateQrButton() {
+        if (!::fab.isInitialized) return
         // Only where a camera exists. The page asks without knowing the
         // hardware; withholding the button keeps camera-less devices (Android
-        // TV, some tablets) from opening a scanner that cannot work.
-        if (show && hasCamera) fab.show() else fab.hide()
+        // TV, some tablets) from opening a scanner that cannot work. It belongs
+        // to the page, so it goes while the offline view covers it.
+        if (qrWanted && hasCamera && offlineView.visibility != View.VISIBLE) fab.show() else fab.hide()
     }
 
     private fun startQRScan() {
@@ -744,7 +826,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
         // webView.loadUrl triggers a full page reload, which tears down the JS
         // context before the Lobby useEffect cleanup can call toggleQRButton(false).
         // Hide the FAB from Kotlin so it doesn't linger over the room view.
-        fab.hide()
+        showQrButton(false)
         webView.loadUrl(link)
     }
 
