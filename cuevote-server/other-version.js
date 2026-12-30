@@ -49,7 +49,7 @@ const DESCRIBES = setOf([...OFFICIAL].join(' '),
 // These leave the recording as it is: "(Radio Edit)", "- 2011 Remaster".
 const SAME_RECORDING = setOf([...DESCRIBES].join(' '), 'music remaster remastered digital clean dirty edited amended',
     'unrated uncut director directors radio single album original main short long mono stereo bonus track deluxe edition length soundtrack ep lp vault',
-    'albumversion singleversion radioversion');
+    'albumversion singleversion radioversion originale originalversion originalfassung');
 // Several words that say one thing, in one that is known.
 const PHRASES = [[/\bstudio (?:version|audio|recording)\b/g, 'original'], [/\b(?:high|hq|hd|excellent) (?:quality|sound)\b/g, 'hq'], [/\bultra hd\b/g, 'uhd'],
     [/\bmusic[ -](?=(?:videos?|clip|mv|audio)\b)/g, ''], [/\bclosed[ -]caption\p{L}*/gu, 'captioned'],
@@ -94,9 +94,11 @@ const GUESTS = setOf('feat ft featuring with');
 // be where it was sung: "From THE FIRST TAKE".
 const SOURCES = setOf('from aus uit');
 const NAMES_A_WORK = /["“”„«»「『《]|\b(?:film|movie|motion picture|series|soundtrack|musical|album)\b/i;
-// An album of nothing but concerts: "Live at Wembley", "MTV Unplugged", but not
-// "Live Through This".
-const CONCERTS = /^live(?: (?:at|in|from|on)\b.*)?$|[([:–-] ?live\b|\bin concert\b|\b(?:en|ao) vivo\b|\bunplugged\b/i;
+// An album of nothing but concerts: "Live at Wembley", "En Concert", "MTV
+// Unplugged", but not "Live Through This" ...
+const CONCERTS = /^live(?:$| (?:(?:at|in|from|on)\b|['’]?\d))|[([:–-] ?live\b|\bunplugged\b|\b(?:in|en) concert\b|\bin concerto\b|\bim konzert\b|\ben (?:concierto|directo|public)\b|\b(?:en|ao|al|dal) vivo\b/i;
+// ... and one that may be: "Stade de France 98".
+const PLACES = /\b(?:stade|stadium|stadion|arena|olympia|bercy|budokan|hall|theat(?:re|er)|festival|palais)\b/i;
 // In the title of a sound these say who it is sung for: "アイドル (English)".
 const LANGUAGES = setOf('english eng spanish espanol german deutsch french francais italian italiano portuguese portugues japanese korean chinese mandarin cantonese russian kor chn jpn');
 // These belong to the name of the song: "(Pt. II)", "- Interlude".
@@ -339,9 +341,11 @@ function readSound(snippet) {
     return {
         artists, own: [artist, ...credited.slice(0, 1)].map((one) => artistKey(one)),
         called: names.map((one) => ({ key: keyOf(one), words: wordsOf(one) })), keys: [...names, title].map((one) => keyOf(one)),
-        kinds: kindsOf(said) || (CONCERTS.test(album) ? kindsOf([onAlbum]) : ''), names: others, works, guests: said.flatMap((one) => one.guests.flat()),
+        kinds: kindsOf(said) || (CONCERTS.test(album) ? kindsOf([onAlbum]) || 'live' : ''), names: others,
+        // What a title may leave out, but one that names it fits better.
+        optional: [...works, ...said.flatMap(({ words, guests }) => [...guests.flat(), ...words.filter(isVersionWord)])],
         // Perhaps a concert, although the title does not say so: "Love Of My Life" on "Live Killers".
-        isFromOther: onAlbum.kinds.some((kind) => !said.some(({ kinds }) => kinds.includes(kind))),
+        isFromOther: PLACES.test(album) || onAlbum.kinds.some((kind) => !said.some(({ kinds }) => kinds.includes(kind))),
         isKnown: (word) => has(known, word), isTitled: (word) => has(titled, word),
     };
 }
@@ -396,8 +400,8 @@ function fitOf(video, sound) {
     return fits.sort(compare)[0] || null;
 }
 
-// How many words of the title YouTube does not explain under the sound, and
-// how many guests of the sound the title does not name. null if it is another
+// How many words of the title YouTube does not explain under the sound, and how
+// many of the sound's own the title leaves out. null if it is another
 // recording, or probably another song: "Metallica - Master of Puppets -
 // Battery" names the album of a song, or a song of the album.
 function openWords(video, sound, song, at, isChannel) {
@@ -432,7 +436,7 @@ function openWords(video, sound, song, at, isChannel) {
     // one with a guest more: YouTube mostly names them all. But "Pharrell
     // Williams" is Pharrell.
     if (asked.some(({ guests }) => guests.some((guest) => guest.every(isOpen)))) return null;
-    const unnamed = [...sound.called.flatMap(({ words }) => words), ...sound.guests, ...sound.works].filter((word) => !has(video.words, word));
+    const unnamed = [...sound.called.flatMap(({ words }) => words), ...sound.optional].filter((word) => !has(video.words, word));
     return asked.flatMap(({ words }) => words).filter(isOpen).length + unnamed.length;
 }
 

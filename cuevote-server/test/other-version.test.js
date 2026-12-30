@@ -302,9 +302,11 @@ describe('the same song as plain sound', () => {
     // Also where the album explains what is left over.
     const [part, track] = ['Love', 'Love Music'].map((title, n) => upload([title, 'Rihanna - Topic', 'Love Music'], n));
     assert.equal(found('Rihanna - Love Music (Official Video)', 'RihannaVEVO', [part, track]), named(track));
-    // The same song twice: the first one will do.
-    const [edit, explicit] = by('Rihanna', 'Needed Me (Radio Edit)', 'Needed Me (Explicit)');
-    assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', [edit, explicit]), named(edit));
+    // The same song twice: the first one will do, but no edit before the song itself.
+    const [edit, remaster, explicit] = by('Rihanna', 'Needed Me (Radio Edit)', 'Needed Me (Remastered 2020)', 'Needed Me (Explicit)');
+    assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', [edit, remaster, explicit]), named(remaster));
+    assert.equal(found('Rihanna - Needed Me (Radio Edit)', 'RihannaVEVO', [remaster, edit]), named(edit));
+    assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', [edit]), named(edit));
     // The name of the artist in two parts, and a song that is called like one of them.
     const [half] = by('Black Sabbath', 'Sabbath');
     assert.equal(found('Black | Sabbath', 'Black Sabbath', [half]), named(half));
@@ -523,14 +525,14 @@ describe('the same song as plain sound', () => {
     assert.equal(first('Rihanna - Needed Me', [ofFilm]), 0);
     assert.equal(first('Rihanna - Needed Me', [ofFilm, plain]), 1);
     // The album is one of concerts only, or only perhaps.
-    for (const album of ['Live at Wembley', 'Rihanna: LIVE ON THE ROAD', 'Best Of (Live)', 'Live In Concert', 'MTV Unplugged', 'Ao Vivo', 'Live']) {
+    for (const album of ['Live at Wembley', 'Rihanna: LIVE ON THE ROAD', 'Best Of (Live)', 'Live In Concert', 'MTV Unplugged', 'Ao Vivo', 'Live', 'Live 2003', 'Live ’99', 'En Concert', 'En Concierto', 'En Public', 'Im Konzert']) {
       const [concert] = by(['Needed Me', album]);
       assert.equal(first('Rihanna - Needed Me', [concert]), null, album);
       assert.equal(first('Rihanna - Needed Me', [concert, plain]), 1, album);
       assert.equal(first(`Rihanna - Needed Me (${album.includes('Unplugged') ? 'Unplugged' : 'Live'})`, [concert, plain]), 0, album);
     }
     const guest = upload(['Needed Me (feat. Somebody Else)', 'Rihanna - Topic', 'ANTI', 'Somebody Else'], 0);
-    for (const album of ['Live Through This', 'LONG.LIVE.A$AP', 'Live Killers']) {
+    for (const album of ['Live Through This', 'LONG.LIVE.A$AP', 'Live Killers', 'Stade de France 98', 'Olympia 2000', 'Royal Albert Hall']) {
       const [perhaps] = by(['Needed Me', album]);
       assert.equal(first('Rihanna - Needed Me', [perhaps]), 0, album);
       assert.equal(first('Rihanna - Needed Me', [perhaps, guest]), 1, album);
