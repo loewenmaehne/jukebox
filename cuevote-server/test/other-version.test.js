@@ -261,6 +261,10 @@ describe('the same song as plain sound', () => {
       ['Arijit Singh - चाहूँ मैं (1989) [Official Video]', 'T-Series', [year], null],
       ['IU (아이유) - Palette', 'A Fan', [herself], null],
       ['Palette - IU (아이유)', 'A Fan', [herself], null],
+      ['IU (아이유) - Palette [Official Video]', 'A Record Label', [herself], null],
+      ['Palette - IU (아이유) [Official Video]', 'A Record Label', [herself], null],
+      // One of two names is not explained by the other.
+      ['IU - Palette (팔레트) (밤편지)', 'A Fan', [palette], null],
       // In a title that is not official: another language, or somebody else who sings.
       ...['中文版', '한국어 버전', 'на русском', '이수현', 'Полина Гагарина'].map((who) => [`Adele - Hello (${who})`, 'A Fan', by('Adele', ['Hello', '25']), null]),
       ...['Raon Lee', 'Guitar', 'English'].map((who) => [`YOASOBI - アイドル (${who})`, 'A Fan', [idol], null]),
@@ -286,6 +290,9 @@ describe('the same song as plain sound', () => {
       ['Los Aldeanos - Quiero Ver (Video Oficial)', 'Los Aldeanos', [quiero, quieroVer], quieroVer],
       ['Los Aldeanos - Quiero Ver (Video Oficial)', 'Los Aldeanos', [quiero], null],
     ]) assert.equal(found(title, channel, items), named(expected), title);
+    // Also where the album explains what is left over.
+    const [part, track] = ['Love', 'Love Music'].map((title, n) => upload([title, 'Rihanna - Topic', 'Love Music'], n));
+    assert.equal(found('Rihanna - Love Music (Official Video)', 'RihannaVEVO', [part, track]), named(track));
     // The same song twice: the first one will do.
     const [edit, explicit] = by('Rihanna', 'Needed Me (Radio Edit)', 'Needed Me (Explicit)');
     assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', [edit, explicit]), named(edit));
@@ -421,6 +428,11 @@ describe('the same song as plain sound', () => {
     ]) assert.equal(found(title, channel), null, title);
     const hidden = upload(['F**k You', 'CeeLo Green - Topic'], 0);
     for (const [title, expected] of [['Fuck You', hidden], ['Luck You', null]]) assert.equal(found(`CeeLo Green - ${title}`, 'CeeLo Green', [hidden]), named(expected), title);
+    // Two may be one artist, but a third makes it another recording.
+    const boxer = upload(['The Boxer', 'Simon & Garfunkel - Topic'], 0);
+    for (const [who, expected] of [['Simon & Garfunkel', boxer], ['Simon & Garfunkel & Anna', null], ['Anna & Simon & Garfunkel', null]]) {
+      assert.equal(found(`${who} - The Boxer (Official Video)`, 'A Record Label', [boxer]), named(expected), who);
+    }
     const umbrella = uploads.filter(({ snippet }) => snippet.channelTitle === 'Umbrella - Topic');
     assert.equal(found('Rihanna - Umbrella', 'RihannaVEVO', umbrella), null);
   });
@@ -760,6 +772,9 @@ describe('a music video that YouTube shows only on its own site', () => {
       assert.match((await suggest(room, ws, link(n), otherVersion)).message, /Please wait/);
       assert.deepEqual([room.state.queue, searches], [[], []]);
     }
+    // The host never waits.
+    const [room, host] = [load({ ownerBypass: true }), person({ ...OWNER })];
+    for (const n of [1, 1]) assert.equal((await suggest(room, host, link(n))).otherVersionOf, link(1));
   });
 
   it('may be asked for again when the answer says so, after too many searches', async (t) => {
@@ -1150,6 +1165,19 @@ describe('a music video that YouTube shows only on its own site', () => {
     for (const n of [1, 2, 3, 4, 5, 6]) answers.push((await suggest(room, person(), link(n))).message);
     assert.deepEqual(answers.map((message) => message === 'Added'), [true, true, false, true, false, true]);
     assert.match(answers[2], /recently played/);
+  });
+
+  it('is a repeat of the last songs only, of as many as the host has set', async () => {
+    youtube = { 1: item('Song 1', 'A Fan'), 2: item(' SONG 2 ', 'Another Fan'), 3: item('Song 3', 'A Fan'), 4: item('Song 2', 'A Fan') };
+    const room = load({ duplicateCooldown: 2 });
+    // The daily cleanup has taken the titles of some.
+    const played = (n, title) => ({ id: `h${n}`, videoId: id(n), title, artist: title && 'A Fan' });
+    room.state.history = [played(11, 'Song 1'), played(12, null), played(13, 'Song 2')];
+    room.state.queue = [played(14, null)];
+    const ask = async (n) => (await suggest(room, person(), link(n))).message;
+    assert.match(await ask(2), /recently played/);
+    for (const n of [1, 3, 2]) assert.equal(await ask(n), 'Added');
+    for (const n of [3, 4]) assert.match(await ask(n), /recently played/);
   });
 
   // The last one: it spends the searches of the day.
