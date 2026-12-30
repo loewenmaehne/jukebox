@@ -2864,7 +2864,7 @@ class Room {
         if (urlMatch) {
             videoId = urlMatch[1];
             if (wantsOther && this.apiKey) {
-                if (isBanned() || this.hasEnoughWaiting(ws, videoId)) return;
+                if (isBanned()) return;
                 const found = await this.findOtherVersion(ws, who, videoId);
                 if (!found) return;
                 if (found.refusal) {
@@ -3155,6 +3155,7 @@ class Room {
             const kept = await this.keptVersion(videoId, signal);
             if (!listens()) return null;
             if (kept) return { videoId: kept.id };
+            if (this.hasEnoughWaiting(ws, null)) return null;
             if (!video) {
                 [video] = await this.askAboutVideos([videoId], signal);
                 if (!listens()) return null;
@@ -3162,7 +3163,6 @@ class Room {
                 if (!video || !refusalOf(video)) return { videoId };
                 if (!mayHaveOther(video)) return none;
             }
-            if (this.hasEnoughWaiting(ws, null)) return null;
 
             const quota = youtubeQuota.startSearch(who.id);
             if (!quota.ok) return { refusal: searchRefusal(quota, { forSuggestion: true, hasLink: true }) };

@@ -1214,6 +1214,12 @@ describe('a music video that YouTube shows only on its own site', () => {
     globalThis.fetch = (...all) => { questions++; return youtubeOf(...all); };
     assert.match((await suggest(load({ suggestionMode: 'manual', pendingSuggestions }), ws, link(1), true)).message, /waiting/);
     assert.equal(questions, 0);
+    // A version that was found before and that the room knows needs no look by the host.
+    db.cacheSearchTerm(link(1), id(3), 28);
+    const room = load({ suggestionMode: 'manual', autoApproveKnown: true, pendingSuggestions });
+    room.knownVideos.add(id(3));
+    ws.lastSuggestionTime = 0;
+    assert.match((await suggest(room, ws, link(1), true)).message, /Added/);
   });
 
   it('is no longer the business of whoever signed out, or of a room that is gone, during the search', async (t) => {
