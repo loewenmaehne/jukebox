@@ -92,7 +92,7 @@ const KINDS = new Map([...Object.entries({
 const WITHIN = Object.entries({
     official: /官方|公式|공식/g, lyrics: /歌[詞词](?:付き)?|가사/g, mv: /ミュージックビデオ|뮤직비디오|뮤비/g,
     full: /完整版?|フル(?:バージョン|ヴァージョン|サイズ)|풀(?:버전|버젼)/g, version: /版|バージョン|ヴァージョン|버전|버젼/g,
-    live: /(?<!ド)ライ[ブヴ]|コンサート|라이브|콘서트|직캠|现场|現場|演唱[会會]|แสดงสด|คอนเสิร์ต/g, acoustic: /アコースティック|어쿠스틱|弾き語り|[弹彈]唱/g,
+    live: /(?<!ド)ライ[ブヴ]|コンサート|라이브|콘서트|직캠|현장|现场|現場|演唱[会會]|แสดงสด|คอนเสิร์ต/g, acoustic: /アコースティック|어쿠스틱|弾き語り|[弹彈]唱/g,
     unplugged: /不插[电電]/g, piano: /ピアノ|피아노|[钢鋼]琴/g, orchestra: /オーケストラ|오케스트라/g, acapella: /アカペラ|아카펠라/g, remix: /リミックス|리믹스|混音|รีมิกซ์/g,
     karaoke: /カラオケ|オフボーカル|インスト|노래방|반주|연주곡|伴奏|卡拉ok|คาราโอเกะ/g, cover: /歌ってみた|弾いてみた|(?<!ス)カバー|(?<!스)커버|翻唱/g,
 });
@@ -157,6 +157,8 @@ function same(a, b) {
 const has = (words, word) => words.some((other) => same(word, other));
 
 const isOtherScript = (word, text) => NOT_LATIN.test(word) !== NOT_LATIN.test(text);
+// The word of a name that is told twice: "RED" of "빨개요 (RED)", but not "Part 2".
+const isToldAgain = (word, name) => isOtherScript(word, name) && !COUNTED.has(word) && !ENDS_NAME.has(word);
 // "周杰倫 Jay Chou" is one name in two scripts. "LOVE涙色" is not, and neither
 // are "アイドル LIVE", "アイドル Part 2" and "Кино & Rihanna".
 function byScript(text) {
@@ -400,10 +402,14 @@ function fitOf(video, sound) {
         const isChannel = video.channel.includes(artist);
         // On the channel of Ennio Morricone it is not an orchestra that plays him.
         if (isChannel && !sound.own.includes(artist)) continue;
-        // "椎名林檎 - 罪と罰" on the channel "Sheena Ringo", which has no such name itself
-        const [first] = video.parts;
-        const isInOtherScript = !first.isVersion && !BETWEEN_NAMES.test(first.text) && [artist, ...video.channel].every((name) => isOtherScript(name, first.text));
-        const onChannel = video.channel.map((name) => video.artists.get(name)).find(Boolean) || (isInOtherScript && { from: 0, to: 0, rest: '', besides: [] });
+        // "椎名林檎 - 罪と罰" on the channel "Sheena Ringo", which has no such name
+        // itself. But "廻廻奇譚 - Eve MV" begins with the song.
+        const [first, ...others] = video.parts;
+        const isInOtherScript = !first.isVersion && !BETWEEN_NAMES.test(first.text)
+            && first.words.every((word) => !/\p{L}/u.test(word) || video.channel.every((name) => isToldAgain(word, name)))
+            && !others.some(({ words }) => video.onChannel.every((word) => has(words, word)));
+        const onChannel = video.channel.map((name) => video.artists.get(name)).find(Boolean)
+            || (isInOtherScript && { from: 0, to: 0, rest: '', besides: [], whole: keyOf(first.text) });
         let at = video.artists.get(artist) || (isChannel && onChannel);
         if (at && at.to - at.from + 1 === video.parts.length) at = null; // "Black Sabbath" by Black Sabbath
         const songs = [
@@ -418,7 +424,7 @@ function fitOf(video, sound) {
             const open = openWords(video, sound, song, at, artist);
             if (open === null) continue;
             const { isFromOther, own } = sound;
-            fits.push({ isArtistFirst: !at || at.from < song.from, isOwn: own.includes(artist), cut: wordsOf(song.cut).length, isFromOther, open, whole: song.whole });
+            fits.push({ isArtistFirst: !at || at.from < song.from, isOwn: own.includes(artist), cut: wordsOf(song.cut).length, isFromOther, open, whole: song.whole || at?.whole });
         }
     }
     return fits.sort(compare)[0] || null;
@@ -431,8 +437,8 @@ function fitOf(video, sound) {
 function openWords(video, sound, song, at, artist) {
     const isIn = (n, place) => place && n >= place.from && n <= place.to;
     const rest = video.parts.filter(({ n }) => !isIn(n, song) && !isIn(n, at));
-    const besides = song.besides.map(whatItSays);
-    const asked = [...rest, ...video.says, whatItSays(song.cut), ...besides];
+    const aside = [...video.says, whatItSays(song.cut), ...song.besides.map(whatItSays)]; // no part of its own
+    const asked = [...rest, ...aside];
     // "Video Games" is only a name.
     const isOfficial = video.channel.includes(artist) || asked.some(({ words }) => words.some((word) => OFFICIAL.has(word)));
     // A remix stays that remix, and nothing becomes one.
@@ -444,13 +450,10 @@ function openWords(video, sound, song, at, artist) {
     const theirs = sound.called.map(({ key }) => key).filter(isForeign);
     if (foreign.length > 0 && theirs.length > 0 && !foreign.some((key) => has(theirs, key))) return null;
 
-    // An official title may say the same once more in another script, "빨개요 (RED)"
-    // or "Ah W Noss / نانسي عجرم - آه ونص", and when it was. Whatever else YouTube
-    // does not explain may be a show, a lesson or somebody else who sings.
-    const isInOther = ({ text }) => isOtherScript(text, song.key);
-    const again = rest.filter(isInOther);
-    const isAgain = (part) => besides.includes(part) || (again.length > 1 && again.includes(part)) || (part.n === undefined && isInOther(part));
-    const mayStay = (part, word) => isOfficial && !part.isVersion && !PLACES.test(part.text) && (isAgain(part) || isYear(word));
+    // An official title may say the name once more in another script, "빨개요 (RED)",
+    // and when it was. Whatever else YouTube does not explain may be a show, a
+    // lesson or somebody else who sings.
+    const mayStay = (part, word) => isOfficial && !part.isVersion && !PLACES.test(part.text) && (isYear(word) || (aside.includes(part) && isToldAgain(word, song.key)));
     const isOpen = (word) => !sound.isKnown(word);
     if (asked.some((part) => part.names.some((word) => isOpen(word) && !mayStay(part, word)))) return null;
     // The producer of a song is no version of it: "(Mustard Mix)".
@@ -468,7 +471,7 @@ function openWords(video, sound, song, at, artist) {
     const isOwner = video.channel.some((name) => sound.artists.has(name));
     const personIn = (name) => wordsOf(name).filter((word) => !SAYS_NOTHING.has(word) && !DESCRIBES.has(word) && !(isOwner && has(video.onChannel, word)));
     const isSecondName = (name) => !whatItSays(name).isVersion && !PLACES.test(name)
-        && personIn(name).every((word) => !isOpen(word) || (isOfficial && isOtherScript(word, artist)));
+        && personIn(name).every((word) => !isOpen(word) || (isOfficial && isToldAgain(word, artist)));
     if (at && !(at.besides.every(isSecondName) && at.rest.split(BETWEEN_NAMES).map(personIn).every((person) => person.length === 0 || isNamed(person)))) return null;
     const unnamed = [...sound.called.flatMap(({ words }) => words), ...sound.optional].filter((word) => !has(video.words, word));
     return asked.flatMap(({ words }) => words).filter(isOpen).length + unnamed.length;

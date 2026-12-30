@@ -220,7 +220,7 @@ describe('the same song as plain sound', () => {
       ['周杰倫 Jay Chou - 告白氣球', 'A Record Label', null], // perhaps two people
       ['周杰倫 - 告白氣球 (官方完整版MV)', 'A Fan', '告白氣球 | 周杰倫'],
       ['PSY - GANGNAM STYLE M/V', 'officialpsy', 'Gangnam Style (강남스타일) | PSY'],
-      ['Nancy Ajram - Ah W Noss (Official Music Video) / نانسي عجرم - آه ونص', 'A Record Label', 'Ah W Noss | Nancy Ajram'],
+      ['Nancy Ajram - Ah W Noss (Official Music Video)', 'A Record Label', 'Ah W Noss | Nancy Ajram'],
       // Another recording or another singer, beside a name in another script.
       ...['アイドル LIVE', 'アイドル Remix', 'アイドル カラオケ', 'アイドル Part 2', 'アイドル 2', 'アイドル / Hoshimachi Suisei', 'アイドル & Hoshimachi Suisei'].map((name) => [`YOASOBI - ${name} (Official Video)`, 'A Fan', null]),
       ['YOASOBI - アイドル Hoshimachi Suisei', 'A Fan', null],
@@ -390,6 +390,17 @@ describe('the same song as plain sound', () => {
       ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', FIREWORKS.slice(0, 1), null],
       ['Сплин - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic']], 0],
       ['Сплин & Би-2 - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic']], null],
+      // Two songs, or first the song: the first name is not always the artist.
+      ['Одинокая птица | Крылья (Official Video)', 'Nautilus Pompilius', [['Крылья', 'Nautilus Pompilius - Topic'], ['Одинокая птица', 'Nautilus Pompilius - Topic']], null],
+      ['廻廻奇譚 - Eve MV', 'Eve', [['廻廻奇譚', 'Eve - Topic']], 0],
+      // Whatever stands in the script of the channel is no name told twice, and neither is "Part 2".
+      ['Сплин - Выхода нет (No Exit) [Official Video]', 'Splean', [['Выхода нет', 'Splean - Topic']], 0],
+      ...['Сплин Tiny Desk - Выхода нет', 'Сплин Part 2 - Выхода нет', 'Концерт - Выхода нет', ...['Part 2', 'Interlude', 'No Exit Part 2', 'No Exit Interlude'].map((more) => `Сплин - Выхода нет (${more})`)].map((title) => [`${title} [Official Video]`, 'Splean', [['Выхода нет', 'Splean - Topic']], null]),
+      ...['HyunA(현아) - 빨개요 Kygo (RED)', 'HyunA(현아) - Kygo 빨개요 (RED)', 'HyunA(현아) - 빨개요 Part 2 (RED)', 'HyunA(현아) - 빨개요 (RED) (현장)', 'HyunA(현아 Interlude) - 빨개요 (RED)'].map((title) => [`${title} M/V`, 'HyunA', [['RED', 'HyunA - Topic']], null]),
+      ['HyunA(현아) - 빨개요 (RED) M/V', 'HyunA', [['RED', 'HyunA - Topic']], 0],
+      ['Би-2 - Полковнику никто не пишет', 'Bi-2', [['Полковнику никто не пишет', 'Bi-2 - Topic']], 0],
+      // These may be a show as well as names.
+      ['Aimer - カタオモイ | 夜会 | 日本テレビ', 'Aimer', HALL, null],
       // A place, or a guest, is no second name of the song.
       ...['in 武道館', 'Tokyo Dome', '@ MTV', 'with 内澤崇仁', '(東京ドーム)', '(Zepp 2017)'].map((more) => [`Aimer - カタオモイ ${more}`, 'Aimer', HALL, null]),
       ['Aimer - カタオモイ Unrequited Love', 'Aimer', HALL, 0],
@@ -500,6 +511,8 @@ describe('the same song as plain sound', () => {
       ['Prince - When Doves Cry | Purple Rain', 'Prince', null],
       ['Rihanna - Needed Me - Kiss It Better - Work (Official Video)', 'RihannaVEVO', null],
       ['Nancy Ajram - Ah W Noss / نانسي عجرم - آه ونص | Inta Eyh (Official Video)', 'A Record Label', null],
+      // The name once more, or a show: that is not to be told apart.
+      ['Nancy Ajram - Ah W Noss (Official Music Video) / نانسي عجرم - آه ونص', 'A Record Label', null],
       ['Black Sabbath - Iron Man (Official Video)', 'Black Sabbath', null],
       ['Iron Man (Black Sabbath)', 'Black Sabbath', null],
       ['Black Sabbath - ???', 'Black Sabbath', null],
