@@ -2874,7 +2874,12 @@ class Room {
             if (wantsOther && this.apiKey) {
                 const found = await this.findOtherVersion(ws, who, videoId);
                 if (!found) return;
-                if (found.refusal) return ws.send(JSON.stringify({ type: "error", ...found.refusal }));
+                if (found.refusal) {
+                    // "Please try again in 2 seconds": the five are over by then, too.
+                    const { retryAfter = 5 } = found.refusal;
+                    ws.lastSuggestionTime = now - Math.max(0, 5 - retryAfter) * 1000;
+                    return ws.send(JSON.stringify({ type: "error", ...found.refusal }));
+                }
                 videoId = found.videoId;
             }
         } else {

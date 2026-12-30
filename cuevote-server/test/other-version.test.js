@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { otherVersion, songSearch } = require('../other-version');
 const { guestProgramme } = require('../programme');
-const { OtherVersionPayload } = require('../schemas');
+const { createYouTubeQuota } = require('../youtube-quota');
 const { makeWorkDir, waitFor } = require('./helpers/server');
 
 const PLAYS = { status: { embeddable: true, madeForKids: false }, contentDetails: { duration: 'PT3M', contentRating: {} } };
@@ -644,6 +644,14 @@ describe('a music video that YouTube shows only on its own site', () => {
 
   const queued = (room) => room.state.queue.map((track) => [track.videoId, track.title]);
 
+  // What is asked of YouTube counts here alone, by the clock of the test.
+  function ownQuota(t) {
+    const quota = createYouTubeQuota({ now: () => Date.now() });
+    Room.setYouTubeQuota(quota);
+    t.after(() => Room.setYouTubeQuota(null));
+    return quota;
+  }
+
   it('gives way to the song from the artist when somebody searches for words, at no further search', async () => {
     youtube = { 1: NEEDED_ME, 2: UMBRELLA, 3: SOUND };
     for (const room of [load(), load()]) {
@@ -732,12 +740,43 @@ describe('a music video that YouTube shows only on its own site', () => {
     }
   });
 
-  it('has an offer for itself alone: another link waits its five seconds', async () => {
+  it('has an offer for itself alone: another link waits its five seconds, and so does the same one without the offer', async () => {
     youtube = { 1: NEEDED_ME, 2: { ...NEEDED_ME }, 3: SOUND };
-    const [room, ws] = [load(), person()];
-    assert.equal((await suggest(room, ws, link(1))).otherVersionOf, link(1));
-    assert.match((await suggest(room, ws, link(2), true)).message, /Please wait/);
-    assert.deepEqual([room.state.queue, searches], [[], []]);
+    for (const [n, otherVersion] of [[2, true], [1, false]]) {
+      const [room, ws] = [load(), person()];
+      assert.equal((await suggest(room, ws, link(1))).otherVersionOf, link(1));
+      assert.match((await suggest(room, ws, link(n), otherVersion)).message, /Please wait/);
+      assert.deepEqual([room.state.queue, searches], [[], []]);
+    }
+  });
+
+  it('may be asked for again when the answer says so, after too many searches', async (t) => {
+    ownQuota(t);
+    youtube = Object.fromEntries([1, 2, 3, 4].map((n) => [n, { ...NEEDED_ME }]));
+    const start = Date.now();
+    t.mock.timers.enable({ apis: ['Date'], now: start });
+    const user = guest(++count);
+    for (const n of [1, 2, 3]) assert.equal((await suggest(load(), person(user), link(n), true)).code, 'NO_OTHER_VERSION');
+    const [room, ws] = [load(), person(user)];
+    const { code, retryAfter } = await suggest(room, ws, link(4), true);
+    assert.deepEqual([code, retryAfter < 5], ['SEARCH_RATE_LIMITED', true]);
+    // Not before: each time costs YouTube a question.
+    t.mock.timers.setTime(start + (retryAfter - 1) * 1000);
+    assert.match((await suggest(room, ws, link(4), true)).message, /Please wait/);
+    t.mock.timers.setTime(start + retryAfter * 1000);
+    assert.equal((await suggest(room, ws, link(4), true)).code, 'NO_OTHER_VERSION');
+    // Every other answer comes with the usual five seconds.
+    t.mock.timers.setTime(start + retryAfter * 1000 + 4999);
+    assert.match((await suggest(room, ws, link(4), true)).message, /Please wait/);
+  });
+
+  it('counts for the day, like every question to YouTube', async (t) => {
+    const quota = ownQuota(t);
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    assert.equal((await suggest(load(), person(), link(1), true)).message, 'Added');
+    const { searches: spent, units } = quota.usedToday();
+    // The video, the hits of the search, and the sound for the queue.
+    assert.deepEqual([spent, units, asked.length], [1, 3, 3]);
   });
 
   it('takes no longer than a suggestion may, however many questions it puts to YouTube', async () => {
@@ -1000,7 +1039,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual((await ask(host, id(2)))[0].payload, { of: id(2), videoId: id(2) }, 'it plays');
     assert.equal((await ask(host, id(6)))[0].payload.of, id(6));
     assert.deepEqual([searches.length, asked], [2, [[6]]]);
-    assert.equal(OtherVersionPayload.safeParse({ videoId: 'no id' }).success, false);
+    assert.deepEqual(await ask(host, 'no id'), []);
 
     onSearch = () => { throw new Error('down'); };
     const [answer] = await ask(host, id(1));
