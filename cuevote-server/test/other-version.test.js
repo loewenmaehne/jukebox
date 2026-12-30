@@ -154,7 +154,7 @@ describe('the same song as plain sound', () => {
       ['Sam Smith, Kim Petras - Unholy (Official Music Video)', 'SamSmithWorldVEVO', 'Unholy | Sam Smith'],
       ['Kim Petras & Sam Smith - Unholy', 'A Record Label', 'Unholy | Sam Smith'],
       ['Kim Petras - Unholy', 'A Record Label', 'Unholy | Sam Smith'],
-      ['Rihanna - Needed Me (prod. by Piano Man)', 'A Record Label', 'Needed Me | Rihanna'],
+      ...['Take A Daytrip', 'Mix Master Mike', 'Cut Chemist'].map((maker) => [`Rihanna - Needed Me (prod. by ${maker})`, 'A Record Label', 'Needed Me | Rihanna']),
       ['Rihanna - Needed Me (WSHH Exclusive - Official Music Video)', 'WORLDSTARHIPHOP', 'Needed Me | Rihanna'],
       ['Rihanna - Needed Me | Shot by @Somebody', 'A Record Label', 'Needed Me | Rihanna'],
       ['Rihanna - Needed Me **OFFICIAL VIDEO** HD 1080p', 'A Fan', 'Needed Me | Rihanna'],
@@ -380,7 +380,8 @@ describe('the same song as plain sound', () => {
       ['[MV] RED - 현아 (HyunA)', '1theK (원더케이)', [RED], 0],
       ['HyunA(현아 & Zico) - RED (Official Video)', '1theK (원더케이)', [RED], null],
       ['周杰倫 Jay Chou - 晴天 (Official Video)', 'JVR Music', [['晴天', '周杰倫 - Topic']], 0],
-      ['周杰倫 LIVE - 晴天 (Official Video)', 'JVR Music', [['晴天', '周杰倫 - Topic']], null],
+      ...['周杰倫 LIVE - 晴天', '周杰倫 (Jay Chou) Live - 晴天', '周杰倫 (Jay Chou) 演唱會 - 晴天', '晴天 / Jay Chou (周杰倫) Instrumental'].flatMap((title) => ['JVR Music', '周杰倫 Jay Chou'].map((channel) => [`${title} (Official Video)`, channel, [['晴天', '周杰倫 - Topic']], null])),
+      ['Aimer 武道館 - カタオモイ', 'Aimer', HALL, null],
       // Whose channel it is does not say who else sings.
       ['米津玄師 - Lemon', 'Kenshi Yonezu  米津玄師', [LEMON], 0],
       ['米津玄師  MV「Lemon」', 'Kenshi Yonezu  米津玄師', [LEMON], 0],
@@ -406,12 +407,28 @@ describe('the same song as plain sound', () => {
       assert.equal(found(`Rihanna - Song ${guest}`, 'RihannaVEVO', [solo]), null, guest);
       assert.equal(found(`Rihanna - Song ${guest}`, 'RihannaVEVO', [solo, drake]), named(drake), guest);
     }
-    // "Pharrell Williams" is Pharrell. One word of a name is not the name.
+    // One word of a name is not the name. YouTube tells the whole one where it says who did what.
     const LINES = upload(['Blurred Lines', 'Robin Thicke - Topic', 'Blurred Lines', 'Robin Thicke', 'T.I.', 'Pharrell'], 0);
-    assert.equal(found('Robin Thicke - Blurred Lines ft. T.I., Pharrell Williams', 'RobinThickeVEVO', [LINES]), named(LINES));
+    const TOLD = { ...LINES, snippet: { ...LINES.snippet, description: `${LINES.snippet.description}\n\nProducer: Pharrell Williams` } };
+    for (const [item, expected] of [[LINES, null], [TOLD, named(TOLD)]]) assert.equal(found('Robin Thicke - Blurred Lines ft. T.I., Pharrell Williams', 'RobinThickeVEVO', [item]), expected);
+    // Nor does "Lil Nas X" tell that Nas is there too.
+    const RODEOS = ['Cardi B', 'Nas'].map((guest, n) => upload([n ? `Rodeo (feat. ${guest})` : 'Rodeo', 'Lil Nas X - Topic', '7 EP', 'Lil Nas X', guest], n));
+    for (const title of ['Lil Nas X - Rodeo (ft. Nas) [Official Video]', 'Lil Nas X & Nas - Rodeo (Official Video)']) {
+      assert.equal(found(title, 'LilNasXVEVO', RODEOS.slice(0, 1)), null, title);
+      assert.equal(found(title, 'LilNasXVEVO', RODEOS), named(RODEOS[1]), title);
+    }
+    assert.equal(found('Lil Nas X, Cardi B - Rodeo (Official Video)', 'LilNasXVEVO', RODEOS), named(RODEOS[0]));
+    for (const told of [upload(['Rodeo', 'Lil Nas X - Topic', '7 EP', 'Lil Nas X', 'Nas'], 0), upload(['Rodeo (feat. Nas)', 'Lil Nas X - Topic', '7 EP', 'Lil Nas X'], 0)]) assert.equal(found('Lil Nas X - Rodeo (ft. Nas) [Official Video]', 'LilNasXVEVO', [told]), named(told));
+    assert.equal(found('Mac Miller - Donald Trump ft. Donald Trump', 'Mac Miller', [upload(['Donald Trump', 'Mac Miller - Topic'], 0)]), null); // or that somebody of the song's name is
+    // Nothing behind a guest or behind whoever made it gets lost.
+    for (const [who, all] of [['ft. Drake', ['Part 2', 'Glastonbury 2016', 'Spanish Version', 'EN Ver.', 'Live at Wembley', 'Drum Lesson', 'Kygo']], ['prod. by Mustard', ['Part 2', 'Spanish Version', 'Klavierversion', 'Live at Wembley', 'Slowed + Reverb', 'English', '2017 Glastonbury']], ['shot by Kid Art', ['Live at Wembley']]]) {
+      for (const more of all) for (const said of [`${who} ${more}`, `(${who} ${more})`, `(${who}, ${more})`]) assert.equal(found(`Rihanna - Song ${said}`, 'RihannaVEVO', [drake]), null, said);
+      assert.equal(found(`Rihanna - Song ${who} Official Video`, 'RihannaVEVO', [drake]), named(drake), who);
+    }
+    assert.equal(found('Rihanna - Song ft. Drake, directed by Director X', 'RihannaVEVO', [drake]), named(drake));
     assert.equal(found('The The - Heartland ft. The Weeknd', 'thethe', [upload(['Heartland', 'The The - Topic'], 0)]), null);
     for (const guest of ['Iggy Pop', 'Chris Brown', 'The Song Band']) assert.equal(found(`Rihanna - Song ft. ${guest}`, 'RihannaVEVO', [solo]), null, guest);
-    for (const [guests, expected] of [['Lil Wayne, Tyga', LOYAL], ['Lil Baby', null], ['Lil Wayne Carter', LOYAL], ['Wayne', LOYAL]]) {
+    for (const [guests, expected] of [['Lil Wayne, Tyga', LOYAL], ['Lil Baby', null], ['Lil Wayne Carter', null], ['Wayne', LOYAL]]) {
       const items = [upload(LOYAL, 0)];
       assert.equal(found(`Chris Brown - Loyal ft. ${guests}`, 'ChrisBrownVEVO', items), expected && named(items[0]), guests);
     }
@@ -518,7 +535,7 @@ describe('the same song as plain sound', () => {
       ['Rihanna - Needed Me (with Drake)', [alone, withDrake], withDrake],
       ['Rihanna - Needed Me ft. Drake', [withFuture], null],
       ['Rihanna - Needed Me ft. Drake & Future', [withFuture], null],
-      ['Rihanna - Needed Me ft. Drake Graham', [withFuture, withDrake], withDrake],
+      ['Rihanna - Needed Me ft. Drake Graham', [withFuture, withDrake], null],
       ['Rihanna - Needed Me', [withFuture, alone], alone],
       // The title may leave them out. YouTube does not: he sings on another recording.
       ['Rihanna - Needed Me', [withFuture], withFuture],
@@ -532,7 +549,7 @@ describe('the same song as plain sound', () => {
     assert.equal(found('Rihanna - Needed Me ft. Drake', 'A Fan', [silent]), named(silent));
     // Whoever uploads it may add nobody.
     assert.equal(found('Rihanna - Needed Me ft. Drake (HD)', 'A Fan', [alone]), null);
-    for (const who of ['Drake', 'Drake Graham']) assert.equal(found(`Rihanna - Needed Me ft. ${who} (HD)`, 'A Fan', [withDrake]), named(withDrake));
+    assert.equal(found('Rihanna - Needed Me ft. Drake (HD)', 'A Fan', [withDrake]), named(withDrake));
     // They sing on another recording of the song only, or on another song.
     const [remix, work] = ['Needed Me (Remix) [feat. Drake]', 'Work (feat. Drake)'].map((title, n) => upload([title, 'Rihanna - Topic'], n));
     assert.equal(found('Rihanna - Needed Me ft. Drake', 'RihannaVEVO', [alone, remix]), null);
@@ -587,7 +604,7 @@ describe('the same song as plain sound', () => {
     assert.equal(found('Aphex Twin - Come To Daddy', 'Aphex Twin'), null);
     for (const [asked, there] of [['Hardstyle Remix', 'Remix'], ['Lo-Fi Remix', 'Remix'], ['Techno Remix', 'Remix'], ['Bootleg', 'Remix'], ['Hardstyle', 'Remix'], ['VIP Mix', 'Remix'], ['Chopped & Screwed', 'Slowed + Reverb'],
       ['Slowed', 'Slowed + Reverb'], ['Vocal Mix', 'Acapella'], ['Nightcore', 'Sped Up'], ['Stripped', 'Acoustic'], ['Strings Version', 'Orchestra'], ['Megamix', 'Mashup'], ['Rehearsal', 'Demo'],
-      ['EN Ver.', ''], ['DE Version', ''], ['LA Version', ''], ['', 'EN Ver.'], ['', 'EN'], ['', 'DE'], ['', 'English / Spanish'], ['English / Spanish Version', '']]) {
+      ['EN Ver.', ''], ['DE Version', ''], ['LA Version', ''], ['', 'EN Ver.'], ['', 'EN'], ['', 'DE'], ['', 'English / Spanish'], ['English / Spanish Version', ''], ['Official EN Ver. Audio', ''], ['Version DE', '']]) {
       const [title, sound] = [asked, there].map((kind) => (kind ? `Needed Me (${kind})` : 'Needed Me'));
       const [other, same] = [sound, title].map((name, n) => upload([name, 'Rihanna - Topic'], n));
       assert.equal(found(`Rihanna - ${title}`, 'RihannaVEVO', [other]), null, `${title} is not ${sound}`);

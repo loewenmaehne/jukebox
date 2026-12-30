@@ -178,8 +178,11 @@ const isYear = (word) => /^(19|20)\d\d$/.test(word);
 // in it, "Kygo" of "(Kygo Remix)", and the names of each of its `guests`.
 function whatItSays(text) {
     const all = wordsOf(text);
-    // Who made it says nothing, what stands behind it does: "prod. DJ Mustard slowed".
-    const words = MADE_BY.test(text) ? all.slice(all.findLastIndex((word) => !KINDS.has(word) && !isVersionWord(word)) + 1) : all;
+    // Who made it says nothing, what stands behind the name does: "prod. DJ
+    // Mustard slowed", but "prod. Take A Daytrip".
+    const isBehind = (word) => KINDS.has(word) || COUNTED.has(word) || LANGUAGES.has(word) || isYear(word) || (isVersionWord(word) && !['mix', 'cut', 'take'].includes(word));
+    const behind = all.findIndex(isBehind);
+    const words = MADE_BY.test(text) ? all.slice(behind < 0 ? all.length : behind) : all;
     // "Mash-Up", "Full Album", but not "(Inst.)" in "Meet Me in St. Louis"
     const pairs = words.slice(1).map((word, n) => (SAYS_NOTHING.has(words[n]) ? '' : words[n] + word));
     const kinds = [...words, ...pairs].flatMap((word) => KINDS.get(word) || []);
@@ -192,11 +195,11 @@ function whatItSays(text) {
     const isName = (word) => ![KINDS, SAME_RECORDING, VERSION, SAYS_NOTHING, SUBTITLES].some((known) => known.has(word))
         && !(withYear && isYear(word)) && !(hasSubtitles && LANGUAGES.has(word));
     const isGuest = GUESTS.has(words[0]);
-    // "(EN Ver.)", "(DE)": here the small words are all there is.
-    const isSmall = (word) => SAYS_NOTHING.has(word) && !SOURCES.has(word);
-    const isShort = words.every((word) => isSmall(word) || VERSION.has(word));
-    const names = isGuest ? [] : words.filter(isShort ? isSmall : isName);
-    const guests = isGuest ? text.split(BETWEEN_NAMES).map((guest) => wordsOf(guest).filter(isName)).filter((guest) => guest.length > 0) : [];
+    // "(DE)", "(Official EN Ver.)": here a small word is a name.
+    const isShort = words.every((word) => SAYS_NOTHING.has(word) || VERSION.has(word));
+    const namesIn = (some) => some.filter((word, n) => isName(word) || (SAYS_NOTHING.has(word) && (isShort || VERSION.has(some[n + 1]))));
+    const names = isGuest ? [] : namesIn(words);
+    const guests = isGuest ? text.split(BETWEEN_NAMES).map((guest) => namesIn(wordsOf(guest))).filter((guest) => guest.length > 0) : [];
     return {
         text, words, kinds, names, guests, isSource: SOURCES.has(words[0]),
         // "(Glastonbury 2017)" is another take.
@@ -292,7 +295,7 @@ function artistsIn(text) {
             const rest = [...pieces.slice(0, 2 * from), ...pieces.slice(2 * (from + size) - 1)].join('');
             names.push({ key: artistKey(run), rest, besides: [] });
             const halves = byScript(run);
-            for (const half of halves) names.push({ key: artistKey(half), rest, besides: halves.filter((other) => other !== half) });
+            for (const half of halves) names.push({ key: artistKey(half), rest, besides: halves });
         }
     }
     return names;
@@ -355,7 +358,7 @@ function readSound(snippet) {
     // "Release - Topic" has songs of anybody.
     const isSomebody = (one) => !/^(?:Release|Various Artists)?$/.test(one);
     const credited = credits.split(' · ').slice(1, MOST).filter(isSomebody);
-    const artists = [...new Set([...[artist].filter(isSomebody), ...credited].map((one) => artistKey(one)))];
+    const artists = new Map([...[artist].filter(isSomebody), ...credited].map((one) => [artistKey(one), wordsOf(one)]));
     return {
         artists, own: [artist, ...credited.slice(0, 1)].map((one) => artistKey(one)),
         called: names.map((one) => ({ key: keyOf(one), words: wordsOf(one) })), keys: [...names, title].map((one) => keyOf(one)),
@@ -363,7 +366,7 @@ function readSound(snippet) {
         names: others.flatMap(({ names: all, words }) => [...all, ...words.filter((word) => LANGUAGES.has(word))]),
         // What a title may leave out, but one that names it fits better.
         optional: [...works.flatMap((one) => one.names), ...said.flatMap(({ words, guests }) => [...guests.flat(), ...words.filter(isVersionWord)])],
-        people: [...[artist, ...credited].map((one) => wordsOf(one).filter((word) => !SAYS_NOTHING.has(word))), ...said.flatMap((one) => one.guests)],
+        people: [...credited.map((one) => artistKey(one)), ...said.flatMap(({ guests }) => guests.map((guest) => guest.join('')))],
         // Perhaps a concert, although the title does not say so: "Love Of My Life" on "Live Killers".
         isFromOther: PLACES.test(album) || onAlbum.kinds.some((kind) => !said.some(({ kinds }) => kinds.includes(kind))),
         isKnown: (word) => has(known, word), isTitled: (word) => has(titled, word),
@@ -393,7 +396,7 @@ const compare = (a, b) => b.isArtistFirst - a.isArtistFirst || b.isOwn - a.isOwn
 function fitOf(video, sound) {
     if (!sound.names.every((word) => has(video.words, word))) return null;
     const fits = [];
-    for (const artist of sound.artists) {
+    for (const artist of sound.artists.keys()) {
         const isChannel = video.channel.includes(artist);
         // On the channel of Ennio Morricone it is not an orchestra that plays him.
         if (isChannel && !sound.own.includes(artist)) continue;
@@ -449,20 +452,24 @@ function openWords(video, sound, song, at, artist) {
     const isAgain = (part) => besides.includes(part) || (again.length > 1 && again.includes(part)) || (part.n === undefined && isInOther(part));
     const mayStay = (part, word) => isOfficial && !part.isVersion && !PLACES.test(part.text) && (isAgain(part) || isYear(word));
     const isOpen = (word) => !sound.isKnown(word);
-    // Beside the artist it is the same. "Adele (소향) - Hello" may be a cover,
-    // "HyunA(현아) - 빨개요 M/V" names one singer twice.
-    const isOwner = video.channel.some((name) => sound.artists.includes(name));
-    const isNew = (word) => isOpen(word) && !SAYS_NOTHING.has(word) && !DESCRIBES.has(word) && !(isOwner && has(video.onChannel, word));
-    if (at && (wordsOf(at.rest).some(isNew) || at.besides.flatMap((name) => wordsOf(name)).some((word) => isNew(word) && !(isOfficial && isOtherScript(word, artist))))) return null;
     if (asked.some((part) => part.names.some((word) => isOpen(word) && !mayStay(part, word)))) return null;
     // The producer of a song is no version of it: "(Mustard Mix)".
     if (asked.some((part) => part.isVersion && part.kinds.length === 0 && !part.names.every(sound.isTitled))) return null;
 
     // "ft. Dizzee Rascal" is another recording than "(feat. El Cata)", and so is
-    // one with a guest more: YouTube mostly names them all. But "Pharrell
-    // Williams" is Pharrell.
-    const isNamed = (guest) => !guest.some(isOpen) || sound.people.some((person) => person.length > 0 && person.every((word) => has(guest, word)));
+    // one with a guest more: YouTube mostly names them all. "Lil Nas X" does not
+    // tell that Nas is there too.
+    const itself = [...sound.artists.get(artist), ...sound.called.flatMap(({ words }) => words)];
+    const isNamed = (person) => !person.some(isOpen) && (sound.people.includes(person.join('')) || !person.every((word) => has(itself, word)));
     if (!asked.every(({ guests }) => guests.every(isNamed))) return null;
+    // The same for who stands beside the artist: "Lil Nas X & Nas - Rodeo". And
+    // "Adele (소향) - Hello" may be a cover, "HyunA(현아) - 빨개요 M/V" names one
+    // singer twice.
+    const isOwner = video.channel.some((name) => sound.artists.has(name));
+    const personIn = (name) => wordsOf(name).filter((word) => !SAYS_NOTHING.has(word) && !DESCRIBES.has(word) && !(isOwner && has(video.onChannel, word)));
+    const isSecondName = (name) => !whatItSays(name).isVersion && !PLACES.test(name)
+        && personIn(name).every((word) => !isOpen(word) || (isOfficial && isOtherScript(word, artist)));
+    if (at && !(at.besides.every(isSecondName) && at.rest.split(BETWEEN_NAMES).map(personIn).every((person) => person.length === 0 || isNamed(person)))) return null;
     const unnamed = [...sound.called.flatMap(({ words }) => words), ...sound.optional].filter((word) => !has(video.words, word));
     return asked.flatMap(({ words }) => words).filter(isOpen).length + unnamed.length;
 }
