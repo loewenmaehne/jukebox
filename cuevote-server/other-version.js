@@ -159,16 +159,15 @@ const has = (words, word) => words.some((other) => same(word, other));
 const isOtherScript = (word, text) => NOT_LATIN.test(word) !== NOT_LATIN.test(text);
 // The word of a name that is told twice: "RED" of "빨개요 (RED)", but not "Part 2".
 const isToldAgain = (word, name) => isOtherScript(word, name) && !COUNTED.has(word) && !ENDS_NAME.has(word);
-// "周杰倫 Jay Chou" is one name in two scripts. "LOVE涙色" is not, and neither
-// are "アイドル LIVE", "アイドル Part 2" and "Кино & Rihanna".
+// "周杰倫 Jay Chou" is one name in two scripts. "LOVE涙色" is not, and neither is
+// "Кино & Rihanna".
 function byScript(text) {
     const runs = [];
     for (const word of text.split(' ')) {
         if (runs.length > 0 && !(/\p{L}/u.test(word) && isOtherScript(word, runs.at(-1)))) runs[runs.length - 1] += ` ${word}`;
         else runs.push(word);
     }
-    const isOneName = runs.length > 1 && !BETWEEN_NAMES.test(text) && !runs.some((run) => whatItSays(run).isVersion || belongsToName(run));
-    return isOneName ? runs : [];
+    return runs.length > 1 && !BETWEEN_NAMES.test(text) ? runs : [];
 }
 
 // Whose channel it is: "RihannaVEVO", "Rammstein Official", "Rihanna - Topic".
@@ -210,10 +209,10 @@ function whatItSays(text) {
 }
 const kindsOf = (all) => [...new Set(all.flatMap(({ kinds }) => kinds))].sort().join();
 
-// "Interlude" or "Part 2" behind the name of a song, also with more behind it.
+// "Part 2" behind the name of a song, also with more behind it.
 function belongsToName(text) {
     const [first, second] = wordsOf(text);
-    return ENDS_NAME.has(first) || (COUNTED.has(first) && /^\p{N}+$/u.test(second));
+    return COUNTED.has(first) && /^\p{N}+$/u.test(second);
 }
 
 // Whether a bracket gives the name in another script: "HyunA(현아)", and not a
