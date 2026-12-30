@@ -138,7 +138,8 @@ function catalogue(data) {
 	source.forEach(([title, artist, duration, status], index) => {
 		const id = videoId(index);
 		items.push({ videoId: id, start: 0, end: null, ...(cuts[index] || null) });
-		const check = { status: status || 'ok', duration, title, artist, thumbnail: still(index) };
+		const mayHaveOther = ['not_embeddable', 'age_restricted'].includes(status);
+		const check = { status: status || 'ok', duration, title, artist, thumbnail: still(index), ...(mayHaveOther && { mayHaveOther }) };
 		if (status) checks.set(id, check);
 		else waiting.push([id, check]);
 	});
@@ -218,6 +219,7 @@ function project({ plan, checks, waiting, mode }) {
 				start: entry.start,
 				end: entry.end,
 				status: check ? check.status : null,
+				...(check?.mayHaveOther && { mayHaveOther: true }),
 				title: check ? check.title : null,
 				artist: check ? check.artist : null,
 				duration: check && check.duration > 0 ? check.duration : null,
@@ -435,6 +437,19 @@ function Scene({ state, data, lang, owner, listOpen, onToggleList }) {
 		later(() => setScene(current => ({ ...current, checks: new Map([...current.checks, ...current.waiting]), waiting: [] })), 900);
 	};
 
+	// Another version of a video that plays only on YouTube itself. There is
+	// none of one with an age limit.
+	const findOther = (of) => new Promise((resolve) => {
+		later(() => {
+			if (scene.checks.get(of)?.status === 'age_restricted') {
+				resolve({ message: t('errors.noOtherVersion'), none: true });
+				return;
+			}
+			pasted.current += 1;
+			resolve({ videoId: `previewother${pasted.current}`.slice(-11) });
+		}, 1200);
+	});
+
 	if (scene.view === 'settings') {
 		return (
 			<div className="fixed inset-0 z-[200] h-screen w-full overflow-hidden bg-page text-ink">
@@ -474,6 +489,7 @@ function Scene({ state, data, lang, owner, listOpen, onToggleList }) {
 				<ProgrammePage
 					programme={programme}
 					onSave={save}
+					onFindOther={findOther}
 					onStop={() => set({ mode: 'ended' })}
 					onDelete={() => set({ plan: null })}
 					onClose={() => set({ view: 'room' })}

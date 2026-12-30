@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "Saluran ini memerlukan akaun yang telah log masuk.",
 		"accountRequired": "Sila log masuk untuk berbuat demikian.",
 		"madeForKids": "Video ini ditandakan sebagai “dibuat untuk kanak-kanak” di YouTube. CueVote adalah untuk mereka yang berumur 16 tahun ke atas, jadi video ini tidak dimainkan di sini.",
+		"ageRestricted": "Video ini ada had umur di YouTube, jadi ia tidak dimainkan di sini.",
+		"onlyOnYouTube": "Video ini hanya boleh dimainkan terus di YouTube.",
+		"noOtherVersion": "Tiada versi lain dijumpai yang boleh dimainkan di sini.",
 		"sessionNotReady": "Sesi anda belum sedia. Sila muat semula halaman.",
 		"guestLimit": "Terlalu ramai tetamu baharu pada rangkaian ini. Sila log masuk untuk meneruskan.",
 		"appleMusicUnavailable": "Apple Music tidak tersedia pada pelayan ini.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Menambah...",
 		"added": "Ditambah",
 		"error": "Sila masukkan pautan YouTube atau tajuk.",
+		"otherVersion": "Cari versi lain",
 		"loginRequired": "Sila log masuk untuk mencadangkan video.",
 		"loadSimilar": "Muat video serupa",
 		"similarTo": "Serupa dengan"

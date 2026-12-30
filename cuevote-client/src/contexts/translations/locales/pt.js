@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "Este canal requer uma conta com sessão iniciada.",
 		"accountRequired": "Faça login para fazer isso.",
 		"madeForKids": "Este vídeo está marcado como “conteúdo para crianças” no YouTube. O CueVote é para pessoas com 16 anos ou mais, por isso o vídeo não é reproduzido aqui.",
+		"ageRestricted": "Este vídeo tem limite de idade no YouTube, por isso não é reproduzido aqui.",
+		"onlyOnYouTube": "Este vídeo só toca no próprio YouTube.",
+		"noOtherVersion": "Não foi encontrada outra versão que toque aqui.",
 		"sessionNotReady": "A sua sessão ainda não está pronta. Recarregue a página.",
 		"guestLimit": "Demasiados convidados novos nesta rede. Faça login para continuar.",
 		"appleMusicUnavailable": "O Apple Music não está disponível neste servidor.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Adicionando...",
 		"added": "Adicionado",
 		"error": "Insira um link do YouTube ou um título.",
+		"otherVersion": "Procurar outra versão",
 		"loginRequired": "Faça login para sugerir vídeos.",
 		"loadSimilar": "Carregar vídeos similares",
 		"similarTo": "Similar a"

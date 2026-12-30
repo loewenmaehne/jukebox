@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, Scissors, Video, VideoOff, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, Scissors, Search, Video, VideoOff, X } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
 import { CoverImage } from './CoverImage';
@@ -13,6 +13,11 @@ import { textDirection } from './programmeFormat';
 
 /** The width of the run sheet's column for the part that plays. */
 export const CUT_COLUMN = 'w-48 flex-none';
+
+// A video that does not play has no part and no length. What can be done
+// about it gets the room of both columns and the gap between them. The 13 px
+// are those of the lengths: they set the `ch` of --len.
+const OFFER_COLUMNS = 'w-[calc(12rem+0.75rem+var(--len))] flex-none text-[13px]';
 
 /** The width of the column for a row's three buttons. A finger gets 12 px
  *  between them: their areas of 44 px (cv-hit) must not overlap, or a press at
@@ -90,10 +95,19 @@ function useCut(entry, duration, onCut, onHold) {
 	const before = useRef(null);
 	const typedAt = useRef(-Infinity);
 	const leaving = useRef(0);
+	// Another version of the song has come into this row: it plays whole.
+	const [videoId, setVideoId] = useState(entry.videoId);
+	if (videoId !== entry.videoId) {
+		setVideoId(entry.videoId);
+		setFrom('');
+		setTo('');
+	}
 
 	const type = (field, raw) => {
 		const at = performance.now();
-		if (at - typedAt.current > TYPING_PAUSE_MS) before.current = { start: entry.start, end: entry.end ?? null };
+		if (at - typedAt.current > TYPING_PAUSE_MS || before.current.videoId !== entry.videoId) {
+			before.current = { videoId: entry.videoId, start: entry.start, end: entry.end ?? null };
+		}
 		typedAt.current = at;
 		const text = maskTime(raw);
 		const nextFrom = field === 'from' ? text : from;
@@ -256,6 +270,10 @@ RowButton.propTypes = {
  * `time` is the begin time as text, null for an entry that does not play.
  * `checking`: YouTube has yet to answer for this video. One without an answer
  * that nobody waits for is not checked yet: its plan has not reached the room.
+ * `onFindOther` looks for another version of a music video that YouTube shows
+ * only on its own site; there is none while the room has no such plan.
+ * `otherVersion` is what came of it so far: 'searching', or the sentence that
+ * says why there is none.
  * `compact` is the phone: no still, the part and the row's buttons open under
  * the row with a tap, as in the room's playlist.
  */
@@ -273,6 +291,8 @@ export function ProgrammeEntry({
 	onRemove,
 	onCut,
 	onHold,
+	onFindOther,
+	otherVersion,
 }) {
 	const { t, language } = Language.useLanguage();
 	const [open, setOpen] = useState(false);
@@ -296,6 +316,40 @@ export function ProgrammeEntry({
 	else if (cut.problem === 'outside') problem = t('programme.cutOutside', { length: formatTime(duration) });
 	// Nothing plays and nothing above says why: no row stays without a word.
 	else if (skipped) problem = t('programme.status.unknown');
+
+	// The way out of a video that plays only on YouTube. In the run sheet the
+	// button is as low as the row's other controls. On a phone it is plain
+	// words with the glass, as tall as a fingertip: a plan can hold many such
+	// rows, and a grey button in each would make a wall of them. Its box
+	// reaches past its column on the left, so that glass and words stand in
+	// line with the reason above them. A label too long for its place takes a
+	// second line, and the row keeps its height. A screen reader says the
+	// sentence that takes the button's place: its region is there before. The
+	// focus stays in this place (data-offer, ProgrammePage).
+	const offer = !editable || !onFindOther || !info?.mayHaveOther ? null : (
+		<div role="status" className={`flex items-center ${compact ? 'min-h-11' : OFFER_COLUMNS}`}>
+			{otherVersion && otherVersion !== 'searching' ? (
+				<p data-offer tabIndex={-1} dir="auto" className="min-w-0 text-balance text-[13px] leading-5 text-ink-2">{otherVersion}</p>
+			) : (
+				<button
+					type="button"
+					data-offer
+					aria-describedby={titleId}
+					aria-disabled={!!otherVersion}
+					onClick={otherVersion ? undefined : onFindOther}
+					className={`cv-btn h-auto ${compact
+						? `${otherVersion ? 'cursor-not-allowed text-ink-2 active:scale-100' : 'text-ink hover:bg-raised'} -ml-3 min-h-11 max-w-[calc(100%+0.75rem)] gap-1.5 px-3 py-0.5 text-left`
+						: `${otherVersion ? 'cv-btn-waiting cursor-not-allowed' : 'cv-btn-quiet'} cv-hit min-h-8 max-w-full gap-1.5 rounded-lg px-3 py-[3px] text-[13px] leading-4 [@media(pointer:coarse)]:min-h-10`}`}
+				>
+					{/* The ring takes the place of the glass, so the label stays where it is. */}
+					{otherVersion
+						? <Spinner className="h-[14px] w-[14px]" />
+						: <Search size={14} className="flex-none" aria-hidden="true" />}
+					{t('suggest.otherVersion')}
+				</button>
+			)}
+		</div>
+	);
 
 	const surface = `relative rounded-xl bg-card ${playing
 		// What plays now: a green outline with a little light around it.
@@ -333,7 +387,7 @@ export function ProgrammeEntry({
 			{info?.artist && <span dir="auto" className="cv-bidi min-w-0 truncate">{info.artist}</span>}
 			{/* The phone has no column for the part: it stands here. */}
 			{compact && part && (
-				<span className="flex flex-none items-center gap-1 text-xs tabular-nums text-ink-3">
+				<span className="flex max-w-full flex-none items-center gap-1 text-xs tabular-nums text-ink-3">
 					<Scissors size={12} aria-hidden="true" />
 					{part}
 				</span>
@@ -374,11 +428,15 @@ export function ProgrammeEntry({
 					{title}
 					{note}
 				</div>
-				{/* A video that does not play has no part to choose. */}
-				{editable && (!info || info.status === 'ok')
-					? <CutFields cut={cut} name={name} describedBy={titleId} />
-					: <span className={`${CUT_COLUMN} text-[13px] leading-5 tabular-nums text-ink-2`}>{editable ? null : part}</span>}
-				{runs}
+				{offer || (
+					<>
+						{/* A video that does not play has no part to choose. */}
+						{editable && (!info || info.status === 'ok')
+							? <CutFields cut={cut} name={name} describedBy={titleId} />
+							: <span className={`${CUT_COLUMN} text-[13px] leading-5 tabular-nums text-ink-2`}>{editable ? null : part}</span>}
+						{runs}
+					</>
+				)}
 				{editable && (
 					<div className={`flex ${BUTTONS_COLUMN} items-center justify-between`}>
 						<RowButton label={t('programme.moveUp')} aria-describedby={titleId} disabled={index === 0} onClick={(event) => onMove(-1, event.currentTarget)}>
@@ -423,7 +481,7 @@ export function ProgrammeEntry({
 				type="button"
 				aria-expanded={open}
 				onClick={() => setOpen(value => !value)}
-				className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left focus-visible:-outline-offset-2"
+				className={`flex w-full items-start gap-2.5 rounded-xl px-3 ${offer ? 'pb-1 pt-2.5' : 'py-2.5'} text-left focus-visible:-outline-offset-2`}
 			>
 				{head}
 				<ChevronDown
@@ -432,6 +490,17 @@ export function ProgrammeEntry({
 					aria-hidden="true"
 				/>
 			</button>
+			{/* The way out stands under the reason, in sight while the row is
+			    closed: a host who sees only the reason does not look for help. The
+			    offer's 44 px hold room above its words, so the row's own button
+			    ends closer under the reason. On a narrow phone the sentence takes
+			    the row's whole width and needs no third line. The 13 px are those
+			    of the begin times: they set the `ch` of --rail. */}
+			{offer && (
+				<div className={`pb-1.5 pr-3 text-[13px] ${otherVersion && otherVersion !== 'searching' ? 'pl-3 [@media(min-width:360px)]:pl-[calc(var(--rail)+1.375rem)]' : 'pl-[calc(var(--rail)+1.375rem)]'}`}>
+					{offer}
+				</div>
+			)}
 			{/* The part and what can be done with the row open under it: the row
 			    grows to their height instead of snapping open. */}
 			<div className={`grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
@@ -439,7 +508,7 @@ export function ProgrammeEntry({
 					<div className="space-y-3 border-t border-line px-3 pb-3 pt-3">
 						<CutFields cut={cut} compact name={name} describedBy={titleId} />
 						{duration && <p dir={textDirection(language)} className="text-[13px] leading-5 text-ink-3">{t('programme.videoLength', { length: formatTime(duration) })}</p>}
-						<div className="flex items-center gap-2">
+						<div className="flex flex-wrap items-center gap-2">
 							<RowButton label={t('programme.moveUp')} aria-describedby={titleId} disabled={index === 0} className="h-10 w-11 border border-line" onClick={(event) => onMove(-1, event.currentTarget)}>
 								<ArrowUp size={18} aria-hidden="true" />
 							</RowButton>
@@ -477,4 +546,6 @@ ProgrammeEntry.propTypes = {
 	onRemove: PropTypes.func,
 	onCut: PropTypes.func,
 	onHold: PropTypes.func,
+	onFindOther: PropTypes.func,
+	otherVersion: PropTypes.string,
 };

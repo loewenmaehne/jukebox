@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "此頻道需要已登入的帳號。",
 		"accountRequired": "請登入後再操作。",
 		"madeForKids": "此影片在 YouTube 上標示為「兒童專屬」。CueVote 適合 16 歲以上的使用者，因此不會在這裡播放此影片。",
+		"ageRestricted": "此影片在 YouTube 上有年齡限制，因此不會在這裡播放。",
+		"onlyOnYouTube": "此影片只能在 YouTube 上播放。",
+		"noOtherVersion": "找不到可以在這裡播放的其他版本。",
 		"sessionNotReady": "你的工作階段尚未就緒，請重新整理頁面。",
 		"guestLimit": "此網路上的新訪客過多，請登入後繼續。",
 		"appleMusicUnavailable": "此伺服器上無法使用 Apple Music。",
@@ -170,6 +173,7 @@ export default {
 		"adding": "新增中...",
 		"added": "已新增",
 		"error": "請輸入 YouTube 連結或標題。",
+		"otherVersion": "尋找其他版本",
 		"loginRequired": "請登入後點歌。",
 		"loadSimilar": "載入相似影片",
 		"similarTo": "類似於"

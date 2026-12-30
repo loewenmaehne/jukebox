@@ -7,6 +7,9 @@ export default {
 		"loginRequired": "Kailangan ng channel na ito ng naka-sign in na account.",
 		"accountRequired": "Mag-sign in para gawin iyon.",
 		"madeForKids": "Minarkahan ang video na ito bilang “para sa mga bata” sa YouTube. Para sa mga taong 16 taong gulang pataas ang CueVote, kaya hindi ito pine-play dito.",
+		"ageRestricted": "May limitasyon sa edad ang video na ito sa YouTube, kaya hindi ito pine-play dito.",
+		"onlyOnYouTube": "Sa YouTube lang mismo nagpe-play ang video na ito.",
+		"noOtherVersion": "Walang nahanap na ibang bersyon na nagpe-play dito.",
 		"sessionNotReady": "Hindi pa handa ang iyong session. I-reload ang pahina.",
 		"guestLimit": "Masyadong maraming bagong bisita sa network na ito. Mag-log in para magpatuloy.",
 		"appleMusicUnavailable": "Hindi available ang Apple Music sa server na ito.",
@@ -170,6 +173,7 @@ export default {
 		"adding": "Nagdadagdag...",
 		"added": "Naidagdag",
 		"error": "Mangyaring maglagay ng link sa YouTube o pamagat.",
+		"otherVersion": "Humanap ng ibang bersyon",
 		"loginRequired": "Mangyaring mag-log in upang magmungkahi ng mga video.",
 		"loadSimilar": "I-load ang mga katulad na video",
 		"similarTo": "Katulad ng"

@@ -8,6 +8,7 @@ const os = require('os');
 const Database = require('better-sqlite3');
 
 const programmes = require('../programme');
+const { parseDuration } = require('../video-rules');
 
 const MIN = 60 * 1000;
 const T0 = Date.UTC(2026, 11, 5, 19, 0, 0); // Saturday 5 December 2026, 20:00 in Amsterdam
@@ -38,12 +39,12 @@ const okCheck = (seconds, extra = {}) => ({ status: 'ok', duration: seconds, tit
 describe('programme.js', () => {
   describe('parseDuration', () => {
     it('reads YouTube durations, days included', () => {
-      assert.equal(programmes.parseDuration('PT4M5S'), 245);
-      assert.equal(programmes.parseDuration('PT1H'), 3600);
-      assert.equal(programmes.parseDuration('P1DT2S'), 86402);
-      assert.equal(programmes.parseDuration('P0D'), 0);
-      assert.equal(programmes.parseDuration('nonsense'), 0);
-      assert.equal(programmes.parseDuration(undefined), 0);
+      assert.equal(parseDuration('PT4M5S'), 245);
+      assert.equal(parseDuration('PT1H'), 3600);
+      assert.equal(parseDuration('P1DT2S'), 86402);
+      assert.equal(parseDuration('P0D'), 0);
+      assert.equal(parseDuration('nonsense'), 0);
+      assert.equal(parseDuration(undefined), 0);
     });
   });
 
@@ -305,6 +306,9 @@ describe('Room with a programme', () => {
     for (const mod of ['../db', '../Room', '../logger', '../migrator']) delete require.cache[require.resolve(mod)];
     db = require('../db');
     Room = require('../Room');
+    // No test here needs the worker that writes the history (db-worker.js),
+    // and one still starting as the last test ends would crash the process.
+    require('../db-async').addToRoomHistory = () => {};
     const queueBroadcast = Room.prototype.queueBroadcast;
     Room.prototype.queueBroadcast = function queueAndSend(keys) {
       queueBroadcast.call(this, keys);
@@ -317,7 +321,6 @@ describe('Room with a programme', () => {
 
   after(() => {
     globalThis.fetch = originalFetch;
-    try { require('../db-async').shutdown(); } catch { /* never started */ }
     process.chdir(originalCwd);
     try { fs.rmSync(workDir, { recursive: true, force: true }); } catch { /* left for the OS */ }
   });

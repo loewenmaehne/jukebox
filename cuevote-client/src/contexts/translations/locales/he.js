@@ -7,15 +7,18 @@ export default {
 		"loginRequired": "ערוץ זה מחייב חשבון מחובר.",
 		"accountRequired": "יש להתחבר כדי לעשות זאת.",
 		"madeForKids": "הסרטון הזה מסומן ב-YouTube בתור “מיועד לילדים”. CueVote מיועד לבני 16 ומעלה, ולכן הסרטון לא מופעל כאן.",
+		"ageRestricted": "לסרטון הזה יש הגבלת גיל ב-YouTube, ולכן הוא לא מופעל כאן.",
+		"onlyOnYouTube": "הסרטון הזה מתנגן רק ב-YouTube עצמו.",
+		"noOtherVersion": "לא נמצאה גרסה אחרת שמתנגנת כאן.",
 		"sessionNotReady": "ההפעלה שלך עדיין לא מוכנה. יש לרענן את הדף.",
 		"guestLimit": "יותר מדי אורחים חדשים ברשת הזו. יש להתחבר כדי להמשיך.",
-		"appleMusicUnavailable": "Apple Music אינו זמין בשרת הזה.",
+		"appleMusicUnavailable": "\u200FApple Music אינו זמין בשרת הזה.",
 		"appleMusicNotConnected": "על המארח לחבר קודם את Apple Music.",
 		"appleMusicRoom": "הערוץ הזה מנגן Apple Music. יש להדביק קישור מ-music.apple.com או לחפש לפי שם.",
 		"appleMusicNotFound": "לא נמצא ב-Apple Music.",
 		"appleMusicLinkUnsupported": "יש להדביק קישור לשיר בודד או לקליפ, או לחפש לפי שם.",
 		"appleMusicNotInStorefront": "השיר הזה אינו זמין ב-Apple Music במדינה של המארח.",
-		"appleMusicCatalogError": "Apple Music לא הגיב. יש לנסות שוב."
+		"appleMusicCatalogError": "\u200FApple Music לא הגיב. יש לנסות שוב."
 	},
 	"connectAi": {
 		"willSendTo": "האישור יישלח אל",
@@ -170,6 +173,7 @@ export default {
 		"adding": "מוסיף...",
 		"added": "נוסף",
 		"error": "אנא הכנס קישור YouTube או כותרת.",
+		"otherVersion": "חיפוש גרסה אחרת",
 		"loginRequired": "אנא התחבר כדי להציע סרטונים.",
 		"loadSimilar": "טען סרטונים דומים",
 		"similarTo": "דומה ל"
@@ -263,7 +267,7 @@ export default {
 		"queueEmpty": "התור ריק",
 		"errorNotFound": "הסרטון לא נמצא",
 		"errorRestricted": "לא זמין במדינתך",
-		"skippedRestricted": "'{title}' דולג (לא זמין)",
+		"skippedRestricted": "\u200F'{title}' דולג (לא זמין)",
 		"skippedIPBlocked": "'{title}' דולג — YouTube מגביל רשת זו",
 		"backToNow": "חזרה לעכשיו",
 		"addVideos": "הוסף סרטונים כדי להתחיל",

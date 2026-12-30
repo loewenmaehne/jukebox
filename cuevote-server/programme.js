@@ -14,7 +14,8 @@
 // comes from videos.list (readCheck) and stays in memory. The one exception is
 // the lengths, which are fixed when the block starts: see migrations/012.
 
-const { refusalOf } = require('./video-rules');
+const { parseDuration, refusalOf } = require('./video-rules');
+const { mayHaveOther } = require('./other-version');
 
 const LIMITS = Object.freeze({
     title: 60,
@@ -45,15 +46,6 @@ const GONE_UPLOADS = new Set(['deleted', 'failed', 'rejected']);
  */
 function entryTrackId(programmeId, index, videoId) {
     return `p:${programmeId}:${index}:${videoId}`;
-}
-
-/** Seconds in a YouTube duration (P1DT2H3M4S). 0 for anything else. */
-function parseDuration(iso) {
-    const match = typeof iso === 'string'
-        && iso.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
-    if (!match) return 0;
-    const part = (i) => parseInt(match[i] || '0', 10);
-    return part(1) * 86400 + part(2) * 3600 + part(3) * 60 + part(4);
 }
 
 function regionBlocked(restriction, region) {
@@ -90,8 +82,10 @@ function readCheck(item, region) {
         duration,
         title: snippet.title || null,
         artist: snippet.channelTitle || null,
+        channelId: snippet.channelId || null,
         thumbnail: (thumbnails.high || thumbnails.default || {}).url || null,
         language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
+        ...(mayHaveOther({ ...item, snippet }, reason) && { mayHaveOther: true }),
     };
 }
 
@@ -234,6 +228,7 @@ function projectProgramme(programme, checks, now, { checking = false, unsaved = 
                 end: item.end,
                 // null: YouTube has not answered yet.
                 status: check ? check.status : null,
+                ...(check && check.mayHaveOther && { mayHaveOther: true }),
                 title: check ? check.title : null,
                 artist: check ? check.artist : null,
                 duration: check && check.duration > 0 ? check.duration : null,
@@ -264,6 +259,7 @@ function guestProgramme(projected) {
         if (index === projected.current) current = items.length;
         const shown = { ...item };
         delete shown.status;
+        delete shown.mayHaveOther;
         items.push(shown);
     });
     const shown = { ...projected, items, current };
@@ -321,7 +317,6 @@ module.exports = {
     LIMITS,
     PLAYABLE,
     entryTrackId,
-    parseDuration,
     readCheck,
     missingCheck,
     entryLength,
