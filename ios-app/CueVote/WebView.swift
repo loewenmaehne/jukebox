@@ -117,8 +117,10 @@ final class WebViewStore: NSObject, ObservableObject {
     }
 
     /// The link came from outside the app: what lies over the page (the
-    /// scanner, a page in Safari, the share sheet) would hide the channel it
-    /// opens. An alert stays, because the page waits for its answer.
+    /// scanner, a page in Safari, the share sheet, Apple Music's sign-in)
+    /// would hide the channel it opens. The sign-in ends with the page that
+    /// asked for it anyway. An alert stays, because the page waits for its
+    /// answer.
     private func uncoverPage() {
         isScanning = false
         guard let top = Presenter.top() else { return }
@@ -126,7 +128,7 @@ final class WebViewStore: NSObject, ObservableObject {
             // Closed by the app, the sheet does not call this itself.
             sheet.completionWithItemsHandler?(nil, false, nil, nil)
             sheet.dismiss(animated: true)
-        } else if top is SFSafariViewController {
+        } else if top is SFSafariViewController || top is AppleMusicSignInController {
             top.dismiss(animated: true)
         }
     }
