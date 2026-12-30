@@ -1230,9 +1230,12 @@ describe('a music video that YouTube shows only on its own site', () => {
     globalThis.fetch = (...all) => { questions++; return youtubeOf(...all); };
     assert.match((await suggest(load({ suggestionMode: 'manual', pendingSuggestions }), ws, link(1), true)).message, /waiting/);
     assert.equal(questions, 0);
-    // A version that was found before and that the room knows needs no look by the host.
+    // A version that was found before needs no look by the host if the room knows it.
     db.cacheSearchTerm(link(1), id(3), 28);
     const room = load({ suggestionMode: 'manual', autoApproveKnown: true, pendingSuggestions });
+    ws.lastSuggestionTime = 0;
+    assert.match((await suggest(room, ws, link(1), true)).message, /waiting/);
+    assert.equal(questions, 0);
     room.knownVideos.add(id(3));
     ws.lastSuggestionTime = 0;
     assert.match((await suggest(room, ws, link(1), true)).message, /Added/);

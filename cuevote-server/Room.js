@@ -3142,7 +3142,9 @@ class Room {
     // no words are: the other version, or the video itself if there is none.
     async findOtherVersion(ws, who, videoId, video = null) {
         const none = { refusal: { code: "NO_OTHER_VERSION", message: "No other version was found that plays here." } };
-        if (db.getSearchTermVideo(videoLink(videoId)) === videoId) return none;
+        const known = db.getSearchTermVideo(videoLink(videoId));
+        if (known === videoId) return none;
+        if (this.hasEnoughWaiting(ws, known)) return null;
 
         const listens = () => {
             if (this.destroyed) return false;
@@ -3155,7 +3157,6 @@ class Room {
             const kept = await this.keptVersion(videoId, signal);
             if (!listens()) return null;
             if (kept) return { videoId: kept.id };
-            if (this.hasEnoughWaiting(ws, null)) return null;
             if (!video) {
                 [video] = await this.askAboutVideos([videoId], signal);
                 if (!listens()) return null;
