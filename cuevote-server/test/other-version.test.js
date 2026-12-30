@@ -513,7 +513,7 @@ describe('the same song as plain sound', () => {
     // YouTube takes up to 100 characters. Nothing here relies on that.
     for (const length of [100, 20_000]) {
       const fill = (text) => text.repeat(length).slice(0, length);
-      for (const text of ['a*', ',', 'aя,', 'a - ', '(a)', '(a,a)', "'a' ", ' ft a', 'hd ', 'ﷺ', '\u00010\u0001']) {
+      for (const text of ['a*', ',', 'aя,', 'a - ', '(a)', '(a,a)', "'a' ", ' ft a', 'hd ', 'ﷺ', '\u00010\u0001', '\u0f77', '\u0e31', '\u093e', 'a: ', '\n℗']) {
         look(video(fill(text), fill(text)), [`${fill(text).slice(0, -1)}z`, `${fill(text)} - Topic`, fill(text)]);
       }
     }

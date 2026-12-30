@@ -95,7 +95,7 @@ const SPELLINGS = new Map(Object.entries({
 }));
 const NUMBERS = new Map(Object.entries({ one: '1', i: '1', two: '2', ii: '2', three: '3', iii: '3', four: '4', iv: '4', five: '5', v: '5' }));
 // Between the words of a text, also where another script begins: "LIVE映像".
-const BETWEEN_WORDS = /[^\p{L}\p{N}\p{M}*]+|(?<=\p{Script=Latin})(?=(?!\p{Script=Latin})\p{L})|(?<=(?!\p{Script=Latin})\p{L}\p{M}*)(?=\p{Script=Latin})/u;
+const BETWEEN_WORDS = /[^\p{L}\p{N}\p{M}*]+|(?<=\p{Script=Latin})(?=(?!\p{Script=Latin})\p{L})|(?=\p{Script=Latin})(?<=(?!\p{Script=Latin})\p{L}\p{M}*)/u;
 const LETTERS = { ß: 'ss', ı: 'i', ø: 'o', æ: 'ae', œ: 'oe', ł: 'l', đ: 'd' };
 // Accents and vowel signs that many leave out. In Hindi, Thai or Japanese they
 // make another word: those stay.
