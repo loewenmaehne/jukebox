@@ -3312,8 +3312,9 @@ class Room {
             // On a channel YouTube made for an artist the title is only the name of
             // the song: "Hello" on "Adele - Topic" is not the one of Lionel Richie.
             const namesNoArtist = (t) => / - Topic$/.test(t.artist || '');
+            const artistOf = (t) => (t.artist || '').replace(/ - Topic$/, '');
             const isDuplicate = recentTracks.some(t => t.title.toLowerCase().trim() === titleToCheck
-                && (t.artist === track.artist || !(namesNoArtist(t) || namesNoArtist(track))));
+                && (artistOf(t) === artistOf(track) || !(namesNoArtist(t) || namesNoArtist(track))));
 
             if (isDuplicate) {
                 ws.send(JSON.stringify({ type: "error", message: `This video was recently played (Limit: ${cooldown}).` }));

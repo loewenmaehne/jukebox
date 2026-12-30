@@ -1160,11 +1160,11 @@ describe('a music video that YouTube shows only on its own site', () => {
 
   it('is no repeat of a song with the same name by somebody else', async () => {
     const ADELE = item('Hello', 'Adele - Topic');
-    youtube = { 1: ADELE, 2: item('Hello', 'Lionel Richie - Topic'), 3: { ...ADELE }, 4: item('Hello', 'Some uploader'), 5: item('Hello', 'Another uploader'), 6: item('Hello', 'OMFG - Topic') };
+    youtube = { 1: ADELE, 2: item('Hello', 'Lionel Richie - Topic'), 3: { ...ADELE }, 4: item('Hello', 'Some uploader'), 5: item('Hello', 'Another uploader'), 6: item('Hello', 'OMFG - Topic'), 7: item('Hello', 'Adele') };
     const room = load({ duplicateCooldown: 5 });
     const answers = [];
-    for (const n of [1, 2, 3, 4, 5, 6]) answers.push((await suggest(room, person(), link(n))).message);
-    assert.deepEqual(answers.map((message) => message === 'Added'), [true, true, false, true, false, true]);
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) answers.push((await suggest(room, person(), link(n))).message);
+    assert.deepEqual(answers.map((message) => message === 'Added'), [true, true, false, true, false, true, false]);
     assert.match(answers[2], /recently played/);
   });
 
