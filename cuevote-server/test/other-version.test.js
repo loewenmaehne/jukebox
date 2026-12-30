@@ -76,6 +76,7 @@ describe('the same song as plain sound', () => {
     ['봄날', 'BTS - Topic'],
     ['EARFQUAKE', 'Tyler, The Creator - Topic', 'IGOR'],
     ['SMUCKERS', 'Tyler - Topic'],
+    ['Work', 'Rihanna - Topic Fans'],
     ['Fuck Your Rules', 'CeeLo Green - Topic'],
     ['FUCK YOU', 'CeeLo Green - Topic'],
     ['Fight You', 'CeeLo Green - Topic'],
@@ -215,7 +216,8 @@ describe('the same song as plain sound', () => {
       ['米津玄師 - KICK BACK', 'Kenshi Yonezu  米津玄師', 'KICK BACK | Kenshi Yonezu'],
       ['椎名林檎 - 罪と罰', 'SHEENA RINGO OFFICIAL', '罪と罰 | Sheena Ringo'],
       ['周杰倫 Jay Chou【告白氣球 Love Confession】Official MV', '周杰倫 Jay Chou', '告白氣球 | 周杰倫'],
-      ['周杰倫 Jay Chou - 告白氣球', 'A Record Label', '告白氣球 | 周杰倫'],
+      ['周杰倫 Jay Chou - 告白氣球 Official MV', 'A Record Label', '告白氣球 | 周杰倫'],
+      ['周杰倫 Jay Chou - 告白氣球', 'A Record Label', null], // perhaps two people
       ['周杰倫 - 告白氣球 (官方完整版MV)', 'A Fan', '告白氣球 | 周杰倫'],
       ['PSY - GANGNAM STYLE M/V', 'officialpsy', 'Gangnam Style (강남스타일) | PSY'],
       ['Nancy Ajram - Ah W Noss (Official Music Video) / نانسي عجرم - آه ونص', 'A Record Label', 'Ah W Noss | Nancy Ajram'],
@@ -329,6 +331,8 @@ describe('the same song as plain sound', () => {
       ["박재범 Jay Park - 몸매 (MOMMAE) Feat.Ugly Duck Official Music Video", "Jay Park (박재범) '몸매 MOMMAE' (Feat. Ugly Duck) Official Visualizer"],
       ['Rammstein - Radio (Official Video)', 'Rammstein - Radio (Official Audio)'],
       ['LSD - Audio (Official Video)', 'LSD - Audio (Official Lyric Video)'],
+      ['XXXTENTACION - $$$ (Official Video)', 'XXXTENTACION - $$$ (Audio)'],
+      ['Justice - Stress (Official Video)', 'Justice - Stress - † (Official Audio)'],
       // No sound, but the same film: another cut of it, or one with less to see.
       ['Robin Thicke - Blurred Lines (Unrated Version) ft. T.I., Pharrell', 'Robin Thicke - Blurred Lines ft. T.I., Pharrell (Official Music Video)', 'PT3M52S'],
       ['LINDEMANN - Mathematik ft. Haftbefehl (Official Video)', 'LINDEMANN - Mathematik ft. Haftbefehl', 'PT4M'],
@@ -347,12 +351,63 @@ describe('the same song as plain sound', () => {
       ['The Weeknd - False Alarm ft. Drake (Audio)'], ['The Weeknd - False Alarm, Pt. 2 (Audio)'], ['The Weeknd - Alarm (Audio)'], ['The Weeknd - Reminder (Audio)'], ['Official Audio'],
     ]) assert.equal(other('The Weeknd - False Alarm (Official Video)', [on('C1', title, duration)]), undefined, title);
     assert.equal(other('Official Video', [on('C1', 'Official Audio')]), undefined);
+    assert.equal(other('XXXTENTACION - $$$ (Official Video)', [on('C1', 'XXXTENTACION - ??? (Audio)')]), undefined);
+    assert.equal(other('Björk - 💔 (Official Video)', [on('C1', 'Björk - 🔥 (Audio)')]), undefined);
     assert.equal(other('Rammstein - Radio (Official Video)', [on('C1', 'Rammstein - Album (Official Audio)')]), undefined);
 
     // It comes before the sound on the channel that YouTube made.
     const [sound, own] = [upload(['Alarm', 'The Weeknd - Topic'], 0), on('C1', 'The Weeknd - Alarm (Audio)')];
     assert.equal(other('The Weeknd - Alarm (Official Video)', [sound, own]), own.snippet.title);
     assert.equal(other('The Weeknd - Alarm (Official Video)', [sound, { ...own, snippet: { ...own.snippet, categoryId: '24' } }]), 'Alarm');
+  });
+
+  it('is nobody else beside the artist, and no other take, whatever script it stands in', () => {
+    const of = (...all) => all.map((one, n) => upload(one, n));
+    const HELLO = ['Hello', 'Adele - Topic'];
+    const RED = ['RED', 'HyunA - Topic'];
+    const LEMON = ['Lemon', 'Kenshi Yonezu - Topic'];
+    const FIREWORKS = [['打上花火', 'Kenshi Yonezu - Topic'], ['打上花火', 'DAOKO - Topic', 'Single', 'DAOKO', 'Kenshi Yonezu']];
+    const HALL = [['カタオモイ', 'Aimer - Topic'], ['カタオモイ (Live)', 'Aimer - Topic']];
+    const IDOL = ['アイドル', 'YOASOBI - Topic'];
+    for (const [title, channel, sounds, expected] of [
+      // Perhaps somebody who sings it as well ...
+      ...['Hello - Adele (소향)', 'Hello - Adele 소향', 'Adele (소향) - Hello', 'Adele - Hello (소향) [Audio]', '이하이 (Adele) - Hello', 'Hello - Adele (Полина Гагарина) [HD Video]'].map((title) => [title, 'A Fan', [HELLO], null]),
+      ['YOASOBI - アイドル Hoshimachi Suisei [HD Video]', 'A Fan', [IDOL], null],
+      // ... or the same name once more, on the artist's channel or in an official title.
+      ['HyunA(현아) - RED(빨개요)', 'HyunA', [RED], 0],
+      ['[MV] HyunA(현아)_RED(빨개요)', '1theK (원더케이)', [RED], 0],
+      ['HyunA(현아) - RED(빨개요)', '1theK (원더케이)', [RED], null],
+      // Whose channel it is does not say who else sings.
+      ['米津玄師 - Lemon', 'Kenshi Yonezu  米津玄師', [LEMON], 0],
+      ['米津玄師  MV「Lemon」', 'Kenshi Yonezu  米津玄師', [LEMON], 0],
+      ['菅田将暉 - Lemon', 'Kenshi Yonezu  米津玄師', [LEMON], null],
+      ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', FIREWORKS, 1],
+      ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', FIREWORKS.slice(0, 1), null],
+      ['Сплин - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic']], 0],
+      ['Сплин & Би-2 - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic']], null],
+      // A place, or a guest, is no second name of the song.
+      ...['in 武道館', 'Tokyo Dome', '@ MTV', 'with 内澤崇仁', '(東京ドーム)'].map((more) => [`Aimer - カタオモイ ${more}`, 'Aimer', HALL, null]),
+      ['Aimer - カタオモイ Unrequited Love', 'Aimer', HALL, 0],
+    ]) {
+      const items = of(...sounds);
+      assert.equal(found(title, channel, items), expected === null ? null : named(items[expected]), `${title} | ${channel}`);
+    }
+  });
+
+  it('is made with the guests of the title, whoever produced it', () => {
+    const LOYAL = ['Loyal (feat. Lil Wayne & Tyga)', 'Chris Brown - Topic', 'X', 'Chris Brown', 'Lil Wayne', 'Tyga'];
+    const by = (item) => ({ ...item, snippet: { ...item.snippet, description: `${item.snippet.description}\n\nProducer: Mustard\nMixing Engineer: Chris Lord-Alge` } });
+    const [solo, drake] = [upload(['Song', 'Rihanna - Topic', 'Pop'], 0), upload(['Song (feat. Drake)', 'Rihanna - Topic', 'Pop', 'Rihanna', 'Drake'], 1)].map(by);
+    for (const guest of ['prod. by Mustard ft. Drake', 'ft. Drake prod. by Mustard', '(ft. Drake, prod. by Mustard)', '(Prod.&Feat. Drake)', '(Official Video ft. Drake)']) {
+      assert.equal(found(`Rihanna - Song ${guest}`, 'RihannaVEVO', [solo]), null, guest);
+      assert.equal(found(`Rihanna - Song ${guest}`, 'RihannaVEVO', [solo, drake]), named(drake), guest);
+    }
+    // One word of a name is not the name.
+    for (const guest of ['Iggy Pop', 'Chris Brown', 'The Song Band']) assert.equal(found(`Rihanna - Song ft. ${guest}`, 'RihannaVEVO', [solo]), null, guest);
+    for (const [guests, expected] of [['Lil Wayne, Tyga', LOYAL], ['Lil Baby', null], ['Lil Wayne Carter', LOYAL], ['Wayne', LOYAL]]) {
+      const items = [upload(LOYAL, 0)];
+      assert.equal(found(`Chris Brown - Loyal ft. ${guests}`, 'ChrisBrownVEVO', items), expected && named(items[0]), guests);
+    }
   });
 
   it('is as long as the video, of two that fit as well', () => {
@@ -492,6 +547,7 @@ describe('the same song as plain sound', () => {
       ['M - Gloria', 'A Fan'],
       // Who has the channel sings, unless the artist and the song come first.
       ['Nina - Hurt | Johnny Cash (Official Video)', 'Nina'],
+      ['Rihanna - Work', 'RihannaVEVO'], // on "Rihanna - Topic Fans"
       // "Release - Topic" is no artist: YouTube puts anything there.
       ['Pearl Jam - Release', 'A Fan'],
       // A title alone names no artist.
@@ -514,6 +570,15 @@ describe('the same song as plain sound', () => {
     assert.equal(found('Ozuna x Romeo Santos - El Farsante (Remix) | Official Video', 'Ozuna'), 'El Farsante (Remix) | Ozuna');
     assert.equal(found('Ozuna - El Farsante', 'Ozuna'), 'El Farsante | Ozuna');
     assert.equal(found('Aphex Twin - Come To Daddy', 'Aphex Twin'), null);
+    for (const [asked, there] of [['Hardstyle Remix', 'Remix'], ['Lo-Fi Remix', 'Remix'], ['Techno Remix', 'Remix'], ['Bootleg', 'Remix'], ['Hardstyle', 'Remix'], ['VIP Mix', 'Remix'], ['Chopped & Screwed', 'Slowed + Reverb'],
+      ['Slowed', 'Slowed + Reverb'], ['Vocal Mix', 'Acapella'], ['Nightcore', 'Sped Up'], ['Stripped', 'Acoustic'], ['Strings Version', 'Orchestra'], ['Megamix', 'Mashup'], ['Rehearsal', 'Demo'],
+      ['EN Ver.', ''], ['DE Version', ''], ['LA Version', ''], ['', 'EN Ver.'], ['', 'EN'], ['', 'DE'], ['', 'English / Spanish']]) {
+      const [title, sound] = [asked, there].map((kind) => (kind ? `Needed Me (${kind})` : 'Needed Me'));
+      const [other, same] = [sound, title].map((name, n) => upload([name, 'Rihanna - Topic'], n));
+      assert.equal(found(`Rihanna - ${title}`, 'RihannaVEVO', [other]), null, `${title} is not ${sound}`);
+      assert.equal(found(`Rihanna - ${title}`, 'RihannaVEVO', [other, same]), named(same), title);
+    }
+    assert.equal(found('Rihanna - Needed Me (The Official Video) [EN Sub]', 'RihannaVEVO'), 'Needed Me | Rihanna');
     assert.equal(found('Rihanna - S&M', 'RihannaVEVO'), null);
     for (const kind of ['Live', 'Ao Vivo', 'Концерт', 'ライブ映像', 'LIVE映像', 'Live版', 'LIVE클립', 'Livevideo', 'Livemix', 'Livemitschnitt', 'Mash-Up', 'Re-Recording', 'Sing-Along', 'Outtakes', 'DJ版', '中文版', 'Unplugged', 'Acoustic', 'Orchestra', 'Slowed + Reverb', 'Official Live Video', 'Demo Version', 'Cover', 'Karaoke',
       'Kygo Remix', 'Kygo Mix', 'Somebody Mix', 'Extended Mix', 'リミックス', 'English Version', 'Klavierversion', 'Trailer', 'Teaser', 'Interview', 'Reaction', 'Making of', 'Full Album']) {
