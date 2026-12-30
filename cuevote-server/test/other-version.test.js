@@ -406,6 +406,7 @@ describe('the same song as plain sound', () => {
       ...['Сплин Tiny Desk - Выхода нет', 'Сплин Part 2 - Выхода нет', 'Концерт - Выхода нет', ...['Part 2', 'Interlude', 'No Exit Part 2', 'No Exit Interlude'].map((more) => `Сплин - Выхода нет (${more})`)].map((title) => [`${title} [Official Video]`, 'Splean', [['Выхода нет', 'Splean - Topic']], null]),
       ...['HyunA(현아) - 빨개요 Kygo (RED)', 'HyunA(현아) - Kygo 빨개요 (RED)', 'HyunA(현아) - 빨개요 Part 2 (RED)', 'HyunA(현아) - 빨개요 (RED) (현장)', 'HyunA(현아 Interlude) - 빨개요 (RED)'].map((title) => [`${title} M/V`, 'HyunA', [['RED', 'HyunA - Topic']], null]),
       ['HyunA(현아) - 빨개요 (RED) M/V', 'HyunA', [['RED', 'HyunA - Topic']], 0],
+      ['周杰倫 - Love 晴天 Day (Official Video)', 'JVR Music', [['晴天', '周杰倫 - Topic']], null],
       ['Би-2 - Полковнику никто не пишет', 'Bi-2', [['Полковнику никто не пишет', 'Bi-2 - Topic']], 0],
       // These may be a show as well as names.
       ['Aimer - カタオモイ | 夜会 | 日本テレビ', 'Aimer', HALL, null],
@@ -683,7 +684,8 @@ describe('the same song as plain sound', () => {
     // Another part is another song.
     for (const part of ['(Part 2)', '(Pt. II)', '| Part 2', '(Chapter 2)', '(Interlude)', '(Part 2 of 3)', '(Interlude Video)']) assert.equal(found(`Rihanna - Needed Me ${part}`, 'RihannaVEVO'), null, part);
     const second = upload(['Needed Me (Pt. 2) [feat. Drake]', 'Rihanna - Topic'], 0);
-    assert.equal(found('Rihanna - Needed Me (Part 2)', 'RihannaVEVO', [...uploads, second]), named(second));
+    const plain = upload(['Needed Me, Pt. 2', 'Rihanna - Topic'], 1); // YouTube writes it in many ways, and so do titles.
+    for (const part of ['(Part 2)', 'Part 2', 'Pt. II']) for (const other of [second, plain]) assert.equal(found(`Rihanna - Needed Me ${part}`, 'RihannaVEVO', [...uploads, other]), named(other), part);
     assert.equal(found('Rihanna - Needed Me (From the ANTI album)', 'RihannaVEVO'), 'Needed Me | Rihanna');
   });
 
