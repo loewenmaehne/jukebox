@@ -820,13 +820,17 @@ describe('a music video that YouTube shows only on its own site', () => {
   });
 
   it('costs one search as well when there is no other version, and is not offered again', async () => {
-    youtube = { 1: NEEDED_ME, 2: UMBRELLA };
-    for (const room of [load(), load()]) {
-      const answer = await suggest(room, person(), link(1), true);
-      assert.deepEqual([answer.type, answer.code, answer.otherVersionOf], ['error', 'NO_OTHER_VERSION', undefined]);
-      assert.deepEqual(room.state.queue, []);
+    for (const hits of [{ 1: NEEDED_ME, 2: UMBRELLA }, { 1: NEEDED_ME }]) {
+      youtube = hits;
+      searches = [];
+      db.forgetSearchTerm(link(1));
+      for (const room of [load(), load()]) {
+        const answer = await suggest(room, person(), link(1), true);
+        assert.deepEqual([answer.type, answer.code, answer.otherVersionOf], ['error', 'NO_OTHER_VERSION', undefined]);
+        assert.deepEqual(room.state.queue, []);
+      }
+      assert.equal(searches.length, 1);
     }
-    assert.equal(searches.length, 1);
     for (const query of [link(1), 'needed me']) {
       const answer = await suggest(load(), person(), query);
       assert.deepEqual([answer.code, answer.otherVersionOf], ['AGE_RESTRICTED', undefined]);
@@ -875,11 +879,12 @@ describe('a music video that YouTube shows only on its own site', () => {
     }
   });
 
-  it('comes itself if YouTube lets it play by now', async () => {
+  it('comes itself if YouTube lets it play by now, and nothing comes for one that is gone', async () => {
     youtube = { 1: { ...NEEDED_ME, ...PLAYS }, 3: SOUND };
     const room = load();
     assert.equal((await suggest(room, person(), link(1), true)).message, 'Added');
     assert.deepEqual(queued(room), [[id(1), 'Rihanna - Needed Me']]);
+    assert.match((await suggest(room, person(), link(2), true)).message, /could not verify/);
     assert.equal(searches.length, 0);
   });
 
@@ -927,7 +932,8 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.equal(searches.length, 0);
   });
 
-  it('is no longer the business of whoever signed out, or of a room that is gone, during the search', async () => {
+  it('is no longer the business of whoever signed out, or of a room that is gone, during the search', async (t) => {
+    ownQuota(t);
     youtube = { 1: NEEDED_ME, 3: SOUND };
     for (const query of ['needed me', link(1)]) {
       const [room, ws] = [load(), person()];
@@ -942,10 +948,13 @@ describe('a music video that YouTube shows only on its own site', () => {
       assert.deepEqual(closed.state.queue, []);
       for (const term of [link(1), 'needed me']) db.forgetSearchTerm(term);
     }
-    // Nor is it theirs that the search has failed.
-    const ws = person();
-    onSearch = () => { ws.user = guest(999); throw new Error('down'); };
-    assert.equal((await suggest(load(), ws, link(1), true)).code, 'IDENTITY_CHANGED');
+    // Nor is it theirs that the search has failed, or that it was one too many for the day.
+    const [first, second] = [person(), person()];
+    onSearch = () => { first.user = guest(999); throw new Error('down'); };
+    assert.equal((await suggest(load(), first, link(1), true)).code, 'IDENTITY_CHANGED');
+    onSearch = () => { second.user = guest(999); };
+    noSearch({ errors: [{ reason: 'quotaExceeded' }] });
+    assert.equal((await suggest(load(), second, link(1), true)).code, 'IDENTITY_CHANGED');
   });
 
   it('is not their business during a question about videos either, and no search follows for them', async () => {
@@ -1121,13 +1130,25 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual(await ask(host, id(1), load()), [], 'a public channel has no programme');
   });
 
+  it('is nothing to ask YouTube about on a server without a key', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    const [room, host] = [load({}, 0), person({ ...OWNER })];
+    room.apiKey = null;
+    const { message } = await suggest(room, person(), link(1));
+    assert.equal((await suggest(room, person(), link(1), true)).message, message);
+    host.sent.length = 0;
+    await room.handleMessage(host, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId: id(1) } });
+    await new Promise(setImmediate);
+    assert.deepEqual([host.sent, asked, searches], [[], [], []]);
+  });
+
   it('is no repeat of a song with the same name by somebody else', async () => {
     const ADELE = item('Hello', 'Adele - Topic');
-    youtube = { 1: ADELE, 2: item('Hello', 'Lionel Richie - Topic'), 3: { ...ADELE }, 4: item('Hello', 'Some uploader'), 5: item('Hello', 'Another uploader') };
+    youtube = { 1: ADELE, 2: item('Hello', 'Lionel Richie - Topic'), 3: { ...ADELE }, 4: item('Hello', 'Some uploader'), 5: item('Hello', 'Another uploader'), 6: item('Hello', 'OMFG - Topic') };
     const room = load({ duplicateCooldown: 5 });
     const answers = [];
-    for (const n of [1, 2, 3, 4, 5]) answers.push((await suggest(room, person(), link(n))).message);
-    assert.deepEqual(answers.map((message) => message === 'Added'), [true, true, false, true, false]);
+    for (const n of [1, 2, 3, 4, 5, 6]) answers.push((await suggest(room, person(), link(n))).message);
+    assert.deepEqual(answers.map((message) => message === 'Added'), [true, true, false, true, false, true]);
     assert.match(answers[2], /recently played/);
   });
 
