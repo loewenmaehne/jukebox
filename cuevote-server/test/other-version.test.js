@@ -437,6 +437,9 @@ describe('the same song as plain sound', () => {
       assert.equal(found(`Rihanna - Song ${who} Official Video`, 'RihannaVEVO', [drake]), named(drake), who);
     }
     assert.equal(found('Rihanna - Song ft. Drake, directed by Director X', 'RihannaVEVO', [drake]), named(drake));
+    // The song may stand in quotes behind the guest.
+    assert.equal(found('Rihanna Feat. Drake "Song" (WSHH Exclusive - Official Music Video)', 'WORLDSTARHIPHOP', [drake]), named(drake));
+    assert.equal(found('Rihanna - Song ft. "Weird Al" Yankovic', 'RihannaVEVO', [upload(['Song', 'Rihanna - Topic', 'Pop', 'Rihanna', '"Weird Al" Yankovic'], 0)]), 'Song | Rihanna');
     assert.equal(found('The The - Heartland ft. The Weeknd', 'thethe', [upload(['Heartland', 'The The - Topic'], 0)]), null);
     for (const guest of ['Iggy Pop', 'Chris Brown', 'The Song Band']) assert.equal(found(`Rihanna - Song ft. ${guest}`, 'RihannaVEVO', [solo]), null, guest);
     for (const [guests, expected] of [['Lil Wayne, Tyga', LOYAL], ['Lil Baby', null], ['Lil Wayne Carter', null], ['Wayne', LOYAL]]) {

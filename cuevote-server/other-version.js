@@ -34,8 +34,8 @@ const IN_QUOTES = /(^| )['‘](\S.*?) ?['’](?= |$)/;
 const BETWEEN_NAMES = /( ?[,;&+×✕✖]\uFE0F? ?| (?:x|and|und|y|et|con|mit|vs\.?|pres\.?|presents|meets) )/i;
 const BRACKETS = /[(（]([^)）]*)[)）]|[[［]([^\]］]*)[\]］]/g;
 const MARK = '\u0001'; // stands around the number of a bracket
-// Guests, makers and the album, up to the next part of the title.
-const CREDITS = / (?:feat|ft|featuring|prod|shot by|dir\.? by|directed by|from the (?:album|ep|film|movie))\b.*?(?= [-–—] | ?[|｜]|$)/gi;
+// Guests, makers and the album, up to the next part of the title: 'feat. French Montana "Lockjaw"'.
+const CREDITS = / (?:feat|ft|featuring|prod|shot by|dir\.? by|directed by|from the (?:album|ep|film|movie))\b[^\p{L}\p{N}]*[\p{L}\p{N}].*?(?= [-–—] | ?[|｜]| ?["“„«「『]|$)/giu;
 const MADE_BY = /^\s*(?:prod|produced|shot by|dir\.? by|directed by)\b/i;
 // "ft. Drake, prod. by Mustard" tells two things.
 const apart = (text) => text.split(/(?<=\S)[\s,;&]+(?=(?:feat|ft|featuring|prod|produced|shot by|dir\.? by|directed by)\b)/i);
