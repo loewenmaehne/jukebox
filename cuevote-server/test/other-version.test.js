@@ -1372,6 +1372,14 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual([host.sent, asked], [[{ type: 'OTHER_VERSION', payload: { of: id(1), videoId: id(2) } }], [[1, 2, 3]]]);
   });
 
+  it('is no longer than the host allows, and neither is any other video, however long', async () => {
+    const room = load({ maxDuration: 600 });
+    for (const [n, duration, message] of [[1, 'PT23H', /too long/], [2, 'P1DT2H', /too long/], [3, 'PT10M', /Added/]]) {
+      youtube[n] = { ...SOUND, contentDetails: { ...SOUND.contentDetails, duration } };
+      assert.match((await suggest(room, person(), link(n))).message, message, duration);
+    }
+  });
+
   it('is nothing to ask YouTube about on a server without a key', async () => {
     youtube = { 1: NEEDED_ME, 3: SOUND };
     const [room, host] = [load({}, 0), person({ ...OWNER })];

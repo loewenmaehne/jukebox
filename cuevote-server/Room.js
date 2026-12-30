@@ -15,7 +15,7 @@ const guest = require("./guest");
 const { appleTrackKey, parseTrackKey } = require("./track-keys");
 const { bestMatch, isAppleMusicPage, isStorefront, looksLikeLink, parseAppleMusicLink } = require("./apple-catalog");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
-const { refusalOf } = require("./video-rules");
+const { parseDuration, refusalOf } = require("./video-rules");
 const { MUSIC, mayHaveOther, otherVersion, songSearch } = require("./other-version");
 const programmes = require("./programme");
 
@@ -249,19 +249,6 @@ const YOUTUBE_TIMEOUT_MS = 10 * 1000;
 // All of a suggestion's questions to YouTube together. The page waits a little
 // longer for the answer (SuggestSongForm.jsx).
 const SUGGESTION_TIMEOUT_MS = 2 * YOUTUBE_TIMEOUT_MS;
-
-// Helper to parse ISO 8601 duration (PT1H2M10S) into seconds.
-// Anchored regex so we don't accept "PT1H...garbage" or "garbagePT1H";
-// non-capturing groups + an explicit '0' default replace the
-// parseInt("1H") trick (which used to work, just confusingly).
-function parseISO8601Duration(duration) {
-    const match = duration.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
-    if (!match) return 0;
-    const hours = parseInt(match[1] || '0', 10);
-    const minutes = parseInt(match[2] || '0', 10);
-    const seconds = parseInt(match[3] || '0', 10);
-    return hours * 3600 + minutes * 60 + seconds;
-}
 
 // Track fields that name a person: `voters` is a map keyed by account id (a
 // Google subject, or a `guest:` id for someone who never signed in), and
@@ -1712,7 +1699,7 @@ class Room {
                                 thumbnail: snippet.thumbnails?.high?.url || snippet.thumbnails?.default?.url,
                                 title: snippet.title,
                                 artist: snippet.channelTitle,
-                                duration: item.contentDetails ? parseISO8601Duration(item.contentDetails.duration) : null,
+                                duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
                                 fetched_at: unixNow(),
                             } : null;
 
@@ -1725,7 +1712,7 @@ class Room {
                                         title: snippet.title,
                                         artist: snippet.channelTitle,
                                         thumbnail: freshData.thumbnail,
-                                        duration: item.contentDetails ? parseISO8601Duration(item.contentDetails.duration) : null,
+                                        duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
                                         category_id: snippet.categoryId || null,
                                         language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
                                     });
@@ -3046,7 +3033,7 @@ class Room {
                         if (isBanned()) return;
                     }
 
-                    const durationInSeconds = parseISO8601Duration(videoData.contentDetails.duration);
+                    const durationInSeconds = parseDuration(videoData.contentDetails.duration);
 
                     // Max Duration Check
                     if (this.state.maxDuration > 0 && !canBypass && durationInSeconds > this.state.maxDuration) {
