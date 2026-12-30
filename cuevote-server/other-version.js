@@ -77,16 +77,16 @@ const KINDS = new Map([...Object.entries({
         + ' ζωντανα συναυλια لايف مباشر حفلة לייב הופעה लाइव',
     acoustic: 'acoustic acustico acustica acoustique acustic akustik akustisch akustisk akusticky akustyczna akustycznie akoestisch akustinen akusticno akusztikus акустика акустическая акустична',
     piano: 'piano klavier', orchestra: 'orchestra orchestral orchester philharmonic symphony symphonic sinfonico', acapella: 'acapella cappella capella capela', vocal: 'vocal vocals',
-    remix: 'remix remixes remixed rmx ремикс ремікс ريمكس רמיקס रीमिक्स', rework: 'rework reworked', fast: 'sped speed', chopped: 'chopped screwed',
-    karaoke: 'karaoke instrumental instrumentale strumentale enstrumantal instru inst playback backing pista караоке минус минусовка καραοκε كاريوكي קריוקי',
+    remix: 'remix remixes remixed rmx ремикс ремікс ريمكس רמיקס रीमिक्स', rework: 'rework reworked', mashup: 'mashup mashups', medley: 'medley medleys', bootleg: 'bootleg bootlegs', fast: 'sped speed', chopped: 'chopped screwed',
+    karaoke: 'karaoke instrumental instrumentals instrumentale strumentale enstrumantal instru inst playback backing pista караоке минус минусовка καραοκε كاريوكي קריוקי',
     cover: 'cover covers covered tribute parody parodie parodia obrada кавер кавър كوفر קאבר',
-    outtake: 'outtake outtakes', alternate: 'alternate alternative', again: 'rerecorded rerecording recorded neuaufnahme',
+    outtake: 'outtake outtakes', demo: 'demo demos', rehearsal: 'rehearsal rehearsals', alternate: 'alternate alternative', again: 'rerecorded rerecording recorded neuaufnahme',
     talk: 'trackby audition auditions reaction interview trailer teaser documentary commentary scenes making backstage snippet preview',
     album: 'fullalbum fullep albumstream albumcompleto completealbum discocompleto mixtape playlist compilation',
 }).flatMap(([kind, all]) => all.split(' ').map((word) => [word, kind])),
 // ... or in one word that stands for itself: a "Hardstyle Remix" is another than the "Remix".
-...('unplugged stripped strings choir refix bootleg flip vip hardstyle techno lofi mashup megamix medley extended club dub nightcore slowed reverb daycore'
-    + ' 8d 9d 10d 12d 16d 24d 32d 100d boosted singalong demo rehearsal remake reimagined revisited loop').split(' ').map((word) => [word, word])]);
+...('unplugged stripped strings choir refix flip vip hardstyle techno lofi megamix extended club dub nightcore slowed reverb daycore'
+    + ' 8d 9d 10d 12d 16d 24d 32d 100d boosted singalong remake reimagined revisited loop').split(' ').map((word) => [word, word])]);
 // Some languages put no spaces between the words, "ライブ映像" and "官方MV": these
 // are found within others, and read as what they mean.
 const WITHIN = Object.entries({

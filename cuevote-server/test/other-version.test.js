@@ -664,6 +664,10 @@ describe('the same song as plain sound', () => {
     assert.equal(found('Rihanna - Needed Me (Remix)', 'RihannaVEVO', [extended, piano]), null);
     const [karaoke, instrumental, own] = ['Needed Me (Karaoke)', 'Needed Me (Instrumental)', "Needed Me (Rihanna's Version)"].map((title, n) => upload([title, 'Rihanna - Topic'], n));
     assert.equal(found('Rihanna - Needed Me (Instrumental)', 'RihannaVEVO', [karaoke, instrumental]), named(instrumental));
+    for (const kind of ['Instrumentals', 'Demos', 'Rehearsals', 'Remixes']) {
+      const items = [`ANTI (${kind})`, 'ANTI'].map((album, n) => upload(['Needed Me', 'Rihanna - Topic', album], n));
+      assert.equal(found('Rihanna - Needed Me (Official Video)', 'RihannaVEVO', items), named(items[1]), kind);
+    }
     assert.equal(found("Rihanna - Needed Me Rihanna's Version", 'RihannaVEVO', [uploads[6], own]), named(own));
     // Another part is another song.
     for (const part of ['(Part 2)', '(Pt. II)', '| Part 2', '(Chapter 2)', '(Interlude)', '(Part 2 of 3)', '(Interlude Video)']) assert.equal(found(`Rihanna - Needed Me ${part}`, 'RihannaVEVO'), null, part);
