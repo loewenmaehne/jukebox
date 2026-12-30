@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { WebSocketProvider } from './contexts/WebSocketProvider.jsx';
 import { SafetyProvider } from './contexts/SafetyProvider.jsx';
 import { SignInProvider } from './contexts/SignInProvider.jsx';
@@ -64,6 +64,8 @@ createRoot(document.getElementById('root')).render(
                       <Route path="/legal" element={<Suspense fallback={<SpinnerScreen />}><LegalPage /></Suspense>} />
                       <Route path="/connect-ai" element={<Suspense fallback={<SpinnerScreen />}><ConnectAI /></Suspense>} />
                       <Route path="/" element={<Lobby />} />
+                      {/* A mistyped or old link: an empty page would look to the apps like one whose script did not come. */}
+                      <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </SignInProvider>
                 </SafetyProvider>
