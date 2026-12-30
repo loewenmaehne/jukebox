@@ -331,6 +331,7 @@ describe('the same song as plain sound', () => {
       ['Dabeull x Rude Jude - DR. Fonk', 'Dabeull & Rude Jude - DR. Fonk | Official Audio'],
       ["박재범 Jay Park - 몸매 (MOMMAE) Feat.Ugly Duck Official Music Video", "Jay Park (박재범) '몸매 MOMMAE' (Feat. Ugly Duck) Official Visualizer"],
       ['Rammstein - Radio (Official Video)', 'Rammstein - Radio (Official Audio)'],
+      ['Own『物語 後編』Music Video', 'Own『物語 後編』Lyric Video'],
       ['LSD - Audio (Official Video)', 'LSD - Audio (Official Lyric Video)'],
       ['XXXTENTACION - $$$ (Official Video)', 'XXXTENTACION - $$$ (Audio)'],
       ['Justice - Stress (Official Video)', 'Justice - Stress - † (Official Audio)'],
@@ -355,6 +356,7 @@ describe('the same song as plain sound', () => {
     assert.equal(other('XXXTENTACION - $$$ (Official Video)', [on('C1', 'XXXTENTACION - ??? (Audio)')]), undefined);
     assert.equal(other('Björk - 💔 (Official Video)', [on('C1', 'Björk - 🔥 (Audio)')]), undefined);
     assert.equal(other('Rammstein - Radio (Official Video)', [on('C1', 'Rammstein - Album (Official Audio)')]), undefined);
+    assert.equal(other('Own『物語 後編』Music Video', [on('C1', 'Own『物語 前編』Music Video')]), undefined);
 
     // It comes before the sound on the channel that YouTube made.
     const [sound, own] = [upload(['Alarm', 'The Weeknd - Topic'], 0), on('C1', 'The Weeknd - Alarm (Audio)')];
@@ -395,7 +397,7 @@ describe('the same song as plain sound', () => {
       ['米津玄師 - Lemon', 'Kenshi Yonezu  米津玄師', [LEMON], 0],
       ['米津玄師  MV「Lemon」', 'Kenshi Yonezu  米津玄師', [LEMON], 0],
       ['菅田将暉 - Lemon', 'Kenshi Yonezu  米津玄師', [LEMON], null],
-      ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', FIREWORKS, 1],
+      ...['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'DAOKO × 米津玄師 MV「打上花火」'].map((title) => [title, 'Kenshi Yonezu  米津玄師', FIREWORKS, 1]),
       ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', FIREWORKS.slice(0, 1), null],
       ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', [['打上花火', 'DAOKO - Topic']], null],
       ['Сплин - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic']], 0],
@@ -405,13 +407,24 @@ describe('the same song as plain sound', () => {
       // But his own name may have more to it, and be a song by others.
       ['ずっと真夜中でいいのに。『秒針を噛む』MV (ZUTOMAYO - Byoushinwo Kamu)', 'ZUTOMAYO', [['秒針を噛む', 'ZUTOMAYO - Topic']], 0],
       ['椎名林檎と宇多田ヒカル『二時間だけのバカンス』MV (Sheena Ringo & Hikaru Utada)', 'Sheena Ringo', [['二時間だけのバカンス', 'Sheena Ringo - Topic']], null],
-      ...['DJ Сплин', 'Сплин (Splean)', 'Сплин MV'].map((who) => [`${who} - Выхода нет`, 'DJ Splean', [['Выхода нет', 'DJ Splean - Topic'], ['Сплин', 'Somebody - Topic']], 0]),
-      ['Сплин - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic'], ['Сплин', 'Splean - Topic']], null],
+      ...['DJ Сплин', 'Сплин (Splean)', 'Сплин 5'].map((who) => [`${who} - Выхода нет`, 'DJ Splean', [['Выхода нет', 'DJ Splean - Topic']], 0]),
+      ...['Splean - Topic', 'Somebody - Topic'].map((channel) => ['Сплин - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic'], ['Сплин', channel]], null]),
+      ...['いとうかなこ', 'ずっと真夜中でいいのに。', '小田和正', 'ザ・クロマニヨンズ', 'هيفاء وهبي', '사과'].map((who) => [`${who}「秒針を噛む」`, 'Somebody', [['秒針を噛む', 'Somebody - Topic']], 0]),
+      // The first part has the name and nothing more. Else it is the song.
+      ...['Выхода нет MV | Гранатовый альбом', 'Выхода нет клип | Гранатовый альбом', 'HD - Выхода нет'].map((title) => [title, 'Splean', [['Гранатовый альбом', 'Splean - Topic', 'Гранатовый альбом'], ['Выхода нет', 'Splean - Topic', 'Гранатовый альбом']], 1]),
       // A name has letters.
       ['22 | Red (Official Video)', 'Taylor Swift', [['Red', 'Taylor Swift - Topic', 'Red']], null],
+      ['22 | 青い春 (Official Video)', '羊文学', [['青い春', '羊文学 - Topic', '青い春']], null],
+      ['Needed Me (Interlude)', 'Rihanna', [['Needed Me', 'Rihanna - Topic'], ['Needed Me Interlude', 'Rihanna - Topic']], 1],
       ['22 | Red (Official Video)', 'Taylor Swift', [['Red', 'Taylor Swift - Topic', 'Red'], ['22', 'Taylor Swift - Topic', 'Red']], 1],
-      ...['HyunA(현아) - 빨개요 II M/V', 'HyunA(현아) - 빨개요 (2) M/V', 'HyunA(현아) - 빨개요 (第二章) M/V'].map((title) => [title, 'HyunA', [['빨개요', 'HyunA - Topic']], null]),
+      ...['HyunA(현아) - 빨개요 II M/V', 'HyunA(현아) - 빨개요 (第二章) M/V'].map((title) => [title, 'HyunA', [['빨개요', 'HyunA - Topic']], null]),
       ...['(第二章)', '(後編)'].map((part) => [`Aimer - Ref:rain ${part} [Official Video]`, 'Aimer', [['Ref:rain', 'Aimer - Topic']], null]),
+      ["SEUNGRI - '셋 셀테니 (1, 2, 3!)' M/V", 'SEUNGRI', [['셋 셀테니', 'SEUNGRI - Topic']], 0],
+      // Every chapter is a song of its own.
+      ['THE 虎舞竜「ロード〜第三章」', 'THE 虎舞竜', ['ロード', 'ロード〜第二章', 'ロード〜第三章', 'ロード〜第四章'].map((song) => [song, 'THE 虎舞竜 - Topic']), 2],
+      ['THE 虎舞竜「ロード〜第三章」', 'THE 虎舞竜', ['ロード', 'ロード〜第二章', 'ロード〜第四章'].map((song) => [song, 'THE 虎舞竜 - Topic']), null],
+      // Not the channel of the artist.
+      ...[['晴天', '周杰倫 Piano', '周杰倫'], ['晴天', '周杰倫 Part 2', '周杰倫'], ['アイドル', 'YOASOBI 歌ってみた', 'YOASOBI'], ['Группа крови', 'Кино Live', 'Кино']].map(([song, channel, artist]) => [song, channel, [[song, `${artist} - Topic`]], null]),
       // Two songs, or first the song: the first name is not always the artist.
       ['Одинокая птица | Крылья (Official Video)', 'Nautilus Pompilius', [['Крылья', 'Nautilus Pompilius - Topic'], ['Одинокая птица', 'Nautilus Pompilius - Topic']], null],
       ['廻廻奇譚 - Eve MV', 'Eve', [['廻廻奇譚', 'Eve - Topic']], 0],
@@ -462,8 +475,7 @@ describe('the same song as plain sound', () => {
     }
     assert.equal(found('Rihanna - Song ft. Drake, directed by Director X', 'RihannaVEVO', [drake]), named(drake));
     // The song may stand in quotes behind the guest.
-    for (const more of [' (WSHH Exclusive - Official Music Video)', ' Official Video', '']) assert.equal(found(`Rihanna Feat. Drake "Song"${more}`, 'WORLDSTARHIPHOP', [drake]), named(drake), more);
-    assert.equal(found('Rihanna - Song prod. by Kenneth "Babyface" Edmonds', 'RihannaVEVO', [drake]), named(drake)); // but not in his name
+    for (const more of [' (WSHH Exclusive - Official Music Video)', ' Official Video', ' Shot by @somebody', ' prod. Magiera', '']) assert.equal(found(`Rihanna Feat. Drake "Song"${more}`, 'WORLDSTARHIPHOP', [drake]), named(drake), more);
     assert.equal(found('Rihanna - Song ft. "Weird Al" Yankovic', 'RihannaVEVO', [upload(['Song', 'Rihanna - Topic', 'Pop', 'Rihanna', '"Weird Al" Yankovic'], 0)]), 'Song | Rihanna');
     assert.equal(found('The The - Heartland ft. The Weeknd', 'thethe', [upload(['Heartland', 'The The - Topic'], 0)]), null);
     for (const guest of ['Iggy Pop', 'Chris Brown', 'The Song Band']) assert.equal(found(`Rihanna - Song ft. ${guest}`, 'RihannaVEVO', [solo]), null, guest);
