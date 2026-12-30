@@ -31,11 +31,14 @@ const BETWEEN_PARTS = / [-–—] ?| ?[-–—] |[–—]| ?\/\/ ?| ?[|｜•／
 // The same with single quotes, which are apostrophes as well: "aespa 'Next Level'".
 const IN_QUOTES = /(^| )['‘](\S.*?) ?['’](?= |$)/;
 // Between the names of several artists: "Lady Gaga, Bruno Mars".
-const BETWEEN_NAMES = /( ?[,;&+×✕✖]\uFE0F? ?| (?:x|and|und|y|et|con|mit|vs\.?|pres\.?|presents|meets) )/i;
+const BETWEEN_NAMES = /( ?[,;&+×✕✖，、＆]\uFE0F? ?| (?:x|and|und|y|et|con|mit|и|та|і|vs\.?|pres\.?|presents|meets) )/i;
+// More of these, and words like "in" and "with", where nothing else tells that
+// a name is only one: "椎名林檎と宇多田ヒカル", "Сплин в Лужниках".
+const NOT_ONE_NAME = /[・／/]| (?:with|с|со|з|в|во|на|у|от|και|με|और|및) |\S ?[と和] ?\S|\S[과와] | [وו]\S|และ|กับ/iu;
 const BRACKETS = /[(（]([^)）]*)[)）]|[[［]([^\]］]*)[\]］]/g;
 const MARK = '\u0001'; // stands around the number of a bracket
 // Guests, makers and the album, up to the next part of the title: 'feat. French Montana "Lockjaw"'.
-const CREDITS = / (?:feat|ft|featuring|prod|shot by|dir\.? by|directed by|from the (?:album|ep|film|movie))\b[^\p{L}\p{N}]*[\p{L}\p{N}].*?(?= [-–—] | ?[|｜]| ?["“„«「『]|$)/giu;
+const CREDITS = / (?:feat|ft|featuring|prod|shot by|dir\.? by|directed by|from the (?:album|ep|film|movie))\b[^\p{L}\p{N}]*[\p{L}\p{N}].*?(?= [-–—] | ?[|｜]| ?["“„«「『][^"“”„«»「」『』]*["”“»」』](?= ?(?:$|[^\p{L}\p{N} ]|(?:official|music|mv|video|audio|lyrics?|live|clip)\b))|$)/giu;
 const MADE_BY = /^\s*(?:prod|produced|shot by|dir\.? by|directed by)\b/i;
 // "ft. Drake, prod. by Mustard" tells two things.
 const apart = (text) => text.split(/(?<=\S)[\s,;&]+(?=(?:feat|ft|featuring|prod|produced|shot by|dir\.? by|directed by)\b)/i);
@@ -51,7 +54,7 @@ const SOUND = setOf('audio lyric lyrics letra lyrical visualizer visualiser');
 // At the end of a title these describe the video, not the song.
 const DESCRIBES = setOf([...OFFICIAL].join(' '), [...SOUND].join(' '),
     'video videos clip clipe klip видео wshh kondzilla',
-    'promo full explicit uncensored censored unzensiert zensiert sansursuz nsfw hd hq 4k 8k uhd 480p 720p 1080p 1440p 2160p 60fps mp3 mp4',
+    'promo pv full explicit uncensored censored unzensiert zensiert sansursuz nsfw hd hq 4k 8k uhd 480p 720p 1080p 1440p 2160p 60fps mp3 mp4',
     'exclusive premiere premiera animated vertical captioned upgrade upscaled премьера трека');
 // These leave the recording as it is: "(Radio Edit)", "- 2011 Remaster".
 const SAME_RECORDING = setOf([...DESCRIBES].join(' '), 'music remaster remastered digital clean dirty edited amended',
@@ -59,13 +62,13 @@ const SAME_RECORDING = setOf([...DESCRIBES].join(' '), 'music remaster remastere
     'albumversion singleversion radioversion originale originalversion originalfassung');
 // Several words that say one thing, in one that is known.
 const PHRASES = [[/\bstudio (?:version|audio|recording)\b/g, 'original'], [/\b(?:high|hq|hd|excellent) (?:quality|sound)\b/g, 'hq'], [/\bultra hd\b/g, 'uhd'],
-    [/\bmusic[ -](?:videos?|clip)\b/g, 'mv'], [/\bmusic[ -](?=(?:mv|audio)\b)/g, ''], [/\bclosed[ -]caption\p{L}*/gu, 'captioned'],
+    [/\b(?:music[ -](?:videos?|clip)|(?<=official )short film)\b/g, 'mv'], [/\bworld premiere\b/g, 'premiere'], [/\bwarner vault\b/g, 'vault'], [/\bmusic[ -](?=(?:mv|audio)\b)/g, ''], [/\bclosed[ -]caption\p{L}*/gu, 'captioned'],
     [/\b18 ?\+|\+ ?18\b|\b(?:sin|sem|non|senza) censur\p{L}*|без цензуры/gu, 'uncensored'], [/\b(?:dance )?performance (?=video\b|mv\b)/g, ''],
     [/\b(full|video|audio|lyrics?|lyrical) (?:songs?|only|on screen)\b/g, '$1'], [/\b(?:new )?(?:album |single )?out now\b/g, '']];
 const SUBTITLES = setOf('sub subs subtitles subtitled subtitulos subtitulado subtitulada legendado legendada legendas untertitel sottotitoli');
 const VERSION = setOf('mix edit version versione versao versie versjon versio versiyon verze wersja ver cut take size версия версія');
 const isVersionWord = (word) => VERSION.has(word) || word.endsWith('version'); // "Klavierversion"
-const SAYS_NOTHING = setOf('the a an of in at on by for to de da do la le les el los en ao dal der die das den x y et con mit with vs pres presents meets',
+const SAYS_NOTHING = setOf('the a an of in at on by for to de da do la le les el los en ao dal der die das den x y et con mit with vs pres presents meets и та і',
     'from aus uit feat ft featuring');
 // "2011 Remaster", but not "2011 Version", which may be sung again.
 const WITH_YEAR = setOf('remaster remastered digital stereo mono edition mix');
@@ -91,7 +94,7 @@ const KINDS = new Map([...Object.entries({
 // are found within others, and read as what they mean.
 const WITHIN = Object.entries({
     official: /官方|公式|공식/g, lyrics: /歌[詞词](?:付き)?|가사/g, mv: /ミュージックビデオ|뮤직비디오|뮤비/g,
-    full: /完整版?|フル(?:バージョン|ヴァージョン|サイズ)|풀(?:버전|버젼)/g, version: /版|バージョン|ヴァージョン|버전|버젼/g,
+    part: /第[\d一二三四五六七八九十]+[章話部]|[前中後]編/g, full: /完整版?|フル(?:バージョン|ヴァージョン|サイズ)|풀(?:버전|버젼)/g, version: /版|バージョン|ヴァージョン|버전|버젼/g,
     live: /(?<!ド)ライ[ブヴ]|コンサート|라이브|콘서트|직캠|현장|现场|現場|演唱[会會]|แสดงสด|คอนเสิร์ต/g, acoustic: /アコースティック|어쿠스틱|弾き語り|[弹彈]唱/g,
     unplugged: /不插[电電]/g, piano: /ピアノ|피아노|[钢鋼]琴/g, orchestra: /オーケストラ|오케스트라/g, acapella: /アカペラ|아카펠라/g, remix: /リミックス|리믹스|混音|รีมิกซ์/g,
     karaoke: /カラオケ|オフボーカル|インスト|노래방|반주|연주곡|伴奏|卡拉ok|คาราโอเกะ/g, cover: /歌ってみた|弾いてみた|(?<!ス)カバー|(?<!스)커버|翻唱/g,
@@ -110,7 +113,7 @@ const PLACES = /\b(?:stade|stadium|stadion|arena|dome|olympia|bercy|budokan|hall
 // In the title of a sound these say who it is sung for: "アイドル (English)".
 const LANGUAGES = setOf('english eng spanish espanol german deutsch french francais italian italiano portuguese portugues japanese korean chinese mandarin cantonese russian kor chn jpn');
 // These belong to the name of the song: "(Pt. II)", "- Interlude".
-const COUNTED = setOf('part volume chapter episode act');
+const COUNTED = setOf('part volume chapter episode act ii iii iv vi vii viii ix');
 const ENDS_NAME = setOf('interlude intro outro skit reprise prelude'); // Every album has one: no song by itself.
 const SPELLINGS = new Map(Object.entries({
     pt: 'part', parte: 'part', partie: 'part', teil: 'part', deel: 'part', часть: 'part', vol: 'volume', kapitel: 'chapter',
@@ -158,7 +161,7 @@ const has = (words, word) => words.some((other) => same(word, other));
 
 const isOtherScript = (word, text) => NOT_LATIN.test(word) !== NOT_LATIN.test(text);
 // The word of a name that is told twice: "RED" of "빨개요 (RED)", but not "Part 2".
-const isToldAgain = (word, name) => isOtherScript(word, name) && !COUNTED.has(word) && !ENDS_NAME.has(word);
+const isToldAgain = (word, name) => /\p{L}/u.test(word) && isOtherScript(word, name) && !COUNTED.has(word) && !ENDS_NAME.has(word);
 // "周杰倫 Jay Chou" is one name in two scripts. "LOVE涙色" is not, and neither is
 // "Кино & Rihanna".
 function byScript(text) {
@@ -404,11 +407,14 @@ function fitOf(video, sound) {
         // "椎名林檎 - 罪と罰" on the channel "Sheena Ringo", which has no such name
         // itself. But "廻廻奇譚 - Eve MV" begins with the song.
         const [first, ...others] = video.parts;
-        const isInOtherScript = !first.isVersion && !BETWEEN_NAMES.test(first.text)
-            && first.words.every((word) => !/\p{L}/u.test(word) || video.channel.every((name) => isToldAgain(word, name)))
+        const isOther = (word) => video.channel.every((name) => isToldAgain(word, name));
+        // "ずっと真夜中でいいのに。" has a "と", but "(ZUTOMAYO - Byoushinwo Kamu)" behind it.
+        const isOneName = !BETWEEN_NAMES.test(first.text) && (!NOT_ONE_NAME.test(first.text) || video.says.some(({ text }) => has(video.channel, artistKey(text))));
+        const isInOtherScript = isOneName && !first.isVersion && !PLACES.test(first.text)
+            && first.words.every((word) => isOther(word) || DESCRIBES.has(word) || has(video.onChannel, word))
             && !others.some(({ words }) => video.onChannel.every((word) => has(words, word)));
         const onChannel = video.channel.map((name) => video.artists.get(name)).find(Boolean)
-            || (isInOtherScript && { from: 0, to: 0, rest: '', besides: [], whole: keyOf(first.text) });
+            || (isInOtherScript && { from: 0, to: 0, rest: '', besides: first.others, whole: keyOf(first.text) });
         let at = video.artists.get(artist) || (isChannel && onChannel);
         if (at && at.to - at.from + 1 === video.parts.length) at = null; // "Black Sabbath" by Black Sabbath
         const songs = [
@@ -423,7 +429,7 @@ function fitOf(video, sound) {
             const open = openWords(video, sound, song, at, artist);
             if (open === null) continue;
             const { isFromOther, own } = sound;
-            fits.push({ isArtistFirst: !at || at.from < song.from, isOwn: own.includes(artist), cut: wordsOf(song.cut).length, isFromOther, open, whole: song.whole || at?.whole });
+            fits.push({ artist, isArtistFirst: !at || at.from < song.from, isOwn: own.includes(artist), cut: wordsOf(song.cut).length, isFromOther, open, whole: song.whole || at?.whole });
         }
     }
     return fits.sort(compare)[0] || null;
@@ -467,11 +473,13 @@ function openWords(video, sound, song, at, artist) {
     // The same for who stands beside the artist: "Lil Nas X & Nas - Rodeo". And
     // "Adele (소향) - Hello" may be a cover, "HyunA(현아) - 빨개요 M/V" names one
     // singer twice.
-    const isOwner = video.channel.some((name) => sound.artists.has(name));
-    const personIn = (name) => wordsOf(name).filter((word) => !SAYS_NOTHING.has(word) && !DESCRIBES.has(word) && !(isOwner && has(video.onChannel, word)));
+    const personIn = (name) => wordsOf(name).filter((word) => !SAYS_NOTHING.has(word) && !DESCRIBES.has(word));
     const isSecondName = (name) => !whatItSays(name).isVersion && !PLACES.test(name)
         && personIn(name).every((word) => !isOpen(word) || (isOfficial && isToldAgain(word, artist)));
-    if (at && !(at.besides.every(isSecondName) && at.rest.split(BETWEEN_NAMES).map(personIn).every((person) => person.length === 0 || isNamed(person)))) return null;
+    // The owner of the channel is known, whatever YouTube calls him: "DAOKO × 米津玄師".
+    const owner = video.channel.some((name) => sound.artists.has(name)) ? video.channel : [];
+    const isPartner = (name) => personIn(name).length === 0 || owner.includes(artistKey(name)) || isNamed(personIn(name));
+    if (at && !(at.besides.every(isSecondName) && at.rest.split(BETWEEN_NAMES).every(isPartner))) return null;
     const unnamed = [...sound.called.flatMap(({ words }) => words), ...sound.optional].filter((word) => !has(video.words, word));
     return asked.flatMap(({ words }) => words).filter(isOpen).length + unnamed.length;
 }
@@ -489,7 +497,7 @@ function soundsOf(video, items) {
     // Two songs that fit equally well: the title does not tell which one it is.
     if (best.some((one) => !one.keys.some((key) => has(keys, key)))) return [];
     // "Run BTS" is a song as well, and not "RUN" by BTS.
-    if (fit.whole && sounds.some((sound) => has(sound.keys, fit.whole))) return [];
+    if (fit.whole && sounds.some((sound) => sound.artists.has(fit.artist) && has(sound.keys, fit.whole))) return [];
     return best.map(({ item }) => item);
 }
 

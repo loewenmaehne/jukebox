@@ -156,6 +156,7 @@ describe('the same song as plain sound', () => {
       ['Kim Petras - Unholy', 'A Record Label', 'Unholy | Sam Smith'],
       ...['Take A Daytrip', 'Mix Master Mike', 'Cut Chemist'].map((maker) => [`Rihanna - Needed Me (prod. by ${maker})`, 'A Record Label', 'Needed Me | Rihanna']),
       ['Rihanna - Needed Me (WSHH Exclusive - Official Music Video)', 'WORLDSTARHIPHOP', 'Needed Me | Rihanna'],
+      ...['(Official Video) | Warner Vault', '(World Premiere)', '(Official Short Film)', '【PV】'].map((more) => [`Rihanna - Needed Me ${more}`, 'A Record Label', 'Needed Me | Rihanna']),
       ['Rihanna - Needed Me | Shot by @Somebody', 'A Record Label', 'Needed Me | Rihanna'],
       ['Rihanna - Needed Me **OFFICIAL VIDEO** HD 1080p', 'A Fan', 'Needed Me | Rihanna'],
       ['Rihanna - Needed Me [4K] [60FPS]', 'A Fan', 'Needed Me | Rihanna'],
@@ -396,8 +397,21 @@ describe('the same song as plain sound', () => {
       ['菅田将暉 - Lemon', 'Kenshi Yonezu  米津玄師', [LEMON], null],
       ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', FIREWORKS, 1],
       ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', FIREWORKS.slice(0, 1), null],
+      ['DAOKO × 米津玄師『打上花火』MUSIC VIDEO', 'Kenshi Yonezu  米津玄師', [['打上花火', 'DAOKO - Topic']], null],
       ['Сплин - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic']], 0],
-      ['Сплин & Би-2 - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic']], null],
+      // Somebody else, an orchestra or a place beside him.
+      ...['Сплин & Би-2', 'Сплин и Би-2', 'Сплин & Земфира', 'Сплин и Земфира', 'Сплин с симфоническим оркестром', 'Сплин в Лужниках', 'Сплин (Tokyo Dome)', 'Splean и Би-2', 'スプリーンとビ・ツー', '武道館'].map((who) => [`${who} - Выхода нет`, 'Splean', [['Выхода нет', 'Splean - Topic']], null]),
+      ...['Сплин и Би-2', 'Splean и Би-2'].map((who) => [`${who} - Выхода нет`, who.slice(0, 6).trim(), [['Выхода нет', `${who.slice(0, 6).trim()} - Topic`], ['Выхода нет', `${who.slice(0, 6).trim()} - Topic`, 'Гранатовый альбом', 'Би-2']], 1]),
+      // But his own name may have more to it, and be a song by others.
+      ['ずっと真夜中でいいのに。『秒針を噛む』MV (ZUTOMAYO - Byoushinwo Kamu)', 'ZUTOMAYO', [['秒針を噛む', 'ZUTOMAYO - Topic']], 0],
+      ['椎名林檎と宇多田ヒカル『二時間だけのバカンス』MV (Sheena Ringo & Hikaru Utada)', 'Sheena Ringo', [['二時間だけのバカンス', 'Sheena Ringo - Topic']], null],
+      ...['DJ Сплин', 'Сплин (Splean)', 'Сплин MV'].map((who) => [`${who} - Выхода нет`, 'DJ Splean', [['Выхода нет', 'DJ Splean - Topic'], ['Сплин', 'Somebody - Topic']], 0]),
+      ['Сплин - Выхода нет', 'Splean', [['Выхода нет', 'Splean - Topic'], ['Сплин', 'Splean - Topic']], null],
+      // A name has letters.
+      ['22 | Red (Official Video)', 'Taylor Swift', [['Red', 'Taylor Swift - Topic', 'Red']], null],
+      ['22 | Red (Official Video)', 'Taylor Swift', [['Red', 'Taylor Swift - Topic', 'Red'], ['22', 'Taylor Swift - Topic', 'Red']], 1],
+      ...['HyunA(현아) - 빨개요 II M/V', 'HyunA(현아) - 빨개요 (2) M/V', 'HyunA(현아) - 빨개요 (第二章) M/V'].map((title) => [title, 'HyunA', [['빨개요', 'HyunA - Topic']], null]),
+      ...['(第二章)', '(後編)'].map((part) => [`Aimer - Ref:rain ${part} [Official Video]`, 'Aimer', [['Ref:rain', 'Aimer - Topic']], null]),
       // Two songs, or first the song: the first name is not always the artist.
       ['Одинокая птица | Крылья (Official Video)', 'Nautilus Pompilius', [['Крылья', 'Nautilus Pompilius - Topic'], ['Одинокая птица', 'Nautilus Pompilius - Topic']], null],
       ['廻廻奇譚 - Eve MV', 'Eve', [['廻廻奇譚', 'Eve - Topic']], 0],
@@ -437,6 +451,7 @@ describe('the same song as plain sound', () => {
       assert.equal(found(title, 'LilNasXVEVO', RODEOS.slice(0, 1)), null, title);
       assert.equal(found(title, 'LilNasXVEVO', RODEOS), named(RODEOS[1]), title);
     }
+    assert.equal(found('Lil Nas X & Nas - Rodeo (Official Video)', 'Lil Nas X', RODEOS), named(RODEOS[1]));
     assert.equal(found('Lil Nas X, Cardi B - Rodeo (Official Video)', 'LilNasXVEVO', RODEOS), named(RODEOS[0]));
     for (const told of [upload(['Rodeo', 'Lil Nas X - Topic', '7 EP', 'Lil Nas X', 'Nas'], 0), upload(['Rodeo (feat. Nas)', 'Lil Nas X - Topic', '7 EP', 'Lil Nas X'], 0)]) assert.equal(found('Lil Nas X - Rodeo (ft. Nas) [Official Video]', 'LilNasXVEVO', [told]), named(told));
     assert.equal(found('Mac Miller - Donald Trump ft. Donald Trump', 'Mac Miller', [upload(['Donald Trump', 'Mac Miller - Topic'], 0)]), null); // or that somebody of the song's name is
@@ -447,7 +462,8 @@ describe('the same song as plain sound', () => {
     }
     assert.equal(found('Rihanna - Song ft. Drake, directed by Director X', 'RihannaVEVO', [drake]), named(drake));
     // The song may stand in quotes behind the guest.
-    assert.equal(found('Rihanna Feat. Drake "Song" (WSHH Exclusive - Official Music Video)', 'WORLDSTARHIPHOP', [drake]), named(drake));
+    for (const more of [' (WSHH Exclusive - Official Music Video)', ' Official Video', '']) assert.equal(found(`Rihanna Feat. Drake "Song"${more}`, 'WORLDSTARHIPHOP', [drake]), named(drake), more);
+    assert.equal(found('Rihanna - Song prod. by Kenneth "Babyface" Edmonds', 'RihannaVEVO', [drake]), named(drake)); // but not in his name
     assert.equal(found('Rihanna - Song ft. "Weird Al" Yankovic', 'RihannaVEVO', [upload(['Song', 'Rihanna - Topic', 'Pop', 'Rihanna', '"Weird Al" Yankovic'], 0)]), 'Song | Rihanna');
     assert.equal(found('The The - Heartland ft. The Weeknd', 'thethe', [upload(['Heartland', 'The The - Topic'], 0)]), null);
     for (const guest of ['Iggy Pop', 'Chris Brown', 'The Song Band']) assert.equal(found(`Rihanna - Song ft. ${guest}`, 'RihannaVEVO', [solo]), null, guest);
