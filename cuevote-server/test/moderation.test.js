@@ -586,8 +586,11 @@ describe('moderation', () => {
       const list = (from, count) => Array.from({ length: count }, (_, n) => ({ token: moderation.sealId(`guest:many-${from + n}`), name: null }));
       const ws = socket(db.getUser('henk'));
       assert.equal(moderation.syncBlocks(ws, list(0, 200)).items.length, 200);
-      const { items } = moderation.syncBlocks(ws, [...list(150, 50), ...list(200, 200)]);
+      const { items, left } = moderation.syncBlocks(ws, [...list(150, 50), ...list(200, 200), ...list(0, 1)]);
       assert.deepEqual([items.length, ws.blocks.size, db.listBlocks('henk').length], [300, 300, 300]);
+      // Its device keeps those, and hears which ones they are.
+      assert.deepEqual(left.map(moderation.openSealed), Array.from({ length: 100 }, (_, n) => `guest:many-${300 + n}`));
+      assert.deepEqual(moderation.syncBlocks(ws, list(0, 3)).left, []);
       openRoom('blk-full', 'owner', [track('fu0', 'bob')]);
       ws.roomId = 'blk-full';
       assert.equal(moderation.block(ws, 'fu0').code, 'BLOCK_LIMIT');

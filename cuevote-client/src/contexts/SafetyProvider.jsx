@@ -235,7 +235,14 @@ export function SafetyProvider({ children }) {
 			}
 			case "BLOCK_LIST":
 				if (payload.local) break;
-				if (payload.imported) saveLocalBlocks(storedBlocks().filter(({ token }) => !movingRef.current.has(token)));
+				if (payload.imported) {
+					// Those the account's full list did not take stay here, for
+					// this device's guests, and are not offered again.
+					const left = Array.isArray(payload.left) ? payload.left : [];
+					for (const token of left) blockedAtRef.current.delete(token);
+					saveLocalBlocks(storedBlocks().filter(({ token }) => !movingRef.current.has(token) || left.includes(token)));
+					if (left.length) setToast({ type: "error", message: t("errors.blockLimit") });
+				}
 				setAccountBlocks(Array.isArray(payload.items) ? payload.items : []);
 				break;
 			case "PARTICIPANT_REMOVED":

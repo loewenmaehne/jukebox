@@ -108,6 +108,7 @@ describe('user-content safety over the wire', () => {
     db.addRoomRemoval(LOCKED, 'bob', 'Person bob');
     db.createRoom({ id: 'mallory-room', name: 'Mallory Mix', description: '', owner_id: 'mallory', color: 'x', is_public: 1, password: null });
     db.addBan('mallory', { reason: 'test' });
+    for (let n = 0; n < 300; n++) db.addBlock('thrice', `guest:somebody-${n}`);
     db.createRoom({ id: 'old-name', name: 'Fuck Mondays', description: '', owner_id: 'alice', color: 'x', is_public: 1, password: null });
     db.createRoom({ id: 'old-host', name: 'Old Host', description: 'Hosted by Cunt Face', owner_id: 'alice', color: 'x', is_public: 1, password: null });
     const entry = (id, by) => ({ id, videoId: `vid${id.padStart(8, '0')}`, title: `Song ${id}`, artist: 'Artist', thumbnail: '', duration: 200, score: 0, voters: {}, suggestedBy: by, suggestedByUsername: `Person ${by}` });
@@ -249,6 +250,23 @@ describe('user-content safety over the wire', () => {
 
       const unblocked = await request(carol, { type: 'UNBLOCK_USER', payload: { token: list.payload.items[0].token } }, (m) => m.type === 'UNBLOCKED');
       assert.equal(unblocked.payload.token, list.payload.items[0].token);
+    });
+
+    it('moves what a guest blocks into the account at sign-in, and names what a full list does not take', async () => {
+      const signsIn = async (id) => {
+        const ws = await open();
+        await request(ws, { type: 'GUEST_SESSION', payload: {} }, (m) => m.type === 'GUEST_SESSION_OK');
+        await joinRoom(ws, ROOM);
+        const { payload: { token: sealed, name } } = await request(ws, { type: 'BLOCK_USER', payload: { trackId: '2' } }, (m) => m.type === 'BLOCKED');
+        await request(ws, { type: 'RESUME_SESSION', payload: { token: token(id) } }, (m) => m.type === 'LOGIN_SUCCESS');
+        const { payload } = await request(ws, { type: 'BLOCKS_SYNC', payload: { items: [{ token: sealed, name }] } }, (m) => m.type === 'BLOCK_LIST');
+        assert.deepEqual([payload.imported, payload.local], [true, false]);
+        return { sealed, left: payload.left, names: payload.items.map((item) => item.name) };
+      };
+      const room = await signsIn('twice');
+      assert.deepEqual([room.names, room.left], [['Person bob'], []]);
+      const full = await signsIn('thrice');
+      assert.deepEqual([full.names.length, full.names.includes('Person bob'), full.left], [300, false, [full.sealed]]);
     });
 
     it('tells a guest that its list lives on its device', async () => {

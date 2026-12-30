@@ -517,7 +517,8 @@ function listBlocks(ws) {
  * A guest's device sends its block list after it has an identity, so the
  * server can hide those people for it. When the device has signed in since,
  * the list moves into the account instead (`imported`), and the device can
- * forget it.
+ * forget it, but for those the account's full list did not take (`left`, by
+ * their tokens).
  */
 function syncBlocks(ws, items) {
     if (!ws.user) return fail('NO_IDENTITY', 'Your session is not ready yet. Please reload the page.');
@@ -526,7 +527,7 @@ function syncBlocks(ws, items) {
         const id = openSealed(item && item.token);
         if (!id || id === ws.user.id) continue;
         const name = typeof item.name === 'string' ? item.name.slice(0, 100) : null;
-        entries.push({ id, name });
+        entries.push({ id, name, token: item.token });
     }
     if (ws.user.isGuest) {
         replaceViewerBlocks(ws.user.id, entries.map((e) => e.id));
@@ -536,13 +537,17 @@ function syncBlocks(ws, items) {
     // (db.importBlock), so neither its id nor its name is stored again. A full
     // list takes no more, as in block().
     const had = new Set(db.listBlocks(ws.user.id).map((b) => b.blocked_id));
+    const left = [];
     for (const e of entries) {
-        if (had.size >= MAX_BLOCKS) break;
+        if (had.size >= MAX_BLOCKS && !had.has(e.id)) {
+            left.push(e.token);
+            continue;
+        }
         db.importBlock(ws.user.id, e.id, isGuestId(e.id) ? null : e.name);
         had.add(e.id);
     }
     replaceViewerBlocks(ws.user.id, db.listBlocks(ws.user.id).map((b) => b.blocked_id));
-    return { ok: true, imported: true, items: listBlocks(ws) };
+    return { ok: true, imported: true, items: listBlocks(ws), left };
 }
 
 /**

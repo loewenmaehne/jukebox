@@ -1384,9 +1384,10 @@ wss.on("connection", (ws, req) => {
                         return;
                     }
                     // Signed in since: the list now belongs to the account, and
-                    // the device can forget its copy.
+                    // the device can forget its copy, but for those left out of
+                    // a full one.
                     if (synced.imported) {
-                        ws.send(JSON.stringify({ type: "BLOCK_LIST", payload: { items: synced.items, local: false, imported: true } }));
+                        ws.send(JSON.stringify({ type: "BLOCK_LIST", payload: { items: synced.items, local: false, imported: true, left: synced.left } }));
                     }
                     return;
                 }
