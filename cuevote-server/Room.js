@@ -2864,7 +2864,7 @@ class Room {
         if (urlMatch) {
             videoId = urlMatch[1];
             if (wantsOther && this.apiKey) {
-                if (isBanned()) return;
+                if (isBanned() || this.hasEnoughWaiting(ws, videoId)) return;
                 const found = await this.findOtherVersion(ws, who, videoId);
                 if (!found) return;
                 if (found.refusal) {

@@ -1162,8 +1162,11 @@ describe('a music video that YouTube shows only on its own site', () => {
     youtube = { 1: NEEDED_ME, 3: SOUND };
     const ws = person();
     const pendingSuggestions = Array.from({ length: 100 }, (_, n) => ({ id: `waiting${n}`, videoId: id(1000 + n), title: `Song ${n}`, suggestedBy: ws.user.id }));
+    const youtubeOf = globalThis.fetch;
+    let questions = 0;
+    globalThis.fetch = (...all) => { questions++; return youtubeOf(...all); };
     assert.match((await suggest(load({ suggestionMode: 'manual', pendingSuggestions }), ws, link(1), true)).message, /waiting/);
-    assert.equal(searches.length, 0);
+    assert.equal(questions, 0);
   });
 
   it('is no longer the business of whoever signed out, or of a room that is gone, during the search', async (t) => {
