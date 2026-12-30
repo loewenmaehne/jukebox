@@ -3205,8 +3205,8 @@ class Room {
     // mostly knows the video, so YouTube is not asked about it again.
     async handleProgrammeOtherVersion(ws, videoId) {
         if (!this.apiKey || !this.programmeAvailable()) return;
-        const { mayHaveOther: offered, title, artist } = this.programmeChecks.get(videoId) || {};
-        const video = offered ? { id: videoId, snippet: { title, channelTitle: artist } } : null;
+        const { mayHaveOther: offered, title, artist, duration } = this.programmeChecks.get(videoId) || {};
+        const video = offered ? { id: videoId, snippet: { title, channelTitle: artist }, contentDetails: { duration: `PT${duration}S` } } : null;
         const found = await this.findOtherVersion(ws, suggester(ws), videoId, video);
         if (found) ws.send(JSON.stringify({ type: "OTHER_VERSION", payload: { of: videoId, ...found } }));
     }

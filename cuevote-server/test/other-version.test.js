@@ -53,7 +53,7 @@ describe('the same song as plain sound', () => {
     ['Deutschland (Live in Mexico City)', 'Rammstein - Topic'],
     ['Deutschland', 'The World Of Rammstein - Topic'],
     ['Dedication to My Ex (Tribute Version)', 'Tribute Stars - Topic'],
-    ['Dedication To My Ex (Miss That)', 'Lloyd - Topic'],
+    ['Dedication To My Ex (Miss That)', 'Lloyd - Topic', 'Dedication To My Ex (Miss That)', 'André 3000', 'Lil Wayne'],
     ['S&M (Dave Aude Club)', 'Rihanna - Topic'],
     ['Closer (Precursor)', 'Nine Inch Nails - Topic'],
     ['Closer To God', 'Nine Inch Nails - Topic'],
@@ -93,11 +93,11 @@ describe('the same song as plain sound', () => {
     ['3', 'Britney Spears - Topic'],
     ['Hurt, Pt. II', 'Arcade - Topic', 'Arcane'],
     ['KICK BACK', 'Kenshi Yonezu - Topic'],
-    ['Mein Block', 'Sido - Topic', 'Maske'],
+    ['Mein Block', 'Sido - Topic', 'Maske\n\n℗ 2004 Aggro Berlin'],
     ['0815', 'Farid Bang - Topic', 'Jung Brutal Gutaussehend 2', 'Kollegah'],
     ['Live Forever (Live)', 'Oasis - Topic'],
     ['Live Forever (Remastered 2014)', 'Oasis - Topic', 'Definitely Maybe (Remastered)'],
-    ["Demons Are A Girl's Best Friend", 'Powerwolf - Topic', 'The Sacrament of Sin'],
+    ["Demons Are A Girl's Best Friend", 'Powerwolf - Topic', 'The Sacrament of Sin\n\n℗ 2018 Napalm Records'],
     ['Master of Puppets', 'Metallica - Topic', 'Master of Puppets'],
     ['Battery', 'Metallica - Topic', 'Master of Puppets'],
     ['The Wall', 'Pink Floyd - Topic', 'The Wall'],
@@ -190,7 +190,7 @@ describe('the same song as plain sound', () => {
       ['Somebody - Sonne und Mond', 'A Fan', 'Sonne & Mond | Somebody'],
       ['David Bowie - ★ (Official Video)', 'DavidBowieVEVO', '★ (Remastered) | David Bowie'],
       ['Oasis - Live Forever Official Video', 'OasisVEVO', 'Live Forever (Remastered 2014) | Oasis'],
-      ['Rihanna - Needed Me (Video 2)', 'RihannaVEVO', 'Needed Me | Rihanna'],
+      ['Rihanna - Needed Me (Video 2)', 'RihannaVEVO', null],
       ["D'Angelo - Untitled - How - Does - It Feel", 'A Fan', "Untitled (How Does It Feel) | D'Angelo"],
       // A sound itself, as YouTube Music links to it.
       ['Needed Me', 'Rihanna - Topic', 'Needed Me | Rihanna'],
@@ -222,7 +222,9 @@ describe('the same song as plain sound', () => {
       ['周杰倫 - Hello', 'A Fan', null],
       ['BTS & 라온 - 봄날', 'A Fan', null],
       ['Jimin - 봄날', 'BTS', null],
-      ['Full Video: Tum Hi Ho | Aashiqui 2 | Arijit Singh | Aditya Roy Kapur', 'T-Series', 'Tum Hi Ho | Arijit Singh'],
+      ['Full Video: Tum Hi Ho | Aashiqui 2 | Arijit Singh | Mithoon', 'T-Series', 'Tum Hi Ho | Arijit Singh'],
+      ['Full Video: Tum Hi Ho | Aashiqui 2 | Arijit Singh | Anna', 'T-Series', null],
+      ['周杰倫 Jay Chou《告白氣球 Love Confession》Official MV', '周杰倫 Jay Chou', '告白氣球 | 周杰倫'],
       // Half of a name, and a word with another vowel.
       ['aiko - LOVE涙色', 'aiko', null],
       ['aiko - LOVE 青', 'aiko', null],
@@ -351,12 +353,16 @@ describe('the same song as plain sound', () => {
       ['Iron Man (Black Sabbath)', 'Black Sabbath', null],
       ['Black Sabbath - ???', 'Black Sabbath', null],
       ['Black Sabbath - ***', 'Black Sabbath', null],
-      // Only an official video is about the song whatever its brackets say.
-      ['Rihanna - Needed Me (Anna) [Official Video]', 'A Record Label', 'Needed Me | Rihanna'],
-      ['Rihanna - Needed Me (Anna)', 'RihannaVEVO', 'Needed Me | Rihanna'],
-      ['Rihanna - Needed Me (Anna)', 'A Talent Show', null],
-      ['Rihanna - Needed Me (From the Basement)', 'A Fan', null],
-      ['Needed Me | Rihanna | Anna', 'A Talent Show', null],
+      // Who or what is that? It may be another recording, or somebody else who sings.
+      ...['Anna', 'From the Basement', 'En Español', 'Tiny Desk'].flatMap((what) => [
+        [`Rihanna - Needed Me (${what}) [Official Video]`, 'A Record Label', null], [`Rihanna - Needed Me (${what})`, 'RihannaVEVO', null],
+        [`Needed Me | Rihanna | ${what} (Official Video)`, what, null], [`Rihanna - Needed Me (${what})`, 'A Fan', null],
+      ]),
+      ['Rihanna - Needed Me (1990)', 'RihannaVEVO', 'Needed Me | Rihanna'],
+      ['Rihanna - Needed Me (1990)', 'A Fan', null],
+      // Only what YouTube writes behind a role counts: "Producer: Somebody".
+      ['Rihanna - Needed Me (Somebody)', 'A Fan', 'Needed Me | Rihanna'],
+      ['Rihanna - Needed Me (Producer)', 'A Fan', null],
     ]) assert.equal(found(title, channel), expected, title);
     const [film, street] = ['Some Film', 'Meet Me in St. Louis'].map((from, n) => upload([`Needed Me (From "${from}")`, 'Rihanna - Topic', from], n));
     assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', [film]), named(film));
@@ -380,9 +386,9 @@ describe('the same song as plain sound', () => {
       ['Rihanna - Needed Me ft. Drake & Future', [withFuture], null],
       ['Rihanna - Needed Me ft. Drake Graham', [withFuture, withDrake], withDrake],
       ['Rihanna - Needed Me', [withFuture, alone], alone],
-      // One side may leave them out.
+      // The title may leave them out. YouTube does not: he sings on another recording.
       ['Rihanna - Needed Me', [withFuture], withFuture],
-      ['Rihanna - Needed Me ft. Drake', [alone], alone],
+      ['Rihanna - Needed Me ft. Drake', [alone], null],
     ]) assert.equal(found(title, 'RihannaVEVO', items), named(expected), title);
     const bare = upload(['Needed Me ft. Drake', 'Rihanna - Topic'], 0);
     assert.equal(found('Rihanna - Needed Me (feat. Drake)', 'RihannaVEVO', [alone, bare]), named(bare));
@@ -392,11 +398,13 @@ describe('the same song as plain sound', () => {
     assert.equal(found('Rihanna - Needed Me ft. Drake', 'A Fan', [silent]), named(silent));
     // Whoever uploads it may add nobody.
     assert.equal(found('Rihanna - Needed Me ft. Drake (HD)', 'A Fan', [alone]), null);
-    assert.equal(found('Rihanna - Needed Me ft. Drake (HD)', 'A Fan', [withDrake]), named(withDrake));
+    for (const who of ['Drake', 'Drake Graham']) assert.equal(found(`Rihanna - Needed Me ft. ${who} (HD)`, 'A Fan', [withDrake]), named(withDrake));
     // They sing on another recording of the song only, or on another song.
     const [remix, work] = ['Needed Me (Remix) [feat. Drake]', 'Work (feat. Drake)'].map((title, n) => upload([title, 'Rihanna - Topic'], n));
     assert.equal(found('Rihanna - Needed Me ft. Drake', 'RihannaVEVO', [alone, remix]), null);
-    assert.equal(found('Rihanna - Needed Me ft. Drake', 'RihannaVEVO', [alone, work]), named(alone));
+    assert.equal(found('Rihanna - Needed Me ft. Drake', 'RihannaVEVO', [alone, work]), null);
+    const credited = upload(['Needed Me', 'Rihanna - Topic', 'ANTI', 'Drake'], 0);
+    assert.equal(found('Rihanna - Needed Me ft. Drake', 'RihannaVEVO', [alone, credited]), named(credited));
   });
 
   it('is no other song, and none by somebody else', () => {
@@ -477,7 +485,64 @@ describe('the same song as plain sound', () => {
     for (const part of ['(Part 2)', '(Pt. II)', '| Part 2', '(Chapter 2)', '(Interlude)', '(Part 2 of 3)', '(Interlude Video)']) assert.equal(found(`Rihanna - Needed Me ${part}`, 'RihannaVEVO'), null, part);
     const second = upload(['Needed Me (Pt. 2) [feat. Drake]', 'Rihanna - Topic'], 0);
     assert.equal(found('Rihanna - Needed Me (Part 2)', 'RihannaVEVO', [...uploads, second]), named(second));
-    assert.equal(found('Rihanna - Needed Me (Part of the ANTI album)', 'RihannaVEVO'), 'Needed Me | Rihanna');
+    assert.equal(found('Rihanna - Needed Me (From the ANTI album)', 'RihannaVEVO'), 'Needed Me | Rihanna');
+  });
+
+  it('is no concert, no take and no whole album, whatever tells', () => {
+    const by = (...rows) => rows.map(([title, album], n) => upload([title, 'Rihanna - Topic', album], n));
+    const first = (title, items) => { const other = otherVersion(video(title, 'RihannaVEVO'), items); return other && items.indexOf(other); };
+    // What a song is from stands in quotes. Without them it may be where it was sung.
+    const [take, plain] = by(['Needed Me - From THE FIRST TAKE', 'Needed Me - From THE FIRST TAKE'], ['Needed Me', 'ANTI']);
+    for (const items of [[take, plain], [plain, take]]) assert.equal(items[first('Rihanna - Needed Me', items)], plain);
+    for (const from of ['From THE FIRST TAKE', 'From The Basement', 'From KEXP']) {
+      const [there] = by([`Needed Me (${from})`, 'ANTI']);
+      assert.equal(first('Rihanna - Needed Me (Official Video)', [there]), null, from);
+      assert.equal(first(`Rihanna - Needed Me / ${from.slice(5)}`, [there]), 0, from);
+    }
+    const [ofFilm] = by(['Needed Me (From "A Film - Part One")', 'Best Of']);
+    assert.equal(first('Rihanna - Needed Me', [ofFilm]), 0);
+    assert.equal(first('Rihanna - Needed Me', [ofFilm, plain]), 1);
+    // The album is one of concerts only, or only perhaps.
+    for (const album of ['Live at Wembley', 'Rihanna: LIVE ON THE ROAD', 'Best Of (Live)', 'Live In Concert', 'MTV Unplugged', 'Ao Vivo', 'Live']) {
+      const [concert] = by(['Needed Me', album]);
+      assert.equal(first('Rihanna - Needed Me', [concert]), null, album);
+      assert.equal(first('Rihanna - Needed Me', [concert, plain]), 1, album);
+      assert.equal(first(`Rihanna - Needed Me (${album.includes('Unplugged') ? 'Unplugged' : 'Live'})`, [concert, plain]), 0, album);
+    }
+    const guest = upload(['Needed Me (feat. Somebody Else)', 'Rihanna - Topic', 'ANTI', 'Somebody Else'], 0);
+    for (const album of ['Live Through This', 'LONG.LIVE.A$AP', 'Live Killers']) {
+      const [perhaps] = by(['Needed Me', album]);
+      assert.equal(first('Rihanna - Needed Me', [perhaps]), 0, album);
+      assert.equal(first('Rihanna - Needed Me', [perhaps, guest]), 1, album);
+    }
+    for (const kind of ['(Album)', '(1970) (Album)', '(Full Remastered Album)', '(1970 Album)', '| Album', '- Full HD Album', '(EP)', '(Album Completo)', '(Disco Completo) [Audio Oficial]', '(Official Album Stream)']) {
+      assert.equal(first(`Rihanna - Needed Me ${kind}`, [plain]), null, kind);
+    }
+    assert.equal(first('Rihanna - Needed Me (Album Version)', [plain]), 0);
+    // Without a word about it the length tells: hours of it are not the song.
+    for (const [duration, expected] of [['PT15M', 0], ['PT15M1S', null], ['PT10H', null], ['P1DT1S', null]]) {
+      const long = { ...video('Rihanna - Needed Me', 'RihannaVEVO'), contentDetails: { ...AGE_LIMIT.contentDetails, duration } };
+      assert.equal(otherVersion(long, [plain])?.id ?? null, expected === null ? null : plain.id, duration);
+    }
+  });
+
+  it('is not lost for words that say nothing about the recording', () => {
+    const plain = upload(['Needed Me', 'Rihanna - Topic', 'ANTI'], 0);
+    for (const kind of ['(Studio Version)', '(High Quality)', '(HQ Sound)', '(Ultra HD)', '(HD 720p)', '(Sub Español)', '(Subtitulado)', '(with English Subtitles)', '[ENG/CHN]', '(Full Video Song)', '(Vertical Video)', '(Lyrics on Screen)', '(Audio Only)', '(18+)', '[+18]', '(Sin Censura)', '(Без цензуры)', '(Closed Captioned)', '(from the EP ANTI)', '[Album Out Now]', '.mp4', 'PERFORMANCE VIDEO', '(Official Dance Performance Video)']) {
+      assert.equal(found(`Rihanna - Needed Me ${kind}`, 'A Fan', [plain]), named(plain), kind);
+    }
+    for (const kind of ['(In the Studio)', '(English)', '(Live Performance)', '(Performance)', '(Track by Track)', '(9D Audio)', 'prod. DJ Somebody slowed + reverb', '(prod. DJ Somebody) slowed', 'directed by Somebody live']) {
+      assert.equal(found(`Rihanna - Needed Me ${kind}`, 'A Fan', [plain]), null, kind);
+    }
+    // The name of a song makes no title official.
+    const games = upload(['Video Games', 'Lana Del Rey - Topic', 'Born To Die'], 0);
+    for (const [title, expected] of [['Video Games', games], ['Video Games (1990)', null], ['Video Games (1990) [Official Video]', games], ['Video Games (Nina)', null]]) {
+      assert.equal(found(`Lana Del Rey - ${title}`, 'A Fan', [games]), named(expected), title);
+    }
+    assert.equal(found('Official Video: Lana Del Rey - Video Games (1990)', 'A Fan', [games]), named(games));
+    const [bySomebody] = [upload(['Needed Me (prod. Somebody) [Slowed]', 'Rihanna - Topic'], 0)];
+    assert.equal(found('Rihanna - Needed Me', 'A Fan', [bySomebody]), null);
+    assert.equal(found('Rihanna - Needed Me (Slowed)', 'A Fan', [bySomebody]), named(bySomebody));
   });
 
   it('plays here itself and is music', () => {
@@ -1105,7 +1170,8 @@ describe('a music video that YouTube shows only on its own site', () => {
   });
 
   it('is found for the programme as well, by its host alone', async () => {
-    youtube = { 1: NEEDED_ME, 2: UMBRELLA, 3: SOUND, 4: item('Rihanna - Diamonds', 'RihannaVEVO', AGE_LIMIT) };
+    const anHourOfIt = { ...NEEDED_ME, contentDetails: { ...AGE_LIMIT.contentDetails, duration: 'PT1H' } };
+    youtube = { 1: NEEDED_ME, 2: UMBRELLA, 3: SOUND, 4: anHourOfIt };
     const room = load({}, 0);
     const host = person({ ...OWNER });
     const items = [1, 2, 4].map((n) => ({ videoId: id(n), start: 10, end: 60 }));
