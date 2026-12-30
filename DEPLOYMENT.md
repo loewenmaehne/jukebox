@@ -524,6 +524,11 @@ nothing is revoked and every start warns how many tokens wait.
 3. On a device with the release build: Sign in with Apple works, and deleting
    that test account in the app logs `Revoked 1 Sign in with Apple token(s) of
    deleted accounts`.
+4. When `curl -sI https://cuevote.com/` shows a `Content-Security-Policy`, its
+   `frame-src` names `https://www.youtube-nocookie.com`, as in the example at
+   the start of this section. The app's YouTube player comes from there and
+   stays empty without it. A `Content-Security-Policy-Report-Only` blocks
+   nothing.
 
 **Changing the Sign in with Apple key.** The stored refresh tokens are
 encrypted with a key derived from the private key, so the server needs the old
