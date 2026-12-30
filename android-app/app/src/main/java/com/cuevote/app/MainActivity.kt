@@ -155,6 +155,9 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
     // The page itself failed to load, or the server answered with an error, so
     // the WebView holds no CueVote page. Retry loads it again.
     private var pageFailed = false
+    // The page that came with a certificate nobody vouches for. The WebView
+    // has taken nothing of it over, so a reload would do nothing.
+    private var refusedUrl: String? = null
     // The WebView's renderer is gone and the WebView destroyed. Only Retry,
     // which recreates the activity, brings the page back.
     private var rendererGone = false
@@ -308,7 +311,9 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
             hideProblem()
             loadingView.visibility = android.view.View.VISIBLE // Show loader
             webView.visibility = android.view.View.VISIBLE
-            webView.reload()
+            val refused = refusedUrl
+            refusedUrl = null
+            if (refused != null) webView.loadUrl(refused) else webView.reload()
         }
         val btnRetry = offlineView.findViewById<android.widget.Button>(R.id.btn_retry)
         btnRetry.setOnClickListener { retryLoad() }
@@ -382,6 +387,20 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                 super.onReceivedHttpError(view, request, errorResponse)
                 if (request?.isForMainFrame != true || (errorResponse?.statusCode ?: 0) < 500) return
                 runOnUiThread { pageDidNotLoad(R.string.server_down) }
+            }
+
+            // A network that shows a certificate of its own, such as a hotel's
+            // before the sign-in: nothing goes there, and WebView's own page
+            // about it stays hidden. Of what a page loads, only the page
+            // itself counts.
+            override fun onReceivedSslError(view: WebView?, handler: android.webkit.SslErrorHandler?, error: android.net.http.SslError?) {
+                handler?.cancel()
+                val url = error?.url
+                if (url == null || url != view?.url) return
+                runOnUiThread {
+                    refusedUrl = url
+                    pageDidNotLoad(R.string.offline_title)
+                }
             }
 
             // The page's renderer crashed, or Android ended it to free memory.
