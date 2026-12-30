@@ -359,6 +359,14 @@ describe('the same song as plain sound', () => {
     const [sound, own] = [upload(['Alarm', 'The Weeknd - Topic'], 0), on('C1', 'The Weeknd - Alarm (Audio)')];
     assert.equal(other('The Weeknd - Alarm (Official Video)', [sound, own]), own.snippet.title);
     assert.equal(other('The Weeknd - Alarm (Official Video)', [sound, { ...own, snippet: { ...own.snippet, categoryId: '24' } }]), 'Alarm');
+
+    // On that one every album has a song of this name.
+    const films = [["Live At Wembley '86", 'PT3M'], ['A Night At The Opera', 'PT3M2S']].map(([album, duration], n) => {
+      const one = upload(['Love Of My Life', 'Queen - Topic', album], n);
+      return { ...one, snippet: { ...one.snippet, channelId: 'C1' }, contentDetails: { ...one.contentDetails, duration } };
+    });
+    const queen = { id: 'queen', ...item('Love Of My Life', 'Queen - Topic', AGE_LIMIT, { channelId: 'C1' }) };
+    assert.equal(otherVersion(queen, films)?.id, films[1].id);
   });
 
   it('is nobody else beside the artist, and no other take, whatever script it stands in', () => {

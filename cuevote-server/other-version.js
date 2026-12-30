@@ -541,7 +541,7 @@ function otherVersion(video, items) {
 
     // A teaser has the name of the song as well. It is shorter.
     const isSound = (item) => wordsOf(item.snippet.title).some((word) => SOUND.has(word));
-    const content = channelId && contentOf(title);
+    const content = channelId && !/ - Topic$/.test(video.snippet.channelTitle) && contentOf(title);
     const own = playing.filter((item) => content && item.snippet.channelId === channelId && (isSound(item) || isAsLong(item)) && contentOf(item.snippet.title) === content);
 
     const found = own.length > 0 ? own : soundsOf(video, playing);
