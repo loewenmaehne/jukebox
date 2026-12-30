@@ -1304,9 +1304,11 @@ describe('moderation', () => {
     // So many hours pass for a channel's reports.
     function later(roomId, hours) {
       rawDb().prepare('UPDATE reports SET created_at = created_at - ? * 3600 WHERE target_key = ?').run(hours, `room:${roomId}`);
-      rawDb().prepare('UPDATE rooms SET reports_hid_at = reports_hid_at - ? * 3600 WHERE id = ?').run(hours, roomId);
+      rawDb().prepare('UPDATE rooms SET reports_hid_at = reports_hid_at - @s, reports_hid_until = reports_hid_until - @s WHERE id = @roomId').run({ s: hours * 3600, roomId });
       moderation.refresh();
     }
+    // The 30 days since reports took it out are over; nothing else has aged.
+    const mayHideAgain = (roomId) => rawDb().prepare('UPDATE rooms SET reports_hid_at = reports_hid_at - 30 * 86400 WHERE id = ?').run(roomId);
 
     it('hides a channel at three accounts older than a week; guests and new accounts do not count', () => {
       openRoom('hide-me', 'owner');
@@ -1368,6 +1370,42 @@ describe('moderation', () => {
       assert.equal(moderation.isHiddenFromLobby('again-hide'), true);
     });
 
+    // What ended it does not matter: three others could else take it out right
+    // after the operator has looked at it.
+    const waysBack = {
+      'the operator has dismissed the reports': (id) => {
+        const [open] = db.listReports({ status: 'open', limit: 200 }).filter((r) => r.target_key === `room:${id}`);
+        moderation.resolveReport(open.id, { status: 'dismissed' });
+      },
+      'somebody who reported it has deleted the account': (id) => {
+        db.deleteUser(`${id}-1`);
+        moderation.forgetUser(`${id}-1`);
+      },
+      'somebody who reported it is banned': (id) => moderation.banUser(`${id}-1`),
+    };
+    for (const [n, [why, bringBack]] of Object.entries(waysBack).entries()) {
+      it(`leaves a channel in the lobby once it is back because ${why}`, () => {
+        const id = `back-${n}`;
+        openRoom(id, 'owner');
+        const report = (who) => assert.equal(moderation.fileReport(socket(oldAccount(`${id}-${who}`)), { kind: 'room', roomId: id, reason: 'spam' }).ok, true);
+        for (const who of [1, 2, 3]) report(who);
+        later(id, 2);
+        assert.equal(moderation.isHiddenFromLobby(id), true);
+        bringBack(id);
+        assert.equal(moderation.isHiddenFromLobby(id), false);
+        for (const who of [4, 5, 6]) report(who);
+        assert.equal(moderation.isHiddenFromLobby(id), false, 'three others, within the 72 hours');
+        later(id, 71);
+        assert.equal(moderation.isHiddenFromLobby(id), false, 'and after them');
+        assert.ok(db.openReportCount(`room:${id}`).reports >= 3, 'the operator has their reports');
+
+        rawDb().prepare('DELETE FROM reports WHERE target_key = ?').run(`room:${id}`);
+        later(id, 30 * 24 - 73);
+        for (const who of [7, 8, 9]) report(who);
+        assert.equal(moderation.isHiddenFromLobby(id), true, 'once the 30 days are over');
+      });
+    }
+
     it('keeps a channel hidden when the time cannot be noted', (t) => {
       openRoom('unnoted-hide', 'owner');
       t.mock.method(db, 'noteHidByReports', () => { throw new Error('database is locked'); });
@@ -1410,7 +1448,9 @@ describe('moderation', () => {
       for (const id of same) assert.deepEqual(report(id, 'spam'), { ok: true, duplicate: false, reviewed: false }, id);
       assert.deepEqual(db.openReportCount('room:hide-me'), { reports: 3, reporters: 3 });
       assert.equal(moderation.isHiddenFromLobby('hide-me'), false);
-      // Others count as before, and so do they once the time is over.
+      // Others count as before, and so do they once the time is over. (That
+      // reports may hide the channel only once in 30 days is not the point here.)
+      mayHideAgain('hide-me');
       for (const id of ['dina', 'emil']) report(id);
       assert.equal(moderation.isHiddenFromLobby('hide-me'), false, 'two others');
       report('finn');
@@ -1418,6 +1458,9 @@ describe('moderation', () => {
       rawDb().prepare("DELETE FROM reports WHERE reason = 'hateful' AND target_key = 'room:hide-me' AND status = 'open'").run();
       moderation.refresh();
       assert.equal(moderation.isHiddenFromLobby('hide-me'), false);
+      mayHideAgain('hide-me');
+      moderation.refresh();
+      assert.equal(moderation.isHiddenFromLobby('hide-me'), false, 'the time is not over');
       rawDb().prepare("UPDATE report_dismissals SET until = unixepoch() - 1 WHERE target_key = 'room:hide-me'").run();
       moderation.refresh();
       assert.equal(moderation.isHiddenFromLobby('hide-me'), true);
@@ -1445,6 +1488,9 @@ describe('moderation', () => {
       dismiss('room:wolf-4');
       assert.equal(moderation.isHiddenFromLobby('wolf-3'), false, 'the third one also ends what they hid before');
       assert.equal(db.openReportCount('room:wolf-3').reports, 3, 'the operator still has their reports');
+      mayHideAgain('wolf-3');
+      moderation.refresh();
+      assert.equal(moderation.isHiddenFromLobby('wolf-3'), false);
       rawDb().prepare("UPDATE report_dismissals SET until = unixepoch() - 1 WHERE target_key = 'room:wolf-1'").run();
       moderation.refresh();
       assert.equal(moderation.isHiddenFromLobby('wolf-3'), true, 'the first was more than 30 days ago');
@@ -1457,6 +1503,9 @@ describe('moderation', () => {
       }
       assert.equal(moderation.isHiddenFromLobby('brigade'), true);
       moderation.banUser('br-2');
+      assert.equal(moderation.isHiddenFromLobby('brigade'), false);
+      mayHideAgain('brigade');
+      moderation.refresh();
       assert.equal(moderation.isHiddenFromLobby('brigade'), false);
       moderation.unbanUser('br-2');
       assert.equal(moderation.isHiddenFromLobby('brigade'), true);

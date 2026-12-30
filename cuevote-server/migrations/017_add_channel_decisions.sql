@@ -9,7 +9,8 @@ ALTER TABLE rooms ADD COLUMN unlisted_at INTEGER;
 ALTER TABLE rooms ADD COLUMN closed_reason TEXT;
 ALTER TABLE rooms ADD COLUMN closed_at INTEGER;
 
--- When reports last took a channel out of the lobby by themselves (unix
--- seconds): for at most 72 hours, and then not again for 30 days
--- (moderation.js LOBBY_HIDE_AGAIN_S).
+-- When reports last took a channel out of the lobby by themselves, and until
+-- when (unix seconds): for at most 72 hours, and then not again before 30 days
+-- have passed since they did (moderation.js LOBBY_HIDE_AGAIN_S).
 ALTER TABLE rooms ADD COLUMN reports_hid_at INTEGER;
+ALTER TABLE rooms ADD COLUMN reports_hid_until INTEGER;
