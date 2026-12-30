@@ -3,11 +3,11 @@ import Testing
 import WebKit
 @testable import CueVote
 
-@Suite("Page process stops")
-struct CrashRecoveryTests {
-    @Test("Loads the page again once, then shows Try again")
+@Suite("The page is lost")
+struct PageRecoveryTests {
+    @Test("Its process stops: loads it again once, then shows Try again")
     func once() {
-        var recovery = CrashRecovery()
+        var recovery = PageRecovery()
         let start = ContinuousClock.now
         #expect(recovery.pageStopped(at: start) == .reload)
         #expect(recovery.pageStopped(at: start + .seconds(5)) == .showRetry)
@@ -17,10 +17,21 @@ struct CrashRecoveryTests {
 
     @Test("A stop long after the last one loads the page again")
     func later() {
-        var recovery = CrashRecovery()
+        var recovery = PageRecovery()
         let start = ContinuousClock.now
         #expect(recovery.pageStopped(at: start) == .reload)
         #expect(recovery.pageStopped(at: start + .seconds(61)) == .reload)
+    }
+
+    @Test("It stays empty: loads it again once, then shows Try again until it has drawn something")
+    func empty() {
+        var recovery = PageRecovery()
+        #expect(recovery.pageStayedEmpty() == .reload)
+        #expect(recovery.pageStayedEmpty() == .showRetry)
+        // Try again, and it stays empty: Try again, not a loop.
+        #expect(recovery.pageStayedEmpty() == .showRetry)
+        recovery.pageDrew()
+        #expect(recovery.pageStayedEmpty() == .reload)
     }
 }
 
@@ -37,14 +48,14 @@ struct EmptyPageTests {
     @Test("CueVote's page is empty until the web app has drawn something")
     func empty() async throws {
         let view = try await page(#"<div id="root"></div>"#)
-        #expect(await EmptyPage.shows(in: view))
+        #expect(await EmptyPage.shows(in: view) == true)
         _ = try await view.evaluateJavaScript("document.getElementById('root').append(document.createElement('main')); true")
         #expect(await EmptyPage.shows(in: view) == false)
     }
 
     @Test("Another page is none of its business", arguments: ["", "<h1>404 Not Found</h1>"])
     func other(body: String) async throws {
-        #expect(await EmptyPage.shows(in: try await page(body)) == false)
+        #expect(await EmptyPage.shows(in: try await page(body)) == nil)
     }
 
     @Test("The web app still draws where the check looks")

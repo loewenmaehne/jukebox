@@ -30,7 +30,7 @@ final class WebViewStore: NSObject, ObservableObject {
     private var pageLoaded = false
     /// What to load on Retry when a page did not load.
     private var failedURL: URL?
-    private var crashes = CrashRecovery()
+    private var recovery = PageRecovery()
     private var emptyPageCheck: Task<Void, Never>?
     /// The page's zoom for the system's text size (TextZoom).
     private var textZoom: CGFloat = 1
@@ -174,14 +174,18 @@ final class WebViewStore: NSObject, ObservableObject {
         emptyPageCheck?.cancel()
         emptyPageCheck = Task { [weak self] in
             for _ in 0..<EmptyPage.checks {
-                guard let self, self.pageLoaded, await EmptyPage.shows(in: self.webView) else { return }
+                guard let self, self.pageLoaded, let isEmpty = await EmptyPage.shows(in: self.webView) else { return }
+                if !isEmpty {
+                    self.recovery.pageDrew()
+                    return
+                }
                 // Still loading: the check that counts comes with didFinish.
                 if self.webView.isLoading { return }
                 try? await Task.sleep(for: EmptyPage.interval)
                 if Task.isCancelled { return }
             }
             guard let self, self.pageLoaded else { return }
-            self.loadAgain()
+            self.recover(self.recovery.pageStayedEmpty())
         }
     }
 
@@ -339,14 +343,15 @@ enum PageProblem {
 /// app draws into `#root` (index.html, main.jsx) as soon as it runs.
 @MainActor
 enum EmptyPage {
-    static let script = "(() => { const root = document.getElementById('root'); return !!root && !root.childElementCount; })()"
+    static let script = "(() => { const root = document.getElementById('root'); return root ? !root.childElementCount : null; })()"
     /// The page gets this long to draw something once it has loaded.
     static let checks = 10
     static let interval: Duration = .seconds(1)
 
-    static func shows(in webView: WKWebView) async -> Bool {
+    /// nil when it is no page of CueVote's, or does not answer.
+    static func shows(in webView: WKWebView) async -> Bool? {
         await withCheckedContinuation { continuation in
-            webView.evaluateJavaScript(script) { answer, _ in continuation.resume(returning: answer as? Bool ?? false) }
+            webView.evaluateJavaScript(script) { answer, _ in continuation.resume(returning: answer as? Bool) }
         }
     }
 }
@@ -492,20 +497,33 @@ enum TextZoom {
 }
 
 /// What to do when WebKit's page process stops, or the page stays empty: load
-/// the page again once, and when that happens again within a minute, show Try
-/// again.
-struct CrashRecovery {
+/// the page again once, then show Try again instead of loading without end.
+struct PageRecovery {
     enum Action: Equatable {
         case reload, showRetry
     }
 
     static let window: Duration = .seconds(60)
     private var lastStop: ContinuousClock.Instant?
+    private var emptyPageLoadedAgain = false
 
+    /// Stopped again within a minute, it would go on stopping.
     mutating func pageStopped(at now: ContinuousClock.Instant = .now) -> Action {
         defer { lastStop = now }
         if let lastStop, now - lastStop < Self.window { return .showRetry }
         return .reload
+    }
+
+    /// No time counts here: on a slow connection one load can take longer
+    /// than any window.
+    mutating func pageStayedEmpty() -> Action {
+        defer { emptyPageLoadedAgain = true }
+        return emptyPageLoadedAgain ? .showRetry : .reload
+    }
+
+    /// The web app has drawn its page.
+    mutating func pageDrew() {
+        emptyPageLoadedAgain = false
     }
 }
 
@@ -606,15 +624,14 @@ extension WebViewStore: WKNavigationDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         // WebKit's page process stopped (memory, a crash).
-        loadAgain()
+        recover(recovery.pageStopped())
     }
 
-    /// Loads the same page again once; stopped or empty again soon after, it
-    /// waits for Try again instead of loading in a loop.
-    private func loadAgain() {
+    /// Loads the same page again, or waits for Try again.
+    private func recover(_ action: PageRecovery.Action) {
         UIApplication.shared.isIdleTimerDisabled = false
         pageLoaded = false
-        switch crashes.pageStopped() {
+        switch action {
         case .reload: load(currentURL)
         case .showRetry: pageFailed(currentURL, because: .stopped)
         }

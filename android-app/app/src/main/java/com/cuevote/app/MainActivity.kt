@@ -75,25 +75,15 @@ private var devOrigin: String? = null
 // Where the app starts: CueVote's lobby, or the development web client.
 private fun startUrl(): String = devOrigin?.let { "$it/" } ?: START_URL
 
-// When the page was last lost (its renderer gone, or empty), for the whole app
-// process, so a recreated activity still knows. A loss within this window of
-// the previous one shows the offline view instead of starting the page once
-// more, which could otherwise repeat without end.
-private const val PAGE_RETRY_WINDOW_MS = 60_000L
-private var lastPageLoss = 0L
-
-private fun pageLostAgain(): Boolean {
-    val now = android.os.SystemClock.elapsedRealtime()
-    val again = lastPageLoss != 0L && now - lastPageLoss < PAGE_RETRY_WINDOW_MS
-    lastPageLoss = now
-    return again
-}
+// For the whole app process, so a recreated activity still knows that the page
+// was lost before.
+private val recovery = PageRecovery()
 
 // CueVote's page without the web app in it: its script did not come, on a
 // connection that broke off in between. The WebView reports it as finished all
 // the same. The web app draws into #root (index.html, main.jsx) as soon as it
-// runs; it gets this many seconds for that.
-private const val EMPTY_PAGE = "(function(){var root=document.getElementById('root');return !!root&&!root.childElementCount})()"
+// runs; it gets this many seconds for that. null: no page of CueVote's.
+private const val EMPTY_PAGE = "(function(){var root=document.getElementById('root');return root?!root.childElementCount:null})()"
 private const val EMPTY_PAGE_CHECKS = 10
 private const val EMPTY_PAGE_INTERVAL_MS = 1000L
 
@@ -177,6 +167,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
         override fun run() {
             if (rendererGone || pageFailed) return
             webView.evaluateJavascript(EMPTY_PAGE) { empty ->
+                if (empty == "false") recovery.pageDrew()
                 // Still loading: the check that counts comes with onPageFinished.
                 if (empty != "true" || rendererGone || pageFailed || isDestroyed || webView.progress < 100) return@evaluateJavascript
                 emptyPageChecks += 1
@@ -403,15 +394,15 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                 webView.destroy()
                 rendererGone = true
                 historyBack.isEnabled = false
-                if (pageLostAgain()) {
+                if (recovery.rendererGone()) {
+                    android.util.Log.w("CueVote", "WebView renderer gone; starting the page again")
+                    recreate()
+                } else {
                     android.util.Log.w("CueVote", "WebView renderer gone again; showing the offline view")
                     keepScreenOn(false)
                     pageFailed = true
                     // Retry starts the screen afresh.
                     showProblem(R.string.page_stopped)
-                } else {
-                    android.util.Log.w("CueVote", "WebView renderer gone; starting the page again")
-                    recreate()
                 }
                 return true
             }
@@ -715,13 +706,12 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
         pageHandler.post(emptyPageCheck)
     }
 
-    // Loads the page again once; empty again soon after, it waits for Retry.
     private fun pageStaysEmpty() {
-        if (pageLostAgain()) {
-            pageDidNotLoad(R.string.page_stopped)
-        } else {
+        if (recovery.pageStayedEmpty()) {
             loadingView.visibility = View.VISIBLE
             webView.reload()
+        } else {
+            pageDidNotLoad(R.string.page_stopped)
         }
     }
 
