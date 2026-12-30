@@ -299,20 +299,23 @@ export function SafetyProvider({ children }) {
 		: hasAgreed || localTerms >= TERMS_VERSION;
 
 	// The lists of the people an account blocks and of those it removed from its
-	// channel are the account's, and so are the songs that wait for its approval.
-	// Once that is signed out, by hand or because it was deleted on another
-	// device, none stays on the screen.
+	// channel are the account's, and so are the songs that wait for its approval
+	// and what it typed into a report. Once that is signed out, by hand or
+	// because it was deleted on another device, none stays on the screen. Nor
+	// does Forward bring back what was open before somebody signed in or out.
 	const accountId = isAccountUser ? user.id : null;
 	const accountRef = useRef(accountId);
 	useEffect(() => {
 		const before = accountRef.current;
 		accountRef.current = accountId;
-		if (before === null || before === accountId) return;
+		if (before === accountId) return;
+		lastSheetRef.current = {};
+		if (before === null) return;
 		agreedAtRef.current = null;
 		blockedAtRef.current.clear();
 		setAccountBlocks(null);
 		setRemoved(null);
-		setSheet((current) => (["blocked", "removed", "entry"].includes(current?.type) ? null : current));
+		setSheet((current) => (["blocked", "removed", "entry", "report"].includes(current?.type) ? null : current));
 	}, [accountId]);
 
 	// Runs `next` at once when the terms were accepted; otherwise asks first and
