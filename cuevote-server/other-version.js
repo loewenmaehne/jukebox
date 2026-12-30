@@ -78,7 +78,6 @@ const KINDS = new Map(Object.entries({
     talk: 'trackby audition auditions reaction interview trailer teaser documentary commentary scenes making backstage snippet preview',
     album: 'fullalbum fullep albumstream albumcompleto completealbum discocompleto mixtape playlist compilation',
 }).flatMap(([kind, all]) => all.split(' ').map((word) => [word, kind])));
-for (const word of [...DESCRIBES, ...VERSION, ...KINDS.keys()]) KINDS.set(`live${word}`, 'live'); // "Livevideo"
 // Some languages put no spaces between the words, "ライブ映像" and "官方MV": these
 // are found within others, and read as what they mean.
 const WITHIN = Object.entries({
@@ -174,7 +173,7 @@ function whatItSays(text) {
     const pairs = words.slice(1).map((word, n) => (SAYS_NOTHING.has(words[n]) ? '' : words[n] + word));
     const kinds = [...words, ...pairs].flatMap((word) => KINDS.get(word) || []);
     // "(Full Remastered Album)", but not "(Album Version)"
-    if (['album', 'ep', 'lp'].includes(words.at(-1)) && words.slice(0, -1).every((word) => SAME_RECORDING.has(word) || isYear(word))) kinds.push('album');
+    if (['album', 'ep', 'lp'].includes(words.at(-1)) && words.every((word) => SAME_RECORDING.has(word) || isYear(word))) kinds.push('album');
     const isVersion = kinds.length > 0 || words.some(isVersionWord);
     // "(Sub Español)", "[ENG/CHN]"
     const hasSubtitles = words.some((word) => SUBTITLES.has(word)) || (!isVersion && words.filter((word) => LANGUAGES.has(word)).length > 1);
@@ -330,9 +329,8 @@ function readSound(snippet) {
     const onAlbum = whatItSays(album);
     const titled = wordsOf(title);
     // Behind the year it says who did what: "Bass Guitar: Anna" is no lesson.
-    const year = about.search(/\n(?:℗|Released on: )/);
-    const [front, back] = year < 0 ? [about, ''] : [about.slice(0, year), about.slice(year).replace(/^[^:\n]+: /gm, '')];
-    const known = [...new Set([...titled, ...wordsOf(`${artist} ${front} ${back}`)])];
+    const year = about.search(/\n(?:℗|Released on: )|$/);
+    const known = [...new Set([...titled, ...wordsOf(`${artist} ${about.slice(0, year)} ${about.slice(year).replace(/^[^:\n]+: /gm, '')}`)])];
     // "Release - Topic" has songs of anybody.
     const isSomebody = (one) => !/^(?:Release|Various Artists)?$/.test(one);
     const credited = credits.split(' · ').slice(1, MOST).filter(isSomebody);
@@ -467,7 +465,7 @@ function otherVersion(video, items) {
     const asked = readVideo(video.snippet);
     if (asked.parts.length > MOST) return null;
     const length = parseDuration(video.contentDetails?.duration);
-    const isPart = (item) => length > LONGEST_FILM * (parseDuration(item.contentDetails.duration) || Infinity);
+    const isPart = (item) => length > LONGEST_FILM * parseDuration(item.contentDetails.duration);
     const sounds = items
         .filter((item) => item.id !== video.id && / - Topic$/.test(item.snippet.channelTitle) && item.snippet.categoryId === MUSIC && !refusalOf(item) && !isPart(item))
         .map((item) => ({ item, ...readSound(item.snippet) }));

@@ -128,6 +128,8 @@ describe('the same song as plain sound', () => {
     ['Sonne & Mond', 'Somebody - Topic'],
     ['★ (Remastered)', 'David Bowie - Topic', '★'],
     ['Hello', 'Adele - Topic', '25'],
+    ['Weisses Fleisch', 'Rammstein - Topic'],
+    ['Video Games', 'Lana Del Rey - Topic', 'Born To Die'],
   ].map((row, n) => upload(row, n));
 
   const found = (title, channel, items = uploads) => named(otherVersion(video(title, channel), items));
@@ -189,6 +191,8 @@ describe('the same song as plain sound', () => {
       ['Guns and Roses - Rocket Queen', 'A Fan', "Rocket Queen | Guns N' Roses"],
       ['Somebody - Sonne und Mond', 'A Fan', 'Sonne & Mond | Somebody'],
       ['David Bowie - ★ (Official Video)', 'DavidBowieVEVO', '★ (Remastered) | David Bowie'],
+      ['Rammstein - Weißes Fleisch', 'A Fan', 'Weisses Fleisch | Rammstein'],
+      ['Lana Del Rey - Video Games | Born To Die', 'A Fan', 'Video Games | Lana Del Rey'],
       ['Oasis - Live Forever Official Video', 'OasisVEVO', 'Live Forever (Remastered 2014) | Oasis'],
       ['Rihanna - Needed Me (Video 2)', 'RihannaVEVO', null],
       ["D'Angelo - Untitled - How - Does - It Feel", 'A Fan', "Untitled (How Does It Feel) | D'Angelo"],
@@ -206,6 +210,8 @@ describe('the same song as plain sound', () => {
       ["(G)I-DLE - 'Nxde' Official Music Video", 'i-dle (아이들)', 'Nxde | (G)I-DLE'],
       ['YOASOBI「アイドル」 Official Music Video', 'Ayase / YOASOBI', 'アイドル | YOASOBI'],
       ['【YOASOBI】アイドル', 'Ayase / YOASOBI', 'アイドル | YOASOBI'],
+      ['YOASOBI「アイドル」 Official Music Video (Idol)', 'A Record Label', 'アイドル | YOASOBI'],
+      ...['Budokan 2023', 'Klavierversion', 'Interlude'].map((kind) => [`YOASOBI「アイドル」 Official Music Video (${kind})`, 'A Record Label', null]),
       ['米津玄師 - KICK BACK', 'Kenshi Yonezu  米津玄師', 'KICK BACK | Kenshi Yonezu'],
       ['椎名林檎 - 罪と罰', 'SHEENA RINGO OFFICIAL', '罪と罰 | Sheena Ringo'],
       ['周杰倫 Jay Chou【告白氣球 Love Confession】Official MV', '周杰倫 Jay Chou', '告白氣球 | 周杰倫'],
@@ -298,6 +304,9 @@ describe('the same song as plain sound', () => {
     // The same song twice: the first one will do.
     const [edit, explicit] = by('Rihanna', 'Needed Me (Radio Edit)', 'Needed Me (Explicit)');
     assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', [edit, explicit]), named(edit));
+    // The name of the artist in two parts, and a song that is called like one of them.
+    const [half] = by('Black Sabbath', 'Sabbath');
+    assert.equal(found('Black | Sabbath', 'Black Sabbath', [half]), named(half));
     // Two songs of one single, and none explains the title better.
     const sides = ['Diamonds', 'Needed Me'].map((title, n) => upload([title, 'Rihanna - Topic', 'Diamonds / Needed Me'], n));
     assert.equal(found('Rihanna - Diamonds / Needed Me (Official Video)', 'RihannaVEVO', sides), null);
@@ -420,7 +429,7 @@ describe('the same song as plain sound', () => {
       ['Tribute Band & Rihanna - Needed Me', 'A Fan'],
       ['Aiko - Aiko Love', 'aiko'],
       ['Lady Gaga, Bruno Mars - Die With A Smile', 'LadyGagaVEVO'],
-      ['Kendrick Lamar - Intro (The Beginning)', 'KendrickLamarVEVO'],
+      ['Kendrick Lamar - Intro', 'KendrickLamarVEVO'],
       ['CeeLo Green - F*****g You', 'CeeLo Green'],
       ['Tyler, The Creator - SMUCKERS', 'Tyler, The Creator'],
       ['Tyler, The Creator - SMUCKERS', 'A Record Label'],
@@ -464,7 +473,16 @@ describe('the same song as plain sound', () => {
       assert.equal(found('Rihanna - Needed Me', 'RihannaVEVO', [upload([`Needed Me ${guests}`, 'Rihanna - Topic'], 0)]), null, guests);
       assert.equal(found(`Rihanna - Needed Me ${guests}`, 'RihannaVEVO'), null, guests);
     }
-    for (const title of ['ft. Drake (Live)', 'ft. Drake (Official Video) Live']) assert.equal(found(`Rihanna - Needed Me ${title}`, 'RihannaVEVO'), null, title);
+    const withDrake = upload(['Needed Me (feat. Drake)', 'Rihanna - Topic'], 0);
+    for (const [title, expected] of [['', withDrake], [' (Live)', null], [' (Official Video) Live', null], [' (Official Video - Live)', null]]) {
+      assert.equal(found(`Rihanna - Needed Me ft. Drake${title}`, 'RihannaVEVO', [withDrake]), named(expected), title);
+    }
+    // The first one of two that fit: a guest named in both titles is no difference.
+    assert.equal(found('Rihanna - Needed Me ft. Drake', 'RihannaVEVO', [withDrake, upload(['Needed Me', 'Rihanna - Topic', 'ANTI', 'Drake'], 1)]), named(withDrake));
+    // Which version it is has to be in the title: whose remix, and in which language.
+    for (const [title, name] of [['Needed Me (Remix)', '("Somebody" Remix)'], ['Needed Me', '(English/Spanish Version)']]) {
+      assert.equal(found(`Rihanna - ${title}`, 'RihannaVEVO', [upload([`Needed Me ${name}`, 'Rihanna - Topic'], 0)]), null, name);
+    }
     // In other words, in another order, and with the place where it was: that is the same.
     for (const [asked, name, album] of [['(Akustik)', '(Acoustic)'], ['(Live Acoustic)', '(Acoustic) [Live]'], ['Live', '(En Vivo)'], ['(Live at Wembley)', '(Live)', 'Live At Wembley'], ['(Kygo Remix)', '(Kygo Remix)']]) {
       const other = upload([`Needed Me ${name}`, 'Rihanna - Topic', album], 0);
@@ -474,6 +492,7 @@ describe('the same song as plain sound', () => {
     // A place with a year is a concert, and no two kinds are the same.
     for (const place of ['(Glastonbury 2017)', '| Rock am Ring 2015']) assert.equal(found(`Rihanna - Needed Me ${place}`, 'RihannaVEVO'), null, place);
     assert.equal(found('Rihanna - Needed Me (2015)', 'RihannaVEVO'), 'Needed Me | Rihanna');
+    assert.equal(found('Rihanna - Needed Me (Live 2015) [Official Video]', 'RihannaVEVO', [upload(['Needed Me (Live)', 'Rihanna - Topic'], 0)]), null);
     const [piano, extended] = ['Needed Me (Piano Version)', 'Needed Me (Extended Mix)'].map((title, n) => upload([title, 'Rihanna - Topic'], n));
     assert.equal(found('Rihanna - Needed Me Piano Version', 'RihannaVEVO', [extended, piano]), named(piano));
     assert.equal(found('Rihanna - Needed Me (Acapella)', 'RihannaVEVO', [extended, piano]), null);
@@ -515,7 +534,7 @@ describe('the same song as plain sound', () => {
       assert.equal(first('Rihanna - Needed Me', [perhaps]), 0, album);
       assert.equal(first('Rihanna - Needed Me', [perhaps, guest]), 1, album);
     }
-    for (const kind of ['(Album)', '(1970) (Album)', '(Full Remastered Album)', '(1970 Album)', '| Album', '- Full HD Album', '(EP)', '(Album Completo)', '(Disco Completo) [Audio Oficial]', '(Official Album Stream)']) {
+    for (const kind of ['(Album)', '(1970) (Album)', '(Full Remastered Album)', '(1970 Album)', '| Album', '- Full HD Album', '(EP)', '(LP)', '(Album Completo)', '(Disco Completo) [Audio Oficial]', '(Official Album Stream)']) {
       assert.equal(first(`Rihanna - Needed Me ${kind}`, [plain]), null, kind);
     }
     assert.equal(first('Rihanna - Needed Me (Album Version)', [plain]), 0);
@@ -531,11 +550,11 @@ describe('the same song as plain sound', () => {
     for (const kind of ['(Studio Version)', '(High Quality)', '(HQ Sound)', '(Ultra HD)', '(HD 720p)', '(Sub Español)', '(Subtitulado)', '(with English Subtitles)', '[ENG/CHN]', '(Full Video Song)', '(Vertical Video)', '(Lyrics on Screen)', '(Audio Only)', '(18+)', '[+18]', '(Sin Censura)', '(Без цензуры)', '(Closed Captioned)', '(from the EP ANTI)', '[Album Out Now]', '.mp4', 'PERFORMANCE VIDEO', '(Official Dance Performance Video)']) {
       assert.equal(found(`Rihanna - Needed Me ${kind}`, 'A Fan', [plain]), named(plain), kind);
     }
-    for (const kind of ['(In the Studio)', '(English)', '(Live Performance)', '(Performance)', '(Track by Track)', '(9D Audio)', 'prod. DJ Somebody slowed + reverb', '(prod. DJ Somebody) slowed', 'directed by Somebody live']) {
+    for (const kind of ['(In the Studio)', '(English)', '(Live Performance)', '(Performance)', '(Track by Track)', '(9D Audio)', '(Anna Subtitulado)', 'prod. DJ Somebody slowed + reverb', 'prod. DJ Somebody Piano Version', '(prod. DJ Somebody) slowed', 'directed by Somebody live']) {
       assert.equal(found(`Rihanna - Needed Me ${kind}`, 'A Fan', [plain]), null, kind);
     }
     // The name of a song makes no title official.
-    const games = upload(['Video Games', 'Lana Del Rey - Topic', 'Born To Die'], 0);
+    const games = uploads.find(({ snippet }) => snippet.title === 'Video Games');
     for (const [title, expected] of [['Video Games', games], ['Video Games (1990)', null], ['Video Games (1990) [Official Video]', games], ['Video Games (Nina)', null]]) {
       assert.equal(found(`Lana Del Rey - ${title}`, 'A Fan', [games]), named(expected), title);
     }
