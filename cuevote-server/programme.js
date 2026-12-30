@@ -82,6 +82,7 @@ function readCheck(item, region) {
         duration,
         title: snippet.title || null,
         artist: snippet.channelTitle || null,
+        channelId: snippet.channelId || null,
         thumbnail: (thumbnails.high || thumbnails.default || {}).url || null,
         language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
         ...(mayHaveOther({ ...item, snippet }, reason) && { mayHaveOther: true }),

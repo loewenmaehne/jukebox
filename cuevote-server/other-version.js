@@ -7,8 +7,9 @@
 // plain sound, and YouTube puts it on a channel it makes for the artist
 // ("Rihanna - Topic"). That one has no pictures to limit, and it plays here.
 //
-// Nobody else's upload counts. A channel with the artist's name may be
-// anybody's, and the artist's own has teasers under the name of the song.
+// Nobody else's upload counts: a channel with the artist's name may be
+// anybody's. Only the channel of the video itself is as good, if it has the
+// song under the same title once more: "WAP [Official Audio]".
 //
 // The title of a music video follows no rule, but that of the sound does: the
 // song, and what kind of recording it is. So nothing here guesses what a video
@@ -22,6 +23,7 @@ const MUSIC = '10'; // YouTube's category
 const LONGEST = 120; // YouTube takes titles and names of up to 100 characters.
 const MOST = 12; // parts of a title, and artists of a sound
 const LONGEST_FILM = 5; // times as long as its song: a whole album is longer, "Bad" by Michael Jackson is not
+const AS_LONG = 10; // seconds that a film and its sound may differ in length to be called equal
 
 // Between the parts of a title: "Rihanna - Needed Me | ANTI", "Metallica: One",
 // "Ado「うっせぇわ」". A hyphen within a word belongs to it: "Anti-Hero".
@@ -42,6 +44,8 @@ const setOf = (...lists) => new Set(lists.join(' ').split(' '));
 // Whoever sings a cover, or a song on a show, hardly has these in the title.
 const OFFICIAL = setOf('official oficial officiel officielle offiziell offizielles offizieller ufficiale resmi officiele officiell oficjalny oficjalne oficialni hivatalos virallinen',
     'официальныи официальное video videos videoclip videoclipe videoklip clip clipe klip klibi musikvideo musiikkivideo teledysk mv audio lyric lyrics letra lyrical visualizer visualiser клип клипа видео wshh kondzilla');
+// The song without its film: with a still picture, or with its words.
+const SOUND = setOf('audio lyric lyrics letra lyrical visualizer visualiser');
 // At the end of a title these describe the video, not the song.
 const DESCRIBES = setOf([...OFFICIAL].join(' '),
     'promo full explicit uncensored censored unzensiert zensiert sansursuz nsfw hd hq 4k 8k uhd 480p 720p 1080p 1440p 2160p 60fps mp3 mp4',
@@ -440,6 +444,32 @@ function openWords(video, sound, song, at, isChannel) {
     return asked.flatMap(({ words }) => words).filter(isOpen).length + unnamed.length;
 }
 
+// The sounds on channels "… - Topic" that are the song of `video`: several if
+// they fit equally well.
+function soundsOf(video, items) {
+    const asked = readVideo(video.snippet);
+    if (asked.parts.length > MOST) return [];
+    const sounds = items.filter((item) => / - Topic$/.test(item.snippet.channelTitle)).map((item) => ({ item, ...readSound(item.snippet) }));
+    const found = sounds.map((sound) => ({ ...sound, fit: fitOf(asked, sound) })).filter(({ fit }) => fit).sort((a, b) => compare(a.fit, b.fit));
+    if (found.length === 0) return [];
+    const [{ fit, keys }] = found;
+    const best = found.filter((one) => compare(one.fit, fit) === 0);
+    // Two songs that fit equally well: the title does not tell which one it is.
+    if (best.some((one) => !one.keys.some((key) => has(keys, key)))) return [];
+    // "Run BTS" is a song as well, and not "RUN" by BTS.
+    if (fit.whole && sounds.some((sound) => has(sound.keys, fit.whole))) return [];
+    return best.map(({ item }) => item);
+}
+
+// All that a title tells but for what only describes the upload. On one channel
+// two uploads are the same recording if this is the same.
+function contentOf(title) {
+    const { parts, says } = readTitle(title);
+    const told = says.map(whatItSays);
+    const words = parts.flatMap(({ text, others }) => [text, ...others].flatMap((one) => wordsOf(one))).filter((word) => !DESCRIBES.has(word) && !SAYS_NOTHING.has(word));
+    return [...words, ...told.flatMap(({ names, guests }) => [...names, ...guests.flat()])].sort().join(' ') + kindsOf(told);
+}
+
 /**
  * Whether the song of a video that may not play here is worth looking for:
  * the `reason` goes with the pictures, and it is a song for people aged 16 and
@@ -462,27 +492,26 @@ function songSearch({ snippet: { title, channelTitle } }) {
 }
 
 /**
- * The one of `items` (of videos.list) that is the song of `video` as plain
- * sound and plays here, or null. Of several that fit as well, the first one
- * that no country is left out of: what is found serves every room.
+ * The one of `items` (of videos.list) that is the song of `video` and plays
+ * here, or null: another upload of its own channel, or the plain sound. Of
+ * several that fit as well, one of the same length, and then one that no
+ * country is left out of: what is found serves every room.
  */
 function otherVersion(video, items) {
-    const asked = readVideo(video.snippet);
-    if (asked.parts.length > MOST) return null;
+    const { title, channelId } = video.snippet;
     const length = parseDuration(video.contentDetails?.duration);
     const isPart = (item) => length > LONGEST_FILM * parseDuration(item.contentDetails.duration);
-    const sounds = items
-        .filter((item) => item.id !== video.id && / - Topic$/.test(item.snippet.channelTitle) && item.snippet.categoryId === MUSIC && !refusalOf(item) && !isPart(item))
-        .map((item) => ({ item, ...readSound(item.snippet) }));
-    const found = sounds.map((sound) => ({ ...sound, fit: fitOf(asked, sound) })).filter(({ fit }) => fit).sort((a, b) => compare(a.fit, b.fit));
-    if (found.length === 0) return null;
-    const [{ fit, keys }] = found;
-    const best = found.filter((one) => compare(one.fit, fit) === 0);
-    // Two songs that fit equally well: the title does not tell which one it is.
-    if (best.some((one) => !one.keys.some((key) => has(keys, key)))) return null;
-    // "Run BTS" is a song as well, and not "RUN" by BTS.
-    if (fit.whole && sounds.some((sound) => has(sound.keys, fit.whole))) return null;
-    return (best.find(({ item }) => !item.contentDetails.regionRestriction) || best[0]).item;
+    const isAsLong = (item) => Math.abs(parseDuration(item.contentDetails.duration) - length) <= AS_LONG;
+    const playing = items.filter((item) => item.id !== video.id && item.snippet.categoryId === MUSIC && !refusalOf(item) && !isPart(item));
+
+    // A teaser has the name of the song as well. It is shorter.
+    const isSound = (item) => wordsOf(item.snippet.title).some((word) => SOUND.has(word));
+    const content = channelId && contentOf(title);
+    const own = playing.filter((item) => content && item.snippet.channelId === channelId && (isSound(item) || isAsLong(item)) && contentOf(item.snippet.title) === content);
+
+    const found = own.length > 0 ? own : soundsOf(video, playing);
+    const best = found.some(isAsLong) ? found.filter(isAsLong) : found;
+    return best.find(({ contentDetails }) => !contentDetails.regionRestriction) || best[0] || null;
 }
 
 module.exports = { MUSIC, mayHaveOther, otherVersion, songSearch };

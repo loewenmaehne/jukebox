@@ -316,6 +316,58 @@ describe('the same song as plain sound', () => {
     assert.equal(found('Rihanna - Diamonds (Official Video)', 'RihannaVEVO', sides), named(sides[0]));
   });
 
+  it('may be on the channel of the video itself, under the same title', () => {
+    const on = (channelId, title, duration = 'PT3M', rules = PLAYS) => ({ id: `${channelId} ${title}`, ...item(title, 'Whoever', { ...rules, contentDetails: { ...rules.contentDetails, duration } }, { channelId }) });
+    const other = (asked, items) => otherVersion({ ...on('C1', asked, 'PT4M', AGE_LIMIT), id: 'video' }, items)?.snippet.title;
+    for (const [asked, title, duration] of [
+      ['Cardi B - WAP feat. Megan Thee Stallion [Official Music Video]', 'Cardi B - WAP (ft. Megan Thee Stallion) [Official Audio]'],
+      ['The Weeknd - False Alarm (Official Video)', 'The Weeknd - False Alarm (Audio)'],
+      ['Cardi B - WAP feat. Megan Thee Stallion [Official Music Video]', 'Cardi B & Megan Thee Stallion - WAP (Audio)'],
+      ['WAP', 'WAP (Lyric Video)'],
+      ['WAP Official Music Video', 'WAP Official Audio'],
+      ['Dabeull x Rude Jude - DR. Fonk', 'Dabeull & Rude Jude - DR. Fonk | Official Audio'],
+      ["박재범 Jay Park - 몸매 (MOMMAE) Feat.Ugly Duck Official Music Video", "Jay Park (박재범) '몸매 MOMMAE' (Feat. Ugly Duck) Official Visualizer"],
+      ['Rammstein - Radio (Official Video)', 'Rammstein - Radio (Official Audio)'],
+      ['LSD - Audio (Official Video)', 'LSD - Audio (Official Lyric Video)'],
+      // No sound, but the same film: another cut of it, or one with less to see.
+      ['Robin Thicke - Blurred Lines (Unrated Version) ft. T.I., Pharrell', 'Robin Thicke - Blurred Lines ft. T.I., Pharrell (Official Music Video)', 'PT3M52S'],
+      ['LINDEMANN - Mathematik ft. Haftbefehl (Official Video)', 'LINDEMANN - Mathematik ft. Haftbefehl', 'PT4M'],
+    ]) {
+      assert.equal(other(asked, [on('C1', title, duration)]), title);
+      assert.equal(other(asked, [on('C2', title, duration)]), undefined, `${title} by somebody else`);
+      assert.equal(other(asked, [on(undefined, title, duration)]), undefined);
+      assert.equal(otherVersion({ id: 'video', ...item(asked, 'Whoever', AGE_LIMIT) }, [on(undefined, title, duration)]), null, 'no channel is no common one');
+      assert.equal(other(asked, [on('C1', title, duration, AGE_LIMIT)]), undefined, 'it does not play here either');
+    }
+    // A teaser, another recording, another song.
+    for (const [title, duration] of [
+      ['The Weeknd - False Alarm', 'PT1M'], ['The Weeknd - False Alarm (Official Video)', 'PT3M40S'], ['The Weeknd - False Alarm (Audio)', 'PT40S'], ['The Weeknd - False Alarm (Audio Teaser)'],
+      ['The Weeknd - False Alarm (Live Audio)'], ['The Weeknd - False Alarm (Live)', 'PT4M'], ['The Weeknd - False Alarm (Instrumental) [Audio]'], ['The Weeknd - False Alarm (Kygo Remix) [Audio]'],
+      ['The Weeknd - False Alarm (Orange Version) [Audio]'],
+      ['The Weeknd - False Alarm ft. Drake (Audio)'], ['The Weeknd - False Alarm, Pt. 2 (Audio)'], ['The Weeknd - Alarm (Audio)'], ['The Weeknd - Reminder (Audio)'], ['Official Audio'],
+    ]) assert.equal(other('The Weeknd - False Alarm (Official Video)', [on('C1', title, duration)]), undefined, title);
+    assert.equal(other('Official Video', [on('C1', 'Official Audio')]), undefined);
+    assert.equal(other('Rammstein - Radio (Official Video)', [on('C1', 'Rammstein - Album (Official Audio)')]), undefined);
+
+    // It comes before the sound on the channel that YouTube made.
+    const [sound, own] = [upload(['Alarm', 'The Weeknd - Topic'], 0), on('C1', 'The Weeknd - Alarm (Audio)')];
+    assert.equal(other('The Weeknd - Alarm (Official Video)', [sound, own]), own.snippet.title);
+    assert.equal(other('The Weeknd - Alarm (Official Video)', [sound, { ...own, snippet: { ...own.snippet, categoryId: '24' } }]), 'Alarm');
+  });
+
+  it('is as long as the video, of two that fit as well', () => {
+    const lasts = (duration, other) => ({ ...other, contentDetails: { ...other.contentDetails, duration } });
+    const [live, studio, blocked] = ['Un soir', 'Salut Les Copains', 'Best Of'].map((album, n) => upload(["Que je t'aime", 'Johnny Hallyday - Topic', album], n));
+    const asked = lasts('PT3M23S', video("Johnny Hallyday - Que je t'aime (Clip Officiel)", 'Johnny Hallyday Officiel'));
+    assert.equal(otherVersion(asked, [lasts('PT4M2S', live), lasts('PT3M33S', studio)]).id, studio.id);
+    assert.equal(otherVersion(asked, [lasts('PT4M2S', live), lasts('PT3M34S', studio)]).id, live.id);
+    assert.equal(otherVersion(asked, [lasts('PT4M2S', live), lasts('PT3M12S', studio)]).id, live.id);
+    // The right length counts more than a country that is left out.
+    const noCountry = (other) => ({ ...other, contentDetails: { ...other.contentDetails, regionRestriction: { blocked: ['KP'] } } });
+    assert.equal(otherVersion(asked, [lasts('PT4M2S', live), noCountry(lasts('PT3M20S', studio))]).id, studio.id);
+    assert.equal(otherVersion(asked, [noCountry(lasts('PT3M20S', studio)), lasts('PT3M20S', blocked)]).id, blocked.id);
+  });
+
   it('is by the artist of the video before anybody who plays the song as well', () => {
     const orchestra = upload(['Time', 'An Orchestra - Topic', 'Music from Some Films', 'Hans Zimmer'], 0);
     const own = upload(['Time', 'Hans Zimmer - Topic', 'Some Film'], 1);
@@ -705,7 +757,7 @@ describe('a music video that YouTube shows only on its own site', () => {
       db.forgetSearchTerm(link(n));
       db.refuseVideo(id(n));
     }
-    db.forgetSearchTerm('needed me');
+    for (const words of ['needed me', 'wap']) db.forgetSearchTerm(words);
   });
 
   after(() => {
@@ -1232,6 +1284,27 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual([refusal.code, refusal.retryAfter > 0], ['SEARCH_RATE_LIMITED', true]);
     assert.doesNotMatch(refusal.message, /link/, 'a link is what the host has');
     assert.deepEqual(await ask(host, id(1), load()), [], 'a public channel has no programme');
+  });
+
+  it('gives way to the sound that its own channel has, for words, for a link and in the programme', async (t) => {
+    ownQuota(t);
+    const wap = (name, rules) => item(`Cardi B - WAP [Official ${name}]`, 'Cardi B', rules, { channelId: 'UC1' });
+    youtube = { 1: wap('Music Video', AGE_LIMIT), 2: wap('Audio'), 3: item('WAP', 'Some Tribute - Topic') };
+    const [typed, pasted, planned] = [load(), load(), load({}, 0)];
+    assert.equal((await suggest(typed, person(), 'wap')).message, 'Added');
+    const viewer = person();
+    assert.equal((await suggest(pasted, viewer, link(1))).otherVersionOf, link(1));
+    assert.equal((await suggest(pasted, viewer, link(1), true)).message, 'Added');
+    for (const room of [typed, pasted]) assert.deepEqual(queued(room), [[id(2), 'Cardi B - WAP [Official Audio]']]);
+
+    db.forgetSearchTerm(link(1));
+    const host = person({ ...OWNER });
+    await planned.handleMessage(host, { type: 'PROGRAMME_SAVE', payload: { title: '', startsAt: Date.now() + 3_600_000, items: [{ videoId: id(1), start: 0, end: null }] } });
+    await waitFor(() => planned.state.programme?.checking === false, { what: 'the check of the plan' });
+    [host.sent.length, asked] = [0, []];
+    await planned.handleMessage(host, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId: id(1) } });
+    await new Promise(setImmediate);
+    assert.deepEqual([host.sent, asked], [[{ type: 'OTHER_VERSION', payload: { of: id(1), videoId: id(2) } }], [[1, 2, 3]]]);
   });
 
   it('is nothing to ask YouTube about on a server without a key', async () => {
