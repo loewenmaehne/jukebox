@@ -2992,6 +2992,9 @@ class Room {
 
         } else if (this.apiKey) {
             youtubeQuota.noteLookup();
+            // Words that were just searched for are kept unless the first hit
+            // may not play here and nobody has looked at the others.
+            let isSettled = hits.length === 0;
             try {
                 const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=contentDetails,snippet,status&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, {
@@ -3001,27 +3004,31 @@ class Room {
                     signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS),
                 });
                 const data = await response.json();
+                let [videoData] = data.items || [];
+                // Videos that play in no channel (video-rules.js)
+                const refusal = videoData && refusalOf(videoData);
+                const replaceable = refusal && mayHaveOther(videoData, refusal);
+                if (videoData && !replaceable) isSettled = true;
                 if (this.destroyed) return;
                 if (!speaksFor(ws, who)) return endSuggestion(ws);
 
-                if (data.items && data.items.length > 0) {
-                    let videoData = data.items[0];
-
-                    // Videos that play in no channel (video-rules.js)
-                    const refusal = refusalOf(videoData);
+                if (videoData) {
                     if (refusal) {
                         db.refuseVideo(videoId);
-                        const replaceable = mayHaveOther(videoData, refusal);
                         // Words ask for a song, not for this very video: the
                         // version known for it will do, or one of the other hits.
                         let other = null;
                         if (replaceable && !urlMatch) {
-                            const others = [db.getSearchTermVideo(videoLink(videoId)), ...hits].filter(id => id && id !== videoId);
                             const inTime = AbortSignal.timeout(Math.max(0, now + SUGGESTION_TIMEOUT_MS - Date.now()));
-                            other = await this.otherVersionAmong(videoData, others, inTime).catch((err) => {
+                            try {
+                                other = await this.keptVersion(videoId, inTime) || await this.otherVersionAmong(videoData, hits, inTime);
+                                isSettled = true;
+                                // For these words alone: what somebody typed decides
+                                // nothing for whoever has the link.
+                                if (other) db.cacheSearchTerm(query, other.id);
+                            } catch (err) {
                                 logger.error({ err }, "Other hits of the search not checked");
-                                db.forgetSearchTerm(query); // The same words search again.
-                            });
+                            }
                             if (this.destroyed) return;
                             if (!speaksFor(ws, who)) return endSuggestion(ws);
                         }
@@ -3033,9 +3040,6 @@ class Room {
                             ws.send(JSON.stringify(answer));
                             return;
                         }
-                        // For these words alone: what somebody typed decides nothing
-                        // for whoever has the link.
-                        db.cacheSearchTerm(query, other.id);
                         videoData = other;
                         videoId = other.id;
                         if (isBanned()) return;
@@ -3093,6 +3097,8 @@ class Room {
                 }
             } catch (apiError) {
                 logger.error("YouTube API Check failed:", apiError);
+            } finally {
+                if (!isSettled) db.forgetSearchTerm(query);
             }
         }
 
@@ -3126,6 +3132,18 @@ class Room {
         return otherVersion(video, items);
     }
 
+    // The other version that is known for a video (findOtherVersion), as an item
+    // of videos.list. If it is gone, or plays here no longer, it is forgotten.
+    async keptVersion(videoId, signal) {
+        const known = db.getSearchTermVideo(videoLink(videoId));
+        if (!known || known === videoId) return null;
+        const [version] = await this.askAboutVideos([known], signal);
+        if (version && !refusalOf(version)) return version;
+        db.refuseVideo(known);
+        db.forgetSearchTerm(videoLink(videoId));
+        return null;
+    }
+
     // Looks for another version of a video that YouTube shows only on its own
     // site: { videoId }, or { refusal } with the answer to give. null once
     // there is nobody to answer any more. `video` is an item of videos.list,
@@ -3136,8 +3154,7 @@ class Room {
     // no words are: the other version, or the video itself if there is none.
     async findOtherVersion(ws, who, videoId, video = null) {
         const none = { refusal: { code: "NO_OTHER_VERSION", message: "No other version was found that plays here." } };
-        const known = db.getSearchTermVideo(videoLink(videoId));
-        if (known === videoId) return none;
+        if (db.getSearchTermVideo(videoLink(videoId)) === videoId) return none;
 
         const listens = () => {
             if (this.destroyed) return false;
@@ -3147,13 +3164,9 @@ class Room {
         };
         const signal = AbortSignal.timeout(YOUTUBE_TIMEOUT_MS);
         try {
-            if (known) {
-                const [version] = await this.askAboutVideos([known], signal);
-                if (!listens()) return null;
-                if (version && !refusalOf(version)) return { videoId: known };
-                // It is gone, or it plays here no longer: a new search.
-                db.forgetSearchTerm(videoLink(videoId));
-            }
+            const kept = await this.keptVersion(videoId, signal);
+            if (!listens()) return null;
+            if (kept) return { videoId: kept.id };
             if (!video) {
                 [video] = await this.askAboutVideos([videoId], signal);
                 if (!listens()) return null;
@@ -3189,7 +3202,7 @@ class Room {
 
     // The host plans with a music video that YouTube shows only on its own
     // site: the editor puts the other version in its place. The plan's check
-    // mostly knows the video, so this costs a search or nothing.
+    // mostly knows the video, so YouTube is not asked about it again.
     async handleProgrammeOtherVersion(ws, videoId) {
         if (!this.apiKey || !this.programmeAvailable()) return;
         const { mayHaveOther: offered, title, artist } = this.programmeChecks.get(videoId) || {};

@@ -693,15 +693,27 @@ describe('a music video that YouTube shows only on its own site', () => {
   });
 
   it('gives way to the version somebody has asked for already, also when the words find only the video', async () => {
-    youtube = { 1: NEEDED_ME };
+    // YouTube finds the other version only when it is asked for it.
+    youtube = Object.defineProperty({ 1: NEEDED_ME }, 3, { value: SOUND, configurable: true });
     db.cacheSearchTerm(link(1), id(3));
     const room = load();
-    const words = () => suggest(room, person(), 'needed me');
-    assert.equal((await words()).code, 'AGE_RESTRICTED', 'YouTube does not know it any more');
-    youtube[3] = SOUND;
-    assert.equal((await words()).message, 'Added');
+    assert.equal((await suggest(room, person(), 'needed me')).message, 'Added');
     assert.deepEqual(queued(room), [[id(3), 'Needed Me']]);
-    assert.equal(searches.length, 2, 'the same words search again after no answer');
+    assert.deepEqual([searches.length, asked], [1, [[1], [3]]]);
+
+    // Once that one is gone, or may not play here either, the words cost no
+    // further search. There is one for whoever takes up the offer.
+    for (const later of [undefined, { ...SOUND, ...AGE_LIMIT }]) {
+      for (const term of ['needed me', link(1)]) db.forgetSearchTerm(term);
+      db.cacheSearchTerm(link(1), id(3));
+      searches = [];
+      Object.defineProperty(youtube, 3, { value: later, configurable: true });
+      for (let i = 0; i < 4; i++) {
+        const { code, otherVersionOf } = await suggest(load(), person(), 'needed me');
+        assert.deepEqual([code, otherVersionOf], ['AGE_RESTRICTED', link(1)]);
+      }
+      assert.deepEqual([searches.length, db.getSearchTermVideo(link(1))], [1, null]);
+    }
   });
 
   it('is turned away when the words find no other upload of the artist, or only one the host has banned', async () => {
@@ -883,6 +895,13 @@ describe('a music video that YouTube shows only on its own site', () => {
       assert.equal(searches.length, 1);
       db.forgetSearchTerm(link(1));
     }
+    // Whoever has the link of the other version hears of it as well.
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    assert.equal((await suggest(load(), person(), link(1), true)).message, 'Added');
+    youtube[3] = { ...SOUND, ...AGE_LIMIT };
+    assert.equal((await suggest(load(), person(), link(1), true)).code, 'NO_OTHER_VERSION');
+    assert.equal((await suggest(load(), person(), link(3))).code, 'AGE_RESTRICTED');
+    db.forgetSearchTerm(link(1));
     // The dead one is forgotten also if the new search fails.
     db.cacheSearchTerm(link(1), id(2));
     youtube = { 1: NEEDED_ME, 3: SOUND };
@@ -953,6 +972,56 @@ describe('a music video that YouTube shows only on its own site', () => {
         for (const term of [link(1), 'needed me']) db.forgetSearchTerm(term);
       }
     }
+  });
+
+  it('is what the same words find for the next person, also if the first one left before anybody looked', async () => {
+    for (const [reason, leave, hasAnswered] of [
+      ['the room is gone', (room) => room.destroy(), true],
+      ['somebody signed out', (_, ws) => { ws.user = guest(999); }, true],
+      ['YouTube is down', () => { throw new Error('down'); }],
+      ['YouTube says no more than that', () => ({ message: 'Backend Error' })],
+    ]) {
+      // Words for a video that plays here are kept, once YouTube has said so.
+      for (const [first, expected, spent] of [[NEEDED_ME, id(2), 2], [{ ...NEEDED_ME, ...PLAYS }, id(1), hasAnswered ? 1 : 2]]) {
+        youtube = { 1: first, 2: SOUND };
+        searches = [];
+        const [room, ws, next] = [load(), person(), load()];
+        onLookup = () => leave(room, ws);
+        await suggest(room, ws, 'needed me');
+        onLookup = () => {};
+        assert.equal((await suggest(next, person(), 'needed me')).message, 'Added', reason);
+        assert.deepEqual([next.state.queue[0].videoId, searches.length], [expected, spent], reason);
+        db.forgetSearchTerm('needed me');
+        for (const n of [1, 2]) db.refuseVideo(id(n));
+      }
+    }
+    // What they found some time ago is gone. An error does not say so.
+    youtube = { 1: { ...NEEDED_ME, ...PLAYS } };
+    db.cacheSearchTerm('needed me', id(5));
+    onLookup = () => ({ message: 'Backend Error' });
+    assert.match((await suggest(load(), person(), 'needed me')).message, /could not verify/);
+    assert.equal(db.getSearchTermVideo('needed me'), id(5));
+    onLookup = () => {};
+    assert.match((await suggest(load(), person(), 'needed me')).message, /could not verify/);
+    assert.equal(db.getSearchTermVideo('needed me'), null);
+    // Somebody has looked, and leaves before the answer: the words know it.
+    youtube = { 1: NEEDED_ME, 2: SOUND };
+    [asked, searches] = [[], []];
+    const ws = person();
+    onLookup = () => { if (asked.length === 2) ws.user = guest(999); };
+    assert.equal((await suggest(load(), ws, 'needed me')).code, 'IDENTITY_CHANGED');
+    assert.equal(db.getSearchTermVideo('needed me'), id(2));
+  });
+
+  it('has to be looked up again once YouTube has turned it away', async (t) => {
+    youtube = { 1: { ...NEEDED_ME, ...PLAYS } };
+    assert.equal((await suggest(load(), person(), link(1))).message, 'Added');
+    assert.deepEqual(db.uncheckedVideos([id(1)]), []);
+    // Four weeks later it has an age limit.
+    youtube = { 1: NEEDED_ME };
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 29 * 24 * 60 * 60 * 1000 });
+    assert.equal((await suggest(load(), person(), link(1))).code, 'AGE_RESTRICTED');
+    assert.deepEqual(db.uncheckedVideos([id(1)]), [id(1)]);
   });
 
   it('stays without another version while YouTube does not answer, and that is not kept', async () => {
