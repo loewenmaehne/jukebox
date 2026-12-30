@@ -44,14 +44,15 @@ const OFFICIAL = setOf('official oficial officiel officielle offiziell offiziell
     'официальныи официальное video videos videoclip videoclipe videoklip clip clipe klip klibi musikvideo musiikkivideo teledysk mv audio lyric lyrics letra lyrical visualizer visualiser клип клипа видео wshh kondzilla');
 // At the end of a title these describe the video, not the song.
 const DESCRIBES = setOf([...OFFICIAL].join(' '),
-    'music promo full explicit uncensored censored unzensiert zensiert sansursuz nsfw hd hq 4k 8k uhd 480p 720p 1080p 1440p 2160p 60fps mp3 mp4',
-    'exclusive premiere premiera animated vertical closed captioned upgrade upscaled премьера трека');
+    'promo full explicit uncensored censored unzensiert zensiert sansursuz nsfw hd hq 4k 8k uhd 480p 720p 1080p 1440p 2160p 60fps mp3 mp4',
+    'exclusive premiere premiera animated vertical captioned upgrade upscaled премьера трека');
 // These leave the recording as it is: "(Radio Edit)", "- 2011 Remaster".
-const SAME_RECORDING = setOf([...DESCRIBES].join(' '), 'remaster remastered digital clean dirty edited amended',
+const SAME_RECORDING = setOf([...DESCRIBES].join(' '), 'music remaster remastered digital clean dirty edited amended',
     'unrated uncut director directors radio single album original main short long mono stereo bonus track deluxe edition length soundtrack ep lp vault',
     'albumversion singleversion radioversion');
 // Several words that say one thing, in one that is known.
 const PHRASES = [[/\bstudio (?:version|audio|recording)\b/g, 'original'], [/\b(?:high|hq|hd|excellent) (?:quality|sound)\b/g, 'hq'], [/\bultra hd\b/g, 'uhd'],
+    [/\bmusic[ -](?=(?:videos?|clip|mv|audio)\b)/g, ''], [/\bclosed[ -]caption\p{L}*/gu, 'captioned'],
     [/\b18 ?\+|\+ ?18\b|\b(?:sin|sem|non|senza) censur\p{L}*|без цензуры/gu, 'uncensored'], [/\b(?:dance )?performance (?=video\b|mv\b)/g, ''],
     [/\b(full|video|audio|lyrics?|lyrical) (?:songs?|only|on screen)\b/g, '$1'], [/\b(?:new )?(?:album |single )?out now\b/g, '']];
 const SUBTITLES = setOf('sub subs subtitles subtitled subtitulos subtitulado subtitulada legendado legendada legendas untertitel sottotitoli');
