@@ -1136,7 +1136,7 @@ describe('a music video that YouTube shows only on its own site', () => {
 
   it('follows the rules of the channel with its other version', async () => {
     youtube = { 1: NEEDED_ME, 3: SOUND };
-    assert.match((await suggest(load({ bannedVideos: [{ videoId: id(3) }] }), person(), link(1), true)).message, /banned/);
+    for (const banned of [1, 3]) assert.match((await suggest(load({ bannedVideos: [{ videoId: id(banned) }] }), person(), link(1), true)).message, /banned/);
     assert.match((await suggest(load({ maxDuration: 60 }), person(), link(1), true)).message, /too long/);
     const room = load({ suggestionMode: 'manual' });
     assert.equal((await suggest(room, person(), link(1), true)).message, 'Submitted');

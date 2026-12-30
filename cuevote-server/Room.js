@@ -2865,6 +2865,11 @@ class Room {
         let videoId = null;
         // What else a search found, in case the first may not play here.
         let hits = [];
+        const isBanned = () => {
+            if (!this.state.bannedVideos.some(b => b.videoId === videoId)) return false;
+            ws.send(JSON.stringify({ type: "error", message: "This video has been banned from this channel." }));
+            return true;
+        };
 
         // 1. Resolve Video ID (URL or Search)
         const urlMatch = query.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
@@ -2872,6 +2877,7 @@ class Room {
         if (urlMatch) {
             videoId = urlMatch[1];
             if (wantsOther && this.apiKey) {
+                if (isBanned()) return;
                 const found = await this.findOtherVersion(ws, who, videoId);
                 if (!found) return;
                 if (found.refusal) {
@@ -2948,11 +2954,6 @@ class Room {
         let track = null;
 
         // Check if banned before anything else
-        const isBanned = () => {
-            if (!this.state.bannedVideos.some(b => b.videoId === videoId)) return false;
-            ws.send(JSON.stringify({ type: "error", message: "This video has been banned from this channel." }));
-            return true;
-        };
         if (isBanned() || this.hasEnoughWaiting(ws, videoId)) return;
 
         // Check Video DB Cache
