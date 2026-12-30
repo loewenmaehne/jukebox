@@ -20,7 +20,7 @@ const logger = require('./logger');
 const guest = require('./guest');
 const { BUDGETS, createTokenBuckets } = require('./limits');
 const { AUTO_DJ } = require('./queue-order');
-const { isObjectionable } = require('./content-filter');
+const { isObjectionable, forgetNames } = require('./content-filter');
 const programmes = require('./programme');
 
 // Raise when the terms change in a way people must accept again.
@@ -569,10 +569,11 @@ function guestSignedIn(guestId, accountId) {
  * Account deletion: nobody keeps hiding an id that no longer exists. A guest's
  * list is on its device and goes on naming the id; should the person come back
  * under it, the guest's open page hides them as before (an account's:
- * blockAgain).
+ * blockAgain). The word filter forgets the names it has seen, this one's too.
  */
 function forgetUser(userId) {
     refresh();
+    forgetNames();
     for (const client of ctx.clients) {
         if (client.user?.isGuest || !client.blocks || !client.blocks.has(userId)) continue;
         const next = new Set(client.blocks);

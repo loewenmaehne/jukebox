@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { findObjectionable, isObjectionable, publicName } = require('../content-filter');
+const { findObjectionable, isObjectionable, forgetNames, publicName } = require('../content-filter');
 
 describe('content filter', () => {
   it('finds a listed word in any case', () => {
@@ -128,6 +128,19 @@ describe('content filter', () => {
       assert.deepEqual(names.filter(isObjectionable), []);
       for (const text of ['HURENSOHNE', `${'a '.repeat(300)}fuck`]) assert.equal(isObjectionable(text), true);
     }
+  });
+
+  // Every sign-in and every channel asks for it, so it is remembered by the text.
+  it('keeps no name in memory once an account is deleted', (t) => {
+    const read = t.mock.method(String.prototype, 'normalize');
+    const looksAgain = () => {
+      const before = read.mock.callCount();
+      assert.equal(isObjectionable('Person Who Leaves'), false);
+      return read.mock.callCount() > before;
+    };
+    assert.deepEqual([looksAgain(), looksAgain()], [true, false]);
+    forgetNames();
+    assert.deepEqual([looksAgain(), looksAgain()], [true, false]);
   });
 
   describe('publicName', () => {

@@ -147,6 +147,11 @@ function isObjectionable(text) {
     return answer;
 }
 
+/** Nothing of a deleted account stays in memory: the answers are kept by the name. */
+function forgetNames() {
+    answers.clear();
+}
+
 /**
  * A signed-in person's name as a room may show it to others, or null when the
  * name itself is objectionable. Names come from Google and cannot be refused at
@@ -158,4 +163,4 @@ function publicName(user) {
     return isObjectionable(user.name) ? null : (user.name || null);
 }
 
-module.exports = { findObjectionable, isObjectionable, publicName, fold };
+module.exports = { findObjectionable, isObjectionable, forgetNames, publicName, fold };
