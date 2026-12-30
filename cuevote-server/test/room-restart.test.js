@@ -469,7 +469,7 @@ describe('what a room keeps', () => {
       const twin = byGuest(5, 'guest:somebody-else');
       const state = () => structuredClone({
         currentTrack: byGuest(1), queue: [byGuest(1), { ...suggestion(2), voters: { [visitor.id]: 'up' } }, twin],
-        history: [played], pendingSuggestions: [{ ...byGuest(4), suggestedAt: NOW }],
+        history: [played], pendingSuggestions: [{ ...byGuest(4), suggestedAt: NOW }, { ...suggestion(6), wasGuestTag: visitor.guestTag }],
       });
       const room = load();
       Object.assign(room.state, state());
@@ -482,6 +482,7 @@ describe('what a room keeps', () => {
         assert.deepEqual(gone.map((t) => [t.suggestedBy, t.suggestedByUsername]), Array(4).fill([null, '[deleted]']));
         for (const text of [visitor.id, visitor.guestTag, 'IsGuest":true']) assert.equal(JSON.stringify(gone).includes(text), false, text);
         assert.deepEqual([queue[1].voters, queue[2]], [{}, twin]);
+        assert.deepEqual(pendingSuggestions[1], suggestion(6), 'what they suggested before they signed in is the account\'s');
       }
     });
 

@@ -426,10 +426,20 @@ function setSocketBlocks(ws, ids) {
     ws.blocks = new Set(ids);
     // Accounts hidden along with a guest (guestSignedIn).
     for (const accountId of ws.hiddenWith?.keys() ?? []) if (!ws.blocks.has(accountId)) ws.hiddenWith.delete(accountId);
-    ws.blockedTags = new Set([...ws.blocks].filter(isGuestId).map(guest.tagOf));
+    ws.blockedTags = guest.tagsOf(ws.blocks);
     ws.blockSig = ws.blocks.size
         ? crypto.createHash('sha256').update([...ws.blocks].sort().join('\n')).digest('base64url').slice(0, 16)
         : '';
+}
+
+// Every socket of one viewer gets their whole list anew. Whom it hides along
+// with a guest (guestSignedIn) stays hidden while the guest is on the list.
+function replaceViewerBlocks(id, ids) {
+    updateViewerBlocks(id, (set, hiddenWith) => {
+        set.clear();
+        for (const blockedId of ids) set.add(blockedId);
+        for (const [accountId, guestId] of hiddenWith || []) if (set.has(guestId)) set.add(accountId);
+    });
 }
 
 function resendState(ws) {
@@ -519,10 +529,7 @@ function syncBlocks(ws, items) {
         entries.push({ id, name });
     }
     if (ws.user.isGuest) {
-        updateViewerBlocks(ws.user.id, (set) => {
-            set.clear();
-            for (const e of entries) set.add(e.id);
-        });
+        replaceViewerBlocks(ws.user.id, entries.map((e) => e.id));
         return { ok: true, imported: false };
     }
     // An account deleted since the device blocked it becomes a marker
@@ -534,11 +541,7 @@ function syncBlocks(ws, items) {
         db.importBlock(ws.user.id, e.id, isGuestId(e.id) ? null : e.name);
         had.add(e.id);
     }
-    const ids = db.listBlocks(ws.user.id).map((b) => b.blocked_id);
-    updateViewerBlocks(ws.user.id, (set) => {
-        set.clear();
-        for (const id of ids) set.add(id);
-    });
+    replaceViewerBlocks(ws.user.id, db.listBlocks(ws.user.id).map((b) => b.blocked_id));
     return { ok: true, imported: true, items: listBlocks(ws) };
 }
 
@@ -552,10 +555,12 @@ function blockAgain(userId, blockers) {
 
 /**
  * A guest has signed in, and its songs carry the account's name from now on.
- * Whoever hides the guest on a page that is open goes on hiding them there.
- * The block itself stays with the guest id, like a removal from a channel and
- * a ban, and the account counts as a new person: at a tablet that everybody
- * uses, the next one to sign in must not get what the guest before them did.
+ * Whoever blocked the guest goes on not seeing these songs (wasGuestTag in
+ * Room.js), and on a page that is connected now, nor what the account suggests
+ * next. The block itself stays with the guest id, like a removal from a
+ * channel and a ban, and the account counts as a new person: at a tablet that
+ * everybody uses, the next one to sign in must not get what the guest before
+ * them did.
  */
 function guestSignedIn(guestId, accountId) {
     for (const client of ctx.clients) {

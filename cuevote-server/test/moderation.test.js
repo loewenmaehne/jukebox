@@ -682,7 +682,21 @@ describe('moderation', () => {
       assert.deepEqual(db.listBlocks('erin-in').map((b) => b.blocked_id), [visitor.id]);
       const later = socket(db.getUser('erin-in'), { roomId: 'blk-in' });
       moderation.loadBlocks(later);
+      room.addClient(later);
       assert.deepEqual([...later.blocks], [visitor.id]);
+      // The songs from before stay hidden there as well. What the account
+      // suggests from now on does not, but on a page that was open.
+      assert.deepEqual(queueOf(later), ['in0', 'in2']);
+      assert.ok(!JSON.stringify(later._messages).includes('Person tom'));
+      room.state.queue = [...room.state.queue, track('in3', 'tom')];
+      assert.deepEqual([later, erin, phone].map(queueOf), [['in0', 'in2', 'in3'], ['in0', 'in2'], ['in0', 'in2']]);
+      // Nor does the list that another tab sends take it back there.
+      const secondTab = socket(guest.userFromId('phone-in'), { roomId: 'blk-in' });
+      room.addClient(secondTab);
+      assert.equal(moderation.syncBlocks(secondTab, [{ token: blocked[1].token, name: null }]).ok, true);
+      assert.equal(moderation.syncBlocks(later, []).ok, true);
+      assert.deepEqual([secondTab, later, erin, phone].map(queueOf), [['in0', 'in2', 'in3'], ['in0', 'in2', 'in3'], ['in0', 'in2'], ['in0', 'in2']]);
+      room.state.queue = room.state.queue.slice(0, 3);
 
       // Unblocked, the guest is back with the account.
       moderation.unblock(phone, blocked[1].token);
@@ -692,6 +706,43 @@ describe('moderation', () => {
       moderation.unblock(erin, blocked[0].token);
       assert.deepEqual([[...erin.blocks], queueOf(erin)], [['tom'], ['in0', 'in2']]);
       assert.deepEqual(db.listBlocks('erin-in').map((b) => b.blocked_id), ['tom']);
+    });
+
+    it('hides what a guest suggested before signing in, wherever it stands and also after a restart', (t) => {
+      t.mock.method(require('../db-async'), 'addToRoomHistory', () => {}); // a worker of its own (db-worker.js)
+      const visitor = guest.userFromId('signs-in-later');
+      const theirs = (id) => track(id, visitor.id, { suggestedByUsername: visitor.name, suggestedByIsGuest: true, suggestedByGuestTag: visitor.guestTag });
+      const id = 'blk-moved';
+      let room = openRoom(id, 'owner', ['mv0', 'mv1', 'mv2'].map(theirs));
+      room.state.queue.push(track('mv3', 'alice'));
+      room.state.pendingSuggestions = [{ ...theirs('mv4'), suggestedAt: Date.now() }, waiting('mv5', 'alice')];
+      for (const viewer of ['owner', oldAccount('erin-moved').id]) db.addBlock(viewer, visitor.id);
+      t.after(() => db.removeBlock('owner', visitor.id));
+      room.mergeIdentity(visitor.id, 'tom', 'Person tom');
+      room.handleNextTrack();
+
+      // What a page that opens now shows: each song, and who is behind it.
+      const shown = (userId) => {
+        const ws = socket(db.getUser(userId), { roomId: id });
+        moderation.loadBlocks(ws);
+        room.addClient(ws);
+        const state = lastState(ws);
+        assert.ok(!JSON.stringify(state).includes('wasGuestTag') && !JSON.stringify(state).includes(visitor.guestTag), 'the tag from before is for the server alone');
+        const who = (entry) => [entry.id, entry.hiddenSuggester ? 'hidden' : entry.suggestedByUsername];
+        return Object.fromEntries(['history', 'queue', 'pendingSuggestions'].filter((key) => state[key]).map((key) => [key, state[key].map(who)]));
+      };
+      const [tom, alice] = ['Person tom', 'Person alice'];
+      assert.deepEqual(shown('owner'), { history: [['mv0', 'hidden']], queue: [['mv1', 'hidden'], ['mv3', alice]], pendingSuggestions: [['mv5', alice]] });
+      assert.deepEqual(shown('erin-moved'), { history: [['mv0', 'hidden']], queue: [['mv1', 'hidden'], ['mv3', alice]] });
+      assert.deepEqual(shown('carol'), { history: [['mv0', tom]], queue: [['mv1', tom], ['mv2', tom], ['mv3', alice]] });
+
+      db.saveRoomState(id, room.savedState());
+      room.destroy();
+      room = new Room(id, 'Room', null, db.getRoom(id));
+      rooms.set(id, room);
+      assert.deepEqual(shown('erin-moved').queue, [['mv1', 'hidden'], ['mv3', alice]]);
+      assert.deepEqual(shown('owner').pendingSuggestions, [['mv5', alice]]);
+      assert.deepEqual(shown('carol').queue, [['mv1', tom], ['mv2', tom], ['mv3', alice]]);
     });
 
     it('names a blocked guest by its tag', () => {

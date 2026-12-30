@@ -1833,6 +1833,7 @@ describe('Room', () => {
       assert.equal(track.suggestedBy, 'guest-1');
       assert.equal(track.suggestedByIsGuest, false);
       assert.equal('suggestedByGuestTag' in track, false);
+      assert.equal(track.wasGuestTag, require('../guest').tagOf('guest:abc123'), 'for those who blocked the guest');
       room.destroy();
     });
 

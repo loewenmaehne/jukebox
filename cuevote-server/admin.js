@@ -56,11 +56,12 @@ function safeMeta(meta) {
     return { ...rest, is_protected: !!password };
 }
 
-// Strip per-user identifiers (voter ids, suggestedBy) from a track. Display
-// fields (title/artist/score/suggestedByUsername) are kept for moderation.
+// Strip per-user identifiers (voter ids, suggestedBy, the tag from before a
+// guest signed in) from a track. Display fields
+// (title/artist/score/suggestedByUsername) are kept for moderation.
 function stripTrackPII(track) {
     if (!track || typeof track !== 'object') return track;
-    const { voters, suggestedBy, ...rest } = track;
+    const { voters, suggestedBy, wasGuestTag, ...rest } = track;
     return rest;
 }
 

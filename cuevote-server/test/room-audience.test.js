@@ -110,7 +110,7 @@ describe('what a room tells whom', () => {
     const viewers = [OWNER, MEMBER, GUEST];
     const voters = Object.fromEntries([...viewers, LEAVER].map((user) => [user.id, 'up']));
     const everything = {
-      voters, language: 'en', startedAt: 1, playedAt: 1, isOwnerPriority: true, retried: true, suggestedByGuestTag: 'AB12',
+      voters, language: 'en', startedAt: 1, playedAt: 1, isOwnerPriority: true, retried: true, suggestedByGuestTag: 'AB12', wasGuestTag: 'CD34',
       category_id: '10', fetched_at: 1, played_at: 1,
     };
     const track = (n, by) => {

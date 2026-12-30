@@ -120,6 +120,11 @@ function scrubPersonFromTrack(track, id, guestTag) {
     track.suggestedByUsername = '[deleted]';
     delete track.suggestedByIsGuest;
     delete track.suggestedByGuestTag;
+    delete track.wasGuestTag;
+    changed = true;
+  }
+  if (guestTag && track.wasGuestTag === guestTag) {
+    delete track.wasGuestTag;
     changed = true;
   }
   return changed;

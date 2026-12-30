@@ -291,23 +291,33 @@ const TRACK_COLLECTIONS = ['queue', 'history', 'pendingSuggestions', 'bannedVide
 // person can be reported, blocked or removed: only by the id, which goes from
 // a guest's track after it has played), or `hiddenSuggester` (it blocked
 // whoever did).
+//
+// A guest who signs in hands their songs over to the account (mergeIdentity).
+// Whoever blocked the guest goes on not seeing these: the tag from before stays
+// with each of them, on the server only (`wasGuestTag`).
 const LEFT_OUT = Symbol('left out');
+
+// Whether `viewer` blocks whoever suggested a track: by their id, or a guest by
+// the tag, which is all that is left once the track has played (withoutGuest)
+// or the guest has signed in.
+function isBlockedBy({ suggestedBy, suggestedByGuestTag, wasGuestTag }, { id, blocks, blockedTags }) {
+    if (suggestedBy && suggestedBy === id) return false;
+    return !!(suggestedBy ? blocks?.has(suggestedBy) : blockedTags?.has(suggestedByGuestTag)) || !!blockedTags?.has(wasGuestTag);
+}
 
 function projectTrack(track, viewer, canLeaveOut = false) {
     if (!track || typeof track !== 'object') return track;
-    const { voters, suggestedBy, fetched_at, ...out } = track;
+    const { voters, suggestedBy, fetched_at, wasGuestTag, ...out } = track;
     const myVote = viewer.id && voters ? voters[viewer.id] : undefined;
     if (myVote) out.myVote = myVote;
     if (suggestedBy === AUTO_DJ) return out;
     // After it has played, a guest's track has no id any more (withoutGuest):
     // the tag that everybody is shown stands for it.
-    const [who, self, blocked] = suggestedBy
-        ? [suggestedBy, viewer.id, viewer.blocks]
-        : [track.suggestedByGuestTag, viewer.tag, viewer.blockedTags];
+    const [who, self] = suggestedBy ? [suggestedBy, viewer.id] : [track.suggestedByGuestTag, viewer.tag];
     if (!who) return out;
     if (who === self) {
         out.mine = true;
-    } else if (blocked && blocked.has(who)) {
+    } else if (isBlockedBy(track, viewer)) {
         if (canLeaveOut) return LEFT_OUT;
         delete out.suggestedByUsername;
         delete out.suggestedByIsGuest;
@@ -1589,7 +1599,8 @@ class Room {
                         suggestedByUsername: 'Channel Mix',
                         // Not the guest who suggested it once.
                         suggestedByIsGuest: undefined,
-                        suggestedByGuestTag: undefined
+                        suggestedByGuestTag: undefined,
+                        wasGuestTag: undefined
                     };
                     // A new entry of the queue: the times of its earlier play
                     // stay behind. During a block a start time marks the track
@@ -3413,11 +3424,14 @@ class Room {
         };
     }
 
-    // Whoever the owner blocks. The owner is not shown what they suggest
-    // (projectState), so nobody decides on it: it must neither fill the list
-    // of what waits, nor keep somebody else's suggestion of the same video out.
-    blockedByOwner() {
-        return new Set(db.listBlocks(this.metadata.owner_id).map((b) => b.blocked_id));
+    // The owner and whom they block, as for a viewer (viewerOf). The owner is
+    // not shown what these suggest (projectState), so nobody decides on it: it
+    // must neither fill the list of what waits, nor keep somebody else's
+    // suggestion of the same video out.
+    ownerAsViewer() {
+        const id = this.metadata.owner_id;
+        const blocks = new Set(db.listBlocks(id).map((b) => b.blocked_id));
+        return { id, blocks, blockedTags: guest.tagsOf(blocks) };
     }
 
     // Whether whoever suggests has as many waiting as one person may, and tells
@@ -3429,7 +3443,7 @@ class Room {
         if (suggestionMode !== 'manual' || isOwner(this, ws) || (autoApproveKnown && this.knownVideos.has(videoId))) return false;
         // Somebody the owner blocks hears it at the same point as everybody,
         // though nothing of theirs waits.
-        if (this.notKept.has(ws.user.id) && !this.blockedByOwner().has(ws.user.id)) this.notKept.delete(ws.user.id);
+        if (this.notKept.has(ws.user.id) && !this.ownerAsViewer().blocks.has(ws.user.id)) this.notKept.delete(ws.user.id);
         const notKept = this.notKept.get(ws.user.id)?.size ?? 0;
         if (pendingSuggestions.filter(t => t.suggestedBy === ws.user.id).length + notKept < MAX_PER_PERSON) return false;
         ws.send(JSON.stringify({ type: "error", message: `You already have ${MAX_PER_PERSON} suggestions waiting. Please wait until the host has looked at them.` }));
@@ -3497,10 +3511,10 @@ class Room {
                 // not kept. Once the list is full, what blocked people
                 // suggested before makes way, or else the oldest.
                 const pending = this.state.pendingSuggestions;
-                const blocked = this.blockedByOwner();
-                const shown = pending.filter(t => !blocked.has(t.suggestedBy));
+                const owner = this.ownerAsViewer();
+                const shown = pending.filter(t => !isBlockedBy(t, owner));
                 const waits = shown.some(t => t.videoId === track.videoId);
-                const isNew = !waits && !blocked.has(track.suggestedBy);
+                const isNew = !waits && !isBlockedBy(track, owner);
                 if (!waits && !isNew) this.notKept.set(track.suggestedBy, (this.notKept.get(track.suggestedBy) ?? new Set()).add(track.videoId));
                 const kept = pending.length < MAX_WAITING ? pending : shown;
                 const newPending = isNew ? withOneMore(kept, { ...track, suggestedAt: Date.now() }) : pending;
@@ -4475,7 +4489,7 @@ class Room {
 
             if (updated.suggestedBy === fromId) {
                 const { suggestedByGuestTag: _tag, ...rest } = updated;
-                updated = { ...rest, suggestedBy: toId, suggestedByIsGuest: false };
+                updated = { ...rest, suggestedBy: toId, suggestedByIsGuest: false, wasGuestTag: guest.tagOf(fromId) };
                 // null: the account's name is not shown (content-filter.publicName).
                 if (toName !== undefined) updated.suggestedByUsername = toName;
             }

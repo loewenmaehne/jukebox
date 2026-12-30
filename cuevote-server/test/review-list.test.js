@@ -217,6 +217,16 @@ describe('The suggestions that wait for approval', () => {
         assert.deepEqual(shown(room), [[videoId(1), SECOND.guestTag]]);
       });
 
+      it('nor does a guest they block who has signed in since, with what waits from before', async () => {
+        const visitor = require('../guest').userFromId('blocked-and-signed-in');
+        db.addBlock(OWNER.id, visitor.id);
+        const room = newRoom({ pendingSuggestions: [track(videoId(1), visitor), track(videoId(2), SECOND)] });
+        room.mergeIdentity(visitor.id, 'account-of-the-guest', 'Account');
+        for (const n of [1, 2]) assert.deepEqual(await suggest(room, link(n)), [SUBMITTED]);
+        assert.deepEqual(waiting(room), [[videoId(1), 'account-of-the-guest'], [videoId(2), SECOND.id], [videoId(1), SECOND.id]]);
+        db.removeBlock(OWNER.id, visitor.id);
+      });
+
       it('a new one of theirs gets the answer of any other, and is not kept', async () => {
         const room = newRoom({ pendingSuggestions: [track(videoId(1), SECOND)] });
         for (const n of [1, 2]) assert.deepEqual(await suggest(room, link(n), FIRST), [SUBMITTED]);

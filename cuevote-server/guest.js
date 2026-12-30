@@ -109,6 +109,11 @@ function tagOf(userId) {
     return id.startsWith('guest:') ? userFromId(id.slice('guest:'.length)).guestTag : '';
 }
 
+/** The tags of the guests among these ids. */
+function tagsOf(userIds) {
+    return new Set([...userIds].map(tagOf).filter(Boolean));
+}
+
 function isGuestUser(user) {
     return !!(user && user.isGuest);
 }
@@ -127,4 +132,4 @@ function hasAccount(ws) {
     return !!(ws && ws.user && !ws.user.isGuest);
 }
 
-module.exports = { issueToken, verifyToken, userFromId, tagOf, isGuestUser, hasAccount };
+module.exports = { issueToken, verifyToken, userFromId, tagOf, tagsOf, isGuestUser, hasAccount };
