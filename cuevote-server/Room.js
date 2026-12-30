@@ -2992,9 +2992,9 @@ class Room {
 
         } else if (this.apiKey) {
             youtubeQuota.noteLookup();
-            // Words that were just searched for are kept unless the first hit
-            // may not play here and nobody has looked at the others.
-            let isSettled = hits.length === 0;
+            // Words that were just searched for are kept, unless the first hit may
+            // not play here and nobody has looked at the others.
+            let isLeftOpen = false;
             try {
                 const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=contentDetails,snippet,status&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, {
@@ -3008,7 +3008,7 @@ class Room {
                 // Videos that play in no channel (video-rules.js)
                 const refusal = videoData && refusalOf(videoData);
                 const replaceable = refusal && mayHaveOther(videoData, refusal);
-                if (videoData && !replaceable) isSettled = true;
+                isLeftOpen = replaceable && hits.length > 0;
                 if (this.destroyed) return;
                 if (!speaksFor(ws, who)) return endSuggestion(ws);
 
@@ -3022,7 +3022,7 @@ class Room {
                             const inTime = AbortSignal.timeout(Math.max(0, now + SUGGESTION_TIMEOUT_MS - Date.now()));
                             try {
                                 other = await this.keptVersion(videoId, inTime) || await this.otherVersionAmong(videoData, hits, inTime);
-                                isSettled = true;
+                                isLeftOpen = false;
                                 // For these words alone: what somebody typed decides
                                 // nothing for whoever has the link.
                                 if (other) db.cacheSearchTerm(query, other.id);
@@ -3098,7 +3098,7 @@ class Room {
             } catch (apiError) {
                 logger.error("YouTube API Check failed:", apiError);
             } finally {
-                if (!isSettled) db.forgetSearchTerm(query);
+                if (isLeftOpen) db.forgetSearchTerm(query);
             }
         }
 

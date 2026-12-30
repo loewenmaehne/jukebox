@@ -1005,16 +1005,17 @@ describe('a music video that YouTube shows only on its own site', () => {
       ['YouTube is down', () => { throw new Error('down'); }],
       ['YouTube says no more than that', () => ({ message: 'Backend Error' })],
     ]) {
-      // Words for a video that plays here are kept, once YouTube has said so.
-      for (const [first, expected, spent] of [[NEEDED_ME, id(2), 2], [{ ...NEEDED_ME, ...PLAYS }, id(1), hasAnswered ? 1 : 2]]) {
+      // Words are kept unless YouTube has said that their first hit does not play here.
+      for (const [first, expected, spent] of [[NEEDED_ME, hasAnswered ? id(2) : null, hasAnswered ? 2 : 1], [{ ...NEEDED_ME, ...PLAYS }, id(1), 1]]) {
         youtube = { 1: first, 2: SOUND };
         searches = [];
         const [room, ws, next] = [load(), person(), load()];
         onLookup = () => leave(room, ws);
         await suggest(room, ws, 'needed me');
         onLookup = () => {};
-        assert.equal((await suggest(next, person(), 'needed me')).message, 'Added', reason);
-        assert.deepEqual([next.state.queue[0].videoId, searches.length], [expected, spent], reason);
+        const answer = await suggest(next, person(), 'needed me');
+        if (!expected) assert.equal(answer.otherVersionOf, link(1), reason);
+        assert.deepEqual([next.state.queue[0]?.videoId ?? null, searches.length], [expected, spent], reason);
         db.forgetSearchTerm('needed me');
         for (const n of [1, 2]) db.refuseVideo(id(n));
       }
