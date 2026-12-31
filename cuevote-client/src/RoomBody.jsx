@@ -1108,9 +1108,9 @@ function RoomBody() {
   const barMissing = showSuggest && !isPhoneLayout && !isCinemaMode && !(isAppleRoom && isAnyPlaylistView)
     ? Math.max(0, headerHeight + minVideoHeight + belowVideo - (aboveKeyboard || windowHeight))
     : 0;
-  // Less than 1.5rem of it would show no button. Then all of it goes, and the
+  // Less than 2rem of it would show no button. Then all of it goes, and the
   // keyboard's focus passes it by.
-  const isBarGone = barMissing > 0 && belowVideo - barMissing < remToPx(1.5);
+  const isBarGone = barMissing > 0 && belowVideo - barMissing < remToPx(2);
   const barLower = isBarGone ? belowVideo : barMissing;
   const requestsBottom = Math.max(remToPx(6), (isAnyPlaylistView && !previewTrack ? 0 : belowVideo) + remToPx(0.5));
   const videoRoomForRequests = !requestsHeight || isAnyPlaylistView || listBeside
