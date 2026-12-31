@@ -3,7 +3,8 @@
 //
 // cv_suggest says when a suggestion waits for the owner's approval: to the
 // owner with how many do, to anybody else without, as the server sends the
-// list of them to the owner alone. Runs against the compiled build (npm test
+// list of them to the owner alone. And it says why the server added another
+// version than the music video. Runs against the compiled build (npm test
 // builds first) and a stand-in for the server.
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
@@ -47,14 +48,16 @@ describe("cv_suggest", () => {
     cuevote.close();
   });
 
-  // What the tool says about approval when the server answers with `replies`.
-  const suggest = async (...replies) => {
+  // The lines of the tool's answer with this word in them when the server
+  // answers with `replies`.
+  const linesWith = async (word, ...replies) => {
     answers = replies;
     await bridge.joinRoom("room-1");
     const { content, isError } = await tools.cv_suggest({ query: "dQw4w9WgXcQ" });
     assert.equal(isError, undefined, content[0].text);
-    return content[0].text.split("\n").filter((line) => line.includes("approval"));
+    return content[0].text.split("\n").filter((line) => line.includes(word));
   };
+  const suggest = (...replies) => linesWith("approval", ...replies);
 
   it("tells anybody else that theirs waits", async () => {
     assert.deepEqual(await suggest(SUBMITTED, ACK), ["It's awaiting owner approval."]);
@@ -66,5 +69,16 @@ describe("cv_suggest", () => {
 
   it("says nothing of it when the song went into the queue", async () => {
     assert.deepEqual(await suggest({ type: "success", message: "Added" }, ACK), []);
+  });
+
+  it("says why another version than the music video was added", async () => {
+    const versionOf = (code) => ({ videoId: "aaaaaaaaaaa", code });
+    const age = "The music video has an age limit on YouTube, so this is another version of the song.";
+    const embedding = "The music video plays only on YouTube itself, so this is another version of the song.";
+    assert.deepEqual(await linesWith("version", { type: "success", message: "Added", versionOf: versionOf("AGE_RESTRICTED") }, ACK), [age]);
+    assert.deepEqual(await linesWith("version", { ...SUBMITTED, versionOf: versionOf("NOT_EMBEDDABLE") }, ACK), [embedding]);
+    // Not carried over to the next suggestion, and no line for a code it does not know.
+    assert.deepEqual(await linesWith("version", { type: "success", message: "Added" }, ACK), []);
+    assert.deepEqual(await linesWith("version", { type: "success", message: "Added", versionOf: versionOf("SOMETHING_NEW") }, ACK), []);
   });
 });
