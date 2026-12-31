@@ -50,7 +50,8 @@ RequestAction.propTypes = {
 };
 
 // The cover, the title over the artist, and who suggested it: a request reads
-// like a row of the playlist.
+// like a row of the playlist. One for another version than the music video
+// says so: the host decides about what will play, a still cover as a rule.
 export function RequestSummary({ track, t, coverClass }) {
 	const suggester = suggesterLabel(track, t) || t('pending.unknown');
 	return (
@@ -72,6 +73,7 @@ export function RequestSummary({ track, t, coverClass }) {
 					<UserRound size={12} className="flex-none" aria-hidden="true" />
 					<span dir="auto" className="cv-bidi truncate">{suggester}</span>
 				</p>
+				{track.versionOf && <p className="break-words text-xs leading-4 text-ink-3">{t('track.otherVersion')}</p>}
 			</div>
 		</>
 	);
