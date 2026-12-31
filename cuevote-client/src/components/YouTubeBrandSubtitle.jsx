@@ -15,7 +15,9 @@ import { Language } from '../contexts/LanguageContext';
 //
 // No brandmark by design here — the localised string already names the
 // service and a red icon under the orange CueVote wordmark felt visually
-// heavy.
+// heavy. Inside an active channel the attribution is handled by
+// YouTubeBrandStamp (with brandmark) — that header has space to spare on
+// the right edge, so the visual indicator fits naturally there.
 export function YouTubeBrandSubtitle({ className = '' }) {
 	const { t } = Language.useLanguage();
 	return (
