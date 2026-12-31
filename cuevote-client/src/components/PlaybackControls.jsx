@@ -34,6 +34,9 @@ export function PlaybackControls({
   onHeightChange,
   // How high the bar may get, in pixels, or it would lie over the video.
   room = Infinity,
+  // How far below the window's edge it ends, in pixels: 0 but for a low window
+  // whose suggest field is open.
+  lower = 0,
   canShowControls = true,
   isQueueMinimized = true,
   onQueueToggle,
@@ -219,7 +222,9 @@ export function PlaybackControls({
     observer.observe(footerRef.current);
 
     return () => observer.disconnect();
-  }, [onHeightChange, shouldShow]); // Re-run if visibility changes to ensure 0 or full height is reported
+    // Again when the bar shows or hides, and before it is painted without the
+    // reason: the room would take it for as high as before for a moment.
+  }, [onHeightChange, shouldShow, saysItShort]);
 
   return (
     <>
@@ -236,6 +241,7 @@ export function PlaybackControls({
       )}
       <footer
         ref={footerRef}
+        style={lower ? { bottom: `${-lower}px` } : undefined}
         className={`w-full bg-page/95 backdrop-blur-md border-t border-line px-4 pt-3 flex flex-col gap-3 select-none md:px-6 ${docked
           ? 'relative flex-none pb-3 group-data-[tight]/room:hidden'
           : `fixed bottom-0 left-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-[70] transition-transform duration-300 ease-cv ${shouldShow ? 'translate-y-0' : 'translate-y-full'}`}`}
@@ -429,6 +435,7 @@ PlaybackControls.propTypes = {
   onSeek: PropTypes.func,
   onHeightChange: PropTypes.func,
   room: PropTypes.number,
+  lower: PropTypes.number,
   isQueueMinimized: PropTypes.bool,
   onQueueToggle: PropTypes.func,
   upcomingCount: PropTypes.number,

@@ -1098,6 +1098,13 @@ function RoomBody() {
   // video ends half a rem above the card. Beside the video it stands in the
   // list's column. One size, requestsBottom, for all that follows.
   const belowVideo = previewTrack ? previewBarHeight : controlsHeight;
+  // The suggest field opens under the header, and an answer in it makes the
+  // header higher still. Where a low window then has too little room for the
+  // header, the video's 200 px and that bar, the bar lies lower by what is
+  // missing, in part below the window, until the field closes.
+  const barLower = showSuggest && !isPhoneLayout && !isCinemaMode && !isAnyPlaylistView
+    ? Math.max(0, headerHeight + minVideoHeight + belowVideo - windowHeight)
+    : 0;
   const requestsBottom = Math.max(remToPx(6), (isAnyPlaylistView && !previewTrack ? 0 : belowVideo) + remToPx(0.5));
   const videoRoomForRequests = !requestsHeight || isAnyPlaylistView || listBeside
     ? undefined
@@ -3222,7 +3229,7 @@ function RoomBody() {
           // orange before the title, and the way back as the one orange button.
           // The programme page covers the player and stops the preview: the bar
           // comes back with it.
-          !programmeOpen && <div ref={setPreviewBar} className="fixed bottom-0 left-0 z-[80] flex w-full select-none items-center justify-between gap-3 border-t border-line bg-card px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-2 sm:px-6 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pt-3">
+          !programmeOpen && <div ref={setPreviewBar} style={barLower ? { bottom: `${-barLower}px` } : undefined} className="fixed bottom-0 left-0 z-[80] flex w-full select-none items-center justify-between gap-3 border-t border-line bg-card px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-2 sm:px-6 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pt-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button
                 onClick={handleStopPreview}
@@ -3305,6 +3312,7 @@ function RoomBody() {
               onSeek={playerConsent && !programmeEntry ? handleSeek : undefined}
               onHeightChange={handleControlsHeightChange}
               room={roomForControls}
+              lower={barLower}
               canShowControls={canShowControls}
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
