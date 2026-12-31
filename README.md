@@ -1,109 +1,88 @@
-# CueVote - The Interactive Jukebox
+# CueVote
+
+CueVote is a party jukebox for songs and videos. One screen plays, and everyone in the room has a say from their own phone: request something, vote it up or down, and the favourite plays next. You don't have to play DJ all night, and nobody grabs your phone to put their song on.
 
 <p align="center">
-  <a href="https://cuevote.com">
-    <img src="DemoImages/channel_top.png" width="600" alt="CueVote App Banner">
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/cuevote-dark.png">
+    <img src=".github/images/cuevote-light.png" width="100%" alt="CueVote on a television, playing a video with the lyrics on screen. In front of it a phone with the playlist: seven songs and videos, each with its votes.">
+  </picture>
 </p>
 
-<p align="center">
-  <strong>🌐 Visit the live platform: <a href="https://cuevote.com">CueVote.com</a></strong>
-</p>
+**[Start at cuevote.com](https://cuevote.com)** or [download the Android app](https://github.com/zienert/cuevote/releases/latest/download/app-release.apk). Guests need neither the app nor an account.
 
----
+## What it's for
 
-**CueVote** is a modern, community-driven social jukebox built for the YouTube era. It democratizes music selection by allowing everyone in the room to suggest videos and vote on the queue in real-time.
+**Party.** Birthday, barbecue or house party: your songs battle for the top spot, and every vote moves them up or down. When nobody can think of anything, Auto-DJ carries on with songs you've already played.
 
-Whether you're hosting a house party, a dorm pre-drink, or just hanging out online with friends, CueVote ensures the best videos play next — decided by the crowd, not an algorithm.
+**Karaoke.** Request karaoke versions and vote on what to sing next. The lyrics are right there in the video.
 
-> **Private use.** CueVote is built for private gatherings. Playing third-party content in a public or commercial setting (bars, clubs, shops, events) generally requires licences that CueVote neither holds nor grants — see the [Terms of Service](https://cuevote.com/legal) and YouTube's own terms.
+**Video night.** Everyone knows a video the others just have to see. Put music videos, trailers and funny clips on one playlist and watch them together on the TV.
 
----
+**Friends far away.** Friends in another city can join in too. On a computer or in the Android app they see the same video you do, and their votes count just like yours.
 
-## 🚀 Core Features
+If it's your channel, you make the rules. You can skip or ban a video, approve requests before they go on the playlist, allow music only, and keep the channel private or open it to everyone.
 
-### 🎧 Social Jukebox
-* **Democratic Queue:** Users vote videos up (Like) or down (Dislike). The highest-rated videos jump to the top.
-* **Collaborative Suggestions:** Anyone can search and add videos from YouTube.
-* **Real-Time Sync:** Queue updates, votes, and playback state sync instantly across all devices.
+## Good to know
 
-### 🏛️ Lobby & Discovery
-* **Public & Private Channels:** Create open rooms for everyone or password-protected private rooms for friends.
-* **Search & Filters:** Easily find active parties or filter by your own created channels.
-* **Personalized Experience:** Sign in with Google to track your history, favorite videos, and managed channels.
+- Songs and videos come from YouTube, so you don't need a music subscription. If you have Apple Music, you can use that for a channel too.
+- YouTube can show ads in the videos. CueVote shows none of its own.
+- To use a TV, open cuevote.com on a laptop connected to it.
+- In a phone's browser you can request and vote. With the Android app you can also watch the video, preview a song before you vote and run a channel of your own.
+- CueVote comes in 35 languages.
+- CueVote is built for private gatherings. YouTube does not allow its videos to be screened in public or commercial settings (bars, clubs, shops, events), and a music licence does not change that. See the [Terms of Service](https://cuevote.com/legal) and YouTube's own terms.
 
-### 🧠 Smart Queue System
-* **Vote-Based Sorting:** The queue dynamically reorders itself based on live votes.
-* **Auto-Refill (Auto-DJ):** When the queue runs dry, the system intelligently picks videos from the room's history to keep the vibe going.
-* **Smart Replacement:** If the queue is full, new high-quality suggestions can replace the lowest-voted track automatically (optional).
-* **Duplicate Prevention:** Intelligent checks prevent the same video (or title) from being played too frequently.
+## How it works
 
-### 📺 Playback Modes
-* **Host Mode (Venue/TV):** The "Main Screen" experience. Connect a laptop, TV, or projector to play the music and video.
-    * *Cinema Mode:* Full-screen immersive experience.
-    * *Venue Mode:* Specialized view for TVs that shows the playlist/QR code instead of just the video.
-* **Guest Mode:** Users join on their phones to view the queue, vote, and suggest without interrupting playback.
-* **Prelisten:** Guests can privately preview a video on their own device before voting it up.
+Browsers and apps only send requests and votes. The server checks them, sorts the playlist and sends the result to everyone in the channel over WebSocket, so all screens agree on what's playing. Guests can vote without an account because the server gives each browser a random ID and signs it.
 
-### 🛡️ Moderation & Controls
-* **Owner Powers:**
-    * **Skip/Pause/Seek:** Full playback control.
-    * **Force Play:** Jump a specific video to "Now Playing" immediately.
-    * **Banning:** Ban specific videos from the session.
-    * **Manual Approval:** Switch to "Manual Mode" to review every suggestion before it hits the queue.
-* **System Integrity:**
-    * **Spam Protection:** Rate limits and duplicate cooldowns.
-    * **Content Filters:** Option to restrict to "Music Only" categories or limit video duration.
+Channels run in memory. SQLite keeps accounts, channels and, every 30 seconds, a copy of each playlist, so a channel carries on after a restart. `update_server.sh` runs the tests before an update goes live, checks the new version and puts the old one back if it doesn't answer.
 
-### 📚 Channel Library
-* **Track History:** The channel automatically remembers videos played in the past.
-* **Quick Add:** Easily re-add previously played videos to the queue without searching.
+AI assistants can join in as well. Connect one to `https://mcp.cuevote.com/mcp` and sign in, and it requests songs and votes in your name.
 
-### 🤖 AI & Automation (MCP)
-* **Model Context Protocol server:** CueVote ships an MCP server (`cuevote-mcp/`) so it can be driven from an AI assistant (Claude Desktop/Code, …).
-    * *Ops console:* read-only insight (rooms, users, stats, retention health) + live moderation (skip, ban, approve, GDPR delete) for the operator, over SSH.
-    * *AI DJ:* an OAuth-protected remote mode ("Connect with CueVote") lets a user attach their AI to suggest songs, vote, and see what's playing — in their own name.
+| Folder | What's in it |
+|---|---|
+| [`cuevote-server`](cuevote-server) | the server: Node.js, WebSocket, SQLite |
+| [`cuevote-client`](cuevote-client) | the web app: React, Vite, Tailwind CSS |
+| [`android-app`](android-app) | the Android app: the web app in a Kotlin shell, plus a QR scanner |
+| [`ios-app`](ios-app) | the iPhone and iPad app in Swift, not released yet |
+| [`cuevote-mcp`](cuevote-mcp) | the MCP server for AI assistants and for running the site, in TypeScript |
+| [`scripts`](scripts) | licence checks and server set-up |
 
-### ⚖️ Legal & Privacy
-* **GDPR Compliant:** Users have full control to request account deletion and data removal directly within the app.
-* **Transparency:** Dedicated Legal Center with Terms of Service, Privacy Policy, and Colophon.
-* **YouTube Compliance:** Uses the official YouTube iFrame API to ensure creators get views and ad revenue (if applicable).
+## Run it yourself
 
----
+You need Node.js 20.19 or newer, a key for the [YouTube Data API](https://developers.google.com/youtube/v3/getting-started) and a [Google OAuth client ID](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) that allows `http://localhost` and `http://localhost:5173`.
 
-## 🛠️ Technical Stack
+Set up the server and put the YouTube key and the client ID into the new `.env`:
 
-* **Frontend:** React, Tailwind CSS, Lucide Icons.
-* **Backend:** Node.js, WebSocket (`ws`), SQLite3.
-* **Database:** SQLite with WAL mode for high-performance, concurrent read/write operations.
-* **API:** YouTube Data API v3 for robust video metadata verification.
-* **AI Integration:** Model Context Protocol (MCP) server (`@modelcontextprotocol/sdk`) — an ops console + an OAuth-based AI DJ. See `cuevote-mcp/`.
+```bash
+git clone https://github.com/zienert/cuevote.git
+cd cuevote/cuevote-server
+npm install
+cp .env.test .env
+```
 
----
+`npm run dev` starts it on port 8080. The web app works the same way in a second terminal, and its `.env` takes the same client ID:
 
-## 📦 Deployment (Brief)
+```bash
+cd cuevote/cuevote-client
+npm install
+cp .env.test .env
+npm run dev
+```
 
-CueVote is ready to use at **[CueVote.com](https://cuevote.com)**. For developers who wish to host their own instance:
+Then open http://localhost:5173. Everything starts without the keys as well, but searching needs the YouTube key and creating a channel needs the Google sign-in.
 
-1.  **Clone the repo**
-2.  **Install dependencies:** `npm install` (root), `cd cuevote-server && npm install`, `cd cuevote-client && npm install`
-3.  **Configure `.env`:** Add your `YOUTUBE_API_KEY` and `GOOGLE_CLIENT_ID`.
-4.  **Build the client:** `cd cuevote-client && npm run build`.
-5.  **Run the server:** `cd cuevote-server && npm start` (no build step — it runs plain Node).
+`npm test` in `cuevote-server` runs the server's tests. [DEPLOYMENT.md](DEPLOYMENT.md) explains how to run CueVote on a server of your own, with nginx, backups and updates.
 
-*See `DEPLOYMENT.md` for full instructions.*
+## Contributing
 
----
+Bug reports and ideas are welcome as [issues](https://github.com/zienert/cuevote/issues). Please don't send code for now: CueVote has one author, and outside code would need an agreement first. Report a security problem in private, see [SECURITY.md](SECURITY.md).
 
-## 📜 License & Credits
+## Licence
 
-Copyright © 2026 **Julian Zienert** — hello@cuevote.com
+Copyright © 2026 Julian Zienert, hello@cuevote.com
 
-The source code of this project is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)**.
+You may read, change and run the code for noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE). [NOTICES.md](NOTICES.md) lists the software CueVote builds on.
 
-You are free to read, modify, and self-host for personal use. Commercial use of this code is prohibited.
-For direct use, visit [cuevote.com](https://cuevote.com).
-
----
-
-*CueVote — Where community meets rhythm — every vote changes the beat.*
+CueVote is not affiliated with YouTube, Google or Apple.
