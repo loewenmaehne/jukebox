@@ -40,13 +40,22 @@ function makeWorkDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'cuevote-test-'));
 }
 
+// The system may give the same port twice while the server that is to have it
+// has not taken it yet. A server whose admin API got the same port as its
+// clients answered the admin's questions with an empty 404.
+const handedOut = new Set();
+
 function freePort() {
   return new Promise((resolve, reject) => {
     const probe = net.createServer();
     probe.once('error', reject);
     probe.listen(0, '127.0.0.1', () => {
       const { port } = probe.address();
-      probe.close(() => resolve(port));
+      probe.close(() => {
+        if (handedOut.has(port)) return resolve(freePort());
+        handedOut.add(port);
+        resolve(port);
+      });
     });
   });
 }
