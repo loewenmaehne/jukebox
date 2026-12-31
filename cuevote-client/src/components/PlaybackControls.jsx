@@ -35,8 +35,9 @@ export function PlaybackControls({
   // How high the bar may get, in pixels, or it would lie over the video.
   room = Infinity,
   // How far below the window's edge it ends, in pixels: 0 but for a low window
-  // whose suggest field is open.
+  // whose suggest field is open. `isGone`: all of it is out of the window.
   lower = 0,
+  isGone = false,
   canShowControls = true,
   isQueueMinimized = true,
   onQueueToggle,
@@ -241,6 +242,7 @@ export function PlaybackControls({
       )}
       <footer
         ref={footerRef}
+        inert={isGone}
         style={lower ? { bottom: `${-lower}px` } : undefined}
         className={`w-full bg-page/95 backdrop-blur-md border-t border-line px-4 pt-3 flex flex-col gap-3 select-none md:px-6 ${docked
           ? 'relative flex-none pb-3 group-data-[tight]/room:hidden'
@@ -435,6 +437,7 @@ PlaybackControls.propTypes = {
   onHeightChange: PropTypes.func,
   room: PropTypes.number,
   lower: PropTypes.number,
+  isGone: PropTypes.bool,
   isQueueMinimized: PropTypes.bool,
   onQueueToggle: PropTypes.func,
   upcomingCount: PropTypes.number,

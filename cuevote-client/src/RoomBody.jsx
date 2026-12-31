@@ -494,7 +494,9 @@ function RoomBody() {
   const cinemaLineHeight = useElementHeight(cinemaLine);
   const [playerArea, setPlayerArea] = useState(null);
   const [requestsCard, setRequestsCard] = useState(null);
-  const [keyboardUp, setKeyboardUp] = useState(false);
+  // How much of the window is in sight above an open on-screen keyboard, 0
+  // without one. windowHeight does not follow the keyboard.
+  const [aboveKeyboard, setAboveKeyboard] = useState(0);
   const requestsHeight = useElementHeight(requestsCard);
   const [previewBar, setPreviewBar] = useState(null);
   const previewBarHeight = useElementHeight(previewBar);
@@ -553,7 +555,7 @@ function RoomBody() {
     const room = isPhoneLayout ? bottomBar?.parentElement : null;
     const fit = () => {
       const up = isKeyboardUp() || (isTyping() && window.innerHeight - viewport.height > 120);
-      setKeyboardUp(up);
+      setAboveKeyboard(up ? viewport.height : 0);
       room?.toggleAttribute('data-tight', false);
       // One pixel can be rounding.
       room?.toggleAttribute('data-tight', up && room.scrollHeight > room.clientHeight + 1);
@@ -1066,7 +1068,7 @@ function RoomBody() {
   const canShowControls = !isCinemaMode || (windowHeight >= 200 + controlsHeight + cinemaLineHeight);
   // How high they may get for the reason another version plays: outside cinema
   // mode they float over the bottom edge as well. A phone's room scrolls.
-  const roomForControls = isPhoneLayout ? Infinity : windowHeight - 200 - headerHeight - cinemaLineHeight;
+  const roomForControls = isPhoneLayout ? Infinity : (aboveKeyboard || windowHeight) - 200 - headerHeight - cinemaLineHeight;
   // The room's list in a column beside the video, or under it.
   const isBeside = !isPhoneLayout && !isCinemaMode && !isAnyPlaylistView && fitsBeside(windowWidth, windowHeight);
   const listBeside = isBeside && !isQueueMinimized;
@@ -1101,10 +1103,12 @@ function RoomBody() {
   // The suggest field opens under the header, and an answer in it makes the
   // header higher still. Where a low window then has too little room for the
   // header, the video's 200 px and that bar, the bar lies lower by what is
-  // missing, in part below the window, until the field closes.
+  // missing, in part or all below the window, until the field closes.
   const barLower = showSuggest && !isPhoneLayout && !isCinemaMode
-    ? Math.max(0, headerHeight + minVideoHeight + belowVideo - windowHeight)
+    ? Math.min(belowVideo, Math.max(0, headerHeight + minVideoHeight + belowVideo - (aboveKeyboard || windowHeight)))
     : 0;
+  // Nobody sees its buttons then, so the keyboard passes them by.
+  const isBarGone = barLower > 0 && barLower === belowVideo;
   const requestsBottom = Math.max(remToPx(6), (isAnyPlaylistView && !previewTrack ? 0 : belowVideo) + remToPx(0.5));
   const videoRoomForRequests = !requestsHeight || isAnyPlaylistView || listBeside
     ? undefined
@@ -2944,7 +2948,7 @@ function RoomBody() {
       )}
 
       {/* Not in cinema mode: the video fills the window there. */}
-      {requestsWait && requestsFit && !isCinemaMode && !keyboardUp && (() => {
+      {requestsWait && requestsFit && !isCinemaMode && !aboveKeyboard && (() => {
         const PendingRequests = pendingRequestsExports?.PendingRequests;
         return PendingRequests ? (
           <PendingRequests
@@ -3142,7 +3146,7 @@ function RoomBody() {
                 playerNumber={playerNumber}
                 isCinemaMode={isCinemaMode}
                 above={headerHeight + cinemaLineHeight}
-                below={Math.max(0, previewBarHeight - barLower)}
+                below={previewBarHeight - barLower}
                 t={t}
               />
             )}
@@ -3231,7 +3235,7 @@ function RoomBody() {
           // orange before the title, and the way back as the one orange button.
           // The programme page covers the player and stops the preview: the bar
           // comes back with it.
-          !programmeOpen && <div ref={setPreviewBar} style={barLower ? { bottom: `${-barLower}px` } : undefined} className="fixed bottom-0 left-0 z-[80] flex w-full select-none items-center justify-between gap-3 border-t border-line bg-card px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-2 sm:px-6 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pt-3">
+          !programmeOpen && <div ref={setPreviewBar} inert={isBarGone} style={barLower ? { bottom: `${-barLower}px` } : undefined} className="fixed bottom-0 left-0 z-[80] flex w-full select-none items-center justify-between gap-3 border-t border-line bg-card px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-2 sm:px-6 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pt-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button
                 onClick={handleStopPreview}
@@ -3315,6 +3319,7 @@ function RoomBody() {
               onHeightChange={handleControlsHeightChange}
               room={roomForControls}
               lower={barLower}
+              isGone={isBarGone}
               canShowControls={canShowControls}
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
