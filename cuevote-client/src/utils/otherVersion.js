@@ -8,10 +8,12 @@
 
 /**
  * The two sentences that say why another version plays. They state only what
- * YouTube does with the video, never whom it suits.
+ * YouTube does with the video, never whom it suits. For a reason this page
+ * does not know there is no sentence.
  */
 export function versionReason(versionOf, t) {
-	return versionOf.code === 'AGE_RESTRICTED' ? t('track.versionAge') : t('track.versionEmbed');
+	if (versionOf?.code === 'AGE_RESTRICTED') return t('track.versionAge');
+	return versionOf?.code === 'NOT_EMBEDDABLE' ? t('track.versionEmbed') : '';
 }
 
 /** Where the music video itself can be seen. */

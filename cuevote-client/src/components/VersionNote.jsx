@@ -11,11 +11,13 @@ import { musicVideoUrl, versionReason } from "../utils/otherVersion";
 // on a TV the sentence alone says where the video is.
 export function VersionNote({ versionOf, linked = true, className = "" }) {
   const { t, language } = Language.useLanguage();
+  const reason = versionReason(versionOf, t);
   return (
     // The app does not turn for Arabic and Hebrew: the sentence, with the word
-    // YouTube in it, and its link take their direction here.
-    <div dir={textDirection(language)} className={className}>
-      <p className="text-balance text-[13px] leading-5 text-ink-2">{versionReason(versionOf, t)}</p>
+    // YouTube in it, and its link take their direction here. They stay under
+    // the words they belong to, so the box is only as wide as they are.
+    <div dir={textDirection(language)} className={`w-fit max-w-full ${className}`}>
+      {reason && <p className="text-balance text-[13px] leading-5 text-ink-2">{reason}</p>}
       {linked && (
         <a
           href={musicVideoUrl(versionOf)}
