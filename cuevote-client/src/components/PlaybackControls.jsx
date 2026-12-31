@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import React, { useId, useState, useEffect, useRef, useLayoutEffect } from "react";
 import PropTypes from "prop-types";
 import { Pause, Play, Volume2, VolumeX, Maximize2, Minimize2, ChevronUp, ChevronDown, ListMusic } from "lucide-react";
 import { deviceDetection } from '../utils/deviceDetection';
 import { Language } from '../contexts/LanguageContext';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { VersionNote } from "./VersionNote";
+import { VERSION_NOTE_MS } from "../utils/otherVersion";
 
 export function PlaybackControls({
   isPlaying,
@@ -44,21 +47,39 @@ export function PlaybackControls({
   const overlayRef = useRef(null);
   const isHoveredRef = useRef(false);
   const { t } = Language.useLanguage();
+  // The title plays in another version than its music video. The bar says so
+  // itself: in the room's player view the title that plays has no row.
+  const versionOf = currentTrack?.versionOf;
+  // The id of the title whose reason is open, so the next title starts closed.
+  const [noteFor, setNoteFor] = useState(null);
+  const noteOpen = !!versionOf && noteFor === currentTrack.id;
+  const noteId = useId();
+  // In cinema mode nobody taps (a TV), so there the bar gives the reason in
+  // full and stays long enough to read it. Not in a low window, a phone on its
+  // side: with the sentence the bar would be higher than the room has room for
+  // (canShowControls in RoomBody.jsx) and would not show at all. There it says
+  // so in two words and stays as long as for any title. A TV's window is
+  // 540 px high or more. One answer for the sentence and the time: they
+  // cannot drift apart.
+  const isLowWindow = useMediaQuery('(max-height: 499px)');
+  const saysWhy = !!versionOf && isCinemaMode && !isLowWindow;
+  const saysItShort = !!versionOf && isCinemaMode && isLowWindow;
 
   // Function to show controls temporarily (e.g. on video start or mouse leave)
-  const activateTemporaryVisibility = () => {
+  const activateTemporaryVisibility = (ms = 3000) => {
     if (isHoveredRef.current) return; // Don't hide if hovered (checked via Ref for sync access)
     setTempVisible(true);
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
     hideTimeoutRef.current = setTimeout(() => {
       setTempVisible(false);
-    }, 3000);
+    }, ms);
   };
 
-  // Show temporarily when track changes
+  // Show temporarily when track changes. Longer where the bar gives the
+  // reason for another version: two sentences to read from a distance.
   useEffect(() => {
     if (currentTrack) {
-      activateTemporaryVisibility();
+      activateTemporaryVisibility(saysWhy ? VERSION_NOTE_MS : 3000);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTrack?.id]);
@@ -249,11 +270,44 @@ export function PlaybackControls({
                   ? (currentTrack.title || t('playlist.nowPlaying'))
                   : t('playlist.queueEmpty')}
               </h3>
-              <p dir="auto" className="cv-bidi truncate text-[13px] leading-5 text-ink-2">
-                {currentTrack
-                  ? [currentTrack.artist, activeChannel].filter(Boolean).join(' · ')
-                  : t('playlist.addVideos')}
-              </p>
+              {/* Another version in a low cinema window: two words after the
+                  channel, where they fit beside it. Where they do not, they
+                  wrap, take no height and are cut off: this bar is never
+                  higher than that of another title, nor its channel shorter. */}
+              <div className={saysItShort ? "flex flex-wrap overflow-hidden" : undefined}>
+                <p dir="auto" className="cv-bidi min-w-0 truncate text-[13px] leading-5 text-ink-2">
+                  {currentTrack
+                    ? [currentTrack.artist, activeChannel].filter(Boolean).join(' · ')
+                    : t('playlist.addVideos')}
+                </p>
+                {saysItShort && (
+                  <span className="h-0 flex-none whitespace-pre text-[13px] leading-5 text-ink-3">
+                    <span aria-hidden="true">{' · '}</span>{t('track.otherVersion')}
+                  </span>
+                )}
+              </div>
+              {/* Another version: said under the title and the channel, which
+                  stay as they are. In cinema mode, where the window has the
+                  height, the reason stands here in full; outside cinema mode
+                  a tap opens it below. */}
+              {saysWhy && <VersionNote versionOf={versionOf} linked={false} />}
+              {versionOf && !isCinemaMode && (
+                <button
+                  type="button"
+                  aria-expanded={noteOpen}
+                  aria-controls={noteId}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setNoteFor(noteOpen ? null : currentTrack.id);
+                  }}
+                  className="cv-hit flex max-w-full items-center gap-1 rounded-md text-left text-xs leading-5 text-ink-3 transition-colors duration-150 hover:text-ink-2"
+                >
+                  {/* Never cut short, unlike the title: half of these two
+                      words would say nothing. */}
+                  <span className="min-w-0 break-words">{t('track.otherVersion')}</span>
+                  <ChevronDown size={14} aria-hidden="true" className={`flex-none transition-transform duration-200 ease-cv motion-reduce:transition-none ${noteOpen ? "rotate-180" : ""}`} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -321,6 +375,16 @@ export function PlaybackControls({
             )}
           </div>
         </div>
+
+        {/* The reason opens inside the bar, which grows by it: nothing may
+            lie over the player. Closed, it takes no room, not even the gap. */}
+        {versionOf && !isCinemaMode && (
+          <div id={noteId} className={`-mt-3 grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${noteOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+            <div className="min-h-0 overflow-hidden" inert={!noteOpen}>
+              <VersionNote versionOf={versionOf} className={`pt-3 ${onPlayPause ? "md:pl-14" : ""}`} />
+            </div>
+          </div>
+        )}
       </footer>
     </>
   );

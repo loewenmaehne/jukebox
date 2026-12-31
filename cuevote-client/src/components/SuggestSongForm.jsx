@@ -6,6 +6,7 @@ import { CheckCircle, Send, Clock, Lock, Search } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
 import { useLatestRef } from '../hooks/useLatestRef';
 import { Spinner } from './Spinner';
+import { VERSION_NOTE_MS, versionReason } from '../utils/otherVersion';
 
 // The room forgets an error after this time (WebSocketProvider.jsx). So does
 // this form where an offer waits behind it.
@@ -26,6 +27,10 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   // until the next entry, and no other error takes it away.
   const [offer, setOffer] = useState(null);
   const [infoMessage, setInfoMessage] = useState("");
+  // Words that meant a music video YouTube shows only on its own site: the
+  // server added another version, { videoId, code }. The answer says so, or
+  // a still cover would show up in the list with no word about it.
+  const [versionOf, setVersionOf] = useState(null);
   const [isSubmittingSuggestion, setIsSubmittingSuggestion] = useState(false);
   const isSubmittingRef = useLatestRef(isSubmittingSuggestion);
   const inputRef = useRef(null);
@@ -35,17 +40,26 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   // The end of "Added". It comes without the form as well: until then the room
   // holds back its own notices.
   const doneTimer = useRef(0);
+  // The end of the sentence about another version, which stays longer.
+  const noteTimer = useRef(0);
+  // Whoever pressed "Look for another version" knows the reason already.
+  const askedForVersion = useRef(false);
   const { t } = Language.useLanguage();
 
 
   // What stands under the field is about the last entry.
   const clearAnswer = useCallback(() => {
     clearTimeout(doneTimer.current);
+    clearTimeout(noteTimer.current);
     setSubmissionSuccess(false);
     setSuggestionError("");
     setAnswerError("");
     setInfoMessage("");
+    setVersionOf(null);
   }, []);
+
+  // The sentence goes with the form: it would close one opened again later.
+  useEffect(() => () => clearTimeout(noteTimer.current), []);
 
   const handleInputChange = (e) => {
     setSongSuggestion(e.target.value);
@@ -83,6 +97,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
     }
 
     clearAnswer();
+    askedForVersion.current = !!options?.otherVersion;
     setIsSubmittingSuggestion(true);
 
     // Delegate everything to server (Validation, Search, Metadata). The room
@@ -162,19 +177,32 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
       // "Submitted" waits for the host's approval and says so. "Added" shows
       // as the green check alone.
       clearTimeout(doneTimer.current);
+      clearTimeout(noteTimer.current);
+      const version = (!askedForVersion.current && serverMessage.versionOf) || null;
+      setVersionOf(version);
       setInfoMessage(serverMessage.type === "info" ? serverMessage.message : "");
       setSubmissionSuccess(true);
       setSongSuggestion("");
       setOffer(null);
       setIsSubmittingSuggestion(false);
 
+      // The button is itself again after a moment. With a sentence to read,
+      // the words under the field stay, and the form stays open for them.
       doneTimer.current = setTimeout(() => {
         setSubmissionSuccess(false);
+        if (version) return;
         setInfoMessage("");
         onShowSuggest(false); // Auto-minimize fast
       }, 1500);
+      if (version) {
+        noteTimer.current = setTimeout(() => {
+          setInfoMessage("");
+          setVersionOf(null);
+          if (!docked) onShowSuggest(false);
+        }, VERSION_NOTE_MS);
+      }
     }
-  }, [serverError, serverMessage, onShowSuggest, isSubmittingRef]);
+  }, [serverError, serverMessage, onShowSuggest, isSubmittingRef, docked]);
 
   // Docked, the bar never opens or closes. "Open" then means: an entry is on
   // its way or its answer is showing, and the room holds back its own notices
@@ -200,8 +228,10 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   const activeError = isOffered ? offer.text : error;
   // A plain "added" shows in the button alone: a line of text here would push
   // the docked bar up for a moment. Errors and "waits for approval" say
-  // something the button cannot, so they keep their line.
-  const answer = activeError || (docked && infoMessage);
+  // something the button cannot, so they keep their line. So does the reason
+  // another version was added: not an error, so not in red.
+  const note = versionOf && !activeError ? versionReason(versionOf, t) : "";
+  const answer = activeError || (docked && infoMessage) || note;
   // In a low window the docked bar scrolls with the room (index.css): then
   // what stands under the field comes into sight by itself.
   useEffect(() => {
@@ -282,9 +312,17 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
       {/* In the page before its first sentence comes, or a screen reader would
           not notice that one. */}
       <div role="status">
-        {answer ? (
+        {/* "Added" shows in the button alone. A screen reader hears it here,
+            and before the sentence about another version, which does not
+            say that the title was added. */}
+        {submissionSuccess && !activeError && !(docked && infoMessage) && (
+          <span className="sr-only">{infoMessage || t('suggest.added')}</span>
+        )}
+        {answer && (
           <div ref={answerRef} className={`keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5 ${docked ? "scroll-mb-2 px-3 pt-1.5" : "pt-2"}`}>
             <p dir="auto" className={`keep-open cv-bidi min-w-0 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>{answer}</p>
+            {/* Under "waits for approval", not behind it. */}
+            {note && docked && infoMessage && <p dir="auto" className="keep-open cv-bidi min-w-0 basis-full text-sm text-ink">{note}</p>}
             {/* A way out, not the form's main action: grey, and lower than the
                 field. It stands beside the sentence where both fit in one row,
                 and under it where they do not. It keeps its place and the
@@ -306,8 +344,6 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
               </button>
             )}
           </div>
-        ) : submissionSuccess && (
-          <span className="sr-only">{infoMessage || t('suggest.added')}</span>
         )}
       </div>
 
