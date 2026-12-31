@@ -1064,6 +1064,9 @@ function RoomBody() {
   // Smart Bar Logic: Reactive constraints
   // If isCinemaMode, we only allow controls if window is tall enough (200px + bar height)
   const canShowControls = !isCinemaMode || (windowHeight >= 200 + controlsHeight + cinemaLineHeight);
+  // How high they may get for the reason another version plays: outside cinema
+  // mode they float over the bottom edge as well. A phone's room scrolls.
+  const roomForControls = isPhoneLayout ? Infinity : windowHeight - 200 - headerHeight - cinemaLineHeight;
   // The room's list in a column beside the video, or under it.
   const isBeside = !isPhoneLayout && !isCinemaMode && !isAnyPlaylistView && fitsBeside(windowWidth, windowHeight);
   const listBeside = isBeside && !isQueueMinimized;
@@ -1094,14 +1097,17 @@ function RoomBody() {
   // higher than usual (the reason for another version open, large text). The
   // video ends half a rem above the card. Beside the video it stands in the
   // list's column. One size, requestsBottom, for all that follows.
-  const controlsUnderRequests = previewTrack ? previewBarHeight : (isAnyPlaylistView ? 0 : controlsHeight);
-  const requestsBottom = Math.max(remToPx(6), controlsUnderRequests + remToPx(0.5));
-  const belowVideo = isPhoneLayout && previewTrack ? previewBarHeight : controlsHeight;
+  const belowVideo = previewTrack ? previewBarHeight : controlsHeight;
+  const requestsBottom = Math.max(remToPx(6), (isAnyPlaylistView && !previewTrack ? 0 : belowVideo) + remToPx(0.5));
   const videoRoomForRequests = !requestsHeight || isAnyPlaylistView || listBeside
     ? undefined
     : isQueueMinimized
       ? { marginBottom: `calc(${requestsBottom}px + 0.5rem + ${requestsHeight - belowVideo}px)` }
       : { maxHeight: `min(60vh, calc(100dvh - ${requestsBottom}px - 0.5rem - var(--bottom-bar-h, 0px) - ${headerHeight + requestsHeight}px))` };
+  // Without that card, the video over the list ends where the bar begins that
+  // floats over the bottom edge.
+  const videoRoom = videoRoomForRequests
+    ?? (isPhoneLayout || isBeside || isAnyPlaylistView || isQueueMinimized ? undefined : { maxHeight: `calc(100dvh - ${headerHeight + belowVideo}px)` });
   // Where that leaves the card less than one whole request (the room below it
   // and half a rem, as above, and 8.75rem for it), the settings button says how
   // many wait instead.
@@ -2812,7 +2818,7 @@ function RoomBody() {
       // for the bar of a preview.
       style={isPhoneLayout
         ? { position: 'fixed', left: 0, right: 0, top: 'var(--vv-top, 0px)', height: 'var(--vv-height, 100dvh)', paddingBottom: isAnyPlaylistView ? 0 : `${previewBarHeight}px` }
-        : ((isQueueMinimized || isBeside) && !isCinemaMode && !isAnyPlaylistView ? { paddingBottom: `${controlsHeight}px` } : undefined)}
+        : (isCinemaMode || isAnyPlaylistView ? undefined : { paddingBottom: isQueueMinimized || isBeside ? `${belowVideo}px` : `max(8rem, ${belowVideo}px)` })}
     >
       {ipBlockDetected === 'song' && !programmeEntry && !throttleDismissed && (
         <div className="fixed inset-0 z-[100] bg-[#050505] text-white flex items-center justify-center p-6 overflow-hidden">
@@ -3044,7 +3050,7 @@ function RoomBody() {
         }
         style={isCinemaMode
           ? { top: `${cinemaLineHeight}px`, bottom: controlsVisible || messageShown || previewTrack ? `${cinemaBarHeight}px` : "0px" }
-          : videoRoomForRequests}
+          : videoRoom}
       >
         {/* A preview is framed in the brand's orange; green belongs to the
             title that plays in the channel. The player ends inside the frame. */}
@@ -3298,6 +3304,7 @@ function RoomBody() {
               // A running block goes by the clock: nobody moves its position.
               onSeek={playerConsent && !programmeEntry ? handleSeek : undefined}
               onHeightChange={handleControlsHeightChange}
+              room={roomForControls}
               canShowControls={canShowControls}
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
