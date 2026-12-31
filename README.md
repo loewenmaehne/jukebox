@@ -77,7 +77,7 @@ Then open http://localhost:5173. Everything starts without the keys as well, but
 
 ## Contributing
 
-Bug reports and ideas are welcome as [issues](https://github.com/zienert/cuevote/issues). Please don't send code for now: CueVote has one author, and outside code would need an agreement first. Report a security problem in private, see [SECURITY.md](SECURITY.md).
+Bug reports and ideas are welcome as [issues](https://github.com/zienert/cuevote/issues). Please don't send code for now, [CONTRIBUTING.md](CONTRIBUTING.md) says why. Report a security problem in private, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
