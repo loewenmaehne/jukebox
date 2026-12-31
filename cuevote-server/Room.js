@@ -2892,7 +2892,7 @@ class Room {
                 logger.info(`[Search Cache] Hit for "${query}" -> ${cachedSearchId}`);
                 videoId = cachedSearchId;
             } else if (this.apiKey) {
-                if (this.hasEnoughWaiting(ws, null)) return;
+                if (this.hasEnoughWaiting(ws)) return;
                 const quota = youtubeQuota.startSearch(userId);
                 if (!quota.ok) {
                     ws.lastSuggestionTime = previousSuggestionTime;
@@ -2951,8 +2951,8 @@ class Room {
         let track = null;
 
         // Check if banned before anything else
-        const known = !urlMatch && (db.getSearchTermVideo(videoLink(videoId)) || db.getSearchTermVideo(versionTerm(videoId, query)));
-        if (isBanned() || this.hasEnoughWaiting(ws, known || videoId)) return;
+        const versions = urlMatch ? [] : [videoLink(videoId), versionTerm(videoId, query)].map(term => db.getSearchTermVideo(term));
+        if (isBanned() || this.hasEnoughWaiting(ws, videoId, ...versions)) return;
 
         // Check Video DB Cache
         const cachedVideo = videoWithTitle(videoId);
@@ -3026,7 +3026,8 @@ class Room {
                                 const kept = await this.keptVersion(videoId, inTime) || await this.keptVersion(videoId, inTime, term);
                                 other = kept ? kept.version : await this.otherVersionAmong(videoData, hits, inTime);
                                 isLeftOpen = false;
-                                if (other && !kept) db.cacheSearchTerm(term, other.id);
+                                // Also if the link knew it: that may end before the words do.
+                                if (other && !db.getSearchTermVideo(term)) db.cacheSearchTerm(term, other.id);
                             } catch (err) {
                                 logger.error({ err }, "Other hits of the search not checked");
                             }
@@ -3164,7 +3165,7 @@ class Room {
         const none = { refusal: { code: "NO_OTHER_VERSION", message: "No other version was found that plays here." } };
         const known = db.getSearchTermVideo(videoLink(videoId));
         if (known === videoId) return none;
-        if (this.hasEnoughWaiting(ws, known)) return null;
+        if (this.hasEnoughWaiting(ws, videoId, known)) return null;
 
         const listens = () => {
             if (this.destroyed) return false;
@@ -3173,16 +3174,19 @@ class Room {
             return false;
         };
         const signal = AbortSignal.timeout(YOUTUBE_TIMEOUT_MS);
-        const codeOf = (item) => (item && REFUSALS[refusalOf(item)]?.code);
+        const plays = (item) => item && !refusalOf(item);
+        const codeOf = (item) => (item && mayHaveOther(item) ? REFUSALS[refusalOf(item)].code : null);
         try {
             const kept = await this.keptVersion(videoId, signal);
             if (!listens()) return null;
+            // It plays by now: the suggestion goes on with it.
+            if (plays(kept?.video)) return { videoId };
             if (kept) return { videoId: kept.version.id, code: codeOf(kept.video) };
             if (!video) {
                 [video] = await this.askAboutVideos([videoId], signal);
                 if (!listens()) return null;
-                // It plays by now, or it is gone: the suggestion goes on with it.
-                if (!video || !refusalOf(video)) return { videoId };
+                // Also if it is gone.
+                if (!video || plays(video)) return { videoId };
                 if (!mayHaveOther(video)) return none;
             }
 
@@ -3292,11 +3296,11 @@ class Room {
 
     // Whether whoever suggests has as many waiting as one person may, and tells
     // them so. The owner may have any number, and a video approved before does
-    // not wait. `videoId` is null while only YouTube could tell which one is
-    // meant. What waits already gets the same answer: it is not theirs to know.
-    hasEnoughWaiting(ws, videoId) {
+    // not wait. `videoIds` are all it may come to, none while only YouTube could
+    // tell. What waits already gets the same answer: it is not theirs to know.
+    hasEnoughWaiting(ws, ...videoIds) {
         const { suggestionMode, autoApproveKnown, pendingSuggestions } = this.state;
-        if (suggestionMode !== 'manual' || isOwner(this, ws) || (autoApproveKnown && this.knownVideos.has(videoId))) return false;
+        if (suggestionMode !== 'manual' || isOwner(this, ws) || (autoApproveKnown && videoIds.some(id => this.knownVideos.has(id)))) return false;
         if (pendingSuggestions.filter(t => t.suggestedBy === ws.user.id).length < MAX_PER_PERSON) return false;
         ws.send(JSON.stringify({ type: "error", message: `You already have ${MAX_PER_PERSON} suggestions waiting. Please wait until the host has looked at them.` }));
         return true;

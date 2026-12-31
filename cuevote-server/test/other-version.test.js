@@ -908,11 +908,12 @@ describe('a music video that YouTube shows only on its own site', () => {
     for (const room of rooms) room.destroy();
     rooms = [];
     // Nothing of what one test looked up helps the next.
+    const searched = ['needed me', 'wap'];
     for (const n of [1, 2, 3, 4, 5, 6]) {
-      db.forgetSearchTerm(link(n));
+      for (const term of [link(n), ...searched.map((words) => `${link(n)} ${words}`)]) db.forgetSearchTerm(term);
       db.refuseVideo(id(n));
     }
-    for (const words of ['needed me', 'wap']) db.forgetSearchTerm(words);
+    for (const words of searched) db.forgetSearchTerm(words);
   });
 
   after(() => {
@@ -991,6 +992,7 @@ describe('a music video that YouTube shows only on its own site', () => {
         assert.deepEqual([answer.message, answer.versionOf], ['Added', expected], `${code}, ${query}`);
         const { queue, currentTrack } = whatShows(room);
         assert.deepEqual([queue[0].versionOf, currentTrack.versionOf], [expected, expected]);
+        assert.ok(Math.abs(room.state.queue[0].versionOf.fetched_at - Date.now() / 1000) < 60, 'and since when, for the clean-up');
         const waits = await suggest(manual, person(), query, otherVersion);
         assert.deepEqual([waits.message, waits.versionOf], ['Submitted', expected]);
         assert.deepEqual(whatShows(manual, OWNER).pendingSuggestions[0].versionOf, expected);
@@ -1028,24 +1030,43 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual([answer.message, 'versionOf' in answer, 'versionOf' in own.state.queue[0]], ['Added', false, false]);
     // Its limit is gone: the words mean the music video, and it plays.
     youtube = { 1: { ...NEEDED_ME, ...PLAYS }, 3: SOUND };
-    for (const [query, otherVersion] of [['needed me'], [link(1), true]]) {
+    for (const [query, otherVersion, known] of [['needed me'], [link(1), true], [link(1), true, id(3)]]) {
+      if (known) db.cacheSearchTerm(link(1), known);
       const room = load();
       assert.equal('versionOf' in await suggest(room, person(), query, otherVersion), false);
       assert.deepEqual([room.state.queue[0].videoId, 'versionOf' in room.state.queue[0]], [id(1), false], query);
       db.refuseVideo(id(1));
+    }
+    // The version is known, and the music video is gone or has another reason by now.
+    for (const video of [undefined, { ...NEEDED_ME, ...FOR_KIDS }]) {
+      youtube = { ...(video && { 1: video }), 3: SOUND };
+      const room = load();
+      assert.equal('versionOf' in await suggest(room, person(), link(1), true), false);
+      assert.deepEqual([room.state.queue[0].videoId, 'versionOf' in room.state.queue[0]], [id(3), false]);
     }
   });
 
   it('gives way to a version the channel knows also with a full waiting list, when the same words come again', async () => {
     youtube = { 1: NEEDED_ME, 3: SOUND };
     await suggest(load(), person(), 'needed me');
-    for (const [isKnown, expected] of [[true, /^Added$/], [false, /suggestions waiting/]]) {
+    // What the channel knows, what the link is known for, and what goes in.
+    for (const [known, ofLink, expected] of [[3, null, 3], [null, null, null], [3, 1, 3], [1, 3, null]]) {
       const [room, ws] = [load(), person()];
       const pendingSuggestions = Array.from({ length: 50 }, (_, i) => ({ id: `${i}`, videoId: id(100 + i), suggestedBy: ws.user.id }));
       Object.assign(room.state, { suggestionMode: 'manual', autoApproveKnown: true, pendingSuggestions });
-      if (isKnown) room.knownVideos.add(id(3));
-      assert.match((await suggest(room, ws, 'needed me')).message, expected);
-      assert.deepEqual(queued(room), isKnown ? [[id(3), 'Needed Me']] : []);
+      if (known) room.knownVideos.add(id(known));
+      if (ofLink) db.cacheSearchTerm(link(1), id(ofLink));
+      assert.match((await suggest(room, ws, 'needed me')).message, expected ? /^Added$/ : /suggestions waiting/);
+      assert.deepEqual(room.state.queue.map((track) => track.videoId), expected ? [id(expected)] : []);
+      if (known !== 1) continue;
+      // By now the music video plays itself.
+      youtube = { 1: { ...NEEDED_ME, ...PLAYS }, 3: SOUND };
+      for (const [query, otherVersion] of [['needed me'], [link(1), true]]) {
+        ws.lastSuggestionTime = 0;
+        room.state.queue = [];
+        assert.equal((await suggest(room, ws, query, otherVersion)).message, 'Added', query);
+        assert.deepEqual(room.state.queue.map((track) => track.videoId), [id(1)]);
+      }
     }
   });
 
@@ -1083,6 +1104,10 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.equal((await suggest(room, person(), 'needed me')).message, 'Added');
     assert.deepEqual(queued(room), [[id(3), 'Needed Me']]);
     assert.deepEqual([searches.length, asked], [1, [[1], [3, 1]]]);
+    // The words keep it, although what is known for the link ends before they do.
+    db.forgetSearchTerm(link(1));
+    assert.equal((await suggest(load(), person(), 'needed me')).message, 'Added');
+    assert.equal(searches.length, 1);
 
     // Once that one is gone, or may not play here either, the words cost no
     // further search. There is one for whoever takes up the offer.
