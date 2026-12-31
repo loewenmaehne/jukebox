@@ -3,14 +3,15 @@
 /* eslint-disable react-refresh/only-export-components --
  * This module deliberately exports both a component (LanguageSwitcher)
  * and a non-component object (LanguageSwitcherExports) so the bundler
- * keeps the two together and TDZ ordering is preserved
- * (see docs/TDZ-FIXES.md). Fast-refresh is given up for this file.
+ * keeps the two together. When they were apart, the minified site sometimes
+ * crashed because it read one before it was set (temporal dead zone, TDZ).
+ * Fast-refresh is given up for this file.
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 
-// Single export object so bundler cannot reorder and cause TDZ (see docs/TDZ-FIXES.md).
+// Single export object so bundler cannot reorder and cause TDZ (see above).
 const languages = [
 	{ code: 'en', label: 'English' },
 	{ code: 'nl', label: 'Nederlands' },
