@@ -1,16 +1,14 @@
-# React + Vite
+# cuevote-client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The web app on cuevote.com, built with React, Vite and Tailwind CSS. The Android and iOS apps show the same pages.
 
-Currently, two official plugins are available:
+`cp .env.test .env` creates the settings. `VITE_GOOGLE_CLIENT_ID` is needed to sign in, and the `VITE_LEGAL_*` lines fill in the legal page.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Command | What it does |
+|---|---|
+| `npm run dev` | starts the app on http://localhost:5173; it expects the server on port 8080 |
+| `npm run build` | builds the site into `dist` |
+| `npm run lint` | runs ESLint |
+| `npm run check:i18n` | checks that no language misses a text |
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The texts are in `src/contexts/translations/locales`, one file for each of the 35 languages. The browser loads only the one it shows. A new text goes into every file.
