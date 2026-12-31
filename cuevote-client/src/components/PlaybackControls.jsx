@@ -298,17 +298,16 @@ export function PlaybackControls({
                   : t('playlist.queueEmpty')}
               </h3>
               {/* Another version, and no room for the reason: two words after
-                  the channel, where they fit beside it. Where they do not,
-                  they wrap, take no height and are cut off: this bar is never
-                  higher than that of another title, nor its channel shorter. */}
-              <div className={saysItShort ? "flex flex-wrap overflow-hidden" : undefined}>
+                  the channel. Long names leave them their place, or nobody
+                  would know. The bar is as high as that of any title. */}
+              <div className={saysItShort ? "flex" : undefined}>
                 <p dir="auto" className="cv-bidi min-w-0 truncate text-[13px] leading-5 text-ink-2">
                   {currentTrack
                     ? [currentTrack.artist, activeChannel].filter(Boolean).join(' · ')
                     : t('playlist.addVideos')}
                 </p>
                 {saysItShort && (
-                  <span className="h-0 flex-none whitespace-pre text-[13px] leading-5 text-ink-3">
+                  <span className="max-w-[50%] flex-none overflow-hidden text-ellipsis whitespace-pre text-[13px] leading-5 text-ink-3">
                     <span aria-hidden="true">{' · '}</span>{t('track.otherVersion')}
                   </span>
                 )}
