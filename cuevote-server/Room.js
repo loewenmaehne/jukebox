@@ -3026,8 +3026,8 @@ class Room {
                                 const kept = await this.keptVersion(videoId, inTime) || await this.keptVersion(videoId, inTime, term);
                                 other = kept ? kept.version : await this.otherVersionAmong(videoData, hits, inTime);
                                 isLeftOpen = false;
-                                // Also if the link knew it: that may end before the words do.
-                                if (other && !db.getSearchTermVideo(term)) db.cacheSearchTerm(term, other.id);
+                                // As long as the words, also if the link knew it: that may end before they do.
+                                if (other && (hits.length > 0 || !db.getSearchTermVideo(term))) db.cacheSearchTerm(term, other.id);
                             } catch (err) {
                                 logger.error({ err }, "Other hits of the search not checked");
                             }
@@ -3179,8 +3179,8 @@ class Room {
         try {
             const kept = await this.keptVersion(videoId, signal);
             if (!listens()) return null;
-            // It plays by now: the suggestion goes on with it.
-            if (plays(kept?.video)) return { videoId };
+            // It plays by now: the suggestion goes on with it. A plan goes by its own check.
+            if (!video && plays(kept?.video)) return { videoId };
             if (kept) return { videoId: kept.version.id, code: codeOf(kept.video) };
             if (!video) {
                 [video] = await this.askAboutVideos([videoId], signal);
@@ -3190,6 +3190,8 @@ class Room {
                 if (!mayHaveOther(video)) return none;
             }
 
+            // The room may know the video itself, but not what a search finds.
+            if (this.hasEnoughWaiting(ws)) return null;
             const quota = youtubeQuota.startSearch(who.id);
             if (!quota.ok) return { refusal: searchRefusal(quota, { forSuggestion: true, hasLink: true }) };
             // YouTube's own channels for artists are called "Rihanna - Topic".
