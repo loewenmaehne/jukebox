@@ -1089,19 +1089,24 @@ function RoomBody() {
   }, [playerArea, headerHeight, isCinemaMode, cinemaBarHeight, bottomBarHeight]);
 
   // Nor does the card with the requests that wait (PendingRequests.jsx) lie over
-  // the video: it stands 6rem above the bottom edge, or above a phone's bar
-  // there, and the video ends half a rem above it. Beside the video it stands in
-  // the list's column.
+  // the video, or behind the playback controls: it stands 6rem above the bottom
+  // edge, or above a phone's bar there, and half a rem above controls that are
+  // higher than usual (the reason for another version open, large text). The
+  // video ends half a rem above the card. Beside the video it stands in the
+  // list's column. One size, requestsBottom, for all that follows.
+  const controlsUnderRequests = previewTrack ? previewBarHeight : (isAnyPlaylistView ? 0 : controlsHeight);
+  const requestsBottom = Math.max(remToPx(6), controlsUnderRequests + remToPx(0.5));
   const belowVideo = isPhoneLayout && previewTrack ? previewBarHeight : controlsHeight;
   const videoRoomForRequests = !requestsHeight || isAnyPlaylistView || listBeside
     ? undefined
     : isQueueMinimized
-      ? { marginBottom: `calc(6.5rem + ${requestsHeight - belowVideo}px)` }
-      : { maxHeight: `min(60vh, calc(100dvh - 6.5rem - var(--bottom-bar-h, 0px) - ${headerHeight + requestsHeight}px))` };
-  // Where that leaves the card less than one whole request (6.5rem below it, as
-  // above, and 8.75rem for it), the settings button says how many wait instead.
+      ? { marginBottom: `calc(${requestsBottom}px + 0.5rem + ${requestsHeight - belowVideo}px)` }
+      : { maxHeight: `min(60vh, calc(100dvh - ${requestsBottom}px - 0.5rem - var(--bottom-bar-h, 0px) - ${headerHeight + requestsHeight}px))` };
+  // Where that leaves the card less than one whole request (the room below it
+  // and half a rem, as above, and 8.75rem for it), the settings button says how
+  // many wait instead.
   const requestsWait = isOwner && pendingSuggestions.length > 0 && ownerPopups && !closedRequests;
-  const requestsFit = isAnyPlaylistView || (requestsWait && windowHeight - headerHeight - (listBeside ? 0 : 200) - bottomBarHeight >= remToPx(15.25));
+  const requestsFit = isAnyPlaylistView || (requestsWait && windowHeight - headerHeight - (listBeside ? 0 : 200) - bottomBarHeight >= requestsBottom + remToPx(9.25));
 
   // Updated Handler: We blindly accept what the child tells us, 
   // because the child now respects 'canShowControls' which we pass down.
@@ -2931,6 +2936,7 @@ function RoomBody() {
         return PendingRequests ? (
           <PendingRequests
             cardRef={setRequestsCard}
+            bottom={requestsBottom}
             videoTop={isAnyPlaylistView || listBeside ? null : headerHeight}
             column={listBeside ? columnWidth(windowWidth) : null}
             requests={pendingSuggestions}
