@@ -950,6 +950,13 @@ describe('a music video that YouTube shows only on its own site', () => {
 
   const queued = (room) => room.state.queue.map((track) => [track.videoId, track.title]);
 
+  // The state as somebody gets it who joins now.
+  function whatShows(room, user) {
+    const visitor = person(user);
+    room.addClient(visitor);
+    return visitor.sent.find(({ type }) => type === 'state').payload;
+  }
+
   // What is asked of YouTube counts here alone, by the clock of the test.
   function ownQuota(t) {
     const quota = createYouTubeQuota({ now: () => Date.now() });
@@ -982,13 +989,34 @@ describe('a music video that YouTube shows only on its own site', () => {
         manual.state.suggestionMode = 'manual';
         const answer = await suggest(room, person(), query, otherVersion);
         assert.deepEqual([answer.message, answer.versionOf], ['Added', expected], `${code}, ${query}`);
-        assert.deepEqual([room.state.queue[0].versionOf, room.state.currentTrack.versionOf], [expected, expected]);
+        const { queue, currentTrack } = whatShows(room);
+        assert.deepEqual([queue[0].versionOf, currentTrack.versionOf], [expected, expected]);
         const waits = await suggest(manual, person(), query, otherVersion);
         assert.deepEqual([waits.message, waits.versionOf], ['Submitted', expected]);
-        assert.deepEqual(manual.state.pendingSuggestions[0].versionOf, expected);
+        assert.deepEqual(whatShows(manual, OWNER).pendingSuggestions[0].versionOf, expected);
       }
       for (const term of [link(1), 'needed me', `${link(1)} needed me`]) db.forgetSearchTerm(term);
     }
+  });
+
+  it('is still named once its version has played, and when that one comes again', async () => {
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    const room = load({ duplicateCooldown: 0 });
+    await suggest(room, person(), 'needed me');
+    const { versionOf } = room.state.currentTrack;
+    room.handleNextTrack();
+    assert.deepEqual(room.state.history.map((track) => track.versionOf), [versionOf]);
+    // From the library, whose button sends the link; and by the Auto-DJ, which
+    // asks YouTube about the title, and not about the music video.
+    const added = await suggest(room, person(), link(3));
+    assert.deepEqual([added.message, added.versionOf], ['Added', { videoId: id(1), code: 'AGE_RESTRICTED' }]);
+    assert.deepEqual(room.state.queue.map((track) => track.versionOf), [versionOf]);
+    room.handleNextTrack();
+    room.addClient(person());
+    versionOf.fetched_at -= 60;
+    asked = [];
+    await room.populateQueueFromHistory();
+    assert.deepEqual([asked, room.state.queue.map((track) => track.versionOf)], [[[3]], [versionOf]]);
   });
 
   it('is not named where nothing went in for it', async () => {

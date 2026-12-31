@@ -271,6 +271,7 @@ const TRACK_COLLECTIONS = ['queue', 'history', 'pendingSuggestions', 'bannedVide
 function projectTrack(track, viewerId) {
     if (!track || typeof track !== 'object') return track;
     const { voters, suggestedBy, fetched_at, ...rest } = track;
+    if (rest.versionOf) rest.versionOf = { videoId: rest.versionOf.videoId, code: rest.versionOf.code };
     const myVote = viewerId && voters ? voters[viewerId] : undefined;
     return myVote ? { ...rest, myVote } : rest;
 }
@@ -2857,7 +2858,8 @@ class Room {
         // What else a search found, in case the first may not play here.
         let hits = [];
         // The video in whose place another version of its song goes in, and why
-        // that one may not play here: { videoId, code }. The page says so.
+        // that one may not play here. The page says so. YouTube gave the reason,
+        // so it has a date, as a title has: { videoId, code, fetched_at }.
         let versionOf = null;
         const isBanned = () => {
             if (!this.state.bannedVideos.some(b => b.videoId === videoId)) return false;
@@ -2880,7 +2882,7 @@ class Room {
                     ws.lastSuggestionTime = now - Math.max(0, 5 - retryAfter) * 1000;
                     return ws.send(JSON.stringify({ type: "error", ...found.refusal }));
                 }
-                if (found.code) versionOf = { videoId, code: found.code };
+                if (found.code) versionOf = { videoId, code: found.code, fetched_at: unixNow() };
                 videoId = found.videoId;
             }
         } else {
@@ -3039,7 +3041,7 @@ class Room {
                             ws.send(JSON.stringify(answer));
                             return;
                         }
-                        versionOf = { videoId, code: REFUSALS[refusal].code };
+                        versionOf = { videoId, code: REFUSALS[refusal].code, fetched_at: unixNow() };
                         videoData = other;
                         videoId = other.id;
                         if (isBanned()) return;
@@ -3110,6 +3112,8 @@ class Room {
             ws.send(JSON.stringify({ type: "error", message: "Server could not verify video details." }));
             return;
         }
+        // Added once more from the library, it still is another version.
+        versionOf ??= this.state.history.findLast((played) => played.videoId === videoId)?.versionOf;
         if (versionOf) track.versionOf = versionOf;
 
         this.queueSuggestion(ws, track, { canBypass, isUserOwner, trackToReplaceId });
@@ -3328,6 +3332,9 @@ class Room {
             }
         }
 
+        // Whoever suggested it learns that another version goes in, and why.
+        const { versionOf } = projectTrack(track);
+
         // Manual Review Check
         if (this.state.suggestionMode === 'manual' && !canBypass) {
             // Check if video is known and auto-approve is enabled
@@ -3346,7 +3353,7 @@ class Room {
                 const isNew = !pending.some(t => t.videoId === track.videoId);
                 const newPending = isNew ? withOneMore(pending, { ...track, suggestedAt: Date.now() }) : pending;
                 this.updateState({ pendingSuggestions: newPending });
-                ws.send(JSON.stringify({ type: "info", message: "Submitted", versionOf: track.versionOf }));
+                ws.send(JSON.stringify({ type: "info", message: "Submitted", versionOf }));
                 return;
             }
         }
@@ -3374,7 +3381,7 @@ class Room {
         this.updateState(newState);
 
         // Send Success Message (For all successful queue additions: Owner Bypass, Auto-Approve, or Auto-Mode)
-        ws.send(JSON.stringify({ type: "success", message: "Added", versionOf: track.versionOf }));
+        ws.send(JSON.stringify({ type: "success", message: "Added", versionOf }));
     }
 
     handleVote(ws, { trackId, voteType }) {
