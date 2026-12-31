@@ -1103,12 +1103,15 @@ function RoomBody() {
   // The suggest field opens under the header, and an answer in it makes the
   // header higher still. Where a low window then has too little room for the
   // header, the video's 200 px and that bar, the bar lies lower by what is
-  // missing, in part or all below the window, until the field closes.
-  const barLower = showSuggest && !isPhoneLayout && !isCinemaMode
-    ? Math.min(belowVideo, Math.max(0, headerHeight + minVideoHeight + belowVideo - (aboveKeyboard || windowHeight)))
+  // missing, until the field closes. The preview of an Apple channel over the
+  // playlist is no YouTube player: its bar stays.
+  const barMissing = showSuggest && !isPhoneLayout && !isCinemaMode && !(isAppleRoom && isAnyPlaylistView)
+    ? Math.max(0, headerHeight + minVideoHeight + belowVideo - (aboveKeyboard || windowHeight))
     : 0;
-  // Nobody sees its buttons then, so the keyboard passes them by.
-  const isBarGone = barLower > 0 && barLower === belowVideo;
+  // Less than 1.5rem of it would show no button. Then all of it goes, and the
+  // keyboard's focus passes it by.
+  const isBarGone = barMissing > 0 && belowVideo - barMissing < remToPx(1.5);
+  const barLower = isBarGone ? belowVideo : barMissing;
   const requestsBottom = Math.max(remToPx(6), (isAnyPlaylistView && !previewTrack ? 0 : belowVideo) + remToPx(0.5));
   const videoRoomForRequests = !requestsHeight || isAnyPlaylistView || listBeside
     ? undefined
