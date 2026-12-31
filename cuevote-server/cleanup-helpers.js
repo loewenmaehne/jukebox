@@ -40,7 +40,7 @@ function cleanState(state, savedAt) {
     if (!track) return track;
     const kept = { ...track };
     if (isOld(fetchedAt(track, savedAt))) for (const field of YT_METADATA_FIELDS) if (kept[field] != null) kept[field] = null;
-    if (kept.versionOf && isOld(kept.versionOf.fetched_at)) delete kept.versionOf;
+    if (kept.versionOf && isOld(kept.versionOf.fetched_at ?? 0)) delete kept.versionOf;
     return kept;
   };
   const cleaned = { ...state, currentTrack: clean(state.currentTrack) };

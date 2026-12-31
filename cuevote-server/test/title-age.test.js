@@ -221,10 +221,10 @@ describe('a title', () => {
     it('and the reason another version plays by a date of its own, whatever that of the title', () => {
       const id = newRoomId();
       const versionOf = (days) => ({ videoId: videoId(9), code: 'AGE_RESTRICTED', fetched_at: daysAgo(days) });
-      const [stays, goes] = [{ ...old, versionOf: versionOf(27.9) }, { ...recent, versionOf: versionOf(28.1) }];
-      putState(id, everywhere([stays, goes]), 0);
+      const [stays, ...goes] = [{ ...old, versionOf: versionOf(27.9) }, { ...recent, versionOf: versionOf(28.1) }, { ...recent, versionOf: undated(versionOf(0)) }];
+      putState(id, everywhere([stays, ...goes]), 0);
       db.runDailyCleanup();
-      assert.deepEqual(savedState(id), everywhere([{ ...stays, ...NOTHING }, recent]));
+      assert.deepEqual(savedState(id), everywhere([{ ...stays, ...NOTHING }, recent, recent]));
     });
 
     it('of a room in use, which keeps showing it; the save and the clean-up do not undo each other', () => {
