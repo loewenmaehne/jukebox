@@ -1,0 +1,10 @@
+-- What the operator decided about one channel: out of the lobby, or closed for
+-- everybody. Each with one of the reasons for a report (moderation.js
+-- REPORT_REASONS), which the owner is told, and since when it holds (unix
+-- seconds). Without a date there is no such decision. No CHECK on the reason:
+-- the list may grow, and one could not be changed later without building the
+-- table anew. The server checks it.
+ALTER TABLE rooms ADD COLUMN unlisted_reason TEXT;
+ALTER TABLE rooms ADD COLUMN unlisted_at INTEGER;
+ALTER TABLE rooms ADD COLUMN closed_reason TEXT;
+ALTER TABLE rooms ADD COLUMN closed_at INTEGER;

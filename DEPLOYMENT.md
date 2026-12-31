@@ -86,6 +86,26 @@ ACTIVE_CHANNEL_DAYS=60
 # ADMIN_PORT=8081
 # ADMIN_HOST=127.0.0.1
 #
+# Report notification. Set it at the release and try it out (section 10,
+# "Reports need somebody who hears of them"): while it is unset, the server
+# tells nobody that a report came in. A new report sends one POST
+# with JSON {event: "report", id, kind, reason, openReports, hiddenFromLobby,
+# text}. When somebody reports the same thing again as breaking the law, that
+# reason takes the place of their first one, and the message has it as
+# "replaces". At most one message a minute: reports that arrive within that
+# minute are sent together as {event: "reports", count, hiddenFromLobby, text},
+# with nowIllegal for how many earlier ones now say that it breaks the law. When
+# 2000 reports of guests and new accounts are open, the server refuses more of
+# them and says so at most once an hour, unless your decisions cleared half of
+# them since: as {event: "reports_full", openUnverified, text}, or as
+# reportsFull: true in the message about reports that wait too. A restart
+# drops what is still waiting, and a call that fails is logged, not repeated.
+# list_reports has every report the app confirmed. No names, ids, notes or
+# channel names. Works with Slack-style incoming webhooks (they read "text").
+# http or https only; redirects are refused. The URL itself is a secret: keep
+# it out of logs and the repo.
+# REPORT_WEBHOOK_URL=https://hooks.example.com/your-secret-path
+#
 # Public remote DJ MCP (cuevote-mcp/DESIGN-remote-dj.md). MCP_SESSION_SECRET
 # enables the localhost internal "mint a WS session for a user" route used by
 # the OAuth-authenticated DJ service. Leave unset until you deploy that service.
@@ -171,10 +191,15 @@ From the next rotation onwards, log files are bounded automatically.
 
 > **The MCP audit log is separate.** `cuevote-mcp` writes `mcp-audit.log`
 > directly rather than through PM2, so `pm2-logrotate` does not touch it. It
-> rotates itself (`CUEVOTE_AUDIT_MAX_BYTES`, default 10 MB × `CUEVOTE_AUDIT_KEEP`,
-> default 5). Raise the retention if you want a longer window on OAuth client
-> registrations — that log is the only record of which DJ clients were ever
-> registered, since the registry itself is in-memory and empty after a restart.
+> rotates itself each month and at `CUEVOTE_AUDIT_MAX_BYTES` (default 10 MB),
+> keeps at most `CUEVOTE_AUDIT_KEEP` old files (default 13), and deletes an old
+> file once its first entry is a year old: no entry is kept longer than a year,
+> as the privacy policy says. That year is also the longest record of which DJ
+> clients were ever registered, since the registry itself is in-memory and
+> empty after a restart. Accounts appear in it only as a keyed reference; the
+> key is `CUEVOTE_AUDIT_KEY` or `mcp-audit.log.key` next to the log (mode 0600,
+> made on first use). Keep that file where the log is; never copy it into the
+> repo or a ticket. See `cuevote-mcp/README.md` (Security notes).
 
 Nginx access logs are rotated automatically by the Debian default `logrotate` config (`/etc/logrotate.d/nginx`, daily, 14 days kept) — no extra setup needed.
 
@@ -599,6 +624,95 @@ from a dead server:
 A rollback restores the server, not the branch: `origin/main` still points at the
 bad commit, and the next run of this script will deploy it again. Revert or fix
 main before re-running.
+
+**Reports need somebody who hears of them.** People can report from the day this
+version is live, and the app promises them a review. The server sends the
+operator a message only when `REPORT_WEBHOOK_URL` is set (section 3): without it
+a report waits in the database and nobody notices. So this belongs to the
+release:
+
+1. Put `REPORT_WEBHOOK_URL` into `cuevote-server/.env` on the server, before the
+   deploy that brings reports.
+2. After the deploy, open the site in a private window and report one of your
+   own channels without signing in.
+3. A message has to arrive within a minute. If none does, look for `[Report]` in
+   the server's log: it says that the webhook answered with an error, could not
+   be reached, or that the URL is not valid. If the log has only the report
+   itself, the variable is missing or the server has not been restarted since.
+4. Close the test report (`list_reports`, `resolve_report`).
+
+**A decision about a person or a channel has to reach them.** Once its reports
+are decided, a channel is back in the lobby. To keep one out, there are two
+commands, each with its way back, as tools of the MCP server and in the admin
+API (`POST /admin/rooms/<id>/…` with `{"reason": "…"}`, one of the reasons of a
+report):
+
+| Command | Effect | Back with |
+|---|---|---|
+| `unlist_channel` (`unlist`) | not in the lobby; everybody with the link still gets in | `relist_channel` (`relist`) |
+| `close_channel` (`close`) | everybody in it leaves, and nobody gets in, not its owner either | `reopen_channel` (`reopen`) |
+
+Neither deletes anything. Both work for channels that nobody has open, and hold
+after a restart. An unused channel that is closed stays for 184 days before the
+daily clean-up may remove it.
+
+When software keeps a channel out of the lobby, because of reports or a word in
+its name, the app tells the owner by itself. What a person decided, you tell
+them by mail. The AI tools show no names, addresses or notes, so there is a
+command on the server for that. It only reads the database, sends nothing and
+writes no log:
+
+```bash
+cd /var/www/cuevote/cuevote-server
+node scripts/operator.js ban P-1a2b3c4d     # or the number of the report
+node scripts/operator.js channel <channel id>
+node scripts/operator.js report 17
+node scripts/operator.js account            # asks for a mail address
+```
+
+`ban` and `channel` print the address and the mail in English and Dutch, with
+the date, the reason and the name filled in; what you saw, you write yourself.
+`report` shows who and what a report is about, never who sent it. `account`
+finds the account of somebody who asks for its deletion by mail, and prints the
+call that deletes it and the pseudonym that the tool `gdpr_delete_user` takes.
+
+**Migrations do not roll back.** The new server applies its migrations when it
+starts (step 5), and a rollback runs the previous code on the database as the
+new version left it. Migrations only add tables and columns, so the previous
+code keeps working on it. For migration 013 (reports, bans, blocks, channel
+removals, rules acceptance), a rollback to an earlier version leaves:
+
+* its tables and rows in place: the old code neither shows nor applies them,
+  so reports wait, bans and blocks have no effect, and nobody is asked to
+  accept the rules until the next forward deploy;
+* after an account deletion under the old code, the moderation rows about that
+  person: reports about them (with their shown name and the reporter's note),
+  a ban under their plain account id, blocks others set on them and their
+  removals from other people's channels. The users row, sessions and own
+  channels go as before; their own blocks and the removals from their own
+  channels go with them (foreign keys);
+* after a channel deletion under the old code, its id and name in the reports
+  that were filed in it.
+
+The next start of a version with 013 clears those rows before it serves
+anything, as an account deletion does: decided reports about such an account go,
+open ones get their date (they wait for your decision, at most 30 days from that
+start), and, where it finds the account, the reports it filed go; a ban, a block
+or a removal against it stays only as a keyed-hash marker. Reports filed in a
+channel that is gone lose its id and name; a report about the channel itself
+keeps them. It logs counts only. Reports a deleted person filed that no other
+row ties to them wait for the normal retention (30 days once decided, 90 days
+open). So keep a rollback past 013 short: until the next forward deploy, those
+rows stay.
+
+For migration 017 (one channel out of the lobby, or closed), a rollback leaves
+the decisions in the database, and the old code does not know them: such a
+channel is in the lobby again, a closed one opens for everybody, and the old
+clean-up deletes a closed one that was never used after a week. The next start
+of a version with 017 applies them again.
+
+Once 013 or 017 has run on the server, never edit it again: a change goes into a
+new migration.
 
 Consequences worth knowing:
 

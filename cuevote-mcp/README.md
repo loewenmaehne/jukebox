@@ -22,8 +22,10 @@ pure read-only console without ever touching the live server.
 
 | Group | Mode | Needs |
 |---|---|---|
-| **Read-only ops** — `list_rooms`, `get_room`, `find_user`, `platform_stats`, `db_health` | stdio | read access to `cuevote.db` (defaults to the sibling server DB) |
+| **Read-only ops** — `list_rooms`, `get_room`, `get_room_history`, `platform_stats`, `db_health` | stdio | read access to `cuevote.db` (defaults to the sibling server DB) |
 | **Live ops / moderation** — `list_active_rooms`, `get_live_room`, `skip_track`, `ban_video`, `approve_suggestion`, `delete_room`, `gdpr_delete_user`, `run_maintenance`, … | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
+| **Reports and bans** — `list_reports`, `get_report`, `resolve_report`, `dismiss_unverified_reports`, `ban_user`, `unban_user`, `list_bans`, `list_ban_markers`, `lift_ban_marker` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
+| **One channel** — `unlist_channel`, `relist_channel`, `close_channel`, `reopen_channel` | stdio | server admin API + `CUEVOTE_ADMIN_TOKEN` |
 | **AI DJ** — `cv_list_rooms`, `cv_join_room`, `cv_now_playing`, `cv_get_queue`, `cv_suggest`, `cv_vote`, `cv_skip`, `cv_play_pause` | stdio (single-user via session token) **or** HTTP (multi-user via OAuth) | a `CUEVOTE_SESSION_TOKEN`, or the public OAuth deploy |
 
 ## Install & build
@@ -105,15 +107,63 @@ is gated on the YouTube quota review. Users then add
   OAuth-protected, and acts strictly as the authenticated user (owner actions
   stay server-enforced). Set `CUEVOTE_HTTP_ALLOWED_HOSTS` and keep
   `CUEVOTE_OAUTH_DEV_USER` empty in production.
-- Email (PII) is returned only by the explicit user/GDPR tools, never in lists.
+- What a tool prints goes to the provider of the AI that runs it. So the
+  operator tools name nobody: no names, no Google ids, no mail addresses, and
+  nothing people wrote in a report. Channels and videos appear by id (a
+  channel's id begins with its name in short), people under a pseudonym. The
+  rest is on the server: `node scripts/operator.js` in `cuevote-server`
+  (section 10 of `DEPLOYMENT.md`).
 - Destructive tools require `confirm: true` and are written to the audit log.
+- Channel ids and the titles in a live channel are still text that other people
+  chose, and a model that reads them can be steered by them. Keep a human
+  decision in front of `ban_user`: an `ask` permission rule for it in the
+  client is the simplest way. Who sent a report never leaves the server.
+- The pseudonyms come from the server, with a key of its own: a reporter is
+  `R-…`, the person a report or ban is about `P-…`. Each stays the same across
+  reports, so you see who keeps reporting or being reported. `ban_user` takes a
+  `reportId` or a `P-…`, `unban_user` and `gdpr_delete_user` take a `P-…`, and
+  none takes an account id. For somebody who writes from their mail address,
+  `node scripts/operator.js account` prints it.
+- Your own notes on a ban or a decision are printed again, without anything
+  shaped like a mail address. Write no names into them.
+- `list_reports` shows open reports of accounts at least a week old first and
+  pages with `limit` and `offset`. The server keeps at most 2000 open reports
+  from guests and new accounts and refuses more; after a flood,
+  `dismiss_unverified_reports` (`confirm: true`, audit-logged) closes them all.
+- `unlist_channel` takes one channel out of the lobby, `close_channel`
+  (`confirm: true`) closes it for everybody. Both take one of the reasons of a
+  report, delete nothing and have their way back. The app does not tell the
+  owner about them: you do, with the mail that `scripts/operator.js` prints on
+  the server (section 10 of `DEPLOYMENT.md`).
+- When someone deletes their account, open reports about them stay until you
+  decide them, at most 30 days. `gdpr_delete_user` says how many.
+- A ban outlives the deletion of the banned account as a marker: a keyed hash
+  of the sign-in identity, which bans the next account of that identity again
+  and ends after two years. A ban set after the deletion, from a report that
+  is still open, is kept the same way. `list_ban_markers` shows them;
+  `lift_ban_marker` (`confirm: true`, audit-logged) ends one at once.
 - The audit log also records the OAuth lifecycle of the public DJ server:
   `oauth_client_registered`, `oauth_consent_requested`, `oauth_consent_granted`,
   `oauth_consent_failed`, `oauth_token_issued`, `oauth_token_revoked`,
-  `oauth_finalize_rejected`, and `oauth_dev_bypass`. Client registration is open
-  and the client/token stores are in-memory, so without this log a restart
-  leaves no way to tell which clients were ever registered. Tokens themselves
-  are never logged — only a 12-char SHA-256 prefix, enough to tie an issue to
-  its revocation. It rotates at `CUEVOTE_AUDIT_MAX_BYTES`, keeping
-  `CUEVOTE_AUDIT_KEEP` files.
+  `oauth_grant_ended`, `oauth_finalize_rejected`, and `oauth_dev_bypass`. Client
+  registration is open and the client/token stores are in-memory, so without
+  this log a restart leaves no way to tell which clients were ever registered.
+  Tokens themselves are never logged — only a 12-char SHA-256 prefix, enough to
+  tie an issue to its revocation. `oauth_grant_ended` means the account that
+  approved the client is gone (or was deleted and made again): every key of
+  that approval ends.
+- The audit log names accounts only by a keyed reference (`acct:` and 16 hex
+  characters), never by id; an `email` field is written as `[removed]`.
+  `audit()` does this for every entry, and at start it rewrites entries an
+  older version wrote with plain ids. The key is `CUEVOTE_AUDIT_KEY`, or else
+  `<log>.key` next to the log, made once with mode 0600. It is never logged.
+  Keep it with the log: without it the references still hide the account, but
+  you can no longer find a known account's entries. To find them, print its
+  reference from `cuevote-mcp/` with the same environment:
+  `node --input-type=module -e "const m = await import('./dist/audit.js'); console.log(m.accountRef(process.argv[1]))" '<account id>'`.
+- The audit log keeps entries for at most a year. It starts a new file each
+  month and at `CUEVOTE_AUDIT_MAX_BYTES` (default 10 MB), keeps at most
+  `CUEVOTE_AUDIT_KEEP` old files (default 13), and deletes an old file once its
+  first entry is a year old, whatever these are set to. A daily check covers a
+  server that writes nothing for months.
 - All code is PolyForm Noncommercial licensed, like the rest of CueVote.
