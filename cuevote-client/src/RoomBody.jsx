@@ -1102,7 +1102,7 @@ function RoomBody() {
   // header higher still. Where a low window then has too little room for the
   // header, the video's 200 px and that bar, the bar lies lower by what is
   // missing, in part below the window, until the field closes.
-  const barLower = showSuggest && !isPhoneLayout && !isCinemaMode && !isAnyPlaylistView
+  const barLower = showSuggest && !isPhoneLayout && !isCinemaMode
     ? Math.max(0, headerHeight + minVideoHeight + belowVideo - windowHeight)
     : 0;
   const requestsBottom = Math.max(remToPx(6), (isAnyPlaylistView && !previewTrack ? 0 : belowVideo) + remToPx(0.5));
@@ -3141,6 +3141,8 @@ function RoomBody() {
                 playerContainerRef={playerContainerRef}
                 playerNumber={playerNumber}
                 isCinemaMode={isCinemaMode}
+                above={headerHeight + cinemaLineHeight}
+                below={Math.max(0, previewBarHeight - barLower)}
                 t={t}
               />
             )}
