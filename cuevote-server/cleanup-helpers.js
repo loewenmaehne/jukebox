@@ -192,6 +192,57 @@ function purgeParticipantsFromState(stateJson, isGone) {
 }
 
 /**
+ * The videos of a saved room state that YouTube is asked about again in time
+ * (youtube-renewal.js): what plays, what comes next, what waits for approval,
+ * and what the owner has approved before. Not the bans, which the owner keeps
+ * whatever becomes of the video, nor an entry of a programme, which has a check
+ * of its own.
+ */
+function videosInState(stateJson) {
+  let state;
+  try {
+    state = JSON.parse(stateJson);
+  } catch {
+    return [];
+  }
+  if (!state || typeof state !== 'object') return [];
+  const tracks = [state.currentTrack, state.queue, state.pendingSuggestions].flat()
+    .filter((track) => track && !track.programmeId);
+  return [...tracks.map((track) => track.videoId), state.knownVideos].flat().filter((id) => typeof id === 'string');
+}
+
+/**
+ * Takes videos that are gone, or may not play here any more, out of the saved
+ * state of a room that is not loaded: everywhere videosInState finds them.
+ * Nothing plays there now, so what was to go on playing leaves as well, and the
+ * next one begins in its place (as in Room.dropCurrentTrack). The state keeps
+ * its date: nothing in it is newer for that.
+ *
+ * @returns {{ json: string, changed: boolean, trackLeft: boolean }} `trackLeft`:
+ *          one of them was the current track.
+ */
+function takeVideosOutOfState(stateJson, ids) {
+  const untouched = { json: stateJson, changed: false, trackLeft: false };
+  if (!videosInState(stateJson).some((id) => ids.has(id))) return untouched;
+  const state = JSON.parse(stateJson);
+  const stays = (track) => !track || !ids.has(track.videoId);
+  for (const list of ['queue', 'pendingSuggestions']) if (Array.isArray(state[list])) state[list] = state[list].filter(stays);
+  if (Array.isArray(state.knownVideos)) state.knownVideos = state.knownVideos.filter((id) => !ids.has(id));
+  const { currentTrack } = state;
+  const trackLeft = !stays(currentTrack) && !currentTrack.programmeId;
+  if (trackLeft) {
+    state.currentTrack = state.queue?.[0] || null;
+    state.progress = 0;
+    if (!state.currentTrack) {
+      // Whoever had paused it has to start the next one as well.
+      state.nextTrackWaits = !state.isPlaying;
+      state.isPlaying = false;
+    }
+  }
+  return { json: JSON.stringify(state), changed: true, trackLeft };
+}
+
+/**
  * A channel is gone: its id and its name, both text its owner wrote, leave the
  * reports filed in it, also what those point at, and so do the quiet times
  * after a dismissal that name it. A report about the channel itself stays as
@@ -342,6 +393,8 @@ module.exports = {
   scrubPersonFromTrack,
   scrubUserFromState,
   purgeParticipantsFromState,
+  videosInState,
+  takeVideosOutOfState,
   forgetRoomInModeration,
   deleteRooms,
   deleteEmptyRooms,

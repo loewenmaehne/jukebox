@@ -11,7 +11,7 @@ const { describe, it, before, after, beforeEach, afterEach } = require('node:tes
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Database = require('better-sqlite3');
-const { refusalOf } = require('../video-rules');
+const { blocked, isGone, refusalByYouTube, refusalOf } = require('../video-rules');
 const { makeWorkDir, waitFor } = require('./helpers/server');
 
 const OWNER = { id: 'owner-sub', email: 'owner@example.test', name: 'Room Owner', picture: '' };
@@ -43,6 +43,26 @@ describe('why a video never plays here', () => {
     const ratings = { ...PLAYS, contentDetails: { contentRating: { bbfcRating: 'bbfc18', fskRating: 'fsk16' } } };
     const recorded = { ...PLAYS, snippet: { liveBroadcastContent: 'none' } };
     for (const item of [PLAYS, ratings, recorded, {}, { status: {}, contentDetails: {}, snippet: {} }]) assert.equal(refusalOf(item), null);
+  });
+
+  it('is for the operator to say as well, whatever YouTube says', () => {
+    const item = { ...PLAYS, id: videoId(1) };
+    blocked.add(item.id);
+    try {
+      assert.deepEqual([refusalOf(item), refusalByYouTube(item)], ['blocked', null]);
+    } finally {
+      blocked.delete(item.id);
+    }
+    assert.deepEqual([refusalOf(item), refusalByYouTube({ ...item, ...REFUSED.made_for_kids })], [null, 'made_for_kids']);
+  });
+});
+
+describe('a video that is gone', () => {
+  it('is so in the answer of YouTube too: private, or an upload that came to nothing', () => {
+    const gone = [{ privacyStatus: 'private' }, { uploadStatus: 'deleted' }, { uploadStatus: 'failed' }, { uploadStatus: 'rejected' }];
+    const there = [{ privacyStatus: 'public' }, { privacyStatus: 'unlisted' }, { uploadStatus: 'processed' }, { uploadStatus: 'uploaded' }, {}, undefined];
+    assert.deepEqual(gone.map((status) => isGone({ status })), gone.map(() => true));
+    assert.deepEqual(there.map((status) => isGone({ status })), there.map(() => false));
   });
 });
 

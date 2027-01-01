@@ -27,9 +27,22 @@ const isBlocked = (key) => blocked.has(key);
 const isForKids = (item) => !!item.status && item.status.madeForKids === true;
 const isLive = (item) => ['live', 'upcoming'].includes(item.snippet && item.snippet.liveBroadcastContent);
 
+// Upload states of a video that is gone for good.
+const GONE_UPLOADS = new Set(['deleted', 'failed', 'rejected']);
+
+/** Whether a video is gone though YouTube's answer still has it: it is private, or nothing came of its upload. */
+function isGone(item) {
+    const status = item.status || {};
+    return status.privacyStatus === 'private' || GONE_UPLOADS.has(status.uploadStatus);
+}
+
 /** Why a video of YouTube's answer never plays here, or null if it may. */
 function refusalOf(item) {
-    if (isBlocked(item.id)) return 'blocked';
+    return isBlocked(item.id) ? 'blocked' : refusalByYouTube(item);
+}
+
+/** The same by YouTube's answer alone: what the operator blocked, they may allow again. */
+function refusalByYouTube(item) {
     const status = item.status || {};
     const rating = (item.contentDetails && item.contentDetails.contentRating) || {};
     if (status.embeddable === false) return 'not_embeddable';
@@ -59,4 +72,4 @@ function thumbnailOf(snippet) {
     return medium?.url || high?.url || small?.url;
 }
 
-module.exports = { blocked, isBlocked, isForKids, isLive, parseDuration, refusalOf, thumbnailOf };
+module.exports = { blocked, isBlocked, isForKids, isGone, isLive, parseDuration, refusalByYouTube, refusalOf, thumbnailOf };

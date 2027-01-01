@@ -15,7 +15,7 @@
 // the lengths, which are fixed when the block starts: see migrations/012.
 
 const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
-const { isBlocked, parseDuration, refusalOf, thumbnailOf } = require('./video-rules');
+const { isBlocked, isGone, parseDuration, refusalOf, thumbnailOf } = require('./video-rules');
 const { mayHaveOther } = require('./other-version');
 
 const LIMITS = Object.freeze({
@@ -43,9 +43,6 @@ const MINUTE_MS = 60 * 1000;
 // must not fix them again later than that.
 const KEEP_MS = MAX_METADATA_AGE_S * 1000;
 
-// Upload states of a video that is gone for good.
-const GONE_UPLOADS = new Set(['deleted', 'failed', 'rejected']);
-
 /**
  * An entry's id as the room's current track: the same while the block runs
  * (it cannot be edited then), and different for every entry of every block.
@@ -71,13 +68,12 @@ function regionBlocked(restriction, region) {
  * country.
  */
 function readCheck(item, region) {
-    const status = item.status || {};
     const details = item.contentDetails || {};
     const snippet = item.snippet || {};
     const duration = parseDuration(details.duration);
 
     let reason = PLAYABLE;
-    if (status.privacyStatus === 'private' || GONE_UPLOADS.has(status.uploadStatus)) reason = 'missing';
+    if (isGone(item)) reason = 'missing';
     else if (refusalOf(item)) reason = refusalOf(item);
     else if (duration === 0) reason = 'live';
     else if (regionBlocked(details.regionRestriction, region)) reason = 'region_blocked';

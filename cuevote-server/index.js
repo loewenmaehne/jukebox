@@ -199,6 +199,7 @@ const Room = require('./Room');
 const schemas = require('./schemas');
 const { createAppleCatalog } = require('./apple-catalog');
 const { createYouTubeQuota } = require('./youtube-quota');
+const { createYouTubeRenewal } = require('./youtube-renewal');
 const { readsNothing } = require('./unread');
 
 // The day's YouTube searches and units, kept in the database so a restart
@@ -1571,16 +1572,28 @@ setInterval(() => {
     }
 }, 5 * 60 * 1000);
 
+// Once the worker has cleaned up, YouTube is asked again about the videos that
+// are left (youtube-renewal.js). The worker does not say when it is done, and
+// after a start the channels come first.
+const RENEWAL_AFTER_CLEANUP_MS = 2 * 60 * 1000;
+const youtubeRenewal = createYouTubeRenewal({ apiKey: YOUTUBE_API_KEY, rooms, quota: youtubeQuota });
+function cleanUpAndRenew() {
+    dbAsync.runDailyCleanup();
+    setTimeout(() => {
+        youtubeRenewal.run().catch((err) => logger.error({ err }, '[YouTube] Looking up the stored videos again failed'));
+    }, RENEWAL_AFTER_CLEANUP_MS).unref();
+}
+
 // Cleanup Old Room History, expired sessions, and stale API caches (Once a day)
 setInterval(() => {
     logger.info("Running daily cleanup task...");
-    dbAsync.runDailyCleanup();
+    cleanUpAndRenew();
     appleSignIn.processRevocations();
     clearWhatDeletedAccountsLeft();
 }, 24 * 60 * 60 * 1000);
 
 // Run all cleanups once on startup as well
-dbAsync.runDailyCleanup();
+cleanUpAndRenew();
 
 function gracefulShutdown(signal) {
     logger.info(`[Shutdown] ${signal} received. Closing ${wss.clients.size} connections...`);

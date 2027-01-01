@@ -6,6 +6,7 @@ const { createYouTubeQuota, quotaDay, isQuotaExceeded } = require('../youtube-qu
 
 // 20.12.2026, 12:00 in Amsterdam: 03:00 the same day in California.
 const NOON_CET = Date.parse('2026-12-20T11:00:00Z');
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function clock(start = NOON_CET) {
   let t = start;
@@ -65,6 +66,18 @@ describe('YouTube quota', () => {
     assert.equal(quota.startSearch('guest:a').ok, true, 'lookups take nothing from the searches');
     assert.equal(quota.startSearch('guest:b').ok, true);
     assert.equal(quota.startSearch('guest:c').reason, 'paused');
+  });
+
+  it('says how many lookups are left for what can wait, and keeps a share of the day free', () => {
+    const now = clock();
+    const quota = createYouTubeQuota({ dailyUnits: 10, now });
+    assert.deepEqual([quota.lookupsLeft(), quota.lookupsLeft(1 / 5)], [10, 8]);
+    for (let i = 0; i < 7; i++) quota.noteLookup();
+    assert.deepEqual([quota.lookupsLeft(), quota.lookupsLeft(1 / 5)], [3, 1]);
+    for (let i = 0; i < 5; i++) quota.noteLookup(); // never refused
+    assert.deepEqual([quota.lookupsLeft(), quota.lookupsLeft(1 / 5)], [0, 0]);
+    now.advance(DAY_MS);
+    assert.equal(quota.lookupsLeft(1 / 5), 8, 'a new day');
   });
 
   it('stops searches for the day when YouTube says the pot is spent', () => {

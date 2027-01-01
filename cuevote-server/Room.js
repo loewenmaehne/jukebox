@@ -17,7 +17,7 @@ const { bestMatch, isAppleMusicPage, isStorefront, looksLikeLink, parseAppleMusi
 const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
-const { isBlocked, parseDuration, refusalOf, thumbnailOf } = require("./video-rules");
+const { isBlocked, isGone, parseDuration, refusalOf, thumbnailOf } = require("./video-rules");
 const { MUSIC, mayHaveOther, otherVersion, songSearch } = require("./other-version");
 const programmes = require("./programme");
 
@@ -222,6 +222,15 @@ function videoWithTitle(videoId) {
     if (isBlocked(videoId)) return null;
     const video = db.getVideo(videoId);
     return video && video.title && video.checked && unixNow() - video.fetched_at <= MAX_METADATA_AGE_S ? video : null;
+}
+
+// A track with what the videos table has of it now, or null without that
+// (videoWithTitle).
+function withStoredTitle(track) {
+    const video = videoWithTitle(track.videoId);
+    if (!video) return null;
+    const { title, artist, thumbnail, duration, category_id, language, fetched_at } = video;
+    return { ...track, title, artist, thumbnail, duration, category_id, language, fetched_at };
 }
 
 // One question to the YouTube Data API: the body of its answer.
@@ -1559,8 +1568,8 @@ class Room {
 
             // 3. Check Video Availability
             // Skip API validation when no viewers to save quota. Note: the daily
-            // cleanup only NULLs the videos table (rows/IDs persist), so candidates
-            // here may carry null title/artist. That's fine — when no one is watching
+            // cleanup NULLs the titles that are too old, so candidates here may
+            // carry null title/artist. That's fine — when no one is watching
             // we don't re-fetch, and the next viewer's rehydrateVisibleMetadata() fills
             // the gaps on join. Full API validation also runs here when viewers are present.
             // Apple's catalog has no daily quota, and an Apple pick that the
@@ -1784,8 +1793,7 @@ class Room {
                     for (const item of data.items) {
                         const status = item.status;
                         if (status) {
-                            if (status.privacyStatus === 'private') continue;
-                            if (status.uploadStatus === 'rejected') continue;
+                            if (isGone(item)) continue;
                             if (refusalOf(item)) {
                                 refused.add(item.id);
                                 db.refuseVideo(item.id);
@@ -3727,6 +3735,46 @@ class Room {
             this.tickProgramme();
         }
         return true;
+    }
+
+    // Every track here as `change` returns it, or null for one that leaves its
+    // list. Everybody hears once what is new. `isCurrent`: it is the current
+    // track, or the copy of it at the head of the queue.
+    changeTracks(change) {
+        const news = {};
+        const { currentTrack } = this.state;
+        const headPlays = !this.isProgrammePlaying();
+        const current = currentTrack && change(currentTrack, { list: 'currentTrack', isCurrent: true });
+        if (current !== currentTrack) news.currentTrack = current;
+        for (const list of TRACK_COLLECTIONS) {
+            const before = this.state[list];
+            const after = before.map((track, i) => change(track, { list, isCurrent: headPlays && list === 'queue' && i === 0 }))
+                .filter(Boolean);
+            if (after.length < before.length || after.some((track, i) => track !== before[i])) news[list] = after;
+        }
+        if (Object.keys(news).length > 0) this.updateState(news);
+    }
+
+    // YouTube was asked again about the stored videos (youtube-renewal.js).
+    // `renewed` may play and have a new title in the videos table. `leaving`
+    // are gone or may not play here any more: they leave the queue, the review
+    // list, the library and what the owner approved before. A ban stays. What
+    // somebody is watching plays on: if it cannot, the player says so
+    // (handlePlaybackError). An entry of the programme has its own check.
+    takeRenewal(renewed, leaving) {
+        for (const id of this.unchecked) if (renewed.has(id) || leaving.has(id)) this.unchecked.delete(id);
+        for (const id of this.knownVideos) if (leaving.has(id)) this.knownVideos.delete(id);
+        this.changeTracks((track, { list, isCurrent }) => {
+            if (track.programmeId) return track;
+            if (leaving.has(track.videoId)) return isCurrent || list === 'bannedVideos' ? track : null;
+            const fresh = renewed.has(track.videoId) && withStoredTitle(track);
+            if (!fresh) return track;
+            // How long it is, its player has said (UPDATE_DURATION).
+            return isCurrent && track.duration ? { ...fresh, duration: track.duration } : fresh;
+        });
+        const { currentTrack, isPlaying } = this.state;
+        const isWatched = isPlaying && this.hasViewers();
+        if (currentTrack && !currentTrack.programmeId && leaving.has(currentTrack.videoId) && !isWatched) this.dropCurrentTrack();
     }
 
     // saveToHistory: false for a track that never played (an Apple item the
