@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "На YouTube это видео помечено как «для детей». CueVote — для людей от 16 лет, поэтому здесь это видео не воспроизводится.",
 		"ageRestricted": "У этого видео на YouTube есть возрастное ограничение, поэтому здесь оно не воспроизводится.",
 		"onlyOnYouTube": "Это видео воспроизводится только на самом YouTube.",
-		"linkNotSupported": "Эта ссылка не ведёт к видео на YouTube.",
+		"linkNotSupported": "Это не ссылка на видео на YouTube.",
 		"noOtherVersion": "Другой версии, которая воспроизводится здесь, не найдено.",
 		"sessionNotReady": "Ваш сеанс ещё не готов. Обновите страницу.",
 		"appleMusicUnavailable": "Этот сервер не поддерживает Apple Music.",

@@ -23,6 +23,6 @@
     <string name="share_waiting">“{title}” wacht in het kanaal {channel} op de host.</string>
     <string name="share_refused">Het kanaal {channel} neemt deze video niet aan.</string>
     <string name="share_too_soon">Dat ging te snel. Wacht even.</string>
-    <string name="share_no_link">Deze link leidt niet naar een YouTube-video.</string>
+    <string name="share_no_link">Dit is geen link naar een YouTube-video.</string>
     <string name="share_offline">CueVote is nu niet bereikbaar. Deel de video straks nog een keer.</string>
 </resources>

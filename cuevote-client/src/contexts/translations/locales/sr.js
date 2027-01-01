@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "Ovaj video je na YouTube-u označen kao „namenjen deci“. CueVote je za osobe od 16 i više godina, zato se video ovde ne pušta.",
 		"ageRestricted": "Ovaj video na YouTube-u ima starosno ograničenje, zato se ovde ne pušta.",
 		"onlyOnYouTube": "Ovaj video se pušta samo na samom YouTube-u.",
-		"linkNotSupported": "Ovaj link ne vodi do videa na YouTube-u.",
+		"linkNotSupported": "Ovo nije link ka videu na YouTube-u.",
 		"noOtherVersion": "Nije pronađena druga verzija koja se ovde može pustiti.",
 		"sessionNotReady": "Vaša sesija još nije spremna. Osvežite stranicu.",
 		"appleMusicUnavailable": "Apple Music nije dostupan na ovom serveru.",

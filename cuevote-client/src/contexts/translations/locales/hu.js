@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "Ez a videó a YouTube-on “gyerekeknek készült” jelölést kapott. A CueVote 16 éves kortól használható, ezért a videó itt nem játszható le.",
 		"ageRestricted": "Ez a videó a YouTube-on korhatáros, ezért itt nem játszható le.",
 		"onlyOnYouTube": "Ez a videó csak magán a YouTube-on játszható le.",
-		"linkNotSupported": "Ez a link nem YouTube-videóra mutat.",
+		"linkNotSupported": "Ez nem YouTube-videóra mutató link.",
 		"noOtherVersion": "Nem található másik változat, amely itt lejátszható.",
 		"sessionNotReady": "A munkameneted még nem áll készen. Töltsd újra az oldalt.",
 		"appleMusicUnavailable": "Az Apple Music nem érhető el ezen a szerveren.",

@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "Ovaj video na YouTubeu je označen kao „izrađen za djecu”. CueVote je za osobe od 16 i više godina, pa se video ovdje ne reproducira.",
 		"ageRestricted": "Ovaj video na YouTubeu ima dobno ograničenje, pa se ovdje ne reproducira.",
 		"onlyOnYouTube": "Ovaj se video reproducira samo na samom YouTubeu.",
-		"linkNotSupported": "Ova poveznica ne vodi do videa na YouTubeu.",
+		"linkNotSupported": "Ovo nije poveznica na video na YouTubeu.",
 		"noOtherVersion": "Nije pronađena druga verzija koja se ovdje može reproducirati.",
 		"sessionNotReady": "Vaša sesija još nije spremna. Ponovno učitajte stranicu.",
 		"appleMusicUnavailable": "Apple Music nije dostupan na ovom poslužitelju.",

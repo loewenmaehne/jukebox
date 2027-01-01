@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "此影片在 YouTube 上標示為「兒童專屬」。CueVote 適合 16 歲以上的使用者，因此不會在這裡播放此影片。",
 		"ageRestricted": "此影片在 YouTube 上有年齡限制，因此不會在這裡播放。",
 		"onlyOnYouTube": "此影片只能在 YouTube 上播放。",
-		"linkNotSupported": "此連結不是 YouTube 影片。",
+		"linkNotSupported": "這不是 YouTube 影片的連結。",
 		"noOtherVersion": "找不到可以在這裡播放的其他版本。",
 		"sessionNotReady": "你的工作階段尚未就緒，請重新整理頁面。",
 		"appleMusicUnavailable": "此伺服器上無法使用 Apple Music。",

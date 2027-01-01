@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "Video ini ditandai sebagai “dibuat untuk anak-anak” di YouTube. CueVote ditujukan untuk orang berusia 16 tahun ke atas, jadi video ini tidak diputar di sini.",
 		"ageRestricted": "Video ini punya batasan usia di YouTube, jadi tidak diputar di sini.",
 		"onlyOnYouTube": "Video ini hanya bisa diputar langsung di YouTube.",
-		"linkNotSupported": "Link ini tidak mengarah ke video YouTube.",
+		"linkNotSupported": "Ini bukan link ke video YouTube.",
 		"noOtherVersion": "Tidak ditemukan versi lain yang bisa diputar di sini.",
 		"sessionNotReady": "Sesi Anda belum siap. Silakan muat ulang halaman.",
 		"appleMusicUnavailable": "Apple Music tidak tersedia di server ini.",

@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "Acest videoclip este marcat pe YouTube ca fiind “destinat copiilor”. CueVote este pentru persoane de la 16 ani în sus, așa că videoclipul nu se redă aici.",
 		"ageRestricted": "Acest videoclip are restricție de vârstă pe YouTube, așa că nu se redă aici.",
 		"onlyOnYouTube": "Acest videoclip se redă doar direct pe YouTube.",
-		"linkNotSupported": "Acest link nu duce la un videoclip de pe YouTube.",
+		"linkNotSupported": "Acesta nu este un link către un videoclip de pe YouTube.",
 		"noOtherVersion": "Nu a fost găsită o altă versiune care să poată fi redată aici.",
 		"sessionNotReady": "Sesiunea ta nu este încă gata. Reîncarcă pagina.",
 		"appleMusicUnavailable": "Apple Music nu este disponibil pe acest server.",

@@ -3061,7 +3061,7 @@ class Room {
             // video and spends one of the day's searches. Nobody was asked, so
             // the right link may follow at once.
             ws.lastSuggestionTime = previousSuggestionTime;
-            ws.send(JSON.stringify({ type: "error", code: "LINK_NOT_SUPPORTED", message: "This link does not lead to a YouTube video." }));
+            ws.send(JSON.stringify({ type: "error", code: "LINK_NOT_SUPPORTED", message: "This is not a link to a YouTube video." }));
             return;
         }
 

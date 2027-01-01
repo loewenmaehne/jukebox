@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "이 동영상은 YouTube에서 “아동용”으로 표시되어 있습니다. CueVote는 16세 이상을 위한 서비스이므로 이 동영상은 여기서 재생되지 않습니다.",
 		"ageRestricted": "이 동영상은 YouTube에서 연령 제한이 있어 여기서 재생되지 않습니다.",
 		"onlyOnYouTube": "이 동영상은 YouTube에서만 재생할 수 있습니다.",
-		"linkNotSupported": "이 링크는 YouTube 동영상으로 연결되지 않습니다.",
+		"linkNotSupported": "YouTube 동영상 링크가 아닙니다.",
 		"noOtherVersion": "여기서 재생할 수 있는 다른 버전을 찾을 수 없습니다.",
 		"sessionNotReady": "세션이 아직 준비되지 않았습니다. 페이지를 새로고침하세요.",
 		"appleMusicUnavailable": "이 서버에서는 Apple Music을 사용할 수 없습니다.",

@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "Ten film jest oznaczony w YouTube jako „przeznaczony dla dzieci”. CueVote jest dla osób od 16 lat, dlatego film nie jest tu odtwarzany.",
 		"ageRestricted": "Ten film ma w YouTube ograniczenie wiekowe, dlatego nie jest tu odtwarzany.",
 		"onlyOnYouTube": "Ten film jest odtwarzany tylko na samym YouTube.",
-		"linkNotSupported": "Ten link nie prowadzi do filmu na YouTube.",
+		"linkNotSupported": "To nie jest link do filmu na YouTube.",
 		"noOtherVersion": "Nie znaleziono innej wersji, którą można tu odtworzyć.",
 		"sessionNotReady": "Twoja sesja nie jest jeszcze gotowa. Odśwież stronę.",
 		"appleMusicUnavailable": "Ten serwer nie obsługuje Apple Music.",

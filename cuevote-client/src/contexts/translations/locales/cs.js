@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "Toto video je na YouTube označené jako „určené pro děti“. CueVote je pro lidi od 16 let, proto se tu video nepřehraje.",
 		"ageRestricted": "Toto video má na YouTube věkové omezení, proto se tu nepřehraje.",
 		"onlyOnYouTube": "Toto video hraje jen přímo na YouTube.",
-		"linkNotSupported": "Tento odkaz nevede na video na YouTube.",
+		"linkNotSupported": "Toto není odkaz na video na YouTube.",
 		"noOtherVersion": "Jiná verze, která by tu hrála, nebyla nalezena.",
 		"sessionNotReady": "Vaše relace ještě není připravena. Načtěte stránku znovu.",
 		"appleMusicUnavailable": "Apple Music není na tomto serveru k dispozici.",

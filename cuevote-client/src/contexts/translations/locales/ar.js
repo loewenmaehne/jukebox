@@ -10,7 +10,7 @@ export default {
 		"madeForKids": "هذا الفيديو مصنَّف على YouTube على أنه “مخصّص للأطفال”. CueVote مخصّص لمن تبلغ أعمارهم 16 عامًا فأكثر، لذلك لا يتم تشغيل الفيديو هنا.",
 		"ageRestricted": "لهذا الفيديو حد عمري على YouTube، لذلك لا يتم تشغيله هنا.",
 		"onlyOnYouTube": "يعمل هذا الفيديو على YouTube نفسه فقط.",
-		"linkNotSupported": "هذا الرابط لا يؤدي إلى فيديو على YouTube.",
+		"linkNotSupported": "هذا ليس رابطًا لفيديو على YouTube.",
 		"noOtherVersion": "لم يتم العثور على نسخة أخرى تعمل هنا.",
 		"sessionNotReady": "جلستك ليست جاهزة بعد. يرجى إعادة تحميل الصفحة.",
 		"appleMusicUnavailable": "\u200FApple Music غير متاح على هذا الخادم.",
