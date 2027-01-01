@@ -1850,6 +1850,8 @@ describe('Room', () => {
       await new Promise((resolve) => setImmediate(resolve));
 
       assert.equal(db.getVideo.mock.callCount(), 1);
+      // The page waits for an answer.
+      assert.deepEqual(ws._messages.at(-1), { type: 'error', message: 'Failed to fetch suggestions.' });
       room.destroy();
     });
 

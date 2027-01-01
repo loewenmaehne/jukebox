@@ -1908,7 +1908,11 @@ class Room {
             case "FETCH_SUGGESTIONS": {
                 const r = schemas.FetchSuggestionsPayload.safeParse(message.payload);
                 if (!r.success) break;
-                this.handleFetchSuggestions(ws, r.data).catch((err) => logger.error({ err }, '[Suggestions] Failed'));
+                this.handleFetchSuggestions(ws, r.data).catch((err) => {
+                    logger.error({ err }, '[Suggestions] Failed');
+                    // The page waits for an answer.
+                    if (!this.destroyed) ws.send(JSON.stringify({ type: "error", message: "Failed to fetch suggestions." }));
+                });
                 break;
             }
             case "PROGRAMME_SAVE": {
