@@ -82,24 +82,3 @@ YouTubeLogo.propTypes = {
 	size: PropTypes.number,
 	className: PropTypes.string,
 };
-
-/**
- * A slim bar with the logo at its end, for a view that has no header: cinema
- * mode and a TV. It has the page's color and its own height, so the video
- * stands under it and nothing lies over the player. `children` is what the
- * bar says at its start. Beside a phone's camera (landscape) it keeps clear
- * of it.
- */
-export function YouTubeLogoBar({ children, className = '' }) {
-	return (
-		<div className={`flex items-start justify-between gap-x-3 bg-page pe-[max(0.75rem,var(--sar))] ps-[var(--sal)] pt-[env(safe-area-inset-top,0px)] ${className}`}>
-			<div className="min-w-0 flex-1">{children}</div>
-			<YouTubeLogo />
-		</div>
-	);
-}
-
-YouTubeLogoBar.propTypes = {
-	children: PropTypes.node,
-	className: PropTypes.string,
-};

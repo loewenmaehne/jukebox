@@ -9,7 +9,6 @@ import { Consent } from './contexts/ConsentContext';
 import { ConsentContext } from './contexts/ConsentContextValue.js';
 import { Language } from './contexts/LanguageContext';
 import { Header } from "./components/Header";
-import { YouTubeLogoBar } from "./components/YouTubeLogo";
 import { SuggestSongForm } from "./components/SuggestSongForm";
 import { Player } from "./components/Player";
 import { AppleMusicHostPlayer } from "./components/AppleMusicHostPlayer";
@@ -2904,10 +2903,9 @@ function RoomBody() {
       {/* The room is there, the connection is not: one line under the header.
           Without a header (cinema mode) it lies at the top edge, and the video
           makes room for it, as for the one about the network. The programme
-          page says so itself. Cinema mode has no header for YouTube's logo
-          either: in a YouTube channel that line is always there, with the logo. */}
-      {isCinemaMode && !programmeOpen && (cinemaBar || !isAppleRoom) && (
-        <div ref={setCinemaLine} className="fixed inset-x-0 top-0 z-[100] bg-page">{cinemaBar}{!isAppleRoom && <YouTubeLogoBar />}</div>
+          page says so itself. */}
+      {cinemaBar && !programmeOpen && (
+        <div ref={setCinemaLine} className="fixed inset-x-0 top-0 z-[100] bg-page">{cinemaBar}</div>
       )}
       {!isCinemaMode && (
         <div ref={setHeaderBar} className={`${headerSticks ? "sticky top-0" : "relative"} ${headerSticks && !isAnyPlaylistView ? "animate-in fade-in duration-200 motion-reduce:animate-none" : ""} z-[55] bg-page/95 backdrop-blur-md border-b border-line group-data-[tight]/room:hidden`}>
@@ -3364,6 +3362,7 @@ function RoomBody() {
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
               edge={CINEMA_EDGE}
+              showYouTubeAttribution={!isAppleRoom}
               docked={isPhoneLayout}
               showVolume={showVolume && playerConsent}
             />
