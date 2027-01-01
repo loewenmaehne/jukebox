@@ -17,7 +17,7 @@ import { ApplePreviewOverlay } from "./components/ApplePreviewOverlay";
 import { StatusBar, StatusBarButton } from "./components/PlayerStatus";
 import { HiddenPauseNote, OutOfViewNote } from "./components/PlayerNotes";
 import { useAppleMusicHost } from "./hooks/useAppleMusicHost";
-import { AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo, wasMovedHere } from "./utils/roomPosition";
+import { AWAY_AT_START_S, AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo, wasMovedHere } from "./utils/roomPosition";
 import { isKeyboardUp, isTyping } from "./utils/keyboard";
 import { remToPx } from "./utils/remToPx";
 import { buildPlayer, destroyPlayer, heldVideoId, YouTubeState } from "./utils/youtubePlayer";
@@ -1987,7 +1987,7 @@ function RoomBody() {
     const look = lastLookRef.current;
     const wasMoved = look?.trackId === track.id && look.at > placeInRoomRef.current.movedAt && wasMovedHere(look, localProgress);
     lastLookRef.current = { trackId: track.id, here: localProgress, at: Date.now() };
-    placeInRoomRef.current = placeInRoom(placeInRoomRef.current, wanted, localProgress, state !== YouTubeState.PLAYING);
+    placeInRoomRef.current = placeInRoom(placeInRoomRef.current, wanted, localProgress, state !== YouTubeState.PLAYING, starts ? AWAY_AT_START_S : AWAY_S);
     if (!placeInRoomRef.current.jump) return;
     if (wasMoved) setSyncCalls(1);
     // A video paused here plays on from there later: how far behind it is by
