@@ -826,7 +826,8 @@ class Room {
     // about what nobody looked up under the rules for videos yet (unchecked).
     // Cheap: one batched YouTube call per 50 ids the videos table cannot tell,
     // and only the first viewer after a dormant gap pays for it — once healed,
-    // later joins find nothing missing and return immediately.
+    // later joins find nothing missing and return immediately. A current track
+    // that waits for the answer (waitsForCheck) begins with it.
     async rehydrateVisibleMetadata() {
         if (this.isRehydrating) return;
 
@@ -848,6 +849,10 @@ class Room {
         for (const track of this.state.history) if (Date.now() - track.playedAt < LIBRARY_SHOWS_MS) collect(track);
         for (const ban of this.state.bannedVideos) collect(ban);
         if (ids.length === 0) return;
+        // What waits to play is not to wait for all of them: the first question
+        // is about it and what comes next, and the rest follows (see the end).
+        const later = this.waitsForCheck() ? ids.splice(50) : [];
+        for (const id of later) seen.delete(id);
 
         this.isRehydrating = true;
         try {
@@ -856,7 +861,6 @@ class Room {
             for (const id of ids) {
                 const video = videoWithTitle(id);
                 if (!video) continue;
-                this.unchecked.delete(id);
                 const { title, artist, thumbnail, duration, fetched_at } = video;
                 fresh.set(id, { title, artist, thumbnail, duration, fetched_at });
             }
@@ -899,8 +903,9 @@ class Room {
             //   • index 0 — it mirrors the now-playing currentTrack, and tick()/skip
             //     logic assumes queue[0] is current; removing it would desync playback.
             //     The playing copy is left in place too (PLAYBACK_ERROR handles that),
-            //     unless it may not play here: see the end. While a programme block
-            //     plays, it is only the track the block interrupted, and it goes.
+            //     unless it may not play here or has waited for this answer: see the
+            //     end. While a programme block plays, it is only the track the block
+            //     interrupted, and it goes.
             const isConfirmedGone = (track) =>
                 !!track && (!track.title || neverAsked.has(track.videoId)) && seen.has(track.videoId) && !fresh.has(track.videoId);
 
@@ -932,9 +937,11 @@ class Room {
             replace('history', this.state.history.filter((track) => !isConfirmedGone(track)).map(applyUnderItsId));
             replace('bannedVideos', this.state.bannedVideos.map(applyUnderItsId));
 
+            this.noteChecked(ids.filter((id) => fresh.get(id)));
             // A video that may not play here gives no error in the player.
             const playing = this.state.currentTrack;
-            if (playing && !playing.programmeId && refused.has(playing.videoId)) this.dropCurrentTrack();
+            if (playing && !playing.programmeId
+                && (refused.has(playing.videoId) || (this.waitsForCheck() && isConfirmedGone(playing)))) this.dropCurrentTrack();
 
             if (resolved < ids.length) {
                 logger.warn(`[Rehydrate] Room ${this.id}: filled ${resolved}/${ids.length} — ${ids.length - resolved} unresolved (YOUTUBE_API_KEY missing/quota, or videos unavailable).`);
@@ -944,6 +951,83 @@ class Room {
         } finally {
             this.isRehydrating = false;
         }
+        if (later.length > 0) await this.rehydrateVisibleMetadata();
+    }
+
+    // ---- A current track that nobody has looked at yet (video-rules.js) ----
+
+    // Whether the current track waits for YouTube to say that it may play here.
+    // Until then it plays for nobody. In an Apple Music room there is none
+    // (unchecked), an entry of the programme has its own check, and without a
+    // key there is nobody to ask.
+    waitsForCheck() {
+        const { currentTrack } = this.state;
+        return !!this.apiKey && !!currentTrack && !currentTrack.programmeId && this.unchecked.has(currentTrack.videoId);
+    }
+
+    // The state as everybody is told of it: while the current track waits,
+    // there is none. It is still the first one in the queue.
+    shownState() {
+        return this.waitsForCheck() ? { ...this.state, currentTrack: null, isPlaying: false, progress: 0 } : this.state;
+    }
+
+    // Another track comes up. Whether it has to wait, the videos table says,
+    // however the track got here: while nobody is here the Auto-DJ takes songs
+    // unasked, and another channel may have heard since that a video may not
+    // play.
+    noteWhetherChecked(track) {
+        if (!track || track.programmeId || this.metadata.provider === 'apple') return;
+        if (this.uncheckedAmong([track]).has(track.videoId)) this.unchecked.add(track.videoId);
+        else this.unchecked.delete(track.videoId);
+    }
+
+    // The ids of these tracks that YouTube has to be asked about, as the videos
+    // table says now. If that cannot be read: as far as the room knows.
+    uncheckedAmong(tracks) {
+        const ids = tracks.map((track) => track.videoId);
+        try {
+            return new Set(db.uncheckedVideos(ids));
+        } catch (err) {
+            logger.error({ err }, `[Room ${this.id}] Could not read which videos were checked`);
+            return new Set(ids.filter((id) => this.unchecked.has(id)));
+        }
+    }
+
+    // These videos may play here. A current track that has waited to hear that
+    // begins where it stands, or stands there if the room is paused.
+    noteChecked(videoIds) {
+        const waited = this.waitsForCheck();
+        for (const id of videoIds) this.unchecked.delete(id);
+        if (!waited || this.waitsForCheck()) return;
+        this.setTrackPosition(this.state.progress || 0);
+        const { currentTrack, isPlaying, progress } = this.state;
+        this.broadcastDelta({ currentTrack, isPlaying, progress });
+    }
+
+    // Once a second while the current track waits (tick). Its clock stands
+    // still until the videos table knows it, whoever asked YouTube. When that
+    // gave no answer, the next one the table knows goes first, and this one
+    // after it. With none the room waits, and asks again in a minute
+    // (UNANSWERED_ASK_AGAIN_MS).
+    tickWaiting() {
+        this.setTrackPosition(this.state.progress || 0);
+        const { startedAt, ...waiting } = this.state.currentTrack;
+        const upcoming = this.state.queue.slice(1);
+        const unchecked = this.uncheckedAmong([waiting, ...upcoming]);
+        if (!unchecked.has(waiting.videoId)) {
+            this.noteChecked([waiting.videoId]);
+            return;
+        }
+        if (!this.hasViewers()) return;
+        if (Date.now() >= (this.askAgainAt.get(waiting.videoId) || 0)) {
+            this.rehydrateVisibleMetadata().catch((err) => logger.error({ err }, `[Room ${this.id}] Asking about the current track failed`));
+            return;
+        }
+        const next = upcoming.find((track) => !unchecked.has(track.videoId));
+        if (!next) return;
+        logger.info(`[Room ${this.id}] No answer about ${waiting.videoId}. ${next.videoId} goes first.`);
+        const currentTrack = { ...next, startedAt: Date.now() };
+        this.updateState({ currentTrack, queue: [currentTrack, waiting, ...upcoming.filter((track) => track !== next)], progress: 0 });
     }
 
     // A socket leaves this channel, whatever comes next: a join that fails, a
@@ -1089,12 +1173,14 @@ class Room {
     // viewer who may see nothing of them: an empty one would tell that
     // something waits for approval.
     changesMessage({ whole, keys }, viewer) {
+        const state = this.shownState();
         const payload = {};
-        if (!whole) for (const key of keys) payload[key] = this.state[key];
+        if (!whole) for (const key of keys) payload[key] = state[key];
         // When a programme block starts or ends, the queue stays as it is, but
         // whoever blocks people may see another one (projectTrack).
         if ('currentTrack' in payload && (viewer.blocks || viewer.blockedTags)) payload.queue = this.state.queue;
-        const seen = projectState(whole ? this.state : payload, viewer, this.metadata.owner_id, !this.isProgrammePlaying());
+        const headPlays = !this.isProgrammePlaying() && !this.waitsForCheck();
+        const seen = projectState(whole ? state : payload, viewer, this.metadata.owner_id, headPlays);
         if (Object.keys(seen).length === 0) return null;
         return JSON.stringify({ type: whole ? "state" : "state_delta", payload: seen });
     }
@@ -1203,6 +1289,7 @@ class Room {
     }
 
     updateState(newState) {
+        const waited = this.waitsForCheck();
         // A pause stops the clock of the current track, play starts it again
         // where it stopped. The clock is startedAt: left alone, a pause counted
         // as played time, and a long one skipped the track on play (14.11.2026).
@@ -1228,12 +1315,16 @@ class Room {
             // Who plays it is told anew: a queue track that a block
             // interrupted comes back after the block with the same id.
             this.playingOn = { trackId: null, sockets: new Set(), reports: 0, by: new Map() };
+            this.noteWhetherChecked(newState.currentTrack);
         }
         if (newState.isPlaying || newState.currentTrack) this.nextTrackWaits = false;
         const before = this.state;
         this.state = { ...before, ...newState };
         if (trackChanged) this.persistLobbyPreview();
-        this.broadcastDelta(newState);
+        // One begins or ends to wait for YouTube: that changes all three for
+        // those who are told (shownState).
+        const { currentTrack, isPlaying, progress } = this.state;
+        this.broadcastDelta(waited === this.waitsForCheck() ? newState : { ...newState, currentTrack, isPlaying, progress });
         // What leaves a list leaves the disk at once: after a crash it would be
         // back, and with it the name of whoever suggested it.
         if (SAVED_LISTS.some((list) => list in newState && hasLostEntry(before[list], newState[list]))) this.saveState();
@@ -1367,6 +1458,10 @@ class Room {
         }
         // While a block of the programme runs, it says what plays, not the queue.
         if (this.tickProgramme()) return;
+        if (this.waitsForCheck()) {
+            this.tickWaiting();
+            return;
+        }
         // An Apple room holds still while no host player can play.
         this.followApplePlayer();
         if (this.state.waitingForHost) return;
@@ -3771,7 +3866,6 @@ class Room {
     // somebody is watching plays on: if it cannot, the player says so
     // (handlePlaybackError). An entry of the programme has its own check.
     takeRenewal(renewed, leaving) {
-        for (const id of this.unchecked) if (renewed.has(id) || leaving.has(id)) this.unchecked.delete(id);
         for (const id of this.knownVideos) if (leaving.has(id)) this.knownVideos.delete(id);
         this.changeTracks((track, { list, isCurrent }) => {
             if (track.programmeId) return track;
@@ -3785,7 +3879,7 @@ class Room {
     // Whether somebody is watching the current track. In an empty channel only
     // its clock goes on.
     isWatched() {
-        return !!this.state.currentTrack && this.state.isPlaying && this.hasViewers();
+        return !!this.state.currentTrack && this.state.isPlaying && this.hasViewers() && !this.waitsForCheck();
     }
 
     // What YouTube or Apple told goes here as soon as on the disk

@@ -3166,6 +3166,8 @@ describe('Room with a programme', () => {
       // YouTube is slow to answer.
       mock.timers.tick(30 * MIN - 5 * 1000);
       const track = queueTrack(room);
+      // Before that it had been looked up, as every suggestion is.
+      db.upsertVideo({ id: track.videoId, title: track.title, artist: track.artist, thumbnail: '', duration: 200, category_id: '10', language: null });
       const refused = room.handleMessage(host, { type: 'PLAYBACK_ERROR', payload: { videoId: 'qqqqqqqqqqq', errorCode: 150 } });
       await settle();
       for (let second = 0; second < 500; second++) {

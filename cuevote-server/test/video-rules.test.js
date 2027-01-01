@@ -404,9 +404,9 @@ describe('a video that may not play here', () => {
       assert.equal(asked.length, 2);
     });
 
-    it('is asked about once a day where it stays: as what a paused room would play next', async (t) => {
+    it('is asked about once a day where it stays: among the bans', async (t) => {
       t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
-      const room = load({ saved: { currentTrack: track(3), queue: [track(3)], isPlaying: false } });
+      const room = load({ saved: { bannedVideos: [{ ...track(3), title: null }] } });
       const joins = async () => {
         for (let i = 0; i < 3; i++) await room.rehydrateVisibleMetadata();
         return asked.length;
@@ -416,7 +416,7 @@ describe('a video that may not play here', () => {
       assert.equal(await joins(), 1);
       t.mock.timers.tick(1);
       assert.equal(await joins(), 2);
-      assert.equal(room.state.currentTrack.videoId, videoId(3));
+      assert.deepEqual(ids(room.state.bannedVideos), [videoId(3)]);
     });
 
     it('is asked about when the Auto-DJ took it while nobody was there', async () => {

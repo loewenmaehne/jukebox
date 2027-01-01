@@ -317,6 +317,10 @@ describe('Room', () => {
       ];
       room.state.currentTrack = room.state.queue[0];
       room.state.isPlaying = true;
+      // YouTube was asked about each of them when it was suggested.
+      for (const { videoId, title, artist, thumbnail, duration } of room.state.queue) {
+        db.upsertVideo({ id: videoId, title, artist, thumbnail, duration, category_id: '10', language: null });
+      }
     };
     // YouTube API shape for a deleted/private video: no items returned
     const goneResponse = { ok: true, json: async () => ({ items: [] }) };

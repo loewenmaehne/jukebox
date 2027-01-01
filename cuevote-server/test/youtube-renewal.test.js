@@ -452,6 +452,7 @@ describe('the daily renewal of the stored videos', () => {
 
   describe('a channel in memory', () => {
     it('hears it once: new titles everywhere, and what is gone or may not play leaves', async () => {
+      store(1);
       const id = sleeping({
         library: [5, 6, 7], currentTrack: track(1), queue: [1, 2, 3, 4].map((n) => track(n)), isPlaying: true,
         pendingSuggestions: [8, 3].map((n) => track(n)), bannedVideos: [2, 4].map((n) => track(n)), knownVideos: videoIds(2, 3, 4),
@@ -485,6 +486,7 @@ describe('the daily renewal of the stored videos', () => {
     });
 
     it('plays on what somebody is watching, and leaves the rest to the player', async () => {
+      store(1);
       const room = load(sleeping({ currentTrack: track(1), queue: [1, 2, 1].map((n, i) => track(n, { id: `s-${i}` })), isPlaying: true }));
       const [viewer] = room.clients;
       plays(2);
@@ -494,8 +496,9 @@ describe('the daily renewal of the stored videos', () => {
       assert.deepEqual([room.state.currentTrack.videoId, idsOf(room.state.queue), room.state.isPlaying], [videoId(2), videoIds(2), true]);
     });
 
-    it('moves on from what nobody is watching: it is paused, or nobody is there', async () => {
-      for (const [watched, isPlaying] of [[true, false], [false, true]]) {
+    it('moves on from what nobody is watching: it is paused, it waits for YouTube, or nobody is there', async () => {
+      for (const [watched, isPlaying, checked] of [[true, false, 1], [true, true, 0], [false, true, 1]]) {
+        store(1, { checked });
         const room = load(sleeping({ currentTrack: track(1), queue: [1, 2].map((n) => track(n)), isPlaying, progress: 30 }), { watched });
         plays(2);
         await run({ loaded: [room] });
