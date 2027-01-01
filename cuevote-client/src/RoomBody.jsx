@@ -1386,6 +1386,9 @@ function RoomBody() {
     clearTimeout(givenRef.current?.doubt);
     givenRef.current = { method, video, start, tries, videoId: video.videoId ?? video, answered: false };
     if (method === 'loadVideoById') loadRef.current = { since: Date.now(), failed: false };
+    // YouTube's player keeps the speed somebody set for a preview.
+    const player = playerRef.current;
+    if (!previewTrackRef.current && player?.getPlaybackRate?.() !== 1) player?.setPlaybackRate?.(1);
     callPlayer(method, video, start);
   }, [callPlayer]);
   const cueVideo = useCallback((video) => giveVideo('cueVideoById', video), [giveVideo]);
@@ -1746,6 +1749,15 @@ function RoomBody() {
                 if (tapped || Math.abs(event.target.getCurrentTime() - now) > AWAY_S) jumpTo(now);
               }
             }, comes ? ANSWER_MS : Math.max(ANSWER_MS - (Date.now() - calledAtRef.current), AFTERMATH_MS));
+          },
+          // YouTube's own menu sets the speed, and keeps it for the titles that
+          // follow. Everyone here watches the same moment: at another speed a
+          // device would be taken back every few seconds. A preview is the
+          // viewer's own.
+          onPlaybackRateChange: (event) => {
+            if (event.data === 1 || previewTrackRef.current) return;
+            event.target.setPlaybackRate?.(1);
+            setSyncCalls(1);
           },
           onError: (event) => {
             if (import.meta.env.DEV) {
