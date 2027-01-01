@@ -94,8 +94,8 @@ describe('a title', () => {
   }
 
   const putVideo = (n, days, fields = {}) => raw.prepare(`
-    INSERT OR REPLACE INTO videos (id, title, artist, thumbnail, duration, language, category_id, fetched_at)
-    VALUES (@id, @title, @artist, @thumbnail, @duration, @language, @category_id, @fetched_at)
+    INSERT OR REPLACE INTO videos (id, title, artist, thumbnail, duration, language, category_id, fetched_at, checked)
+    VALUES (@id, @title, @artist, @thumbnail, @duration, @language, @category_id, @fetched_at, 1)
   `).run({ id: videoId(n), ...told(n), category_id: '24', fetched_at: daysAgo(days), ...fields });
   const video = (n) => raw.prepare('SELECT title, category_id, fetched_at FROM videos WHERE id = ?').get(videoId(n));
 
@@ -183,7 +183,7 @@ describe('a title', () => {
     });
 
     it('and that stays on the server', () => {
-      const state = everywhere([song(1, 5)]);
+      const state = everywhere([{ ...song(1, 5), versionOf: { videoId: videoId(9), code: 'AGE_RESTRICTED', fetched_at: daysAgo(5) } }]);
       const room = load(newRoomId(), state);
       for (const user of [OWNER, GUEST, null]) {
         const ws = socket(user);
@@ -216,6 +216,15 @@ describe('a title', () => {
       const titles = (id) => ['queue', 'bannedVideos'].map((list) => savedState(id)[list].map((track) => track.title));
       assert.deepEqual(titles(longAgo), [[null], [null]]);
       assert.deepEqual(titles(lately), [['Song 1'], [null, 'Song 4']]);
+    });
+
+    it('and the reason another version plays by a date of its own, whatever that of the title', () => {
+      const id = newRoomId();
+      const versionOf = (days) => ({ videoId: videoId(9), code: 'AGE_RESTRICTED', fetched_at: daysAgo(days) });
+      const [stays, ...goes] = [{ ...old, versionOf: versionOf(27.9) }, { ...recent, versionOf: versionOf(28.1) }, { ...recent, versionOf: undated(versionOf(0)) }];
+      putState(id, everywhere([stays, ...goes]), 0);
+      db.runDailyCleanup();
+      assert.deepEqual(savedState(id), everywhere([{ ...stays, ...NOTHING }, recent, recent]));
     });
 
     it('of a room in use, which keeps showing it; the save and the clean-up do not undo each other', () => {

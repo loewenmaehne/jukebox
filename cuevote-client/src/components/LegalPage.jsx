@@ -7,6 +7,7 @@ import { Language } from '../contexts/LanguageContext';
 import { SpinnerScreen } from './Spinner';
 import { dangerousHtml } from '../utils/sanitizeHtml';
 import { legalProfile } from '../constants/legalProfile';
+import { LEGAL_DATES, inWords } from '../constants/legalDates';
 
 const VALID_TABS = ['terms', 'privacy', 'imprint', 'attributions'];
 
@@ -49,13 +50,7 @@ export function LegalPage() {
         { id: 'attributions', label: content.tabs.attributions.label, icon: Package, desc: content.tabs.attributions.desc },
     ];
 
-    const dates = {
-        terms: "November 13, 2026",
-        privacy: "December 23, 2026",
-        imprint: "May 17, 2026",
-        attributions: "November 13, 2026"
-    };
-    const LastUpdated = dates[activeTab];
+    const lastUpdated = inWords(LEGAL_DATES[activeTab], currentLang);
 
     return (
         <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-orange-500/30">
@@ -137,7 +132,7 @@ export function LegalPage() {
                                 <h2 className="text-2xl font-bold text-white">
                                     {tabs.find(t => t.id === activeTab)?.label}
                                 </h2>
-                                <span className="text-xs text-neutral-500 font-mono">{content.lastUpdated}: {LastUpdated}</span>
+                                <span className="text-xs text-neutral-500 font-mono">{content.lastUpdated}: {lastUpdated}</span>
                             </div>
 
                             <article className="prose prose-invert prose-neutral max-w-none prose-headings:font-bold prose-headings:text-white prose-p:text-neutral-400 prose-p:leading-relaxed prose-li:text-neutral-400 prose-strong:text-white prose-a:text-orange-500 hover:prose-a:text-orange-400">
@@ -185,7 +180,7 @@ export function LegalPage() {
                                                         {section.list.map((item, i) => (
                                                             <li key={i} className="pl-4 border-l-2 border-white/10">
                                                                 <strong className="block text-white">{item.title}</strong>
-                                                                <span className="text-sm">{item.text}</span>
+                                                                <span className="text-sm" dangerouslySetInnerHTML={dangerousHtml(item.text)} />
                                                             </li>
                                                         ))}
                                                     </ul>
@@ -206,9 +201,11 @@ export function LegalPage() {
                                     <div className="not-prose space-y-8">
                                         <div className="grid md:grid-cols-2 gap-8">
                                             <div className="space-y-4">
-                                                <h3 className="text-white font-bold text-lg border-b border-white/10 pb-2">{legalProfile.isCommercial ? content.imprint.registeredOfficeHeading : content.imprint.operatorHeading}</h3>
+                                                <h3 className="text-white font-bold text-lg border-b border-white/10 pb-2">{content.imprint.operatorHeading}</h3>
                                                 <div className="text-sm text-neutral-400 space-y-1">
                                                     <p className="font-medium text-white">{legalProfile.entityName}</p>
+                                                    {/* Post only: nobody works there. */}
+                                                    {legalProfile.isCommercial && <p className="pt-2">{content.imprint.postalAddress}</p>}
                                                     <p>{legalProfile.addressLines[0]}</p>
                                                     {legalProfile.addressLines[1] && <p>{legalProfile.addressLines[1]}</p>}
                                                     <p>{currentLang === 'nl' ? 'Nederland' : 'The Netherlands'}</p>
@@ -250,13 +247,13 @@ export function LegalPage() {
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                     {legalProfile.kvk && (
                                                         <div>
-                                                            <span className="block text-neutral-500 text-xs uppercase tracking-wider mb-1">KVK (Chamber of Commerce)</span>
+                                                            <span className="block text-neutral-500 text-xs uppercase tracking-wider mb-1">{currentLang === 'nl' ? 'KvK-nummer' : 'KVK (Chamber of Commerce)'}</span>
                                                             <span className="font-mono text-neutral-300">{legalProfile.kvk}</span>
                                                         </div>
                                                     )}
                                                     {legalProfile.vat && (
                                                         <div>
-                                                            <span className="block text-neutral-500 text-xs uppercase tracking-wider mb-1">BTW (VAT ID)</span>
+                                                            <span className="block text-neutral-500 text-xs uppercase tracking-wider mb-1">{currentLang === 'nl' ? 'Btw-id' : 'BTW (VAT ID)'}</span>
                                                             <span className="font-mono text-neutral-300">{legalProfile.vat}</span>
                                                         </div>
                                                     )}
@@ -264,12 +261,18 @@ export function LegalPage() {
                                             </div>
                                         )}
 
+                                        <div className="grid md:grid-cols-2 gap-8">
+                                            {[content.imprint.contactPoint, content.imprint.removalOrders].map(({ title, content: text }) => (
+                                                <div key={title} className="space-y-4">
+                                                    <h3 className="text-white font-bold text-lg border-b border-white/10 pb-2">{title}</h3>
+                                                    <p className="text-sm text-neutral-400 leading-relaxed [&_a]:text-orange-500 hover:[&_a]:text-white" dangerouslySetInnerHTML={dangerousHtml(text)} />
+                                                </div>
+                                            ))}
+                                        </div>
+
                                         <div className="text-xs text-neutral-500 leading-relaxed border-t border-white/5 pt-6 space-y-4">
                                             <p>
                                                 <strong>{content.imprint.liability.title}</strong> {content.imprint.liability.text}
-                                            </p>
-                                            <p>
-                                                <strong>{content.imprint.odr.title}</strong> <span dangerouslySetInnerHTML={dangerousHtml(content.imprint.odr.text)} />
                                             </p>
                                         </div>
                                     </div>

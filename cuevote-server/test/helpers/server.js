@@ -21,10 +21,29 @@ const WebSocket = require('ws');
 const SERVER_DIR = path.resolve(__dirname, '..', '..');
 const ORIGIN = 'http://localhost:5173';
 
+// Servers started and not stopped yet. A test file can end while some still
+// run: --test-force-exit ends it with process.exit() once its tests are
+// through, even if a test or hook did not stop its server, and Node 20 and 22
+// end a file that runs past --test-timeout with SIGTERM, before its after()
+// hooks run. In both cases its servers are killed as the process exits.
+const running = new Set();
+function killRunning() {
+  for (const child of running) child.kill('SIGKILL');
+}
+// SIGTERM would end the process without an 'exit' event.
+function exitOnTerm() {
+  process.exit(128 + 15);
+}
+
 /** A new, empty working directory for one server. */
 function makeWorkDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'cuevote-test-'));
 }
+
+// The system may give the same port twice while the server that is to have it
+// has not taken it yet. A server whose admin API got the same port as its
+// clients answered the admin's questions with an empty 404.
+const handedOut = new Set();
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -32,7 +51,11 @@ function freePort() {
     probe.once('error', reject);
     probe.listen(0, '127.0.0.1', () => {
       const { port } = probe.address();
-      probe.close(() => resolve(port));
+      probe.close(() => {
+        if (handedOut.has(port)) return resolve(freePort());
+        handedOut.add(port);
+        resolve(port);
+      });
     });
   });
 }
@@ -87,6 +110,18 @@ async function startServer({ cwd, env = {}, preload = [], timeoutMs = 30_000 }) 
       stdio: ['ignore', 'pipe', 'pipe'],
     },
   );
+  running.add(child);
+  if (running.size === 1) {
+    process.on('exit', killRunning);
+    process.on('SIGTERM', exitOnTerm);
+  }
+  child.once('exit', () => {
+    running.delete(child);
+    if (running.size === 0) {
+      process.removeListener('exit', killRunning);
+      process.removeListener('SIGTERM', exitOnTerm);
+    }
+  });
   let output = '';
   child.stdout.setEncoding('utf8').on('data', (chunk) => { output += chunk; });
   child.stderr.setEncoding('utf8').on('data', (chunk) => { output += chunk; });
@@ -214,7 +249,7 @@ function fetchLog(dir) {
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
 }
 
-/** Resolves with the first question to YouTube whose URL `matches`. */
+/** Resolves with the first question whose URL `matches`. */
 async function heldQuestion(dir, matches, what = 'a question to YouTube') {
   let found;
   await waitFor(() => (found = fetchLog(dir).find((entry) => entry.url && matches(entry.url))), { what });

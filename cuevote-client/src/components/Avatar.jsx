@@ -3,17 +3,20 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { initialOf } from '../utils/participation';
+import { Consent } from '../contexts/ConsentContext';
 
 /**
- * A person's picture in a circle. Without a picture, or when it fails to
- * load, the first letter of the name stands in. The name itself is said by
+ * A person's picture in a circle. Without a picture, when it fails to load, or
+ * without the consent to load from Google (it is the picture of their Google
+ * account), the first letter of the name stands in. The name itself is said by
  * whatever the avatar sits in (a button's label, the line next to it), so the
  * picture has no alternative text of its own.
  */
 export function Avatar({ picture, name, className = '', textClassName = 'text-xs' }) {
 	const [failed, setFailed] = useState(null);
+	const { hasConsent } = Consent.useConsent();
 
-	if (picture && failed !== picture) {
+	if (picture && hasConsent && failed !== picture) {
 		return (
 			<img
 				src={picture}
