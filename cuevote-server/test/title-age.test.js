@@ -10,6 +10,8 @@ const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Database = require('better-sqlite3');
+const { isTooOld } = require('../cleanup-helpers');
+const { programmeToRow } = require('../programme');
 const { makeWorkDir, startServer, connect, request, waitFor } = require('./helpers/server');
 
 const OWNER = { id: 'owner-sub', email: 'owner@example.test', name: 'Room Owner', picture: '' };
@@ -227,7 +229,7 @@ describe('a title', () => {
       assert.deepEqual(savedState(id), everywhere([{ ...stays, ...NOTHING }, recent, recent]));
     });
 
-    it('of a room in use, which keeps showing it; the save and the clean-up do not undo each other', () => {
+    it('of a room in use, whatever it still shows; the save and the clean-up do not undo each other', () => {
       const before = everywhere([old, recent]);
       const room = load(newRoomId(), structuredClone(before));
       room.saveState();
@@ -256,6 +258,159 @@ describe('a title', () => {
         [currentTrack, ...queue, ...pendingSuggestions, ...bannedVideos].map((entry) => entry.fetched_at),
         [12, 12, 12, 5, 10].map(daysAgo),
       );
+    });
+  });
+
+  describe('goes after 13 days from a channel in use, too', () => {
+    // YouTube knows every video, or does not answer. Returns what it was asked.
+    function youtube(t, { isDown = false } = {}) {
+      const asked = [];
+      t.mock.method(globalThis, 'fetch', async (url) => {
+        const ids = new URL(url).searchParams.get('id').split(',');
+        asked.push(ids);
+        if (isDown) return { ok: false, status: 503, text: async () => 'down' };
+        const items = ids.map((id) => ({
+          id, status: { embeddable: true }, contentDetails: { duration: 'PT3M' },
+          snippet: { title: `New ${id}`, channelTitle: 'Artist', categoryId: '10', liveBroadcastContent: 'none', thumbnails: {} },
+        }));
+        return { ok: true, status: 200, json: async () => ({ items }) };
+      });
+      return asked;
+    }
+    const places = (room) => [room.state.currentTrack, ...LISTS.map((list) => room.state[list][0])];
+    const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+    it('every ten minutes, and an error there does not stop the server', (t) => {
+      t.mock.timers.enable({ apis: ['setInterval'] });
+      const room = load(newRoomId());
+      const looks = ['renewOldTitles', 'renewOldProgrammeData'].map((name) => t.mock.method(room, name, () => {}));
+      t.mock.timers.tick(10 * 60 * 1000);
+      assert.deepEqual(looks.map((look) => look.mock.callCount()), [1, 1]);
+      looks[0].mock.mockImplementation(() => { throw new Error('disk I/O error'); });
+      assert.doesNotThrow(() => t.mock.timers.tick(10 * 60 * 1000));
+    });
+
+    it('for the one in the videos table, if that is newer, and everybody hears it once', () => {
+      const versionOf = { videoId: videoId(9), code: 'AGE_RESTRICTED', fetched_at: daysAgo(13.1) };
+      const room = load(newRoomId(), everywhere([song(51, 13.1), song(52, 12.9), { ...song(53, 2), versionOf }]));
+      const ws = socket({ ...GUEST });
+      room.clients.add(ws);
+      const [, young] = room.state.queue;
+      putVideo(51, 2, { title: 'Song 51 (Remastered)', duration: 180 });
+      room.renewOldTitles();
+      for (const track of places(room)) assert.deepEqual([track.title, track.fetched_at], ['Song 51 (Remastered)', daysAgo(2)]);
+      assert.deepEqual(places(room).map((track) => track.duration), [200, 200, 180, 180, 180], 'the current one is as long as its player says');
+      assert.equal(room.state.queue[1], young);
+      assert.deepEqual([room.state.queue[2].title, room.state.queue[2].versionOf], ['Song 53', undefined]);
+      assert.equal(room.unchecked.size, 0);
+      assert.deepEqual(ws.sent.map((message) => message.type), ['state_delta']);
+
+      room.renewOldTitles();
+      room.flushBroadcast();
+      assert.equal(ws.sent.length, 1, 'nothing more to tell');
+    });
+
+    it('for none, if there is no newer one, until YouTube is asked while somebody is there', async (t) => {
+      const asked = youtube(t);
+      const room = load(newRoomId(), { apiKey: 'test-key', ...everywhere([song(54, 13.1)]) });
+      room.renewOldTitles();
+      await settled();
+      for (const track of places(room)) assert.deepEqual({ ...track, ...NOTHING }, track);
+      assert.deepEqual([asked, [...room.unchecked]], [[], [videoId(54)]]);
+
+      room.clients.add(socket({ ...GUEST }));
+      room.renewOldTitles();
+      await settled();
+      assert.deepEqual(asked, [[videoId(54)]]);
+      for (const track of places(room)) assert.deepEqual([track.title, isNow(track.fetched_at)], [`New ${videoId(54)}`, true]);
+    });
+
+    it('but not while somebody is watching the video', async (t) => {
+      youtube(t, { isDown: true });
+      const room = load(newRoomId(), { apiKey: 'test-key', ...everywhere([song(55, 13.1), song(56, 13.1)]), isPlaying: true });
+      room.clients.add(socket({ ...GUEST }));
+      room.renewOldTitles();
+      for (const track of places(room)) assert.deepEqual([track.title, track.duration], ['Song 55', 200]);
+      assert.deepEqual([room.state.queue[1].title, room.state.queue[1].duration], [null, null]);
+      assert.deepEqual([...room.unchecked], [videoId(56)]);
+      room.state.isPlaying = false;
+      room.renewOldTitles();
+      for (const track of places(room)) assert.deepEqual([track.title, track.duration], [null, null]);
+      assert.deepEqual([...room.unchecked], [videoId(56), videoId(55)]);
+      await settled();
+    });
+
+    it('also one from Apple, which is asked again then', async (t) => {
+      const asked = [];
+      Room.setAppleCatalog({
+        lookup: async (storefront, keys) => {
+          asked.push(keys);
+          return new Map(keys.map((key) => [key, { videoId: key, title: 'New', artist: 'Artist', thumbnail: '', duration: 180 }]));
+        },
+      });
+      t.after(() => Room.setAppleCatalog(null));
+      const id = newRoomId({ provider: 'apple' });
+      db.updateRoomAppleStorefront(id, 'nl');
+      const room = load(id, everywhere([{ ...song(57, 13.1), videoId: 'am:song:57' }]));
+      room.clients.add(socket({ ...GUEST }));
+      room.renewOldTitles();
+      assert.deepEqual(places(room).map((track) => track.title), [null, null, null, null, null]);
+      assert.equal(room.unchecked.size, 0, 'whether one may play here is a question for YouTube alone');
+      await settled();
+      assert.deepEqual(places(room).map((track) => track.title), ['New', 'New', 'New', 'New', 'New']);
+      assert.deepEqual(asked, [['am:song:57']]);
+    });
+
+    describe('as does what YouTube told about its programme', () => {
+      // A private channel with a block of two videos that starts in `days`.
+      async function planned(days) {
+        const id = newRoomId({ is_public: 0 });
+        const items = [1, 2].map((n) => ({ videoId: videoId(60 + n), start: 0, end: null }));
+        db.saveRoomProgramme(programmeToRow(id, { id: `p-${id}`, title: 'Block', startsAt: daysAgo(-days) * 1000, items, lengths: days < 0 ? [180, 180] : null, endedAt: null, region: 'nl' }));
+        const room = load(id, { apiKey: 'test-key' });
+        await settled();
+        return room;
+      }
+      const titles = (room) => room.state.programme.items.map((item) => item.title);
+      const inDays = (t, days) => t.mock.timers.enable({ apis: ['Date'], now: Date.now() + days * DAY_S * 1000 });
+
+      it('which is asked again about a block still to come', async (t) => {
+        const asked = youtube(t);
+        const room = await planned(20);
+        assert.deepEqual([asked.length, titles(room)], [1, [61, 62].map((n) => `New ${videoId(n)}`)]);
+        inDays(t, 12.9);
+        room.renewOldProgrammeData();
+        await settled();
+        assert.equal(asked.length, 1);
+        t.mock.timers.tick(0.2 * DAY_S * 1000);
+        room.renewOldProgrammeData();
+        await settled();
+        assert.deepEqual(asked[1], [61, 62].map(videoId));
+        assert.deepEqual([...room.programmeChecks.values()].map((check) => isTooOld(check.fetched_at)), [false, false]);
+      });
+
+      it('and whose title is gone if there is no answer', async (t) => {
+        youtube(t);
+        const room = await planned(20);
+        t.mock.restoreAll();
+        youtube(t, { isDown: true });
+        inDays(t, 13.1);
+        room.renewOldProgrammeData();
+        await settled();
+        assert.deepEqual([titles(room), room.state.programme.phase], [[null, null], 'upcoming']);
+      });
+
+      it('with the lengths and the host\'s country, once the block is that long over', async (t) => {
+        const asked = youtube(t);
+        const room = await planned(-12.9);
+        assert.deepEqual([asked.length, titles(room).includes(null), room.programme.lengths, room.programme.region], [1, false, [180, 180], 'nl']);
+        inDays(t, 0.2);
+        room.renewOldProgrammeData();
+        room.tick();
+        await settled();
+        assert.deepEqual([asked.length, titles(room), room.programme.lengths, room.programme.region], [1, [null, null], null, null]);
+        assert.deepEqual([room.state.programme.phase, room.state.currentTrack], ['ended', null]);
+      });
     });
   });
 

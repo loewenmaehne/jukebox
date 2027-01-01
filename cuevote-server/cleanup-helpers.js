@@ -38,24 +38,37 @@ function fetchedAt(track, savedAt) {
   return track.fetched_at ?? (track.bannedAt ? Math.floor(track.bannedAt / 1000) : savedAt);
 }
 
+/** Whether YouTube or Apple said something (unix seconds) too long ago to be kept. */
+const isTooOld = (seconds) => Date.now() / 1000 - seconds > MAX_METADATA_AGE_S;
+
+/**
+ * A track without what YouTube or Apple told about it (title, artist,
+ * thumbnail, …), once that is too old: the same track if it is not. Its video
+ * ID and all application data stay, so that the Auto-DJ and the on-join
+ * rehydrate can refill the metadata.
+ */
+function withoutOldTitle(track, savedAt) {
+  const old = isTooOld(fetchedAt(track, savedAt)) ? YT_METADATA_FIELDS.filter((field) => track[field] != null) : [];
+  return old.length === 0 ? track : { ...track, ...Object.fromEntries(old.map((field) => [field, null])) };
+}
+
+/**
+ * The same for why another version plays (`versionOf` in Room.js). It goes by
+ * its own date: the title may be renewed without it.
+ */
+function withoutOldVersion(track) {
+  if (!track.versionOf || !isTooOld(track.versionOf.fetched_at ?? 0)) return track;
+  const { versionOf, ...rest } = track;
+  return rest;
+}
+
 /**
  * A room state without what may not be saved any longer: what YouTube or Apple
- * told about a track (title, artist, thumbnail, …) longer ago than
- * MAX_METADATA_AGE_S, and the suggestions nobody decided on in time. Video IDs
- * and all application data stay, so that the Auto-DJ and the on-join rehydrate
- * can refill the metadata.
- * Why another version plays (`versionOf` in Room.js) goes by its own date: the
- * title may be renewed without it.
+ * told about its tracks too long ago, and the suggestions nobody decided on in
+ * time.
  */
 function cleanState(state, savedAt) {
-  const isOld = (seconds) => Date.now() / 1000 - seconds > MAX_METADATA_AGE_S;
-  const clean = (track) => {
-    if (!track) return track;
-    const kept = { ...track };
-    if (isOld(fetchedAt(track, savedAt))) for (const field of YT_METADATA_FIELDS) if (kept[field] != null) kept[field] = null;
-    if (kept.versionOf && isOld(kept.versionOf.fetched_at ?? 0)) delete kept.versionOf;
-    return kept;
-  };
+  const clean = (track) => track && withoutOldVersion(withoutOldTitle(track, savedAt));
   const cleaned = { ...state, currentTrack: clean(state.currentTrack) };
   for (const list of TRACK_LISTS) if (Array.isArray(state[list])) cleaned[list] = state[list].map(clean);
   if (Array.isArray(cleaned.pendingSuggestions)) cleaned.pendingSuggestions = cleaned.pendingSuggestions.filter(stillWaits);
@@ -387,6 +400,9 @@ module.exports = {
   MAX_METADATA_AGE_S,
   tracksOf,
   fetchedAt,
+  isTooOld,
+  withoutOldTitle,
+  withoutOldVersion,
   cleanState,
   cleanRoomStates,
   storePlayedVideo,

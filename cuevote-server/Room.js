@@ -7,7 +7,7 @@ const dbAsync = require("./db-async");
 const logger = require("./logger");
 const schemas = require("./schemas");
 const { sortUpcoming, sortDuringBlock, withoutParticipants, AUTO_DJ } = require("./queue-order");
-const { MAX_METADATA_AGE_S, scrubPersonFromTrack } = require("./cleanup-helpers");
+const { MAX_METADATA_AGE_S, isTooOld, withoutOldTitle, withoutOldVersion, scrubPersonFromTrack } = require("./cleanup-helpers");
 const { keptSettings } = require("./room-settings");
 const { MAX_WAITING, withOneMore, MAX_PER_PERSON, stillWaits } = require("./review-list");
 const { HOLD_BACK_BYTES } = require("./unread");
@@ -225,11 +225,13 @@ function videoWithTitle(videoId) {
 }
 
 // A track with what the videos table has of it now, or null without that
-// (videoWithTitle).
-function withStoredTitle(track) {
+// (videoWithTitle). How long the current one is, its player has said
+// (UPDATE_DURATION): that stays.
+function withStoredTitle(track, isCurrent) {
     const video = videoWithTitle(track.videoId);
     if (!video) return null;
-    const { title, artist, thumbnail, duration, category_id, language, fetched_at } = video;
+    const { title, artist, thumbnail, category_id, language, fetched_at } = video;
+    const duration = (isCurrent && track.duration) || video.duration;
     return { ...track, title, artist, thumbnail, duration, category_id, language, fetched_at };
 }
 
@@ -626,6 +628,13 @@ class Room {
             // End the suggestions nobody decided on in time (review-list.js)
             if (!this.state.pendingSuggestions.every(stillWaits)) {
                 this.updateState({ pendingSuggestions: this.state.pendingSuggestions.filter(stillWaits) });
+            }
+            // An error in a timer ends the server (index.js).
+            try {
+                this.renewOldTitles();
+                this.renewOldProgrammeData();
+            } catch (err) {
+                logger.error({ err }, `[Room ${this.id}] Renewing what is too old failed`);
             }
         }, 10 * 60 * 1000);
 
@@ -3767,14 +3776,56 @@ class Room {
         this.changeTracks((track, { list, isCurrent }) => {
             if (track.programmeId) return track;
             if (leaving.has(track.videoId)) return isCurrent || list === 'bannedVideos' ? track : null;
-            const fresh = renewed.has(track.videoId) && withStoredTitle(track);
-            if (!fresh) return track;
-            // How long it is, its player has said (UPDATE_DURATION).
-            return isCurrent && track.duration ? { ...fresh, duration: track.duration } : fresh;
+            return (renewed.has(track.videoId) && withStoredTitle(track, isCurrent)) || track;
         });
-        const { currentTrack, isPlaying } = this.state;
-        const isWatched = isPlaying && this.hasViewers();
-        if (currentTrack && !currentTrack.programmeId && leaving.has(currentTrack.videoId) && !isWatched) this.dropCurrentTrack();
+        const { currentTrack } = this.state;
+        if (currentTrack && !currentTrack.programmeId && leaving.has(currentTrack.videoId) && !this.isWatched()) this.dropCurrentTrack();
+    }
+
+    // Whether somebody is watching the current track. In an empty channel only
+    // its clock goes on.
+    isWatched() {
+        return !!this.state.currentTrack && this.state.isPlaying && this.hasViewers();
+    }
+
+    // What YouTube or Apple told goes here as soon as on the disk
+    // (cleanup-helpers.js), also in a channel that never empties. A title that
+    // is too old gives way to the one in the videos table. Without one there
+    // the track counts as never looked at, and they are asked again while
+    // somebody is here. What somebody is watching keeps its title to its end.
+    renewOldTitles() {
+        const watched = this.isWatched() ? this.state.currentTrack.videoId : null;
+        this.changeTracks((entry, { isCurrent }) => {
+            if (entry.programmeId) return entry;
+            const track = withoutOldVersion(entry);
+            const kept = withoutOldTitle(track, unixNow());
+            if (kept === track) return track;
+            const fresh = withStoredTitle(track, isCurrent);
+            if (fresh) return fresh;
+            if (track.videoId === watched) return track;
+            if (this.metadata.provider !== 'apple') this.unchecked.add(track.videoId);
+            return kept;
+        });
+        if (!this.hasViewers()) return;
+        this.rehydrateVisibleMetadata().catch((err) => logger.error({ err }, `[Room ${this.id}] Fetching the titles again failed`));
+    }
+
+    // The same for what YouTube told about the programme. Once the block is
+    // that long over, nobody asks again, and its lengths and the host's country
+    // go as well.
+    renewOldProgrammeData() {
+        const programme = this.programme;
+        if (!programme || this.programmeChecking) return;
+        if (Date.now() - programme.startsAt >= programmes.KEEP_MS) {
+            this.programmeChecks.clear();
+            if (programme.lengths || programme.region) this.programme = { ...programme, lengths: null, region: null };
+            this.publishProgramme();
+            return;
+        }
+        const old = [...this.programmeChecks].filter(([, check]) => isTooOld(check.fetched_at));
+        if (old.length === 0) return;
+        for (const [id] of old) this.programmeChecks.delete(id);
+        this.refreshProgrammeChecks().catch((err) => logger.error({ err }, `[Room ${this.id}] Programme check failed`));
     }
 
     // saveToHistory: false for a track that never played (an Apple item the
