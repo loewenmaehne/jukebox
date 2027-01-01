@@ -32,6 +32,10 @@ describe('quotaExceeded answers', () => {
     assert.equal(isQuotaExceeded(answer('forbidden')), false);
     assert.equal(isQuotaExceeded({ items: [] }), false);
     assert.equal(isQuotaExceeded(null), false);
+    // As text, before anybody has read it.
+    assert.equal(isQuotaExceeded(JSON.stringify(answer('quotaExceeded'), null, 2)), true);
+    assert.equal(isQuotaExceeded(JSON.stringify(answer('forbidden'))), false);
+    assert.equal(isQuotaExceeded('<html>502 Bad Gateway</html>'), false);
   });
 });
 
@@ -93,6 +97,25 @@ describe('YouTube quota', () => {
     assert.deepEqual(quota.startSearch('guest:b'), { ok: false, reason: 'paused' });
     assert.deepEqual(quota.usedToday(), { searches: 1, units: 0, searchesOut: true });
     assert.deepEqual(limits, [['searches', 1]]);
+  });
+
+  it('lets no lookup out for the rest of the day when YouTube says the units are spent, also after a restart', () => {
+    const now = clock();
+    const limits = [];
+    let saved = null;
+    const start = () => createYouTubeQuota({ now, load: () => saved, save: (s) => { saved = s; }, onLimit: (kind, used) => limits.push([kind, used]) });
+    const running = start();
+    running.startLookup();
+    running.lookupsRanOut();
+    running.lookupsRanOut();
+    for (const quota of [running, start()]) {
+      assert.throws(() => quota.startLookup(), { quotaIsOut: true });
+      assert.deepEqual([quota.lookupsLeft(), quota.startSearch('guest:a').ok], [0, true], 'searches have a pot of their own');
+    }
+    assert.deepEqual(limits, [['units', 1]], 'told once, with what was counted here');
+    now.advance(DAY_MS);
+    running.startLookup();
+    assert.equal(running.usedToday().units, 1, 'a new day');
   });
 
   it('starts a new day at midnight Pacific Time', () => {

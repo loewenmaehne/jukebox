@@ -245,6 +245,12 @@ async function askYouTube(apiKey, method, params, signal) {
     return response.json();
 }
 
+// The answer to a lookup that YouTube refused. If the units of the day are
+// spent, no room asks again until the reset.
+function noteRefusedLookup(body) {
+    if (isQuotaExceeded(body)) youtubeQuota.lookupsRanOut();
+}
+
 const videoLink = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
 // Where the search cache keeps the version that was found for these words in
 // the place of the video they mean. Nobody can type it: with a link in it,
@@ -831,6 +837,9 @@ class Room {
     // that waits for the answer (waitsForCheck) begins with it.
     async rehydrateVisibleMetadata() {
         if (this.isRehydrating) return;
+        // YouTube gave no answer about the current track a moment ago. What
+        // else there is to ask waits with it, until tickWaiting asks again.
+        if (this.waitsForCheck() && Date.now() < (this.askAgainAt.get(this.state.currentTrack.videoId) || 0)) return;
 
         const ids = [];
         const seen = new Set();
@@ -851,7 +860,8 @@ class Room {
         for (const ban of this.state.bannedVideos) collect(ban);
         if (ids.length === 0) return;
         // What waits to play is not to wait for all of them: the first question
-        // is about it and what comes next, and the rest follows (see the end).
+        // is about it and what comes next, and the rest follows once that one
+        // is answered (see the end).
         const later = this.waitsForCheck() ? ids.splice(ASKED_AT_ONCE) : [];
         for (const id of later) seen.delete(id);
 
@@ -1881,6 +1891,7 @@ class Room {
                 if (!response.ok) {
                     const errorBody = await response.text().catch(() => '');
                     logger.error(`[AutoRefill] API returned HTTP ${response.status}: ${errorBody.slice(0, 200)}`);
+                    noteRefusedLookup(errorBody);
                     for (const id of chunk) validVideos.set(id, null);
                     continue;
                 }
@@ -2466,7 +2477,10 @@ class Room {
                     headers: { 'Referer': process.env.URL || 'https://cuevote.com' },
                     signal: AbortSignal.timeout(PROGRAMME_CHECK_TIMEOUT_MS),
                 });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                if (!response.ok) {
+                    noteRefusedLookup(await response.text());
+                    throw new Error(`HTTP ${response.status}`);
+                }
                 const data = await response.json();
                 if (this.destroyed) break;
                 const found = new Map((data.items || []).map(item => [item.id, item]));
@@ -3301,6 +3315,7 @@ class Room {
                     signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS),
                 });
                 const data = await response.json();
+                noteRefusedLookup(data);
                 let [videoData] = data.items || [];
                 // Videos that play in no channel (video-rules.js)
                 const refusal = videoData && refusalOf(videoData);
@@ -3422,6 +3437,7 @@ class Room {
     async askAboutVideos(videoIds, signal) {
         youtubeQuota.startLookup();
         const { items, error } = await askYouTube(this.apiKey, 'videos', { id: videoIds.join(','), part: 'contentDetails,snippet,status' }, signal);
+        noteRefusedLookup({ error });
         if (!items) throw new Error(error?.message || 'no items');
         return items.sort((a, b) => videoIds.indexOf(a.id) - videoIds.indexOf(b.id));
     }
@@ -4169,6 +4185,7 @@ class Room {
 
                 if (!response.ok || data.error) {
                     logger.error("[PlaybackError] YouTube API returned error:", data.error?.message || `HTTP ${response.status}`);
+                    noteRefusedLookup(data);
                     isGenuinelyUnavailable = false;
                     reason = 'check_failed';
                 } else if (data.items && data.items.length > 0) {

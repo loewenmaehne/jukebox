@@ -309,7 +309,7 @@ describe('a current track that nobody has asked YouTube about', () => {
     assert.equal(room.state.pendingSuggestions.length, 118, 'what was not asked about yet does not count as gone');
   });
 
-  it('gives way after the first question without an answer, while the others are still open', async (t) => {
+  it('gives way after the first question without an answer, and no other question follows', async (t) => {
     lookedAt(2);
     isDown = true;
     const nameless = (n) => track(n, { title: null, suggestedBy: GUEST.id });
@@ -318,7 +318,27 @@ describe('a current track that nobody has asked YouTube about', () => {
     const ws = join(room);
     await answer();
     await seconds(t, 1);
-    assert.deepEqual([told(ws), held.length], [[null, 2], 1]);
+    assert.deepEqual([told(ws), asked.length], [[null, 2], 1]);
+  });
+
+  it('costs one question a minute while there is no answer, however many are missing a title and however many join', async (t) => {
+    isDown = true;
+    const nameless = (n) => track(n, { title: null, suggestedBy: GUEST.id });
+    const room = load(t, { saved: { currentTrack: track(1), queue: tracks(1, 2), pendingSuggestions: range(3, 120).map(nameless) } });
+    join(room);
+    for (let minute = 1; minute <= 3; minute++) {
+      await seconds(t, 20);
+      join(room, GUEST);
+      await seconds(t, 20);
+      join(room, null);
+      await seconds(t, 19);
+      assert.deepEqual(asked, Array(minute).fill(range(1, 47).map(videoId)));
+      await seconds(t, 1);
+    }
+    isDown = false;
+    await seconds(t, MINUTE);
+    assert.ok(room.state.pendingSuggestions.every((song) => song.title), 'and all the others once it is back');
+    assert.equal(asked.length, 4 + 3);
   });
 
   describe('is one as well', () => {

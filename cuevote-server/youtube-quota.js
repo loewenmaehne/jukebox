@@ -11,8 +11,9 @@
 // guests. So the day's count is the guard. Searches stop, owners' included,
 // once the day's calls reach the pot, or once YouTube answers a search with
 // quotaExceeded. Lookups keep links, the Auto-DJ and playback checks working
-// then. They stop once the day's units are spent: YouTube's terms allow no
-// attempt to go beyond a quota. Cache hits and links are no searches.
+// then. They stop once the day's units are spent, or once YouTube answers one
+// of them with quotaExceeded: its terms allow no attempt to go beyond a quota.
+// Cache hits and links are no searches.
 
 const { BUDGETS, createTokenBuckets } = require('./limits');
 
@@ -30,8 +31,9 @@ function quotaDay(ms) {
     return `${part.year}-${part.month}-${part.day}`;
 }
 
-/** Whether a YouTube Data API answer says the quota is used up. */
+/** Whether a YouTube Data API answer, read or as text, says the quota is used up. */
 function isQuotaExceeded(body) {
+    if (typeof body === 'string') return body.includes('"quotaExceeded"');
     const errors = body && body.error && body.error.errors;
     return Array.isArray(errors) && errors.some((e) => e && e.reason === 'quotaExceeded');
 }
@@ -137,6 +139,17 @@ function createYouTubeQuota({
             units += LOOKUP_UNITS;
             store();
             if (units >= dailyUnits) tell('units', units);
+        },
+
+        /**
+         * YouTube answered a lookup with quotaExceeded: the day's units are
+         * spent, whatever was counted here, and no more go out until the reset.
+         */
+        lookupsRanOut() {
+            rollOver();
+            tell('units', units);
+            units = dailyUnits;
+            store();
         },
 
         /**

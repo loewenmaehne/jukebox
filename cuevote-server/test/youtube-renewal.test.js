@@ -515,8 +515,11 @@ describe('the daily renewal of the stored videos', () => {
     it('once YouTube says that its quota is used up, at once', async () => {
       const id = sleeping({ library: range(1, 300) });
       answerWith = () => response(403, { error: { errors: [{ reason: 'quotaExceeded' }] } });
-      assert.equal((await run()).questions, 1);
+      const quota = createYouTubeQuota();
+      assert.equal((await run({ quota })).questions, 1);
       assert.equal(library(id).length, 300);
+      assert.throws(() => quota.startLookup(), { quotaIsOut: true }, 'nor does a channel ask until the reset');
+      assert.equal((await run({ quota })).questions, 0);
     });
 
     it('about what the answer says too little of', async () => {

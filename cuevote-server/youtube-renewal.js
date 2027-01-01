@@ -82,9 +82,8 @@ function createYouTubeRenewal({ apiKey, rooms, quota, pauseMs = PAUSE_MS }) {
             signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         const body = await response.json();
-        if (!response.ok || !Array.isArray(body.items)) {
-            throw Object.assign(new Error(`HTTP ${response.status}`), { quotaIsOut: isQuotaExceeded(body) });
-        }
+        if (isQuotaExceeded(body)) quota.lookupsRanOut();
+        if (!response.ok || !Array.isArray(body.items)) throw new Error(`HTTP ${response.status}`);
         return new Map(body.items.map((item) => [item.id, item]));
     }
 
@@ -121,7 +120,7 @@ function createYouTubeRenewal({ apiKey, rooms, quota, pauseMs = PAUSE_MS }) {
                     missing.push(...ids.filter((id) => !items.has(id)));
                     failures = 0;
                 } catch (err) {
-                    failures = err.quotaIsOut ? MAX_FAILURES : failures + 1;
+                    failures += 1;
                     logger.warn(`[YouTube] Renewal: no answer about some of ${ids.length} video(s): ${err.message}`);
                 }
             }
