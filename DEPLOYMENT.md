@@ -822,8 +822,9 @@ release:
    ```
 
 **Mail to abuse@cuevote.com has a deadline.** The Terms promise that an intimate
-picture or video is gone from CueVote at the latest 48 hours after the person in
-it has written, also on weekends and holidays. So before those Terms go live:
+picture or video is gone from CueVote at the latest 48 hours after a mail with
+the details they ask for, also on weekends and holidays. So before those Terms
+go live:
 
 1. Write to the address from an account that it has never had mail from. The
    message has to land in the inbox, not in spam.
@@ -831,7 +832,15 @@ it has written, also on weekends and holidays. So before those Terms go live:
    turn on notifications for it on your phone.
 3. Look into it every day, or have somebody do it while you are away.
 
-When such a mail comes, block the video in every channel (`block_video`, below).
+When such a mail comes, run this on the server and paste the link to the video:
+
+```bash
+node /var/www/cuevote/cuevote-server/scripts/block-video.js
+```
+
+The video leaves every channel at once. Then write to the person that it is
+gone. Try the command once after the deploy, with a video of your own; it says
+how to allow it again.
 
 **An AI as operator needs a contract first.** The tools for operators in
 `cuevote-mcp` name nobody, but what they print goes to the provider of the AI
@@ -865,14 +874,16 @@ the list and can plan the next programme; closing the channel or a ban prevents
 that. A ban also ends the programmes in all channels of that person.
 
 One video or song can be blocked in every channel, after a notice or an order
-that names it. `block_video` does it (`POST /admin/videos/block` with
-`{"video": "<link or id>", "reason": "…"}`): nobody can suggest it, the Auto-DJ
-and programmes leave it out, and it leaves every queue, also in channels that
-nobody has open. The answer names the accounts that had it in a queue or a
-programme, by pseudonym, for the mail to them (below). `unblock_video`
-(`POST /admin/videos/unblock` with `{"video": "…"}`) allows it again, and
-`list_blocked_videos` (`GET /admin/videos/blocked`) shows what is blocked. A copy
-has an id of its own and has to be blocked as well.
+that names it. On the server, `node scripts/block-video.js` in `cuevote-server`
+asks for the link, blocks it and prints the mail to whoever had it (with
+`--undo`, it allows it again). `block_video` does it as well (`POST
+/admin/videos/block` with `{"video": "<link or id>", "reason": "…"}`): nobody
+can suggest it, the Auto-DJ and programmes leave it out, and it leaves every
+queue, also in channels that nobody has open. The answer names the accounts that
+had it in a queue or a programme, by pseudonym, for the mail to them (below).
+`unblock_video` (`POST /admin/videos/unblock` with `{"video": "…"}`) allows it
+again, and `list_blocked_videos` (`GET /admin/videos/blocked`) shows what is
+blocked. A copy has an id of its own and has to be blocked as well.
 
 When software keeps a channel out of the lobby, because of reports or a word in
 its name, the app tells the owner by itself. What a person decided, you tell
