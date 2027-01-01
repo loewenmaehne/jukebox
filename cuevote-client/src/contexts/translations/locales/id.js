@@ -367,6 +367,15 @@ export default {
 	"attribution": {
 		"youtube": "Dikembangkan dengan YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Suara, saran, dan waktu acara berasal dari CueVote, bukan dari YouTube.",
+		"votesSuggestions": "Suara dan saran berasal dari CueVote, bukan dari YouTube.",
+		"suggestionsProgramme": "Saran dan waktu acara berasal dari CueVote, bukan dari YouTube.",
+		"suggestions": "Saran berasal dari CueVote, bukan dari YouTube.",
+		"programme": "Waktu acara berasal dari CueVote, bukan dari YouTube.",
+		"bans": "Pemblokiran berasal dari CueVote, bukan dari YouTube.",
+		"devices": "Jumlah perangkat yang terhubung berasal dari CueVote, bukan dari YouTube."
+	},
 	"safety": {
 		"more": "Lainnya",
 		"moreTitle": "Keamanan dan bantuan",

@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "Developed with YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Votes, suggestions and programme times come from CueVote, not from YouTube.",
+		"votesSuggestions": "Votes and suggestions come from CueVote, not from YouTube.",
+		"suggestionsProgramme": "Suggestions and programme times come from CueVote, not from YouTube.",
+		"suggestions": "Suggestions come from CueVote, not from YouTube.",
+		"programme": "Programme times come from CueVote, not from YouTube.",
+		"bans": "Bans come from CueVote, not from YouTube.",
+		"devices": "The number of connected devices comes from CueVote, not from YouTube."
+	},
 	"safety": {
 		"more": "More",
 		"moreTitle": "Safety and help",

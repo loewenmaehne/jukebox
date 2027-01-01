@@ -10,6 +10,8 @@ import { ChannelLibrary } from "./ChannelLibrary";
 import { ReorderList } from "./ReorderList";
 import { BlockGroup, ListHeading } from "./ProgrammeList";
 import { LegalLinks } from "./LegalLinks";
+import { OwnDataNote } from "./OwnDataNote";
+import { isAppleKey } from "../utils/trackKeys";
 
 export function PlaylistView({
     history,
@@ -34,6 +36,9 @@ export function PlaylistView({
     programme = null,
     block = null,
     onEditProgramme,
+    // What the channel plays ('youtube' or 'apple'); without it the titles
+    // say so themselves.
+    provider,
 }) {
     const scrollRef = useRef(null);
     const [expandedTrackId, setExpandedTrackId] = useState(null);
@@ -132,6 +137,9 @@ export function PlaylistView({
     const blockRuns = !!block?.entryPlays;
 
     const isLibrary = activeTab === "library";
+    // Not in an Apple Music channel: nothing there comes from YouTube.
+    const fromYouTube = provider ? provider !== "apple" : ![currentTrack, ...queue, ...history].some(track => isAppleKey(track?.videoId));
+    const hasRows = history.length > 0 || !!currentTrack || filteredQueue.length > 0 || !!block;
 
     return (
         <div className="flex flex-col h-full bg-page text-ink relative">
@@ -139,6 +147,7 @@ export function PlaylistView({
                 <div className="flex-1 min-h-0">
                     <ChannelLibrary
                             history={history}
+                            provider={fromYouTube ? "youtube" : "apple"}
                             onAdd={onAdd}
                             onDelete={onLibraryDelete}
                             onPreview={onPreview}
@@ -229,6 +238,14 @@ export function PlaylistView({
                         )}
                         {block && <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} />}
                         </>)}
+
+                        {/* The votes, who suggested a title and the times of a
+                            programme stand here next to titles and pictures from
+                            YouTube: the list says that they are CueVote's. Right
+                            under the title that plays, which is what the list
+                            shows when it opens; its first row can be fifty titles
+                            further up. */}
+                        {fromYouTube && hasRows && <OwnDataNote votes={votesEnabled} programme={!!block} className="px-3" />}
 
                         {/* Queue */}
                         {filteredQueue.length > 0 ? (
@@ -325,4 +342,5 @@ PlaylistView.propTypes = {
     programme: PropTypes.object,
     block: PropTypes.object,
     onEditProgramme: PropTypes.func,
+    provider: PropTypes.oneOf(["youtube", "apple"]),
 };

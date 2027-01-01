@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "YouTube के साथ विकसित"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "वोट, सुझाव और कार्यक्रम के समय CueVote के हैं, YouTube के नहीं।",
+		"votesSuggestions": "वोट और सुझाव CueVote के हैं, YouTube के नहीं।",
+		"suggestionsProgramme": "सुझाव और कार्यक्रम के समय CueVote के हैं, YouTube के नहीं।",
+		"suggestions": "सुझाव CueVote के हैं, YouTube के नहीं।",
+		"programme": "कार्यक्रम के समय CueVote के हैं, YouTube के नहीं।",
+		"bans": "प्रतिबंध CueVote के हैं, YouTube के नहीं।",
+		"devices": "जुड़े हुए डिवाइस की संख्या CueVote की है, YouTube की नहीं।"
+	},
 	"safety": {
 		"more": "अधिक",
 		"moreTitle": "सुरक्षा और मदद",

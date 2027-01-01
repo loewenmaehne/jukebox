@@ -367,6 +367,15 @@ export default {
 	"attribution": {
 		"youtube": "Dibangunkan dengan YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Undian, cadangan dan masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"votesSuggestions": "Undian dan cadangan datang daripada CueVote, bukan daripada YouTube.",
+		"suggestionsProgramme": "Cadangan dan masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"suggestions": "Cadangan datang daripada CueVote, bukan daripada YouTube.",
+		"programme": "Masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"bans": "Larangan datang daripada CueVote, bukan daripada YouTube.",
+		"devices": "Bilangan peranti yang disambungkan datang daripada CueVote, bukan daripada YouTube."
+	},
 	"safety": {
 		"more": "Lagi",
 		"moreTitle": "Keselamatan dan bantuan",

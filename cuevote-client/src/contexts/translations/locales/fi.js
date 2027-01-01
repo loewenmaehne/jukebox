@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "Kehitetty YouTuben kanssa"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Äänet, ehdotukset ja ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"votesSuggestions": "Äänet ja ehdotukset tulevat CueVotesta, eivät YouTubesta.",
+		"suggestionsProgramme": "Ehdotukset ja ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"suggestions": "Ehdotukset tulevat CueVotesta, eivät YouTubesta.",
+		"programme": "Ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"bans": "Estot tulevat CueVotesta, eivät YouTubesta.",
+		"devices": "Yhdistettyjen laitteiden määrä tulee CueVotesta, ei YouTubesta."
+	},
 	"safety": {
 		"more": "Valikko",
 		"moreTitle": "Turvallisuus ja apu",

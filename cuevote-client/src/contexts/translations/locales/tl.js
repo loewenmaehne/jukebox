@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "Binuo gamit ang YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Galing sa CueVote ang mga boto, mungkahi at oras ng programa, hindi sa YouTube.",
+		"votesSuggestions": "Galing sa CueVote ang mga boto at mungkahi, hindi sa YouTube.",
+		"suggestionsProgramme": "Galing sa CueVote ang mga mungkahi at oras ng programa, hindi sa YouTube.",
+		"suggestions": "Galing sa CueVote ang mga mungkahi, hindi sa YouTube.",
+		"programme": "Galing sa CueVote ang mga oras ng programa, hindi sa YouTube.",
+		"bans": "Galing sa CueVote ang mga pagbabawal, hindi sa YouTube.",
+		"devices": "Galing sa CueVote ang bilang ng mga nakakonektang device, hindi sa YouTube."
+	},
 	"safety": {
 		"more": "Higit pa",
 		"moreTitle": "Kaligtasan at tulong",

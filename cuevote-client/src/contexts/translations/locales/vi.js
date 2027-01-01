@@ -367,6 +367,15 @@ export default {
 	"attribution": {
 		"youtube": "Phát triển với YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Lượt bình chọn, đề xuất và giờ của chương trình là của CueVote, không phải của YouTube.",
+		"votesSuggestions": "Lượt bình chọn và đề xuất là của CueVote, không phải của YouTube.",
+		"suggestionsProgramme": "Đề xuất và giờ của chương trình là của CueVote, không phải của YouTube.",
+		"suggestions": "Đề xuất là của CueVote, không phải của YouTube.",
+		"programme": "Giờ của chương trình là của CueVote, không phải của YouTube.",
+		"bans": "Lệnh cấm là của CueVote, không phải của YouTube.",
+		"devices": "Số thiết bị đang kết nối là của CueVote, không phải của YouTube."
+	},
 	"safety": {
 		"more": "Xem thêm",
 		"moreTitle": "An toàn và trợ giúp",

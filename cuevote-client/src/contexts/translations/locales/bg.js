@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "Създадено с YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Гласовете, предложенията и часовете в програмата са от CueVote, а не от YouTube.",
+		"votesSuggestions": "Гласовете и предложенията са от CueVote, а не от YouTube.",
+		"suggestionsProgramme": "Предложенията и часовете в програмата са от CueVote, а не от YouTube.",
+		"suggestions": "Предложенията са от CueVote, а не от YouTube.",
+		"programme": "Часовете в програмата са от CueVote, а не от YouTube.",
+		"bans": "Забраните са от CueVote, а не от YouTube.",
+		"devices": "Броят на свързаните устройства е от CueVote, а не от YouTube."
+	},
 	"safety": {
 		"more": "Още",
 		"moreTitle": "Безопасност и помощ",

@@ -367,6 +367,15 @@ export default {
 	"attribution": {
 		"youtube": "พัฒนาด้วย YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "การโหวต คำแนะนำ และเวลาในกำหนดการมาจาก CueVote ไม่ใช่จาก YouTube",
+		"votesSuggestions": "การโหวตและคำแนะนำมาจาก CueVote ไม่ใช่จาก YouTube",
+		"suggestionsProgramme": "คำแนะนำและเวลาในกำหนดการมาจาก CueVote ไม่ใช่จาก YouTube",
+		"suggestions": "คำแนะนำมาจาก CueVote ไม่ใช่จาก YouTube",
+		"programme": "เวลาในกำหนดการมาจาก CueVote ไม่ใช่จาก YouTube",
+		"bans": "การแบนมาจาก CueVote ไม่ใช่จาก YouTube",
+		"devices": "จำนวนอุปกรณ์ที่เชื่อมต่อมาจาก CueVote ไม่ใช่จาก YouTube"
+	},
 	"safety": {
 		"more": "เพิ่มเติม",
 		"moreTitle": "ความปลอดภัยและความช่วยเหลือ",

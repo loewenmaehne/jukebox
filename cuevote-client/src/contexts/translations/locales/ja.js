@@ -367,6 +367,15 @@ export default {
 	"attribution": {
 		"youtube": "YouTube と共に開発"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "投票、リクエスト、プログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"votesSuggestions": "投票とリクエストはCueVoteのもので、YouTubeのものではありません。",
+		"suggestionsProgramme": "リクエストとプログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"suggestions": "リクエストはCueVoteのもので、YouTubeのものではありません。",
+		"programme": "プログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"bans": "禁止の設定はCueVoteのもので、YouTubeのものではありません。",
+		"devices": "接続中のデバイス数はCueVoteのもので、YouTubeのものではありません。"
+	},
 	"safety": {
 		"more": "その他",
 		"moreTitle": "安全とヘルプ",

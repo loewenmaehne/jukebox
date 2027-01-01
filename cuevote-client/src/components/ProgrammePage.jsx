@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import { CalendarClock, Check, ChevronDown, ChevronLeft, CircleAlert, ListPlus, Lock, Trash2, WifiOff } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { YouTubeLogo } from './YouTubeLogo';
+import { OwnDataNote } from './OwnDataNote';
 import { BUTTONS_COLUMN, CUT_COLUMN, ProgrammeEntry } from './ProgrammeEntry';
 import { ReorderList } from './ReorderList';
 import { Skeleton } from './Skeleton';
@@ -728,6 +729,9 @@ function ProgrammeEditor({ programme, onSave, onFindOther, onItsWay, replaced, u
 								</h2>
 								{!running && <CheckSummary checking={awaited || !!programme?.checking} skipped={skipped} unchecked={unchecked} total={rows.length} />}
 							</div>
+							{/* The begin times stand next to titles and pictures from
+							    YouTube: the run sheet says first that they are CueVote's. */}
+							<OwnDataNote about="programme" className="px-3 pb-3" />
 
 							{/* The heads of the run sheet's columns. A phone has no room for
 							    them, and its rows say what they hold. */}

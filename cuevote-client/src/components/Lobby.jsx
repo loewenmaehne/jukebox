@@ -15,6 +15,7 @@ import { SignInButton } from './SignInButton';
 import { useSignIn } from '../hooks/useSignIn';
 import { GoogleGIcon } from './GoogleGIcon';
 import { YouTubeLogo } from './YouTubeLogo';
+import { OwnDataNote } from './OwnDataNote';
 import { channelLanguages, getFlagEmoji, hasFlag } from '../constants/channelLanguages';
 import { formatCount } from '../utils/numbers';
 import { Avatar } from './Avatar';
@@ -1108,7 +1109,11 @@ export function Lobby() {
 
                 {showConnectingOverlay || !hasList ? (
                     <LoadingScreen embedded isOnline={isOnline} message={t('lobby.connecting')} reconnectAttempt={reconnectAttempt} onForceReconnect={forceReconnect} />
-                ) : (
+                ) : (<>
+                    {/* How many devices are connected stands on the cards, next
+                        to titles and pictures from YouTube: the list says first
+                        that this number is CueVote's. */}
+                    {visibleRooms.length > 0 && <OwnDataNote about="devices" className="mb-3" />}
                     <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
                         {/* Create Room Button - Only on First Page */}
                         {showCreateButton && (
@@ -1248,7 +1253,7 @@ export function Lobby() {
                             );
                         })}
                     </div>
-                )
+                </>)
                 }
 
                 {/* Pagination Controls */}

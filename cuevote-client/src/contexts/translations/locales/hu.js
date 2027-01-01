@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "YouTube-bal fejlesztve"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "A szavazatok, a javaslatok és a műsor időpontjai a CueVote-tól származnak, nem a YouTube-tól.",
+		"votesSuggestions": "A szavazatok és a javaslatok a CueVote-tól származnak, nem a YouTube-tól.",
+		"suggestionsProgramme": "A javaslatok és a műsor időpontjai a CueVote-tól származnak, nem a YouTube-tól.",
+		"suggestions": "A javaslatok a CueVote-tól származnak, nem a YouTube-tól.",
+		"programme": "A műsor időpontjai a CueVote-tól származnak, nem a YouTube-tól.",
+		"bans": "A tiltások a CueVote-tól származnak, nem a YouTube-tól.",
+		"devices": "A csatlakoztatott eszközök száma a CueVote-tól származik, nem a YouTube-tól."
+	},
 	"safety": {
 		"more": "Továbbiak",
 		"moreTitle": "Biztonság és segítség",

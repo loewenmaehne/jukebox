@@ -371,6 +371,15 @@ export default {
 	"attribution": {
 		"youtube": "פותח עם YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "ההצבעות, ההצעות וזמני התוכנית מגיעים מ-CueVote, לא מ-YouTube.",
+		"votesSuggestions": "ההצבעות וההצעות מגיעות מ-CueVote, לא מ-YouTube.",
+		"suggestionsProgramme": "ההצעות וזמני התוכנית מגיעים מ-CueVote, לא מ-YouTube.",
+		"suggestions": "ההצעות מגיעות מ-CueVote, לא מ-YouTube.",
+		"programme": "זמני התוכנית מגיעים מ-CueVote, לא מ-YouTube.",
+		"bans": "החסימות מגיעות מ-CueVote, לא מ-YouTube.",
+		"devices": "מספר המכשירים המחוברים מגיע מ-CueVote, לא מ-YouTube."
+	},
 	"safety": {
 		"more": "עוד",
 		"moreTitle": "בטיחות ועזרה",

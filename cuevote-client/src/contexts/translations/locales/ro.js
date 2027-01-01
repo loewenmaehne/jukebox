@@ -371,6 +371,15 @@ export default {
 	"attribution": {
 		"youtube": "Dezvoltat cu YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Voturile, sugestiile și orele din program vin de la CueVote, nu de la YouTube.",
+		"votesSuggestions": "Voturile și sugestiile vin de la CueVote, nu de la YouTube.",
+		"suggestionsProgramme": "Sugestiile și orele din program vin de la CueVote, nu de la YouTube.",
+		"suggestions": "Sugestiile vin de la CueVote, nu de la YouTube.",
+		"programme": "Orele din program vin de la CueVote, nu de la YouTube.",
+		"bans": "Interdicțiile vin de la CueVote, nu de la YouTube.",
+		"devices": "Numărul de dispozitive conectate vine de la CueVote, nu de la YouTube."
+	},
 	"safety": {
 		"more": "Mai multe",
 		"moreTitle": "Siguranță și ajutor",

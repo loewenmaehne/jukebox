@@ -373,6 +373,15 @@ export default {
 	"attribution": {
 		"youtube": "Разработано с YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Голоса, предложения и время в программе — данные CueVote, а не YouTube.",
+		"votesSuggestions": "Голоса и предложения — данные CueVote, а не YouTube.",
+		"suggestionsProgramme": "Предложения и время в программе — данные CueVote, а не YouTube.",
+		"suggestions": "Предложения — данные CueVote, а не YouTube.",
+		"programme": "Время в программе — данные CueVote, а не YouTube.",
+		"bans": "Блокировки — данные CueVote, а не YouTube.",
+		"devices": "Число подключённых устройств — данные CueVote, а не YouTube."
+	},
 	"safety": {
 		"more": "Ещё",
 		"moreTitle": "Безопасность и помощь",

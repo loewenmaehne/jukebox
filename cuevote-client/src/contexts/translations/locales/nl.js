@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "Ontwikkeld met YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Stemmen, suggesties en programmatijden komen van CueVote, niet van YouTube.",
+		"votesSuggestions": "Stemmen en suggesties komen van CueVote, niet van YouTube.",
+		"suggestionsProgramme": "Suggesties en programmatijden komen van CueVote, niet van YouTube.",
+		"suggestions": "Suggesties komen van CueVote, niet van YouTube.",
+		"programme": "Programmatijden komen van CueVote, niet van YouTube.",
+		"bans": "Blokkeringen komen van CueVote, niet van YouTube.",
+		"devices": "Het aantal verbonden apparaten komt van CueVote, niet van YouTube."
+	},
 	"safety": {
 		"more": "Meer",
 		"moreTitle": "Veiligheid en hulp",

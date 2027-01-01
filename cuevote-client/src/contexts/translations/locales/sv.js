@@ -369,6 +369,15 @@ export default {
 	"attribution": {
 		"youtube": "Utvecklad med YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Röster, förslag och programtider kommer från CueVote, inte från YouTube.",
+		"votesSuggestions": "Röster och förslag kommer från CueVote, inte från YouTube.",
+		"suggestionsProgramme": "Förslag och programtider kommer från CueVote, inte från YouTube.",
+		"suggestions": "Förslag kommer från CueVote, inte från YouTube.",
+		"programme": "Programtider kommer från CueVote, inte från YouTube.",
+		"bans": "Bannlysningar kommer från CueVote, inte från YouTube.",
+		"devices": "Antalet anslutna enheter kommer från CueVote, inte från YouTube."
+	},
 	"safety": {
 		"more": "Mer",
 		"moreTitle": "Säkerhet och hjälp",

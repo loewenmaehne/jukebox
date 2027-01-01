@@ -367,6 +367,15 @@ export default {
 	"attribution": {
 		"youtube": "基於 YouTube 開發"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "投票、點歌和節目單時間來自 CueVote，而非 YouTube。",
+		"votesSuggestions": "投票和點歌來自 CueVote，而非 YouTube。",
+		"suggestionsProgramme": "點歌和節目單時間來自 CueVote，而非 YouTube。",
+		"suggestions": "點歌資訊來自 CueVote，而非 YouTube。",
+		"programme": "節目單時間來自 CueVote，而非 YouTube。",
+		"bans": "封鎖資訊來自 CueVote，而非 YouTube。",
+		"devices": "已連線裝置數來自 CueVote，而非 YouTube。"
+	},
 	"safety": {
 		"more": "更多",
 		"moreTitle": "安全與協助",

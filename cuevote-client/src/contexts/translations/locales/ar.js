@@ -377,6 +377,15 @@ export default {
 	"attribution": {
 		"youtube": "تم التطوير مع YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "الأصوات والاقتراحات وأوقات البرنامج مصدرها CueVote وليس YouTube.",
+		"votesSuggestions": "الأصوات والاقتراحات مصدرها CueVote وليس YouTube.",
+		"suggestionsProgramme": "الاقتراحات وأوقات البرنامج مصدرها CueVote وليس YouTube.",
+		"suggestions": "الاقتراحات مصدرها CueVote وليس YouTube.",
+		"programme": "أوقات البرنامج مصدرها CueVote وليس YouTube.",
+		"bans": "قرارات الحظر مصدرها CueVote وليس YouTube.",
+		"devices": "عدد الأجهزة المتصلة مصدره CueVote وليس YouTube."
+	},
 	"safety": {
 		"more": "المزيد",
 		"moreTitle": "الأمان والمساعدة",

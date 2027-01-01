@@ -373,6 +373,15 @@ export default {
 	"attribution": {
 		"youtube": "Vyvinuté s YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Hlasy, návrhy a časy programu pochádzajú z CueVote, nie z YouTube.",
+		"votesSuggestions": "Hlasy a návrhy pochádzajú z CueVote, nie z YouTube.",
+		"suggestionsProgramme": "Návrhy a časy programu pochádzajú z CueVote, nie z YouTube.",
+		"suggestions": "Návrhy pochádzajú z CueVote, nie z YouTube.",
+		"programme": "Časy programu pochádzajú z CueVote, nie z YouTube.",
+		"bans": "Zákazy pochádzajú z CueVote, nie z YouTube.",
+		"devices": "Počet pripojených zariadení pochádza z CueVote, nie z YouTube."
+	},
 	"safety": {
 		"more": "Viac",
 		"moreTitle": "Bezpečnosť a pomoc",

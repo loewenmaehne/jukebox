@@ -371,6 +371,15 @@ export default {
 	"attribution": {
 		"youtube": "Razvijeno uz YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Glasovi, predlozi i vremena programa dolaze iz CueVote-a, a ne sa YouTube-a.",
+		"votesSuggestions": "Glasovi i predlozi dolaze iz CueVote-a, a ne sa YouTube-a.",
+		"suggestionsProgramme": "Predlozi i vremena programa dolaze iz CueVote-a, a ne sa YouTube-a.",
+		"suggestions": "Predlozi dolaze iz CueVote-a, a ne sa YouTube-a.",
+		"programme": "Vremena programa dolaze iz CueVote-a, a ne sa YouTube-a.",
+		"bans": "Zabrane dolaze iz CueVote-a, a ne sa YouTube-a.",
+		"devices": "Broj povezanih uređaja dolazi iz CueVote-a, a ne sa YouTube-a."
+	},
 	"safety": {
 		"more": "Još",
 		"moreTitle": "Bezbednost i pomoć",

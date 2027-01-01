@@ -367,6 +367,15 @@ export default {
 	"attribution": {
 		"youtube": "YouTube로 개발됨"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "투표, 신청, 프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"votesSuggestions": "투표와 신청은 YouTube가 아닌 CueVote의 정보입니다.",
+		"suggestionsProgramme": "신청과 프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"suggestions": "신청은 YouTube가 아닌 CueVote의 정보입니다.",
+		"programme": "프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"bans": "차단은 YouTube가 아닌 CueVote의 정보입니다.",
+		"devices": "연결된 기기 수는 YouTube가 아닌 CueVote의 정보입니다."
+	},
 	"safety": {
 		"more": "더보기",
 		"moreTitle": "안전 및 도움말",
