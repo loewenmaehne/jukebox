@@ -1376,6 +1376,12 @@ describe('a music video that YouTube shows only on its own site', () => {
       db.blockVideo(id(1), 'illegal');
       const { code, otherVersionOf } = await suggest(load(), person(), link(1));
       assert.deepEqual([code, otherVersionOf], ['VIDEO_BLOCKED', undefined]);
+      // Nor for the version that was found before, by whoever asks for it all the same.
+      db.unblockVideo(id(3));
+      db.cacheSearchTerm(link(1), id(3));
+      asked.length = 0;
+      assert.equal((await suggest(load(), person(), link(1), true)).code, 'VIDEO_BLOCKED');
+      assert.deepEqual(asked, []);
     } finally {
       for (const n of [1, 3]) db.unblockVideo(id(n));
     }

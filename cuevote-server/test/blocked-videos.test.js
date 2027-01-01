@@ -179,6 +179,24 @@ describe('a video that the operator blocked', () => {
     assert.equal(JSON.stringify(other.state), before);
   });
 
+  it('is nothing that another version of its song leads to any more, and that one stays', () => {
+    const versionOf = { videoId: videoId(1), code: 'AGE_RESTRICTED', fetched_at: Math.floor(Date.now() / 1000) };
+    const [plays, next, waits, played] = [2, 3, 4, 5].map((n) => track(n, { versionOf }));
+    const room = load({}, { currentTrack: plays, queue: [plays, next], pendingSuggestions: [waits], history: [played], autoRefill: false });
+    const host = socket(OWNER);
+    const entries = ({ currentTrack, queue, pendingSuggestions, history }) => [currentTrack, ...queue, ...pendingSuggestions, ...history];
+    room.addClient(host);
+    const before = entries(host.sent.find(({ type }) => type === 'state').payload);
+    assert.deepEqual(before.map((entry) => entry.versionOf), before.map(() => ({ videoId: videoId(1), code: 'AGE_RESTRICTED' })));
+
+    host.sent.length = 0;
+    assert.equal(moderation.blockVideo(videoId(1), 'illegal').channels, 0);
+    room.flushBroadcast();
+    const after = entries(host.sent.find(({ type }) => type === 'state_delta').payload);
+    assert.deepEqual(ids(after), [2, 2, 3, 4, 5].map(videoId));
+    assert.deepEqual(after.filter((entry) => 'versionOf' in entry), []);
+  });
+
   it('gives way to nothing, or to the next one that waits for Play', () => {
     const alone = load({ saved: { currentTrack: track(1), queue: [track(1)], isPlaying: true } }, { autoRefill: false });
     const paused = load({ saved: { currentTrack: track(1), queue: [track(1), track(2)], isPlaying: false, progress: 90 } });

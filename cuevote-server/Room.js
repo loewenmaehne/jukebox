@@ -299,7 +299,8 @@ function isBlockedBy({ suggestedBy, suggestedByGuestTag, wasGuestTag }, { id, bl
 function projectTrack(track, viewer, canLeaveOut = false) {
     if (!track || typeof track !== 'object') return track;
     const { voters, suggestedBy, fetched_at, wasGuestTag, versionOf, ...out } = track;
-    if (versionOf) out.versionOf = { videoId: versionOf.videoId, code: versionOf.code };
+    // The page links to it: not to a video that the operator blocked.
+    if (versionOf && !isBlocked(versionOf.videoId)) out.versionOf = { videoId: versionOf.videoId, code: versionOf.code };
     const myVote = viewer.id && voters ? voters[viewer.id] : undefined;
     if (myVote) out.myVote = myVote;
     if (suggestedBy === AUTO_DJ) return out;
@@ -3332,6 +3333,7 @@ class Room {
     // no words are: the other version, or the video itself if there is none.
     async findOtherVersion(ws, who, videoId, video = null) {
         const none = { refusal: { code: "NO_OTHER_VERSION", message: "No other version was found that plays here." } };
+        if (isBlocked(videoId)) return { refusal: REFUSALS.blocked };
         const known = db.getSearchTermVideo(videoLink(videoId));
         if (known === videoId) return none;
         if (this.hasEnoughWaiting(ws, videoId, known)) return null;
@@ -3676,8 +3678,11 @@ class Room {
     dropBlocked(videoId) {
         const stays = (track) => !track || track.videoId !== videoId;
         const { currentTrack, queue, pendingSuggestions, history } = this.state;
+        const tracks = [currentTrack, ...queue, ...pendingSuggestions, ...history];
+        // Another version of its song stays, without the link to it (projectTrack).
+        if (tracks.some((track) => track?.versionOf?.videoId === videoId)) this.broadcastDelta({ currentTrack, queue, pendingSuggestions, history });
         const isPlanned = !!this.programme && !this.programme.items.every(stays);
-        if (!isPlanned && [currentTrack, ...queue, ...pendingSuggestions, ...history].every(stays)) return false;
+        if (!isPlanned && tracks.every(stays)) return false;
 
         // What plays stands at the head of the queue as well: it goes last.
         const plays = !stays(currentTrack) && !this.isProgrammePlaying();
