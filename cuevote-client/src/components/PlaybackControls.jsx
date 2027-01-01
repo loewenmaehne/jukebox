@@ -19,8 +19,9 @@ import { remToPx } from "../utils/remToPx";
 const SHOWN_MS = 3000;
 // How long it takes to slide out there (duration-300 below).
 const SLIDE_MS = 300;
-// How long the note about the shared playback stays open in cinema mode, where
-// the bar stays with it: a TV has nobody at a mouse to close it. Time to read
+// How long the note about the shared playback stays open where it closes by
+// itself: in cinema mode, where the bar stays with it and a TV has nobody at a
+// mouse to close it, and everywhere when it opened by itself. Time to read
 // five sentences from a sofa.
 const SYNC_NOTE_MS = 30000;
 // How long that note takes to open (duration-200 below), and a frame.
@@ -73,6 +74,11 @@ export function PlaybackControls({
   // with that video (SyncNote). `inProgramme`: a programme runs.
   syncNote = false,
   inProgramme = false,
+  // A number that grows each time the note should open by itself, because
+  // something just happened that it explains (the player went back to the
+  // channel's position). It opens as if the sign had been pressed, without
+  // the focus, and closes by itself.
+  syncCalls = 0,
   // No title plays, but one is on its way (the server asks YouTube about a
   // stored video): placeholders, not the words for an empty queue.
   titleComes = false,
@@ -127,6 +133,14 @@ export function PlaybackControls({
   // offer it.
   const [syncFor, setSyncFor] = useState(null);
   const [syncSettledFor, setSyncSettledFor] = useState(null);
+  // The call that opened it (`syncCalls`), 0 after a press: what opens by
+  // itself also closes by itself.
+  const [syncCall, setSyncCall] = useState(0);
+  // The words are in the page only while the note is open or closes. What
+  // opens is a status, so a screen reader says them once, when they come,
+  // also to whoever opened it by hand.
+  const [syncThere, setSyncThere] = useState(false);
+  const [seenCalls, setSeenCalls] = useState(syncCalls);
   const syncId = useId();
   const syncRef = useRef(null);
   const [bare, setBare] = useState(0);
@@ -143,17 +157,45 @@ export function PlaybackControls({
     return () => clearTimeout(settled);
   }, [syncOpen, trackId]);
   useEffect(() => {
-    if (!syncOpen || !isCinemaMode) return undefined;
-    const closes = setTimeout(() => setSyncFor(null), SYNC_NOTE_MS);
-    return () => clearTimeout(closes);
-  }, [syncOpen, isCinemaMode]);
+    if (!syncOpen || !(isCinemaMode || syncCall)) return undefined;
+    // Not from under somebody who is in it, with the keyboard or with the
+    // pointer on its link: then it waits as long again.
+    const closes = setInterval(() => {
+      const note = syncRef.current;
+      if (note?.contains(document.activeElement)) return;
+      if (window.matchMedia('(hover: hover)').matches && note?.matches(':hover')) return;
+      setSyncFor(null);
+    }, SYNC_NOTE_MS);
+    return () => clearInterval(closes);
+  }, [syncOpen, isCinemaMode, syncCall]);
+  useEffect(() => {
+    if (syncOpen || !syncThere) return undefined;
+    const gone = setTimeout(() => setSyncThere(false), SYNC_OPENS_MS);
+    return () => clearTimeout(gone);
+  }, [syncOpen, syncThere]);
   const waitsForTitle = titleComes && !currentTrack;
-  const toggleSync = () => {
+  const openSync = (call) => {
     setSyncSettledFor(null);
-    setSyncFor(syncOpen ? null : currentTrack.id);
+    setSyncCall(call);
+    setSyncThere(true);
+    setSyncFor(currentTrack.id);
     // One of the two notes at a time: the bar has room for one.
     setNoteFor(null);
   };
+  const toggleSync = () => {
+    if (syncOpen) setSyncFor(null);
+    else openSync(0);
+  };
+  // A call opens it for the title that plays, where the bar offers it. Open
+  // from an earlier call, its time starts again. Opened by hand, it stays
+  // as it is and waits for a hand.
+  if (syncCalls !== seenCalls) {
+    setSeenCalls(syncCalls);
+    if (syncCalls > seenCalls && opensSync) {
+      if (!syncOpen) openSync(syncCalls);
+      else if (syncCall) setSyncCall(syncCalls);
+    }
+  }
 
   // Function to show controls temporarily (e.g. on video start or mouse leave).
   // Longer where the bar gives the reason for another version: two sentences
@@ -518,13 +560,13 @@ export function PlaybackControls({
             remote follows no link: the sentence there ends with where the
             video is. */}
         {syncNote && (
-          <div ref={syncRef} id={syncId} className={`-mx-1 -mt-3 grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${syncOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+          <div ref={syncRef} id={syncId} role="status" className={`-mx-1 -mt-3 grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${syncOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
             <div
               className={`custom-scrollbar min-h-0 overscroll-contain px-1 ${syncSettled ? "overflow-y-auto" : "overflow-hidden"}`}
               style={Number.isFinite(syncRoom) ? { maxHeight: `${Math.max(0, syncRoom)}px` } : undefined}
               inert={!syncOpen}
             >
-              <SyncNote
+              {(syncOpen || syncThere) && <SyncNote
                 expanded
                 linked={!deviceDetection.isTV()}
                 videoUrl={currentTrack?.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentTrack.videoId)}` : undefined}
@@ -532,7 +574,7 @@ export function PlaybackControls({
                 // As wide as its sentences, so that Arabic and Hebrew ones
                 // stay under the title they belong to.
                 className={`w-fit max-w-[min(42rem,100%)] pb-1 pt-3 ${onPlayPause ? "md:ml-14 md:max-w-[min(42rem,calc(100%-3.5rem))]" : ""}`}
-              />
+              />}
             </div>
           </div>
         )}
@@ -570,6 +612,7 @@ PlaybackControls.propTypes = {
   showYouTubeAttribution: PropTypes.bool,
   syncNote: PropTypes.bool,
   inProgramme: PropTypes.bool,
+  syncCalls: PropTypes.number,
   titleComes: PropTypes.bool,
   notice: PropTypes.node,
 };
