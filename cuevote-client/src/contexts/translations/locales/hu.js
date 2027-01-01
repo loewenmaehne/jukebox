@@ -379,6 +379,23 @@ export default {
 		"bans": "A tiltások a CueVote-tól származnak, nem a YouTube-tól.",
 		"devices": "A csatlakoztatott eszközök száma a CueVote-tól származik, nem a YouTube-tól."
 	},
+	"sync": {
+		"lead": "Ezen a csatornán mindenki a videó ugyanazon pillanatát látja.",
+		"host": "Csak a házigazda tekerhet előre vagy vissza, a CueVote saját sávjával, és műsor közben nem.",
+		"own": "Ez a CueVote-tól ered, nem a YouTube-tól.",
+		"watch": "A videót a YouTube-on egyedül is megnézheted: {link}.",
+		"programme": "Műsorban a házigazda egy videónak csak egy részletét is lejátszhatja. A házigazda dönti el, hol kezdődik és hol ér véget a részlet."
+	},
+	"remote": {
+		"lead": "Itt szavazol és videókat javasolsz. A videó a házigazda képernyőjén megy.",
+		"own": "Így működik a CueVote, ez nem a YouTube korlátozása.",
+		"watch": "Az aktuális videót a YouTube-on megnézheted: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "A videó szünetelt, amíg ez a lap nem volt látható. Hagyd a lapot látható helyen, vagy nyisd meg a CueVote-ot saját ablakban, hogy tovább hallgathasd.",
+		"outOfView": "A következő videó akkor indul, amikor a lejátszó látható.",
+		"showPlayer": "Lejátszó megjelenítése"
+	},
 	"safety": {
 		"more": "Továbbiak",
 		"moreTitle": "Biztonság és segítség",

@@ -377,6 +377,23 @@ export default {
 		"bans": "封鎖資訊來自 CueVote，而非 YouTube。",
 		"devices": "已連線裝置數來自 CueVote，而非 YouTube。"
 	},
+	"sync": {
+		"lead": "此頻道裡的所有人看到的都是影片的同一時刻。",
+		"host": "只有主持人可以快轉或倒轉，使用的是 CueVote 自己的進度列，節目單播放期間不可以。",
+		"own": "這是 CueVote 的規則，而非 YouTube 的規則。",
+		"watch": "你可以在 YouTube 上自行觀看這部影片：{link}。",
+		"programme": "在節目單中，主持人也可以只播放影片的一個片段。片段從哪裡開始、到哪裡結束，由主持人決定。"
+	},
+	"remote": {
+		"lead": "你在這裡投票和點歌。影片在主持人的螢幕上播放。",
+		"own": "這是 CueVote 的運作方式，而非 YouTube 設定的限制。",
+		"watch": "你可以在 YouTube 上觀看目前的影片：{link}。"
+	},
+	"playerNote": {
+		"hiddenPause": "此分頁被隱藏時，影片已暫停。請讓分頁保持可見，或在獨立視窗中開啟 CueVote，以便繼續收聽。",
+		"outOfView": "播放器出現在畫面中時，下一部影片才會開始。",
+		"showPlayer": "顯示播放器"
+	},
 	"safety": {
 		"more": "更多",
 		"moreTitle": "安全與協助",

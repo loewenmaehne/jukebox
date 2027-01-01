@@ -381,6 +381,23 @@ export default {
 		"bans": "Interdicțiile vin de la CueVote, nu de la YouTube.",
 		"devices": "Numărul de dispozitive conectate vine de la CueVote, nu de la YouTube."
 	},
+	"sync": {
+		"lead": "Toată lumea din acest canal vede același moment al videoclipului.",
+		"host": "Doar gazda poate derula înainte sau înapoi, cu bara CueVote, și nu în timpul unui program.",
+		"own": "Asta vine de la CueVote, nu de la YouTube.",
+		"watch": "Poți viziona videoclipul pe cont propriu pe YouTube: {link}.",
+		"programme": "Într-un program, gazda poate reda și doar un fragment dintr-un videoclip. Gazda stabilește unde începe și unde se termină fragmentul."
+	},
+	"remote": {
+		"lead": "Aici votezi și propui videoclipuri. Videoclipul se redă pe ecranul gazdei.",
+		"own": "Așa funcționează CueVote, nu este o limită impusă de YouTube.",
+		"watch": "Poți viziona videoclipul curent pe YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videoclipul a intrat în pauză cât timp această filă a fost ascunsă. Ține fila la vedere sau deschide CueVote într-o fereastră proprie ca să asculți în continuare.",
+		"outOfView": "Următorul videoclip pornește când playerul este vizibil.",
+		"showPlayer": "Arată playerul"
+	},
 	"safety": {
 		"more": "Mai multe",
 		"moreTitle": "Siguranță și ajutor",

@@ -379,6 +379,23 @@ export default {
 		"bans": "Sperren stammen von CueVote, nicht von YouTube.",
 		"devices": "Die Zahl der verbundenen Geräte stammt von CueVote, nicht von YouTube."
 	},
+	"sync": {
+		"lead": "Alle in diesem Kanal sehen dieselbe Stelle des Videos.",
+		"host": "Nur der Host kann vor- oder zurückspringen, mit der Leiste von CueVote und nicht während eines Programms.",
+		"own": "Das liegt an CueVote, nicht an YouTube.",
+		"watch": "Auf YouTube kannst du das Video für dich ansehen: {link}.",
+		"programme": "In einem Programm kann der Host auch nur einen Ausschnitt eines Videos abspielen. Der Host legt fest, wo der Ausschnitt beginnt und endet."
+	},
+	"remote": {
+		"lead": "Hier stimmst du ab und schlägst Videos vor. Das Video läuft auf dem Bildschirm des Hosts.",
+		"own": "So funktioniert CueVote, das ist keine Beschränkung von YouTube.",
+		"watch": "Das aktuelle Video kannst du auf YouTube ansehen: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Das Video wurde pausiert, während dieser Tab nicht sichtbar war. Lass den Tab sichtbar oder öffne CueVote in einem eigenen Fenster, um weiterzuhören.",
+		"outOfView": "Das nächste Video startet, sobald der Player sichtbar ist.",
+		"showPlayer": "Player anzeigen"
+	},
 	"safety": {
 		"more": "Mehr",
 		"moreTitle": "Sicherheit und Hilfe",

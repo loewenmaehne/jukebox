@@ -379,6 +379,23 @@ export default {
 		"bans": "Bannlysningar kommer från CueVote, inte från YouTube.",
 		"devices": "Antalet anslutna enheter kommer från CueVote, inte från YouTube."
 	},
+	"sync": {
+		"lead": "Alla i den här kanalen ser samma ögonblick i videon.",
+		"host": "Bara värden kan spola framåt eller bakåt, med CueVotes egen tidslinje och inte under ett program.",
+		"own": "Det kommer från CueVote, inte från YouTube.",
+		"watch": "Du kan titta på videon på egen hand på YouTube: {link}.",
+		"programme": "I ett program kan värden också spela upp bara ett klipp ur en video. Värden bestämmer var klippet börjar och slutar."
+	},
+	"remote": {
+		"lead": "Här röstar du och föreslår videor. Videon spelas på värdens skärm.",
+		"own": "Så fungerar CueVote, det är ingen begränsning från YouTube.",
+		"watch": "Du kan titta på den aktuella videon på YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videon pausades medan den här fliken var dold. Håll fliken synlig eller öppna CueVote i ett eget fönster för att fortsätta lyssna.",
+		"outOfView": "Nästa video startar när spelaren syns.",
+		"showPlayer": "Visa spelaren"
+	},
 	"safety": {
 		"more": "Mer",
 		"moreTitle": "Säkerhet och hjälp",

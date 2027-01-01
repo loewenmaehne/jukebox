@@ -383,6 +383,23 @@ export default {
 		"bans": "Zákazy pochádzajú z CueVote, nie z YouTube.",
 		"devices": "Počet pripojených zariadení pochádza z CueVote, nie z YouTube."
 	},
+	"sync": {
+		"lead": "Všetci v tomto kanáli vidia rovnaký okamih videa.",
+		"host": "Pretáčať dopredu alebo dozadu môže iba hostiteľ, a to lištou CueVote a nie počas programu.",
+		"own": "Takto to určuje CueVote, nie YouTube.",
+		"watch": "Video si môžete pustiť sami na YouTube: {link}.",
+		"programme": "V programe môže hostiteľ prehrať aj len úsek videa. Hostiteľ určuje, kde sa tento úsek začína a končí."
+	},
+	"remote": {
+		"lead": "Tu hlasujete a navrhujete videá. Video sa prehráva na obrazovke hostiteľa.",
+		"own": "Takto funguje CueVote, nie je to obmedzenie zo strany YouTube.",
+		"watch": "Aktuálne video si môžete pustiť na YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video sa pozastavilo, keď táto karta nebola viditeľná. Nechajte kartu viditeľnú alebo otvorte CueVote vo vlastnom okne, aby ste mohli počúvať ďalej.",
+		"outOfView": "Ďalšie video sa spustí, keď bude prehrávač viditeľný.",
+		"showPlayer": "Zobraziť prehrávač"
+	},
 	"safety": {
 		"more": "Viac",
 		"moreTitle": "Bezpečnosť a pomoc",

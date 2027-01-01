@@ -383,6 +383,23 @@ export default {
 		"bans": "Blokady pochodzą z CueVote, a nie z YouTube.",
 		"devices": "Liczba połączonych urządzeń pochodzi z CueVote, a nie z YouTube."
 	},
+	"sync": {
+		"lead": "Wszyscy na tym kanale widzą ten sam moment wideo.",
+		"host": "Tylko gospodarz może przewijać do przodu lub do tyłu, paskiem CueVote, i nie w trakcie programu.",
+		"own": "To zasady CueVote, a nie YouTube.",
+		"watch": "Możesz obejrzeć to wideo samodzielnie na YouTube: {link}.",
+		"programme": "W programie gospodarz może też odtworzyć tylko fragment wideo. Gospodarz ustala, gdzie ten fragment się zaczyna i kończy."
+	},
+	"remote": {
+		"lead": "Tutaj głosujesz i proponujesz filmy. Wideo jest odtwarzane na ekranie gospodarza.",
+		"own": "Tak działa CueVote, to nie jest ograniczenie ze strony YouTube.",
+		"watch": "Bieżące wideo możesz obejrzeć na YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Wideo zostało wstrzymane, gdy ta karta była ukryta. Zostaw kartę na widoku albo otwórz CueVote w osobnym oknie, aby słuchać dalej.",
+		"outOfView": "Następne wideo zacznie się, gdy odtwarzacz będzie widoczny.",
+		"showPlayer": "Pokaż odtwarzacz"
+	},
 	"safety": {
 		"more": "Więcej",
 		"moreTitle": "Bezpieczeństwo i pomoc",

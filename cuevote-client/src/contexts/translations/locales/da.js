@@ -379,6 +379,23 @@ export default {
 		"bans": "Forbud kommer fra CueVote, ikke fra YouTube.",
 		"devices": "Antallet af tilsluttede enheder kommer fra CueVote, ikke fra YouTube."
 	},
+	"sync": {
+		"lead": "Alle i denne kanal ser det samme øjeblik i videoen.",
+		"host": "Kun værten kan spole frem eller tilbage, med CueVotes egen tidslinje og ikke under et program.",
+		"own": "Det kommer fra CueVote, ikke fra YouTube.",
+		"watch": "Du kan se videoen for dig selv på YouTube: {link}.",
+		"programme": "I et program kan værten også afspille kun et udsnit af en video. Værten bestemmer, hvor udsnittet begynder og slutter."
+	},
+	"remote": {
+		"lead": "Her stemmer du og foreslår videoer. Videoen afspilles på værtens skærm.",
+		"own": "Sådan fungerer CueVote, det er ikke en begrænsning fra YouTube.",
+		"watch": "Du kan se den aktuelle video på YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videoen blev sat på pause, mens denne fane var skjult. Hold fanen synlig, eller åbn CueVote i sit eget vindue for at blive ved med at lytte.",
+		"outOfView": "Den næste video starter, når afspilleren er synlig.",
+		"showPlayer": "Vis afspilleren"
+	},
 	"safety": {
 		"more": "Mere",
 		"moreTitle": "Sikkerhed og hjælp",

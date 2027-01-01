@@ -377,6 +377,23 @@ export default {
 		"bans": "Pemblokiran berasal dari CueVote, bukan dari YouTube.",
 		"devices": "Jumlah perangkat yang terhubung berasal dari CueVote, bukan dari YouTube."
 	},
+	"sync": {
+		"lead": "Semua orang di kanal ini menonton momen video yang sama.",
+		"host": "Hanya tuan rumah yang dapat maju atau mundur, dengan bilah milik CueVote, dan tidak selama acara berlangsung.",
+		"own": "Ini berasal dari CueVote, bukan dari YouTube.",
+		"watch": "Anda dapat menonton video ini sendiri di YouTube: {link}.",
+		"programme": "Dalam acara, tuan rumah dapat memutar sebagian saja dari sebuah video. Tuan rumah menentukan di mana bagian itu dimulai dan berakhir."
+	},
+	"remote": {
+		"lead": "Di sini Anda memberi suara dan menyarankan video. Video diputar di layar tuan rumah.",
+		"own": "Begitulah cara kerja CueVote, bukan batasan dari YouTube.",
+		"watch": "Anda dapat menonton video saat ini di YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video dijeda saat tab ini tersembunyi. Biarkan tab tetap terlihat, atau buka CueVote di jendela tersendiri, agar tetap bisa mendengarkan.",
+		"outOfView": "Video berikutnya dimulai saat pemutar terlihat.",
+		"showPlayer": "Tampilkan pemutar"
+	},
 	"safety": {
 		"more": "Lainnya",
 		"moreTitle": "Keamanan dan bantuan",

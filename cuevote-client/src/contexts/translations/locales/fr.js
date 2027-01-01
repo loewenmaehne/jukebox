@@ -381,6 +381,23 @@ export default {
 		"bans": "Les bannissements viennent de CueVote, pas de YouTube.",
 		"devices": "Le nombre d'appareils connectés vient de CueVote, pas de YouTube."
 	},
+	"sync": {
+		"lead": "Tout le monde dans cette chaîne voit le même moment de la vidéo.",
+		"host": "Seul l'hôte peut avancer ou reculer, avec la barre de CueVote, et pas pendant un programme.",
+		"own": "Cela vient de CueVote, pas de YouTube.",
+		"watch": "Vous pouvez regarder la vidéo de votre côté sur YouTube : {link}.",
+		"programme": "Dans un programme, l'hôte peut ne faire lire qu'un extrait d'une vidéo. L'hôte choisit où cet extrait commence et se termine."
+	},
+	"remote": {
+		"lead": "Ici, vous votez et proposez des vidéos. La vidéo est lue sur l'écran de l'hôte.",
+		"own": "C'est ainsi que CueVote fonctionne, ce n'est pas une limite fixée par YouTube.",
+		"watch": "Vous pouvez regarder la vidéo en cours sur YouTube : {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "La vidéo s'est mise en pause pendant que cet onglet était masqué. Gardez l'onglet visible ou ouvrez CueVote dans sa propre fenêtre pour continuer à écouter.",
+		"outOfView": "La vidéo suivante démarre quand le lecteur est visible.",
+		"showPlayer": "Afficher le lecteur"
+	},
 	"safety": {
 		"more": "Plus",
 		"moreTitle": "Sécurité et aide",

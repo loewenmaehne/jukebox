@@ -11,6 +11,7 @@ import { ReorderList } from "./ReorderList";
 import { BlockGroup, ListHeading } from "./ProgrammeList";
 import { LegalLinks } from "./LegalLinks";
 import { OwnDataNote } from "./OwnDataNote";
+import { RemoteNote } from "./PlayerNotes";
 import { isAppleKey } from "../utils/trackKeys";
 
 export function PlaylistView({
@@ -39,6 +40,10 @@ export function PlaylistView({
     // What the channel plays ('youtube' or 'apple'); without it the titles
     // say so themselves.
     provider,
+    // Whether this device has the channel's player. Where it has none (a
+    // phone's browser, a channel that shows its guests only the list), the
+    // list says so itself: RemoteNote.
+    showsPlayer = true,
 }) {
     const scrollRef = useRef(null);
     const [expandedTrackId, setExpandedTrackId] = useState(null);
@@ -140,6 +145,12 @@ export function PlaylistView({
     // Not in an Apple Music channel: nothing there comes from YouTube.
     const fromYouTube = provider ? provider !== "apple" : ![currentTrack, ...queue, ...history].some(track => isAppleKey(track?.videoId));
     const hasRows = history.length > 0 || !!currentTrack || filteredQueue.length > 0 || !!block;
+    const saysRemote = fromYouTube && !showsPlayer;
+    // The video that plays, on YouTube: the way to all that YouTube's own
+    // player offers.
+    const watchUrl = saysRemote && currentTrack?.videoId
+        ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentTrack.videoId)}`
+        : undefined;
 
     return (
         <div className="flex flex-col h-full bg-page text-ink relative">
@@ -242,13 +253,22 @@ export function PlaylistView({
                         {block && <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} />}
                         </>)}
 
-                        {/* The votes, who suggested a title and the times of a
+                        {/* Two quiet lines right under the title that plays, which
+                            is what the list shows when it opens; its first row can
+                            be fifty titles further up.
+                            Without a player on this device: here one votes and
+                            suggests, and the video plays on the host's screen. On
+                            a phone that is one sentence that opens the rest; a
+                            wide list has the room to show all of it.
+                            And the votes, who suggested a title and the times of a
                             programme stand here next to titles and pictures from
-                            YouTube: the list says that they are CueVote's. Right
-                            under the title that plays, which is what the list
-                            shows when it opens; its first row can be fifty titles
-                            further up. */}
-                        {fromYouTube && hasRows && <OwnDataNote votes={votesEnabled} programme={!!block} className="px-3" />}
+                            YouTube: the list says that they are CueVote's. */}
+                        {(saysRemote || (fromYouTube && hasRows)) && (
+                            <div className="space-y-2 px-3">
+                                {saysRemote && <RemoteNote videoUrl={watchUrl} expanded="wide" />}
+                                {fromYouTube && hasRows && <OwnDataNote votes={votesEnabled} programme={!!block} />}
+                            </div>
+                        )}
 
                         {/* Queue */}
                         {filteredQueue.length > 0 ? (
@@ -346,4 +366,5 @@ PlaylistView.propTypes = {
     block: PropTypes.object,
     onEditProgramme: PropTypes.func,
     provider: PropTypes.oneOf(["youtube", "apple"]),
+    showsPlayer: PropTypes.bool,
 };

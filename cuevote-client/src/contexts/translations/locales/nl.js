@@ -379,6 +379,23 @@ export default {
 		"bans": "Blokkeringen komen van CueVote, niet van YouTube.",
 		"devices": "Het aantal verbonden apparaten komt van CueVote, niet van YouTube."
 	},
+	"sync": {
+		"lead": "Iedereen in dit kanaal ziet hetzelfde moment van de video.",
+		"host": "Alleen de host kan vooruit- of terugspoelen, met de balk van CueVote en niet tijdens een programma.",
+		"own": "Dat komt door CueVote, niet door YouTube.",
+		"watch": "Op YouTube kun je de video zelf bekijken: {link}.",
+		"programme": "In een programma kan de host ook alleen een deel van een video laten afspelen. De host bepaalt waar dat deel begint en eindigt."
+	},
+	"remote": {
+		"lead": "Hier stem je en stel je video's voor. De video speelt op het scherm van de host.",
+		"own": "Zo werkt CueVote, het is geen beperking van YouTube.",
+		"watch": "De huidige video kun je op YouTube bekijken: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "De video is gepauzeerd terwijl dit tabblad niet zichtbaar was. Houd het tabblad in beeld of open CueVote in een eigen venster om te blijven luisteren.",
+		"outOfView": "De volgende video start wanneer de speler in beeld is.",
+		"showPlayer": "Speler tonen"
+	},
 	"safety": {
 		"more": "Meer",
 		"moreTitle": "Veiligheid en hulp",

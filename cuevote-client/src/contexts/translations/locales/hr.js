@@ -381,6 +381,23 @@ export default {
 		"bans": "Zabrane dolaze iz CueVotea, a ne s YouTubea.",
 		"devices": "Broj povezanih uređaja dolazi iz CueVotea, a ne s YouTubea."
 	},
+	"sync": {
+		"lead": "Svi u ovom kanalu gledaju isti trenutak videa.",
+		"host": "Samo domaćin može premotavati naprijed ili natrag, trakom CueVotea, i ne tijekom programa.",
+		"own": "To dolazi iz CueVotea, a ne s YouTubea.",
+		"watch": "Video možete sami pogledati na YouTubeu: {link}.",
+		"programme": "U programu domaćin može pustiti i samo isječak videa. Domaćin određuje gdje isječak počinje i gdje završava."
+	},
+	"remote": {
+		"lead": "Ovdje glasate i predlažete videe. Video se reproducira na zaslonu domaćina.",
+		"own": "Tako radi CueVote, to nije ograničenje YouTubea.",
+		"watch": "Trenutačni video možete pogledati na YouTubeu: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video se pauzirao dok je ova kartica bila skrivena. Držite karticu vidljivom ili otvorite CueVote u zasebnom prozoru da biste nastavili slušati.",
+		"outOfView": "Sljedeći video počinje kad je player vidljiv.",
+		"showPlayer": "Prikaži player"
+	},
 	"safety": {
 		"more": "Više",
 		"moreTitle": "Sigurnost i pomoć",
