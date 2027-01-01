@@ -6,6 +6,7 @@
 // play here any more leaves the libraries and the channels. An answer that does
 // not come never deletes anything.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

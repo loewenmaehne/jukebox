@@ -6,6 +6,7 @@
 // programme, as before the first channel. Guests read a programme's name, so
 // the word filter does as well. And the operator can stop one programme.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

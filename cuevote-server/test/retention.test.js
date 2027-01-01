@@ -7,6 +7,7 @@
 // for the 28 days the privacy policy names. For the titles see
 // title-age.test.js, for the other periods moderation-db.test.js.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

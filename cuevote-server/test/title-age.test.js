@@ -6,6 +6,7 @@
 // date through the review list, the queue, the library and a ban, and nothing
 // that stores the track makes its title younger than it is.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

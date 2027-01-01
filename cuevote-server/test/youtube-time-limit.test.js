@@ -13,6 +13,7 @@
 // seconds: AbortSignal.timeout records the limit the room asks for and
 // returns a signal the test controls.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

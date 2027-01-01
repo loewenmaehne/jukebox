@@ -6,6 +6,7 @@
 // for the end. Somebody banned, or taken out by the owner, leaves with it.
 // And a channel the operator closes stops its block.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

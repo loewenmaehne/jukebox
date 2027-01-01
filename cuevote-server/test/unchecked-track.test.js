@@ -7,6 +7,7 @@
 // that, or for longer than an answer counts (Room.waitsForCheck). Until then
 // it plays for nobody, and nobody is told of it.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

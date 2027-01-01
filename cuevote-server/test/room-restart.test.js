@@ -5,6 +5,7 @@
 // and what may not stay in there: whoever deleted their account, and a
 // suggestion that waited for 28 days. For the titles see title-age.test.js.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

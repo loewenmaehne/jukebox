@@ -5,6 +5,7 @@
 // Nobody can suggest it, the Auto-DJ, the list of similar ones and programmes
 // leave it out, and it leaves the channels that have it, also those that sleep.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

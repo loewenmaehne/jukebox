@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
+require('./helpers/no-network');
 const { describe, it, before, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');

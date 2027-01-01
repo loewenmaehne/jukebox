@@ -3,6 +3,7 @@
 //
 // The rules in moderation.js, against a real database and real rooms.
 
+require('./helpers/no-network');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

@@ -10,6 +10,7 @@
 // deleted owner's name, to its former members (12.12.2026). The answer now
 // reaches no socket and no table, and the room asks nothing more.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -217,6 +218,9 @@ describe('Room with a programme', () => {
   let originalCwd;
   let originalFetch;
   let apiCalls;
+  // Every room of a test. afterEach() stops those that are still running, as
+  // the ones a failed assertion leaves behind are.
+  let rooms = [];
   // What the fake videos.list knows: id -> options for ytItem, or absent.
   let youtube;
 
@@ -305,7 +309,9 @@ describe('Room with a programme', () => {
     process.chdir(workDir);
     for (const mod of ['../db', '../Room', '../logger', '../migrator']) delete require.cache[require.resolve(mod)];
     db = require('../db');
-    Room = require('../Room');
+    Room = class extends require('../Room') {
+      constructor(...args) { super(...args); rooms.push(this); }
+    };
     // No test here needs the worker that writes the history (db-worker.js),
     // and one still starting as the last test ends would crash the process.
     require('../db-async').addToRoomHistory = () => {};
@@ -320,7 +326,6 @@ describe('Room with a programme', () => {
   });
 
   after(() => {
-    globalThis.fetch = originalFetch;
     process.chdir(originalCwd);
     try { fs.rmSync(workDir, { recursive: true, force: true }); } catch { /* left for the OS */ }
   });
@@ -346,6 +351,9 @@ describe('Room with a programme', () => {
   });
 
   afterEach(() => {
+    for (const room of rooms) room.destroy();
+    rooms = [];
+    globalThis.fetch = originalFetch; // the one that fails (helpers/no-network.js)
     mock.timers.reset();
   });
 

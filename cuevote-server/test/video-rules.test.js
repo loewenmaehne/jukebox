@@ -7,6 +7,7 @@
 // Whatever way a video takes into a room, YouTube was asked about it first,
 // or is asked when the next person joins.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
