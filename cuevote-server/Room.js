@@ -2939,6 +2939,8 @@ class Room {
         }
     }
 
+    // Returns the track that went into the queue or waits for the host. Nothing
+    // when it did neither: then the socket was told why.
     async handleSuggestSong(ws, payload) {
         const access = this.canParticipate(ws);
         if (!access.ok) {
@@ -3034,8 +3036,7 @@ class Room {
         // Apple Music rooms resolve suggestions in Apple's catalog, never on YouTube.
         if (this.metadata.provider === 'apple') {
             const appleTrack = await this.resolveAppleSuggestion(ws, query, canBypass, who);
-            if (appleTrack) this.queueSuggestion(ws, appleTrack, { canBypass, isUserOwner, trackToReplaceId });
-            return;
+            return appleTrack && this.queueSuggestion(ws, appleTrack, { canBypass, isUserOwner, trackToReplaceId });
         }
 
         // const { query } = payload; // Already destructured above
@@ -3315,7 +3316,7 @@ class Room {
         versionOf ??= this.state.history.findLast((played) => played.videoId === videoId)?.versionOf;
         if (versionOf) track.versionOf = versionOf;
 
-        this.queueSuggestion(ws, track, { canBypass, isUserOwner, trackToReplaceId });
+        return this.queueSuggestion(ws, track, { canBypass, isUserOwner, trackToReplaceId });
     }
 
     // What YouTube says about these videos: items of videos.list, in this order.
@@ -3610,7 +3611,7 @@ class Room {
                 const newPending = isNew ? withOneMore(kept, { ...track, suggestedAt: Date.now() }) : pending;
                 this.updateState({ pendingSuggestions: newPending });
                 ws.send(JSON.stringify({ type: "info", message: "Submitted", versionOf }));
-                return;
+                return track;
             }
         }
 
@@ -3638,6 +3639,7 @@ class Room {
 
         // Send Success Message (For all successful queue additions: Owner Bypass, Auto-Approve, or Auto-Mode)
         ws.send(JSON.stringify({ type: "success", message: "Added", versionOf }));
+        return track;
     }
 
     handleVote(ws, { trackId, voteType }) {
