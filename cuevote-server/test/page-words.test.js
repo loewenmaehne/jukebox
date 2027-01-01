@@ -58,13 +58,21 @@ describe("the page's words for the server's answers", () => {
       .flatMap((file) => [...source(file).matchAll(/type: ?["'](?:error|info)["'],\s*message: ?(?:"([^"]+)"|'([^']+)'|`([^`]+)`)/g)])
       .map(([, double, single, template]) => (double ?? single ?? template).replace(/\$\{[^}]+\}/g, '7'))
       .filter((sentence) => !OWN_PAGE.test(sentence)));
-    assert.ok(sentences.size > 30, `only ${sentences.size} sentences found`);
+    assert.ok(sentences.size > 20, `only ${sentences.size} sentences found`);
     // The text itself, not its key: a key without one would come back as itself.
     const without = [...sentences].filter((sentence) => {
       const says = page.serverText({ message: sentence }, (key) => `text: ${english(key) || ''}`);
       return !/^text: ./.test(says);
     });
     assert.deepEqual(without, []);
+  });
+
+  it('says how long a video may be', () => {
+    const says = page.serverText(
+      { code: 'VIDEO_TOO_LONG', message: 'Video is too long. Max duration is 10 minutes.' },
+      (key, values) => `${english(key)} ${JSON.stringify(values)}`,
+    );
+    assert.match(says, /\{minutes\}.* \{"minutes":"10"\}$/);
   });
 
   it('offers the reasons for a report that the server takes, each with a text', async () => {

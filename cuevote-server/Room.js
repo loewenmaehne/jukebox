@@ -99,7 +99,7 @@ function searchRefusal({ reason, retryAfter }, { forSuggestion, hasLink = false 
 // The answer to a suggestion that may not play here, by the reason that
 // video-rules.js gives.
 const REFUSALS = Object.freeze({
-    live: { message: "Livestreams are not allowed." },
+    live: { code: "LIVESTREAM", message: "Livestreams are not allowed." },
     not_embeddable: { code: "NOT_EMBEDDABLE", message: "This video playback is restricted by the owner (Not Embeddable)." },
     age_restricted: { code: "AGE_RESTRICTED", message: "Age-restricted videos are not allowed." },
     made_for_kids: { code: "MADE_FOR_KIDS", message: "This video is marked “made for kids” on YouTube. CueVote is for people aged 16 and over, so the video does not play here." },
@@ -2960,7 +2960,7 @@ class Room {
         const canBypass = isUserOwner && this.state.ownerBypass;
 
         if (!this.state.suggestionsEnabled && !canBypass) {
-            ws.send(JSON.stringify({ type: "error", message: "Suggestions are currently disabled by the room owner." }));
+            ws.send(JSON.stringify({ type: "error", code: "SUGGESTIONS_OFF", message: "Suggestions are currently disabled by the room owner." }));
             return;
         }
 
@@ -3006,11 +3006,11 @@ class Room {
                     // Found a bad video to replace, mark it for removal later
                     trackToReplaceId = this.state.queue[worstTrackIndex].id;
                 } else {
-                    ws.send(JSON.stringify({ type: "error", message: `Queue is full. Max size is ${this.state.maxQueueSize}.` }));
+                    ws.send(JSON.stringify({ type: "error", code: "QUEUE_FULL", message: `Queue is full. Max size is ${this.state.maxQueueSize}.` }));
                     return;
                 }
             } else {
-                ws.send(JSON.stringify({ type: "error", message: `Queue is full. Max size is ${this.state.maxQueueSize}.` }));
+                ws.send(JSON.stringify({ type: "error", code: "QUEUE_FULL", message: `Queue is full. Max size is ${this.state.maxQueueSize}.` }));
                 return;
             }
         }
@@ -3020,8 +3020,9 @@ class Room {
         const now = Date.now();
         const takesOffer = wantsOther && query === ws.otherVersionOffer;
         ws.otherVersionOffer = null;
-        if (!canBypass && !takesOffer && ws.lastSuggestionTime && (now - ws.lastSuggestionTime < 5000)) {
-            ws.send(JSON.stringify({ type: "error", message: "Please wait before suggesting another video." }));
+        const wait = ws.lastSuggestionTime + 5000 - now;
+        if (!canBypass && !takesOffer && ws.lastSuggestionTime && wait > 0) {
+            ws.send(JSON.stringify({ type: "error", code: "SUGGESTED_TOO_SOON", retryAfter: Math.ceil(wait / 1000), message: "Please wait before suggesting another video." }));
             return;
         }
         // A suggestion turned away for the YouTube quota below gives this back,
@@ -3046,7 +3047,7 @@ class Room {
         let versionOf = null;
         const isBanned = () => {
             if (!this.state.bannedVideos.some(b => b.videoId === videoId)) return false;
-            ws.send(JSON.stringify({ type: "error", message: "This video has been banned from this channel." }));
+            ws.send(JSON.stringify({ type: "error", code: "VIDEO_BANNED", message: "This video has been banned from this channel." }));
             return true;
         };
 
@@ -3126,7 +3127,7 @@ class Room {
         // Destroyed during a search that failed: nobody to answer.
         if (this.destroyed) return;
         if (!videoId) {
-            ws.send(JSON.stringify({ type: "error", message: "Could not find video." }));
+            ws.send(JSON.stringify({ type: "error", code: "VIDEO_NOT_FOUND", message: "Could not find video." }));
             return;
         }
 
@@ -3150,12 +3151,12 @@ class Room {
             // Max Duration
             if (this.state.maxDuration > 0 && !canBypass && cachedVideo.duration > this.state.maxDuration) {
                 const maxMinutes = Math.floor(this.state.maxDuration / 60);
-                ws.send(JSON.stringify({ type: "error", message: `Video is too long. Max duration is ${maxMinutes} minutes.` }));
+                ws.send(JSON.stringify({ type: "error", code: "VIDEO_TOO_LONG", minutes: maxMinutes, message: `Video is too long. Max duration is ${maxMinutes} minutes.` }));
                 return;
             }
             // Music Only
             if (this.state.musicOnly && cachedVideo.category_id !== '10') {
-                ws.send(JSON.stringify({ type: "error", message: "Only music videos are allowed in this channel." }));
+                ws.send(JSON.stringify({ type: "error", code: "MUSIC_ONLY", message: "Only music videos are allowed in this channel." }));
                 return;
             }
 
@@ -3240,7 +3241,7 @@ class Room {
                     // Max Duration Check
                     if (this.state.maxDuration > 0 && !canBypass && durationInSeconds > this.state.maxDuration) {
                         const maxMinutes = Math.floor(this.state.maxDuration / 60);
-                        ws.send(JSON.stringify({ type: "error", message: `Video is too long. Max duration is ${maxMinutes} minutes.` }));
+                        ws.send(JSON.stringify({ type: "error", code: "VIDEO_TOO_LONG", minutes: maxMinutes, message: `Video is too long. Max duration is ${maxMinutes} minutes.` }));
                         return;
                     }
 
@@ -3248,7 +3249,7 @@ class Room {
                     if (this.state.musicOnly) {
                         const categoryId = videoData.snippet.categoryId;
                         if (categoryId !== '10') { // 10 is Music
-                            ws.send(JSON.stringify({ type: "error", message: "Only music videos are allowed in this channel." }));
+                            ws.send(JSON.stringify({ type: "error", code: "MUSIC_ONLY", message: "Only music videos are allowed in this channel." }));
                             return;
                         }
                     }
@@ -3297,7 +3298,7 @@ class Room {
         // A video id that resolved to no metadata: no API key, a quota refusal,
         // or a video that is gone. Reject rather than queue something unverified.
         if (!track) {
-            ws.send(JSON.stringify({ type: "error", message: "Server could not verify video details." }));
+            ws.send(JSON.stringify({ type: "error", code: "VIDEO_UNVERIFIED", message: "Server could not verify video details." }));
             return;
         }
         // Added once more from the library, it still is another version.
@@ -3429,9 +3430,8 @@ class Room {
     // nothing to queue, also when the socket no longer speaks for `who`. A room
     // destroyed during the lookup sends nothing.
     async resolveAppleSuggestion(ws, query, canBypass, who) {
-        const fail = (message, code) => {
-            if (this.destroyed) return null;
-            ws.send(JSON.stringify(code ? { type: "error", code, message } : { type: "error", message }));
+        const fail = (message, code, more = {}) => {
+            if (!this.destroyed) ws.send(JSON.stringify({ type: "error", code, ...more, message }));
             return null;
         };
         const storefront = this.metadata.apple_storefront;
@@ -3444,7 +3444,7 @@ class Room {
             const link = parseAppleMusicLink(query);
             if (link) {
                 const key = appleTrackKey(link.kind, link.id);
-                if (isBanned(key)) return fail("This video has been banned from this channel.");
+                if (isBanned(key)) return fail("This video has been banned from this channel.", "VIDEO_BANNED");
                 found = (await appleCatalog.lookup(storefront, [key])).get(key) || null;
                 if (this.destroyed) return null;
                 // A link from another country may carry an id the host's
@@ -3469,10 +3469,10 @@ class Room {
         if (this.destroyed) return null;
         if (!speaksFor(ws, who)) { endSuggestion(ws); return null; }
 
-        if (isBanned(found.videoId)) return fail("This video has been banned from this channel.");
+        if (isBanned(found.videoId)) return fail("This video has been banned from this channel.", "VIDEO_BANNED");
         if (this.state.maxDuration > 0 && !canBypass && found.duration > this.state.maxDuration) {
             const maxMinutes = Math.floor(this.state.maxDuration / 60);
-            return fail(`Video is too long. Max duration is ${maxMinutes} minutes.`);
+            return fail(`Video is too long. Max duration is ${maxMinutes} minutes.`, "VIDEO_TOO_LONG", { minutes: maxMinutes });
         }
 
         return {
@@ -3522,7 +3522,7 @@ class Room {
         if (this.notKept.has(ws.user.id) && !this.ownerAsViewer().blocks.has(ws.user.id)) this.notKept.delete(ws.user.id);
         const notKept = this.notKept.get(ws.user.id)?.size ?? 0;
         if (pendingSuggestions.filter(t => t.suggestedBy === ws.user.id).length + notKept < MAX_PER_PERSON) return false;
-        ws.send(JSON.stringify({ type: "error", message: `You already have ${MAX_PER_PERSON} suggestions waiting. Please wait until the host has looked at them.` }));
+        ws.send(JSON.stringify({ type: "error", code: "TOO_MANY_WAITING", message: `You already have ${MAX_PER_PERSON} suggestions waiting. Please wait until the host has looked at them.` }));
         return true;
     }
 
@@ -3566,7 +3566,7 @@ class Room {
                 && (artistOf(t) === artistOf(track) || !(namesNoArtist(t) || namesNoArtist(track))));
 
             if (isDuplicate) {
-                ws.send(JSON.stringify({ type: "error", message: `This video was recently played (Limit: ${cooldown}).` }));
+                ws.send(JSON.stringify({ type: "error", code: "RECENTLY_PLAYED", message: `This video was recently played (Limit: ${cooldown}).` }));
                 return;
             }
         }

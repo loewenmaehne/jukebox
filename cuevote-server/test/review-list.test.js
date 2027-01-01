@@ -18,7 +18,7 @@ const SECOND = { id: 'guest-2', name: 'Guest', isGuest: true, guestTag: 'BBBB' }
 
 const SUBMITTED = { type: 'info', message: 'Submitted' };
 const ADDED = { type: 'success', message: 'Added' };
-const ENOUGH = { type: 'error', message: 'You already have 10 suggestions waiting. Please wait until the host has looked at them.' };
+const ENOUGH = { type: 'error', code: 'TOO_MANY_WAITING', message: 'You already have 10 suggestions waiting. Please wait until the host has looked at them.' };
 
 const videoId = (n) => `vid${String(n).padStart(8, '0')}`;
 const link = (n) => `https://youtu.be/${videoId(n)}`;
