@@ -1118,6 +1118,19 @@ function RoomBody() {
   // message goes to the bar at the lower edge meanwhile.
   const playerShare = useInView(playerArea);
   const headerSticks = isAnyPlaylistView || playerShare === 'none';
+  // What opens in the header then makes it higher and pushes the player back
+  // into the window, and the header would come loose and leave with the field
+  // somebody is about to type into. So the page scrolls on by what shows.
+  useLayoutEffect(() => {
+    if (!headerBar || !playerArea || !headerSticks || isAnyPlaylistView) return undefined;
+    const observer = new ResizeObserver(() => {
+      const shows = Math.ceil(playerArea.getBoundingClientRect().bottom);
+      // A phone's room scrolls in itself, a computer's in the window.
+      if (shows > 0) (isPhoneLayout ? headerBar.parentElement : window).scrollBy({ top: shows, behavior: 'instant' });
+    });
+    observer.observe(headerBar);
+    return () => observer.disconnect();
+  }, [headerBar, playerArea, headerSticks, isAnyPlaylistView, isPhoneLayout]);
   const headerShare = useInView(headerBar);
   const messageAtTop = headerHeight > 0 && (headerSticks || headerShare === 'all');
   const messageRoom = messageAtTop ? headerHeight : isCinemaMode ? cinemaBarHeight : isPhoneLayout ? bottomBarHeight : controlsHeight;
