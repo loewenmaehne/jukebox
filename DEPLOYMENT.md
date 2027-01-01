@@ -789,12 +789,12 @@ A rollback restores the server, not the branch: `origin/main` still points at th
 bad commit, and the next run of this script will deploy it again. Revert or fix
 main before re-running.
 
-**New legal texts carry the day they go live.** When a release changes a tab of
-the legal page, set the date of that tab in
+**New legal texts carry the day they go live.** When a release changes something
+important in a tab of the legal page, set the date of that tab in
 `cuevote-client/src/constants/legalDates.js` to the day of the deploy, and say in
-`consent.changed` what is new. Every visitor is asked once again only when the
-date is later than the one they agreed to. So two such releases cannot go live
-on the same day.
+`consent.changed` what is new. A small fix keeps the date, or everybody would be
+asked again for it. Every visitor is asked once again only when the date is later
+than the one they agreed to. So two such releases cannot go live on the same day.
 
 **Reports need somebody who hears of them.** People can report from the day this
 version is live, and the app promises them a review. The server sends the
@@ -820,6 +820,18 @@ release:
    curl -fsS -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \
      -d '{"status":"resolved","resolution":"test"}' http://127.0.0.1:8081/admin/reports/<number>/resolve
    ```
+
+**Mail to abuse@cuevote.com has a deadline.** The Terms promise that an intimate
+picture or video is gone from CueVote at the latest 48 hours after the person in
+it has written, also on weekends and holidays. So before those Terms go live:
+
+1. Write to the address from an account that it has never had mail from. The
+   message has to land in the inbox, not in spam.
+2. In that mailbox, add a rule that mail to this address never goes to spam, and
+   turn on notifications for it on your phone.
+3. Look into it every day, or have somebody do it while you are away.
+
+When such a mail comes, block the video in every channel (`block_video`, below).
 
 **An AI as operator needs a contract first.** The tools for operators in
 `cuevote-mcp` name nobody, but what they print goes to the provider of the AI
