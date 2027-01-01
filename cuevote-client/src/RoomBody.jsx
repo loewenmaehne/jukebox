@@ -2484,6 +2484,9 @@ function RoomBody() {
     sendMessage({ type: "REMOVE_FROM_LIBRARY", payload: { videoId } });
   }, [sendMessage]);
 
+  // Said by the bar of a lost connection, and to a press that needs one.
+  const lineDownText = isOnline ? `${t('app.reconnecting', 'Reconnecting')}...` : t('app.noInternet', 'No Internet Connection');
+
   const handleFetchSuggestions = useCallback((track) => {
     // Toggle if clicking same track
     if (similarOpenId === track.id) {
@@ -2493,6 +2496,11 @@ function RoomBody() {
     // The server enforces this too: a search is scarce, so it takes an account.
     if (!isSignedIn(user)) {
       setToast({ message: t(user ? 'errors.accountRequired' : 'errors.sessionNotReady'), type: 'error' });
+      return;
+    }
+    // The bar only comes after a moment.
+    if (!isConnected) {
+      setToast({ message: lineDownText, type: 'error' });
       return;
     }
 
@@ -2508,7 +2516,7 @@ function RoomBody() {
       // and the search term.
       payload: { videoId: track.videoId }
     });
-  }, [similarOpenId, user, sendMessage, t]);
+  }, [similarOpenId, user, isConnected, lineDownText, sendMessage, t]);
 
 
 
@@ -2777,7 +2785,7 @@ function RoomBody() {
           <StatusBarButton onClick={forceReconnect}>{t('app.retry', 'Retry')}</StatusBarButton>
         ) : null}
       >
-        {isOnline ? `${t('app.reconnecting', 'Reconnecting')}...` : t('app.noInternet', 'No Internet Connection')}
+        {lineDownText}
       </StatusBar>
     );
   } else if (passwordError === "retrying" && !showPasswordModal) {
