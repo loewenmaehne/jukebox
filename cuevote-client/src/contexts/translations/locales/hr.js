@@ -599,7 +599,7 @@ export default {
 		"agreeByAccepting": "Prihvaćanjem potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"agreeBySigningIn": "Prijavom potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"terms": "uvjetima korištenja",
-		"changed": "Dana {date} promijenili smo svoje uvjete korištenja i svoja pravila privatnosti. Novo: pravila za sadržaj i programe, kako nešto prijaviti ili nekoga blokirati te što u tu svrhu pohranjujemo.",
+		"changed": "Dana {date} promijenili smo svoje uvjete korištenja i svoja pravila privatnosti. Novo: pravila za sadržaj i programe, kako nešto prijaviti ili nekoga blokirati, što u tu svrhu pohranjujemo te dopune za SAD, Kanadu i Brazil.",
 		"policy": "pravilima privatnosti",
 		"autoplay": "Videozapisi iz reda pokreću se sami."
 	}

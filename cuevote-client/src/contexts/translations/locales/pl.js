@@ -604,7 +604,7 @@ export default {
 		"agreeByAccepting": "Akceptując, potwierdzasz, że masz co najmniej 16 lat, i zgadzasz się na nasze {terms} oraz nasze {policy}.",
 		"agreeBySigningIn": "Logując się, potwierdzasz, że masz co najmniej 16 lat, i zgadzasz się na nasze {terms} oraz nasze {policy}.",
 		"terms": "warunki korzystania",
-		"changed": "{date} r. zmieniliśmy nasze warunki korzystania i nasze zasady ochrony prywatności. Nowości: zasady dotyczące treści i programów oraz informacje o tym, jak coś zgłosić lub kogoś zablokować i co w tym celu zapisujemy.",
+		"changed": "{date} r. zmieniliśmy nasze warunki korzystania i nasze zasady ochrony prywatności. Nowości: zasady dotyczące treści i programów, informacje o tym, jak coś zgłosić lub kogoś zablokować i co w tym celu zapisujemy, oraz uzupełnienia dotyczące USA, Kanady i Brazylii.",
 		"policy": "zasady ochrony prywatności",
 		"autoplay": "Filmy w kolejce uruchamiają się same."
 	}

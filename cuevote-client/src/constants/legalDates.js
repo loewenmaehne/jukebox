@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 
-// The day each tab of the legal page last changed. A release that changes a
-// text sets its date to the day it goes live. With a new date of the terms or
-// the privacy policy every visitor is asked once again, and reads what is new:
-// write that into `consent.changed`.
+// The day something important last changed in each tab of the legal page. Such a
+// release sets the date of the tab to the day it goes live. With a new date of
+// the terms or the privacy policy every visitor is asked once again, and reads
+// what is new: write that into `consent.changed`. A small fix keeps the date.
 export const LEGAL_DATES = {
 	terms: '2027-01-02',
 	privacy: '2027-01-02',

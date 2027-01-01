@@ -594,7 +594,7 @@ export default {
 		"agreeByAccepting": "“Kabul et” düğmesine basarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"agreeBySigningIn": "Giriş yaparak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"terms": "Hizmet Şartları",
-		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: içerikler ve programlar için kurallar, bir şeyi nasıl şikâyet edeceğiniz veya birini nasıl engelleyeceğiniz ve bunun için neleri sakladığımız.",
+		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: içerikler ve programlar için kurallar, bir şeyi nasıl şikâyet edeceğiniz veya birini nasıl engelleyeceğiniz, bunun için neleri sakladığımız ve ABD, Kanada ve Brezilya için eklemeler.",
 		"policy": "Gizlilik Politikası",
 		"autoplay": "Kuyruktaki videolar kendiliğinden başlar."
 	}
