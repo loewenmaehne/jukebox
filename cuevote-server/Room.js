@@ -3497,6 +3497,14 @@ class Room {
         return { id, blocks, blockedTags: guest.tagsOf(blocks) };
     }
 
+    // What the owner is shown of the suggestions that wait. An open page of
+    // theirs hides one more: the account of a guest they block who has signed
+    // in since (moderation.guestSignedIn). With no page open, nothing does.
+    shownToOwner(pending, owner) {
+        const pages = [...this.clients].filter((ws) => isOwner(this, ws)).map(viewerOf);
+        return pending.filter((t) => !isBlockedBy(t, owner) && (pages.length === 0 || pages.some((page) => !isBlockedBy(t, page))));
+    }
+
     // Whether whoever suggests has as many waiting as one person may, and tells
     // them so. The owner may have any number, and a video approved before does
     // not wait. `videoIds` are all it may come to, none while only YouTube could
@@ -3579,8 +3587,8 @@ class Room {
                 // suggested before makes way, or else the oldest.
                 const pending = this.state.pendingSuggestions;
                 const owner = this.ownerAsViewer();
-                const shown = pending.filter(t => !isBlockedBy(t, owner));
-                const waits = shown.some(t => t.videoId === track.videoId);
+                const shown = this.shownToOwner(pending, owner);
+                const waits = pending.some(t => t.videoId === track.videoId && (t.suggestedBy === track.suggestedBy || shown.includes(t)));
                 const isNew = !waits && !isBlockedBy(track, owner);
                 if (!waits && !isNew) this.notKept.set(track.suggestedBy, (this.notKept.get(track.suggestedBy) ?? new Set()).add(track.videoId));
                 const kept = pending.length < MAX_WAITING ? pending : shown;

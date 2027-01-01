@@ -227,6 +227,39 @@ describe('The suggestions that wait for approval', () => {
         db.removeBlock(OWNER.id, visitor.id);
       });
 
+      it('nor what that guest suggests next, while the open pages of the owner hide it', async () => {
+        const moderation = require('../moderation');
+        const guest = require('../guest');
+        const visitor = guest.userFromId('blocked-then-signs-in');
+        db.addBlock(OWNER.id, visitor.id);
+        const room = newRoom({ pendingSuggestions: [] });
+        const account = { id: 'account-of-that-guest', name: 'Account' };
+        const page = join(room, { ...OWNER });
+        moderation.init({ rooms: new Map([[room.id, room]]), clients: new Set([page]) });
+        moderation.loadBlocks(page);
+        moderation.guestSignedIn(visitor.id, account.id);
+        const seen = (ws) => { ws.news(); room.sendStateTo(ws); return ws.news().at(-1)[1].payload.pendingSuggestions.map((t) => t.videoId); };
+        try {
+          for (let time = 0; time < 2; time++) assert.deepEqual(await suggest(room, link(1), account), [SUBMITTED]);
+          assert.deepEqual([waiting(room), seen(page)], [[[videoId(1), account.id]], []]);
+          assert.deepEqual(await suggest(room, link(1)), [SUBMITTED]);
+          assert.deepEqual(waiting(room), [[videoId(1), account.id], [videoId(1), SECOND.id]]);
+          assert.deepEqual(seen(page), [videoId(1)], 'the one of somebody else is there');
+
+          // A page that came later shows the account: then its suggestion counts.
+          room.state.pendingSuggestions = [];
+          assert.deepEqual(await suggest(room, link(2), account), [SUBMITTED]);
+          const later = join(room, { ...OWNER });
+          moderation.loadBlocks(later);
+          assert.deepEqual([seen(page), seen(later)], [[], [videoId(2)]]);
+          assert.deepEqual(await suggest(room, link(2)), [SUBMITTED]);
+          assert.deepEqual(waiting(room), [[videoId(2), account.id]]);
+        } finally {
+          moderation.init({ rooms: new Map(), clients: new Set() });
+          db.removeBlock(OWNER.id, visitor.id);
+        }
+      });
+
       it('a new one of theirs gets the answer of any other, and is not kept', async () => {
         const room = newRoom({ pendingSuggestions: [track(videoId(1), SECOND)] });
         for (const n of [1, 2]) assert.deepEqual(await suggest(room, link(n), FIRST), [SUBMITTED]);
