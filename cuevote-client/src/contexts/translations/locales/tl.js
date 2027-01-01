@@ -388,7 +388,7 @@ export default {
 		"programme": "Sa isang programa, puwedeng bahagi lang ng video ang i-play ng host. Ang host ang nagtatakda kung saan magsisimula at matatapos ang bahaging iyon."
 	},
 	"remote": {
-		"lead": "Dito ka bumoboto at nagmumungkahi ng mga video. Tumutugtog ang video sa screen ng host.",
+		"lead": "Ang listahan ang ipinapakita ng device na ito. Tumutugtog ang video sa screen ng host.",
 		"own": "Ganito gumagana ang CueVote, hindi ito limitasyong itinakda ng YouTube.",
 		"watch": "Mapapanood mo ang kasalukuyang video sa YouTube: {link}."
 	},

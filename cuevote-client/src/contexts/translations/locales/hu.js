@@ -388,7 +388,7 @@ export default {
 		"programme": "Műsorban a házigazda egy videónak csak egy részletét is lejátszhatja. A házigazda dönti el, hol kezdődik és hol ér véget a részlet."
 	},
 	"remote": {
-		"lead": "Itt szavazol és videókat javasolsz. A videó a házigazda képernyőjén megy.",
+		"lead": "Ez az eszköz a listát mutatja. A videó a házigazda képernyőjén megy.",
 		"own": "Így működik a CueVote, ez nem a YouTube korlátozása.",
 		"watch": "Az aktuális videót a YouTube-on megnézheted: {link}."
 	},

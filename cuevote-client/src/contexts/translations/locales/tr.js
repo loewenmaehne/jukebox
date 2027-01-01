@@ -388,7 +388,7 @@ export default {
 		"programme": "Bir programda ev sahibi bir videonun yalnızca bir kesitini de oynatabilir. Kesitin nerede başlayıp nerede biteceğini ev sahibi belirler."
 	},
 	"remote": {
-		"lead": "Burada oy verir ve video önerirsiniz. Video, ev sahibinin ekranında oynar.",
+		"lead": "Bu cihaz listeyi gösterir. Video, ev sahibinin ekranında oynar.",
 		"own": "CueVote böyle çalışır; bu, YouTube'un koyduğu bir sınır değildir.",
 		"watch": "Şu anki videoyu YouTube'da izleyebilirsiniz: {link}."
 	},

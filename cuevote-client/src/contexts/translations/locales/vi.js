@@ -386,7 +386,7 @@ export default {
 		"programme": "Trong một chương trình, người tổ chức có thể chỉ phát một đoạn của video. Người tổ chức quyết định đoạn đó bắt đầu và kết thúc ở đâu."
 	},
 	"remote": {
-		"lead": "Ở đây bạn bình chọn và đề xuất video. Video phát trên màn hình của người tổ chức.",
+		"lead": "Thiết bị này hiển thị danh sách. Video phát trên màn hình của người tổ chức.",
 		"own": "CueVote hoạt động như vậy, đây không phải giới hạn do YouTube đặt ra.",
 		"watch": "Bạn có thể xem video hiện tại trên YouTube: {link}."
 	},

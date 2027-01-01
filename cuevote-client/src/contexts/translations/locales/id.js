@@ -386,7 +386,7 @@ export default {
 		"programme": "Dalam acara, tuan rumah dapat memutar sebagian saja dari sebuah video. Tuan rumah menentukan di mana bagian itu dimulai dan berakhir."
 	},
 	"remote": {
-		"lead": "Di sini Anda memberi suara dan menyarankan video. Video diputar di layar tuan rumah.",
+		"lead": "Perangkat ini menampilkan daftar. Video diputar di layar tuan rumah.",
 		"own": "Begitulah cara kerja CueVote, bukan batasan dari YouTube.",
 		"watch": "Anda dapat menonton video saat ini di YouTube: {link}."
 	},

@@ -388,7 +388,7 @@ export default {
 		"programme": "I et program kan verten også spille av bare et utsnitt av en video. Verten bestemmer hvor utsnittet begynner og slutter."
 	},
 	"remote": {
-		"lead": "Her stemmer du og foreslår videoer. Videoen spilles på skjermen til verten.",
+		"lead": "Denne enheten viser listen. Videoen spilles på skjermen til verten.",
 		"own": "Slik fungerer CueVote, det er ikke en begrensning fra YouTube.",
 		"watch": "Du kan se den aktuelle videoen på YouTube: {link}."
 	},

@@ -388,7 +388,7 @@ export default {
 		"programme": "I et program kan værten også afspille kun et udsnit af en video. Værten bestemmer, hvor udsnittet begynder og slutter."
 	},
 	"remote": {
-		"lead": "Her stemmer du og foreslår videoer. Videoen afspilles på værtens skærm.",
+		"lead": "Denne enhed viser listen. Videoen afspilles på værtens skærm.",
 		"own": "Sådan fungerer CueVote, det er ikke en begrænsning fra YouTube.",
 		"watch": "Du kan se den aktuelle video på YouTube: {link}."
 	},

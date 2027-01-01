@@ -392,7 +392,7 @@ export default {
 		"programme": "V programu může hostitel přehrát i jen úsek videa. Hostitel určuje, kde tento úsek začíná a končí."
 	},
 	"remote": {
-		"lead": "Tady hlasujete a navrhujete videa. Video se přehrává na obrazovce hostitele.",
+		"lead": "Toto zařízení zobrazuje seznam. Video se přehrává na obrazovce hostitele.",
 		"own": "Tak funguje CueVote, není to omezení ze strany YouTube.",
 		"watch": "Aktuální video si můžete pustit na YouTube: {link}."
 	},

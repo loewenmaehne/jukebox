@@ -392,7 +392,7 @@ export default {
 		"programme": "W programie gospodarz może też odtworzyć tylko fragment wideo. Gospodarz ustala, gdzie ten fragment się zaczyna i kończy."
 	},
 	"remote": {
-		"lead": "Tutaj głosujesz i proponujesz filmy. Wideo jest odtwarzane na ekranie gospodarza.",
+		"lead": "To urządzenie pokazuje listę. Wideo jest odtwarzane na ekranie gospodarza.",
 		"own": "Tak działa CueVote, to nie jest ograniczenie ze strony YouTube.",
 		"watch": "Bieżące wideo możesz obejrzeć na YouTube: {link}."
 	},

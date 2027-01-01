@@ -390,7 +390,7 @@ export default {
 		"programme": "Em um programa, o anfitrião pode reproduzir só um trecho de um vídeo. O anfitrião define onde esse trecho começa e termina."
 	},
 	"remote": {
-		"lead": "Aqui você vota e sugere vídeos. O vídeo toca na tela do anfitrião.",
+		"lead": "Este dispositivo mostra a lista. O vídeo toca na tela do anfitrião.",
 		"own": "É assim que o CueVote funciona, não é um limite imposto pelo YouTube.",
 		"watch": "Você pode assistir ao vídeo atual no YouTube: {link}."
 	},

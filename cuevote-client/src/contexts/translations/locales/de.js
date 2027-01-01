@@ -388,7 +388,7 @@ export default {
 		"programme": "In einem Programm kann der Host auch nur einen Ausschnitt eines Videos abspielen. Der Host legt fest, wo der Ausschnitt beginnt und endet."
 	},
 	"remote": {
-		"lead": "Hier stimmst du ab und schlägst Videos vor. Das Video läuft auf dem Bildschirm des Hosts.",
+		"lead": "Dieses Gerät zeigt die Liste. Das Video läuft auf dem Bildschirm des Hosts.",
 		"own": "So funktioniert CueVote, das ist keine Beschränkung von YouTube.",
 		"watch": "Das aktuelle Video kannst du auf YouTube ansehen: {link}."
 	},

@@ -386,7 +386,7 @@ export default {
 		"programme": "Dalam atur cara, hos boleh memainkan sebahagian sahaja daripada sesebuah video. Hos menentukan di mana bahagian itu bermula dan berakhir."
 	},
 	"remote": {
-		"lead": "Di sini anda mengundi dan mencadangkan video. Video dimainkan pada skrin hos.",
+		"lead": "Peranti ini memaparkan senarai. Video dimainkan pada skrin hos.",
 		"own": "Beginilah CueVote berfungsi, bukan had yang ditetapkan oleh YouTube.",
 		"watch": "Anda boleh menonton video semasa di YouTube: {link}."
 	},

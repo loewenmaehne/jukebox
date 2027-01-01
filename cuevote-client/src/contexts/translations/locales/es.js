@@ -390,7 +390,7 @@ export default {
 		"programme": "En un programa, el anfitrión puede reproducir solo un fragmento de un video. El anfitrión decide dónde empieza y dónde termina ese fragmento."
 	},
 	"remote": {
-		"lead": "Aquí votas y sugieres videos. El video se reproduce en la pantalla del anfitrión.",
+		"lead": "Este dispositivo muestra la lista. El video se reproduce en la pantalla del anfitrión.",
 		"own": "Así funciona CueVote; no es un límite impuesto por YouTube.",
 		"watch": "Puedes ver el video actual en YouTube: {link}."
 	},

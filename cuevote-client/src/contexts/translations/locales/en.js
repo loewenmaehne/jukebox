@@ -388,7 +388,7 @@ export default {
 		"programme": "In a programme, the host can play only part of a video. The host sets where that part starts and ends."
 	},
 	"remote": {
-		"lead": "Here you vote and suggest. The video plays on the host's screen.",
+		"lead": "This device shows the list. The video plays on the host's screen.",
 		"own": "This is how CueVote works, not a limit set by YouTube.",
 		"watch": "You can watch the current video on YouTube: {link}."
 	},

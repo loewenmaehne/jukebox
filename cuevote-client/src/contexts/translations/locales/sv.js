@@ -388,7 +388,7 @@ export default {
 		"programme": "I ett program kan värden också spela upp bara ett klipp ur en video. Värden bestämmer var klippet börjar och slutar."
 	},
 	"remote": {
-		"lead": "Här röstar du och föreslår videor. Videon spelas på värdens skärm.",
+		"lead": "Den här enheten visar listan. Videon spelas på värdens skärm.",
 		"own": "Så fungerar CueVote, det är ingen begränsning från YouTube.",
 		"watch": "Du kan titta på den aktuella videon på YouTube: {link}."
 	},

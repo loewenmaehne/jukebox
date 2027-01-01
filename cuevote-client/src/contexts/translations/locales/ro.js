@@ -390,7 +390,7 @@ export default {
 		"programme": "Într-un program, gazda poate reda și doar un fragment dintr-un videoclip. Gazda stabilește unde începe și unde se termină fragmentul."
 	},
 	"remote": {
-		"lead": "Aici votezi și propui videoclipuri. Videoclipul se redă pe ecranul gazdei.",
+		"lead": "Acest dispozitiv arată lista. Videoclipul se redă pe ecranul gazdei.",
 		"own": "Așa funcționează CueVote, nu este o limită impusă de YouTube.",
 		"watch": "Poți viziona videoclipul curent pe YouTube: {link}."
 	},

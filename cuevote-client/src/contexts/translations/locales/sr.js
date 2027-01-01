@@ -390,7 +390,7 @@ export default {
 		"programme": "U programu domaćin može da pusti i samo isečak videa. Domaćin određuje gde isečak počinje i gde se završava."
 	},
 	"remote": {
-		"lead": "Ovde glasate i predlažete video snimke. Video se pušta na ekranu domaćina.",
+		"lead": "Ovaj uređaj prikazuje listu. Video se pušta na ekranu domaćina.",
 		"own": "Tako radi CueVote, to nije ograničenje YouTube-a.",
 		"watch": "Trenutni video možete da pogledate na YouTube-u: {link}."
 	},

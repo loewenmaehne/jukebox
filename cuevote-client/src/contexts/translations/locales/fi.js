@@ -388,7 +388,7 @@ export default {
 		"programme": "Ohjelmassa isäntä voi toistaa videosta myös vain katkelman. Isäntä päättää, mistä katkelma alkaa ja mihin se päättyy."
 	},
 	"remote": {
-		"lead": "Täällä äänestät ja ehdotat videoita. Video toistetaan isännän näytöllä.",
+		"lead": "Tämä laite näyttää listan. Video toistetaan isännän näytöllä.",
 		"own": "Näin CueVote toimii, se ei ole YouTuben asettama rajoitus.",
 		"watch": "Voit katsoa nykyisen videon YouTubessa: {link}."
 	},

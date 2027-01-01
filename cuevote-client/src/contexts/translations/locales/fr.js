@@ -390,7 +390,7 @@ export default {
 		"programme": "Dans un programme, l'hôte peut ne faire lire qu'un extrait d'une vidéo. L'hôte choisit où cet extrait commence et se termine."
 	},
 	"remote": {
-		"lead": "Ici, vous votez et proposez des vidéos. La vidéo est lue sur l'écran de l'hôte.",
+		"lead": "Cet appareil affiche la liste. La vidéo est lue sur l'écran de l'hôte.",
 		"own": "C'est ainsi que CueVote fonctionne, ce n'est pas une limite fixée par YouTube.",
 		"watch": "Vous pouvez regarder la vidéo en cours sur YouTube : {link}."
 	},

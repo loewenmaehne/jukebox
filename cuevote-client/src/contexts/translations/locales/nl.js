@@ -388,7 +388,7 @@ export default {
 		"programme": "In een programma kan de host ook alleen een deel van een video laten afspelen. De host bepaalt waar dat deel begint en eindigt."
 	},
 	"remote": {
-		"lead": "Hier stem je en stel je video's voor. De video speelt op het scherm van de host.",
+		"lead": "Dit apparaat toont de lijst. De video speelt op het scherm van de host.",
 		"own": "Zo werkt CueVote, het is geen beperking van YouTube.",
 		"watch": "De huidige video kun je op YouTube bekijken: {link}."
 	},

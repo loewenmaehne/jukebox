@@ -390,7 +390,7 @@ export default {
 		"programme": "In un programma l'host può far riprodurre anche solo uno spezzone di un video. L'host decide dove inizia e dove finisce lo spezzone."
 	},
 	"remote": {
-		"lead": "Qui voti e suggerisci video. Il video viene riprodotto sullo schermo dell'host.",
+		"lead": "Questo dispositivo mostra la lista. Il video viene riprodotto sullo schermo dell'host.",
 		"own": "CueVote funziona così, non è un limite imposto da YouTube.",
 		"watch": "Puoi guardare il video attuale su YouTube: {link}."
 	},
