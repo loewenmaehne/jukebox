@@ -1878,6 +1878,42 @@ describe('Room', () => {
       }
     });
 
+    it('names similar videos as YouTube does, not as its search writes them for a web page', async () => {
+      const videos = {
+        similar0001: { title: "That's 'The One' (prod. & feat. B)", channelTitle: "Guns N' Roses" },
+        similar0002: { title: '"Less" <3 is &amp; more', channelTitle: 'Tom & Jerry' },
+      };
+      const signs = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      const forWebPage = (text) => text.replace(/[&<>"']/g, (sign) => signs[sign]);
+      const originalFetch = global.fetch;
+      global.fetch = async (url) => {
+        const { pathname, searchParams } = new URL(url);
+        const items = pathname.endsWith('/search')
+          ? Object.entries(videos).map(([id, { title, channelTitle }]) => ({
+            id: { videoId: id },
+            snippet: { title: forWebPage(title), channelTitle: forWebPage(channelTitle), thumbnails: {} },
+          }))
+          : searchParams.get('id').split(',').map((id) => ({
+            id, status: { embeddable: true }, contentDetails: { duration: 'PT3M' }, snippet: { ...videos[id], thumbnails: {} },
+          }));
+        return { ok: true, status: 200, json: async () => ({ items }) };
+      };
+      const room = new Room('similar-room', 'Similar', 'test-key', { owner_id: 'owner-1' });
+      try {
+        room.state.queue = [{ id: 't1', videoId: 'similarTo01', title: 'Song', artist: 'Artist', score: 0, voters: {} }];
+        for (const source of ['the search', 'the stored list']) {
+          const ws = mockWs({ id: 'user-1', name: 'User' });
+          await room.handleFetchSuggestions(ws, { videoId: 'similarTo01' });
+          const { suggestions } = ws._messages.at(-1).payload;
+          assert.deepEqual(suggestions.map(({ videoId, title, artist }) => [videoId, title, artist]),
+            Object.entries(videos).map(([id, { title, channelTitle }]) => [id, title, channelTitle]), `from ${source}`);
+        }
+      } finally {
+        global.fetch = originalFetch;
+        room.destroy();
+      }
+    });
+
     it('never sends a guest id to other clients', () => {
       const room = new Room('guest-projection', 'Projection Room', null, { owner_id: 'owner-1' });
       room.state.queue = [
