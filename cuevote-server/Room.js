@@ -2645,12 +2645,17 @@ class Room {
     // (video-rules.js). The page plays one as a preview before anybody suggests
     // it. The others leave the stored list, so that the next one who opens it
     // does not ask YouTube again; what it gave no answer about stays there.
+    // Title and artist come from that check as well: the search, which the list
+    // is from, writes them for a web page ("&#39;" for an apostrophe).
     async thatMayPlay(videoId, results) {
-        const unknown = results.map((result) => result.videoId).filter((id) => !videoWithTitle(id));
-        const found = await this.checkVideoAvailability(unknown);
-        const kept = results.filter((result) => !unknown.includes(result.videoId) || found.has(result.videoId));
+        const known = new Map(results.map((result) => [result.videoId, videoWithTitle(result.videoId)]));
+        const found = await this.checkVideoAvailability([...known.keys()].filter((id) => !known.get(id)));
+        const kept = results.filter((result) => known.get(result.videoId) || found.has(result.videoId));
         if (kept.length < results.length) db.trimRelatedVideos(videoId, kept);
-        return kept.filter((result) => !unknown.includes(result.videoId) || found.get(result.videoId));
+        return kept.flatMap((result) => {
+            const video = known.get(result.videoId) || found.get(result.videoId);
+            return video ? [{ ...result, title: video.title, artist: video.artist }] : [];
+        });
     }
 
     async handleFetchSuggestions(ws, { videoId }) {
