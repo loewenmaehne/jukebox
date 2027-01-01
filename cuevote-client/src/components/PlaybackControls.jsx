@@ -529,7 +529,9 @@ export function PlaybackControls({
                 linked={!deviceDetection.isTV()}
                 videoUrl={currentTrack?.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentTrack.videoId)}` : undefined}
                 inProgramme={inProgramme}
-                className={`max-w-2xl pb-1 pt-3 ${onPlayPause ? "md:ml-14" : ""}`}
+                // As wide as its sentences, so that Arabic and Hebrew ones
+                // stay under the title they belong to.
+                className={`w-fit max-w-[min(42rem,100%)] pb-1 pt-3 ${onPlayPause ? "md:ml-14 md:max-w-[min(42rem,calc(100%-3.5rem))]" : ""}`}
               />
             </div>
           </div>

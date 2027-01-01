@@ -40,7 +40,9 @@ function Watch({ text, href, linked = true }) {
 				href={href}
 				target="_blank"
 				rel="noopener noreferrer"
-				className="cv-hit font-medium text-ink underline decoration-ink-3 underline-offset-2 transition-colors duration-150 ease-cv hover:decoration-ink"
+				// On its own in the line's direction: in Arabic and Hebrew it
+				// stands after the colon, not before the word it follows.
+				className="cv-hit font-medium text-ink underline decoration-ink-3 underline-offset-2 transition-colors duration-150 ease-cv [unicode-bidi:isolate] hover:decoration-ink"
 			>
 				YouTube
 			</a>
@@ -214,7 +216,7 @@ export function HiddenPauseNote({ onClose }) {
 	const { t, language } = Language.useLanguage();
 	return (
 		<StatusBar icon={EyeOff} onClose={onClose}>
-			<span dir={textDirection(language)}>{t('playerNote.hiddenPause')}</span>
+			<span dir={textDirection(language)} className="block text-balance">{t('playerNote.hiddenPause')}</span>
 		</StatusBar>
 	);
 }
@@ -234,7 +236,7 @@ export function OutOfViewNote({ onShowPlayer }) {
 			icon={Eye}
 			action={<StatusBarButton onClick={onShowPlayer}>{t('playerNote.showPlayer')}</StatusBarButton>}
 		>
-			<span dir={textDirection(language)}>{t('playerNote.outOfView')}</span>
+			<span dir={textDirection(language)} className="block text-balance">{t('playerNote.outOfView')}</span>
 		</StatusBar>
 	);
 }
