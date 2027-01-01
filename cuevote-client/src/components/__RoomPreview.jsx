@@ -10,10 +10,10 @@
 // Query parameters:
 //   ?provider=apple   an Apple Music channel (default: a YouTube channel)
 //   ?role=owner       the host (default: a guest)
-//   ?device=phone|android|app|desktop
+//   ?device=phone|android|app|desktop|tv
 //                     what the device detection answers: a phone browser, an
-//                     Android browser, the phone app, a computer (default: the
-//                     real device)
+//                     Android browser, the phone app, a computer, the TV app
+//                     (default: the real device)
 //   ?apple=...        what Apple Music does for the host of an Apple channel:
 //                     signed-out (default), cancel (the sign-in window is
 //                     closed), signin-failed, ready, needs-start, problem,
@@ -106,6 +106,7 @@ const DEVICES = {
 	android: { isAndroid: true, isMobile: true, isMobileWebBrowser: true },
 	app: { isIOS: true, isMobile: true, isNativeApp: true, isVolumeLocked: true },
 	desktop: {},
+	tv: { isAndroid: true, isNativeApp: true, isTV: true },
 };
 const DEVICE = DEVICES[PARAMS.get('device')];
 if (DEVICE) {
@@ -201,7 +202,8 @@ function previewProgramme(kind) {
 			? Math.ceil((now + 1000) / minute) * minute + 10 * minute + 1000 - length
 			: now - (kind === 'open' ? 31 : 8) * minute;
 	const items = PROGRAMME_SONGS.map(([title, artist], index) => ({
-		videoId: `prgm${String(index).padStart(7, '0')}`,
+		// Of the real videos only those that are longer than an entry.
+		videoId: REAL_PLAYER ? REAL_VIDEOS[index % 4] : `prgm${String(index).padStart(7, '0')}`,
 		start: 0,
 		end: null,
 		status: 'ok',
@@ -236,6 +238,8 @@ function programmeEntryTrack(programme) {
 		title: item.title,
 		artist: item.artist,
 		thumbnail: cover(20 + programme.current),
+		start: item.start,
+		end: item.start + item.length,
 		duration: item.length,
 		programmeId: programme.id,
 	};
@@ -585,7 +589,13 @@ export default function RoomPreview() {
 			next: () => {
 				progressRef.current = 0;
 				progressAtRef.current = Date.now();
-				setRoom(({ queue: [, ...queue], ...current }) => ({ ...current, queue, currentTrack: queue[0] || null }));
+				setRoom(({ queue, programme, ...current }) => {
+					if (current.currentTrack?.programmeId) {
+						const moved = { ...programme, current: Math.min(programme.current + 1, programme.items.length - 1) };
+						return { ...current, queue, programme: moved, currentTrack: programmeEntryTrack(moved) };
+					}
+					return { ...current, programme, queue: queue.slice(1), currentTrack: queue[1] || null };
+				});
 			},
 			play: (isPlaying) => setRoom((current) => ({ ...current, isPlaying })),
 			position: () => progressRef.current + (roomPlays ? (Date.now() - progressAtRef.current) / 1000 : 0),
