@@ -2329,7 +2329,7 @@ function RoomBody() {
         setProgress(Math.max(0, Math.min(100, share * 100)));
         return;
       }
-      const duration = playerRef.current?.getDuration?.() || entry?.duration || 0;
+      const duration = (tellsRoomTrack() && playerRef.current?.getDuration?.()) || entry?.duration || 0;
       if (duration > 0) {
         setProgress((progressRef.current / duration) * 100);
       } else {
@@ -2339,7 +2339,7 @@ function RoomBody() {
     update();
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [isPlayerReady, progressRef]);
+  }, [isPlayerReady, progressRef, tellsRoomTrack]);
 
   // The same progress bar in an Apple room, on every device of the owner: the
   // room's clock, counted on between the server's reports. The clock goes by
@@ -2695,12 +2695,19 @@ function RoomBody() {
     }
     if (!playerRef.current) return;
     // The player does not know it before the song has loaded here, as in a
-    // room that was paused when the page opened.
-    const duration = playerRef.current.getDuration?.() || currentTrack?.duration;
+    // room that was paused when the page opened. And while the song waits for
+    // the player to be in view, it still holds the one before.
+    const duration = (tellsRoomTrack() && playerRef.current.getDuration?.()) || currentTrack?.duration;
     if (!duration) return;
     const seconds = (percentage / 100) * duration;
     if (isOwner) {
       sendMessage({ type: "SEEK_TO", payload: seconds });
+      // The room is there now; the server's answer says the same a moment later.
+      progressRef.current = seconds;
+      progressAtRef.current = Date.now();
+      // A song that waits loads where the room is by then, and the one before
+      // it, which the player still holds, stays where it is.
+      if (loadedEntryRef.current === OVER) return;
       // In a paused room it is no jump: until the room plays, the player
       // stands still, and that is no sign of a slow device (placeInRoom). A
       // seek leaves only a paused video still. One that is over here, or never
@@ -2708,9 +2715,6 @@ function RoomBody() {
       if (isPlaying || isLocallyPlaying) jumpTo(seconds);
       else if (playerRef.current.getPlayerState?.() === YouTubeState.PAUSED) playerRef.current.seekTo?.(seconds, true);
       else cueVideo({ videoId: currentTrack.videoId, startSeconds: seconds });
-      // The room is there now; the server's answer says the same a moment later.
-      progressRef.current = seconds;
-      progressAtRef.current = Date.now();
     }
   };
 
