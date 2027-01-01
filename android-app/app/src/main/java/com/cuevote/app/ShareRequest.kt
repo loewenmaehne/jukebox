@@ -15,8 +15,8 @@ private const val CONNECT_TIMEOUT_MS = 10_000
 // The server takes no longer text.
 private const val MAX_LINK = 1000
 
-// \p{Z}: to Java, where the tests run, \s is not every space that Android knows.
-private val LINK = Regex("""https?://[^\s\p{Z}]+""", RegexOption.IGNORE_CASE)
+// Ends where no address goes on: not every language puts a space behind one.
+private val LINK = Regex("""https?://[a-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+""", RegexOption.IGNORE_CASE)
 
 // The first web address in what another app shares, or null without one. It is
 // all that is sent or kept: people share whole messages by mistake, and the

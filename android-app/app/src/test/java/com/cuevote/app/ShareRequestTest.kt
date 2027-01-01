@@ -32,6 +32,9 @@ class ShareRequestTest {
             // Spaces that are none in ASCII.
             "$link\u00a0(4K)",
             "$link\u3000(4K)",
+            // Languages that put no space behind a link.
+            "这个视频很好看$link，复制后打开",
+            "この動画見て$link。",
             // Of two, the first.
             "$link https://youtu.be/9bZkp7q19f0",
             "What does https:// mean? $link",
