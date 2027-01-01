@@ -1908,7 +1908,11 @@ class Room {
             case "FETCH_SUGGESTIONS": {
                 const r = schemas.FetchSuggestionsPayload.safeParse(message.payload);
                 if (!r.success) break;
-                this.handleFetchSuggestions(ws, r.data).catch((err) => logger.error({ err }, '[Suggestions] Failed'));
+                this.handleFetchSuggestions(ws, r.data).catch((err) => {
+                    logger.error({ err }, '[Suggestions] Failed');
+                    // The page waits for an answer.
+                    if (!this.destroyed) ws.send(JSON.stringify({ type: "error", message: "Failed to fetch suggestions." }));
+                });
                 break;
             }
             case "PROGRAMME_SAVE": {
@@ -2658,27 +2662,11 @@ class Room {
         });
     }
 
-    // The page waits for this answer: the list, or null when none comes, after
-    // the error that says why. It names the video, because the page may have
-    // asked about another one since.
     async handleFetchSuggestions(ws, { videoId }) {
         if (!videoId) return;
         // "More from this artist" is a YouTube search; Apple rooms do not offer it.
         if (this.metadata.provider === 'apple') return;
 
-        let suggestions = null;
-        try {
-            suggestions = await this.similarVideos(ws, videoId) ?? null;
-        } catch (err) {
-            logger.error({ err }, '[Suggestions] Failed');
-            if (!this.destroyed) ws.send(JSON.stringify({ type: "error", message: "Failed to fetch suggestions." }));
-        }
-        if (this.destroyed) return;
-        ws.send(JSON.stringify({ type: "SUGGESTION_RESULT", payload: { sourceVideoId: videoId, suggestions } }));
-    }
-
-    // Nothing when refused; `ws` has been told why then.
-    async similarVideos(ws, videoId) {
         // The scarcest call in the room: a cache miss is a Search, out of a pot
         // of 100 a day for the whole service (youtube-quota.js). Suggesting and
         // voting were opened to guests deliberately; this was not, and
@@ -2710,7 +2698,10 @@ class Room {
             if (cached) {
                 const age = Math.floor(Date.now() / 1000) - cached.fetched_at;
                 if (age < 2592000) {
-                    return await this.thatMayPlay(videoId, cached.data);
+                    const suggestions = await this.thatMayPlay(videoId, cached.data);
+                    if (this.destroyed) return;
+                    ws.send(JSON.stringify({ type: "SUGGESTION_RESULT", payload: { sourceVideoId: videoId, suggestions } }));
+                    return;
                 }
             }
 
@@ -2764,7 +2755,10 @@ class Room {
                 // Save to Cache
                 db.saveRelatedVideos(videoId, results);
 
-                return await this.thatMayPlay(videoId, results);
+                // Send to Client
+                const suggestions = await this.thatMayPlay(videoId, results);
+                if (this.destroyed) return;
+                ws.send(JSON.stringify({ type: "SUGGESTION_RESULT", payload: { sourceVideoId: videoId, suggestions } }));
             } else {
                 logger.error("[Suggestions] No items found in response (pageInfo: %j)", data?.pageInfo);
                 ws.send(JSON.stringify({ type: "error", message: "No suggestions found." }));

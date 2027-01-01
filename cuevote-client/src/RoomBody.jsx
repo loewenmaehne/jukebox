@@ -798,25 +798,22 @@ function RoomBody() {
   const hasEverPlayedRef = useRef(false);
 
   // Similar videos to one title of this room: { trackId, videoId } of the row
-  // that asked, and `videos` once the answer is there.
+  // that asked last, `waiting` for the answer, and `videos` once they are here.
   const [similar, setSimilar] = useState(null);
-  // The videos whose answer is on its way. Another press waits for it as well:
-  // a second search for the same list would be wasted.
-  const similarAsked = useRef(new Set());
   // Read as it arrives, not from lastMessage: the next message can take its
   // place there, and the last list would show again under the next title.
   useEffect(() => subscribe(({ type, payload }) => {
-    if (type !== "SUGGESTION_RESULT") return;
-    const { sourceVideoId, suggestions } = payload;
-    similarAsked.current.delete(sourceVideoId);
-    // Without a list the request was refused, and the toast says why.
-    setSimilar((asked) => (asked?.videoId !== sourceVideoId ? asked : suggestions && { ...asked, videos: suggestions }));
+    if (type === "SUGGESTION_RESULT") {
+      setSimilar((asked) => (asked?.videoId === payload.sourceVideoId ? { ...asked, waiting: false, videos: payload.suggestions } : asked));
+    } else if (type === "error") {
+      // Refused, and the toast says why. An error does not name what it is
+      // about: if it was something else, the list still opens when it comes.
+      setSimilar((asked) => (asked?.waiting ? { ...asked, waiting: false } : asked));
+    }
   }), [subscribe]);
-  const fetchingSimilar = !!similar && !similar.videos;
-  // No answer comes over a line that has gone down, and perhaps none from a
-  // room this page has left.
-  if (fetchingSimilar && !isConnected) setSimilar(null);
-  useEffect(() => similarAsked.current.clear(), [isConnected, activeRoomId]);
+  // No answer comes over a line that has gone down.
+  if (similar?.waiting && !isConnected) setSimilar({ ...similar, waiting: false });
+  const similarOpenId = similar && (similar.waiting || similar.videos) ? similar.trackId : null;
   const THROTTLE_DISMISS_KEY = 'cuevote_throttle_dismissed_until';
   const isThrottleDismissActive = useCallback(() => {
     try {
@@ -2489,7 +2486,7 @@ function RoomBody() {
 
   const handleFetchSuggestions = useCallback((track) => {
     // Toggle if clicking same track
-    if (similar?.trackId === track.id) {
+    if (similarOpenId === track.id) {
       setSimilar(null);
       return;
     }
@@ -2502,9 +2499,7 @@ function RoomBody() {
     if (import.meta.env.DEV) {
       console.log("[App] handleFetchSuggestions triggered for:", track.title);
     }
-    setSimilar({ trackId: track.id, videoId: track.videoId });
-    if (similarAsked.current.has(track.videoId)) return;
-    similarAsked.current.add(track.videoId);
+    setSimilar({ trackId: track.id, videoId: track.videoId, waiting: true });
 
     sendMessage({
       type: "FETCH_SUGGESTIONS",
@@ -2513,7 +2508,7 @@ function RoomBody() {
       // and the search term.
       payload: { videoId: track.videoId }
     });
-  }, [similar, user, sendMessage, t]);
+  }, [similarOpenId, user, sendMessage, t]);
 
 
 
@@ -3126,9 +3121,9 @@ function RoomBody() {
               onRecommend={isAppleRoom ? undefined : handleFetchSuggestions} // Passed handler
               onAdd={addToQueue}
               // Suggestions Props
-              activeSuggestionId={similar?.trackId}
+              activeSuggestionId={similarOpenId}
               suggestions={similar?.videos}
-              isFetchingSuggestions={fetchingSimilar}
+              isFetchingSuggestions={similar?.waiting}
               queueVideoIds={queueVideoIds}
               disableFloatingUI={!!previewTrack || programmeOpen}
               onLibraryDelete={isOwner ? handleRemoveFromLibrary : undefined}
@@ -3228,9 +3223,9 @@ function RoomBody() {
             onDelete={isOwner ? handleDeleteSong : null}
             onRecommend={isAppleRoom ? undefined : handleFetchSuggestions}
             onAdd={addToQueue}
-            activeSuggestionId={similar?.trackId}
+            activeSuggestionId={similarOpenId}
             suggestions={similar?.videos}
-            isFetchingSuggestions={fetchingSimilar}
+            isFetchingSuggestions={similar?.waiting}
             queueVideoIds={queueVideoIds}
             programme={programme}
             block={block}
