@@ -17,6 +17,10 @@
 // - One that is missing from a sound answer is asked about once more. Missing
 //   again, it is gone, and leaves everything.
 //
+// YouTube may be wrong for a while. So on the first day this is only noted
+// (db.noteUnavailable): the video stays where it is, but no channel plays it
+// without asking again. It leaves once YouTube says the same on another day.
+//
 // What YouTube does not answer for stays as it is, until the next day. The
 // channels in memory hear at the end what came of it (Room.takeRenewal).
 //
@@ -33,6 +37,9 @@ const { WITNESSES, ASKED_AT_ONCE, isSound } = require('./youtube-witnesses');
 
 // A day before the clean-up would clear the title: this runs once a day.
 const RENEW_AFTER_S = MAX_METADATA_AGE_S - 24 * 60 * 60;
+// So long after the first time it is another day. A little less than a day, as
+// this runs once in 24 hours. A run after a start may come much sooner.
+const ANOTHER_DAY_S = 20 * 60 * 60;
 // Nobody waits for it: a question a second leaves the server to the channels.
 const PAUSE_MS = 1000;
 const TIMEOUT_MS = 10 * 1000;
@@ -41,6 +48,7 @@ const KEPT_FREE = 1 / 5;
 // After that many questions in a row without a sound answer it is no use today.
 const MAX_FAILURES = 3;
 
+const unixNow = () => Math.floor(Date.now() / 1000);
 const batches = (ids, size) => Array.from({ length: Math.ceil(ids.length / size) }, (_, n) => ids.slice(n * size, (n + 1) * size));
 
 // What is stored of a video, from YouTube's answer.
@@ -128,15 +136,19 @@ function createYouTubeRenewal({ apiKey, rooms, quota, pauseMs = PAUSE_MS }) {
     async function renew() {
         const stored = db.storedVideoIds();
         const unused = db.deleteUnusedVideos(stored);
-        const due = db.videosToRenew(stored, Math.floor(Date.now() / 1000) - RENEW_AFTER_S)
+        const due = db.videosToRenew(stored, unixNow() - RENEW_AFTER_S)
             .filter((id) => providerOfKey(id) === 'youtube');
-        const { questions, renewed, refused, gone } = await lookUp(due);
+        const { questions, renewed, ...unavailable } = await lookUp(due);
+
+        const leaving = new Set(db.noteUnavailable([...unavailable.gone, ...unavailable.refused], unixNow() - ANOTHER_DAY_S));
+        const gone = [...unavailable.gone].filter((id) => leaving.has(id));
+        const refused = [...unavailable.refused].filter((id) => leaving.has(id));
+        const waiting = unavailable.gone.size + unavailable.refused.size - leaving.size;
 
         // In one go: a channel in memory saves itself over what the database
         // has of it. One that is destroyed saves no more.
         const loaded = [...rooms.values()].filter((room) => !room.destroyed);
-        db.removeVideos({ gone: [...gone], refused: [...refused] }, new Set(loaded.map((room) => room.id)));
-        const leaving = new Set([...gone, ...refused]);
+        db.removeVideos({ gone, refused }, new Set(loaded.map((room) => room.id)));
         for (const room of loaded) {
             try {
                 room.takeRenewal(renewed, leaving);
@@ -144,7 +156,7 @@ function createYouTubeRenewal({ apiKey, rooms, quota, pauseMs = PAUSE_MS }) {
                 logger.error({ err }, `[Room ${room.id}] Taking over the renewed videos failed`);
             }
         }
-        return { due: due.length, questions, renewed: renewed.size, refused: refused.size, gone: gone.size, unused };
+        return { due: due.length, questions, renewed: renewed.size, refused: refused.length, gone: gone.length, waiting, unused };
     }
 
     return {

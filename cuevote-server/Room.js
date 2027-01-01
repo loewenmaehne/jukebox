@@ -3870,6 +3870,9 @@ class Room {
     // list, the library and what the owner approved before. A ban stays. What
     // somebody is watching plays on: if it cannot, the player says so
     // (handlePlaybackError). An entry of the programme has its own check.
+    // What YouTube did not have today for the first time is in neither of the
+    // two. When such a track comes up, the videos table says that it has to
+    // wait. A current one that nobody is watching waits from now on.
     takeRenewal(renewed, leaving) {
         for (const id of this.knownVideos) if (leaving.has(id)) this.knownVideos.delete(id);
         this.changeTracks((track, { list, isCurrent }) => {
@@ -3877,8 +3880,14 @@ class Room {
             if (leaving.has(track.videoId)) return isCurrent || list === 'bannedVideos' ? track : null;
             return (renewed.has(track.videoId) && withStoredTitle(track, isCurrent)) || track;
         });
-        const { currentTrack } = this.state;
-        if (currentTrack && !currentTrack.programmeId && leaving.has(currentTrack.videoId) && !this.isWatched()) this.dropCurrentTrack();
+        const { currentTrack, isPlaying, progress } = this.state;
+        if (!currentTrack || currentTrack.programmeId || this.isWatched()) return;
+        if (leaving.has(currentTrack.videoId)) {
+            this.dropCurrentTrack();
+        } else if (!this.waitsForCheck()) {
+            this.noteWhetherChecked(currentTrack);
+            if (this.waitsForCheck()) this.broadcastDelta({ currentTrack, isPlaying, progress });
+        }
     }
 
     // Whether somebody is watching the current track. In an empty channel only

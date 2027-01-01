@@ -585,7 +585,8 @@ module.exports = {
         category_id = @category_id,
         language = @language,
         fetched_at = unixepoch(),
-        checked = 1
+        checked = 1,
+        unavailable_since = NULL
     `);
     stmt.run(video);
   },
@@ -721,6 +722,17 @@ module.exports = {
       OR v.thumbnail LIKE '%/hqdefault%' OR v.thumbnail LIKE '%/default%'
     ORDER BY COALESCE(v.fetched_at, 0)
   `).pluck().all(JSON.stringify(ids), before),
+  // YouTube does not have these videos today, or they may not play here. From
+  // now on nobody plays them without asking it again. Returns those of which it
+  // said so at `before` (unix seconds) or earlier as well.
+  noteUnavailable: (ids, before) => {
+    const note = db.prepare(`
+      INSERT INTO videos (id, checked, unavailable_since) VALUES (?, 0, unixepoch())
+      ON CONFLICT(id) DO UPDATE SET checked = 0, unavailable_since = COALESCE(unavailable_since, unixepoch())
+      RETURNING unavailable_since
+    `).pluck();
+    return db.transaction(() => ids.filter((id) => note.get(id) <= before))();
+  },
   // Videos leave the libraries and the saved channels: the `gone` ones, which
   // leave the searches and the videos table as well, and the `refused` ones,
   // which may not play here any more (refuseVideo). Not the saved states of the
