@@ -134,6 +134,16 @@ function createYouTubeQuota({
             if (units >= dailyUnits) tell('units', units);
         },
 
+        /**
+         * How many lookups the day has left for work that can wait until
+         * tomorrow (youtube-renewal.js), when this share of its units is to
+         * stay free for what people do now.
+         */
+        lookupsLeft(keptFree = 0) {
+            rollOver();
+            return Math.max(0, Math.floor((dailyUnits * (1 - keptFree) - units) / LOOKUP_UNITS));
+        },
+
         /** Searches and lookup units counted since the last midnight Pacific Time. */
         usedToday() {
             rollOver();

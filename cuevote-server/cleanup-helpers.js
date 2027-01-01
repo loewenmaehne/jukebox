@@ -12,7 +12,15 @@ const { stillWaits } = require('./review-list');
 // YouTube-derived fields subject to the API's metadata retention limit. App data
 // (id, videoId, score, voters, suggestedBy, timestamps, …) is intentionally kept.
 const YT_METADATA_FIELDS = ['title', 'artist', 'thumbnail', 'duration', 'category_id', 'language'];
-const MAX_METADATA_AGE_S = 28 * 24 * 60 * 60;
+
+// How long anything YouTube or Apple told us is kept, from when they said it,
+// wherever it is: a title, a search, the lengths of a programme. YouTube allows
+// 30 days at most (Developer Policies, III.E.4.d), and the backups count. The
+// clean-up runs once a day, and what it deletes stays in them for up to 15 days
+// more: 13 + 1 + 15 are 29 days. The privacy policy names this period; change
+// both together.
+const METADATA_DAYS = 13;
+const MAX_METADATA_AGE_S = METADATA_DAYS * 24 * 60 * 60;
 
 const TRACK_LISTS = ['queue', 'history', 'pendingSuggestions', 'bannedVideos'];
 
@@ -30,23 +38,37 @@ function fetchedAt(track, savedAt) {
   return track.fetched_at ?? (track.bannedAt ? Math.floor(track.bannedAt / 1000) : savedAt);
 }
 
+/** Whether YouTube or Apple said something (unix seconds) too long ago to be kept. */
+const isTooOld = (seconds) => Date.now() / 1000 - seconds > MAX_METADATA_AGE_S;
+
+/**
+ * A track without what YouTube or Apple told about it (title, artist,
+ * thumbnail, …), once that is too old: the same track if it is not. Its video
+ * ID and all application data stay, so that the Auto-DJ and the on-join
+ * rehydrate can refill the metadata.
+ */
+function withoutOldTitle(track, savedAt) {
+  const old = isTooOld(fetchedAt(track, savedAt)) ? YT_METADATA_FIELDS.filter((field) => track[field] != null) : [];
+  return old.length === 0 ? track : { ...track, ...Object.fromEntries(old.map((field) => [field, null])) };
+}
+
+/**
+ * The same for why another version plays (`versionOf` in Room.js). It goes by
+ * its own date: the title may be renewed without it.
+ */
+function withoutOldVersion(track) {
+  if (!track.versionOf || !isTooOld(track.versionOf.fetched_at ?? 0)) return track;
+  const { versionOf, ...rest } = track;
+  return rest;
+}
+
 /**
  * A room state without what may not be saved any longer: what YouTube or Apple
- * told about a track (title, artist, thumbnail, …) more than 28 days ago, and
- * the suggestions nobody decided on in time. Video IDs and all application data
- * stay, so that the Auto-DJ and the on-join rehydrate can refill the metadata.
- * Why another version plays (`versionOf` in Room.js) goes by its own date: the
- * title may be renewed without it.
+ * told about its tracks too long ago, and the suggestions nobody decided on in
+ * time.
  */
 function cleanState(state, savedAt) {
-  const isOld = (seconds) => Date.now() / 1000 - seconds > MAX_METADATA_AGE_S;
-  const clean = (track) => {
-    if (!track) return track;
-    const kept = { ...track };
-    if (isOld(fetchedAt(track, savedAt))) for (const field of YT_METADATA_FIELDS) if (kept[field] != null) kept[field] = null;
-    if (kept.versionOf && isOld(kept.versionOf.fetched_at ?? 0)) delete kept.versionOf;
-    return kept;
-  };
+  const clean = (track) => track && withoutOldVersion(withoutOldTitle(track, savedAt));
   const cleaned = { ...state, currentTrack: clean(state.currentTrack) };
   for (const list of TRACK_LISTS) if (Array.isArray(state[list])) cleaned[list] = state[list].map(clean);
   if (Array.isArray(cleaned.pendingSuggestions)) cleaned.pendingSuggestions = cleaned.pendingSuggestions.filter(stillWaits);
@@ -183,6 +205,57 @@ function purgeParticipantsFromState(stateJson, isGone) {
 }
 
 /**
+ * The videos of a saved room state that YouTube is asked about again in time
+ * (youtube-renewal.js): what plays, what comes next, what waits for approval,
+ * and what the owner has approved before. Not the bans, which the owner keeps
+ * whatever becomes of the video, nor an entry of a programme, which has a check
+ * of its own.
+ */
+function videosInState(stateJson) {
+  let state;
+  try {
+    state = JSON.parse(stateJson);
+  } catch {
+    return [];
+  }
+  if (!state || typeof state !== 'object') return [];
+  const tracks = [state.currentTrack, state.queue, state.pendingSuggestions].flat()
+    .filter((track) => track && !track.programmeId);
+  return [...tracks.map((track) => track.videoId), state.knownVideos].flat().filter((id) => typeof id === 'string');
+}
+
+/**
+ * Takes videos that are gone, or may not play here any more, out of the saved
+ * state of a room that is not loaded: everywhere videosInState finds them.
+ * Nothing plays there now, so what was to go on playing leaves as well, and the
+ * next one begins in its place (as in Room.dropCurrentTrack). The state keeps
+ * its date: nothing in it is newer for that.
+ *
+ * @returns {{ json: string, changed: boolean, trackLeft: boolean }} `trackLeft`:
+ *          one of them was the current track.
+ */
+function takeVideosOutOfState(stateJson, ids) {
+  const untouched = { json: stateJson, changed: false, trackLeft: false };
+  if (!videosInState(stateJson).some((id) => ids.has(id))) return untouched;
+  const state = JSON.parse(stateJson);
+  const stays = (track) => !track || !ids.has(track.videoId);
+  for (const list of ['queue', 'pendingSuggestions']) if (Array.isArray(state[list])) state[list] = state[list].filter(stays);
+  if (Array.isArray(state.knownVideos)) state.knownVideos = state.knownVideos.filter((id) => !ids.has(id));
+  const { currentTrack } = state;
+  const trackLeft = !stays(currentTrack) && !currentTrack.programmeId;
+  if (trackLeft) {
+    state.currentTrack = state.queue?.[0] || null;
+    state.progress = 0;
+    if (!state.currentTrack) {
+      // Whoever had paused it has to start the next one as well.
+      state.nextTrackWaits = !state.isPlaying;
+      state.isPlaying = false;
+    }
+  }
+  return { json: JSON.stringify(state), changed: true, trackLeft };
+}
+
+/**
  * A channel is gone: its id and its name, both text its owner wrote, leave the
  * reports filed in it, also what those point at, and so do the quiet times
  * after a dismissal that name it. A report about the channel itself stays as
@@ -222,6 +295,11 @@ function deleteRooms(db, roomIds) {
 // least six months, so that its owner can still object.
 const CLOSED_ROOM_KEEP_S = 184 * 24 * 60 * 60;
 
+// How long a programme that has begun keeps a channel that is empty otherwise.
+// The privacy policy names this period. It is our own: what YouTube told about
+// the programme goes earlier (CLEAR_PAST_PROGRAMME_DATA_SQL).
+const PAST_PROGRAMME_KEEP_S = 28 * 24 * 60 * 60;
+
 /**
  * Deletes empty channels: a week old, and idle for a week. Idle matters,
  * because history rows only appear when a track finishes or is skipped, so a
@@ -229,8 +307,8 @@ const CLOSED_ROOM_KEEP_S = 184 * 24 * 60 * 60;
  * cleared the library) has none. Going by the history alone would delete a
  * channel in use, with its saved state (CASCADE). A channel with a programme
  * is not empty either: its block may be weeks ahead. One that began more than
- * 28 days ago keeps nothing. A closed channel waits longer
- * (CLOSED_ROOM_KEEP_S). Call it in a transaction.
+ * 28 days ago keeps nothing (PAST_PROGRAMME_KEEP_S). A closed channel waits
+ * longer (CLOSED_ROOM_KEEP_S). Call it in a transaction.
  */
 function deleteEmptyRooms(db, nowSeconds) {
   const weekAgo = nowSeconds - 7 * 24 * 60 * 60;
@@ -241,14 +319,14 @@ function deleteEmptyRooms(db, nowSeconds) {
       AND (closed_at IS NULL OR closed_at < ?)
       AND id NOT IN (SELECT DISTINCT room_id FROM room_history)
       AND id NOT IN (SELECT room_id FROM room_programmes WHERE starts_at >= ?)
-  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S, (nowSeconds - MAX_METADATA_AGE_S) * 1000);
+  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S, (nowSeconds - PAST_PROGRAMME_KEEP_S) * 1000);
   return deleteRooms(db, empty.map((room) => room.id)).rooms;
 }
 
-// Cleared 28 days after the block began (the parameter is a time in ms):
-// its lengths, which come partly from YouTube (an entry without an end runs
-// as long as the video; YouTube API TOS), and its region, the country of the
-// host's connection, which the check needs only until the block has run.
+// Cleared MAX_METADATA_AGE_S after the block began (the parameter is a time in
+// ms): its lengths, which come partly from YouTube (an entry without an end
+// runs as long as the video; YouTube API TOS), and its region, the country of
+// the host's connection, which the check needs only until the block has run.
 const CLEAR_PAST_PROGRAMME_DATA_SQL = `
   UPDATE room_programmes SET lengths_json = NULL, region = NULL
   WHERE (lengths_json IS NOT NULL OR region IS NOT NULL) AND starts_at < ?
@@ -318,15 +396,21 @@ function purgeModerationData(db, nowSeconds = Math.floor(Date.now() / 1000)) {
 }
 
 module.exports = {
+  METADATA_DAYS,
   MAX_METADATA_AGE_S,
   tracksOf,
   fetchedAt,
+  isTooOld,
+  withoutOldTitle,
+  withoutOldVersion,
   cleanState,
   cleanRoomStates,
   storePlayedVideo,
   scrubPersonFromTrack,
   scrubUserFromState,
   purgeParticipantsFromState,
+  videosInState,
+  takeVideosOutOfState,
   forgetRoomInModeration,
   deleteRooms,
   deleteEmptyRooms,

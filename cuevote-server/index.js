@@ -23,6 +23,7 @@ const db = require('./db');
 const dbAsync = require('./db-async');
 const gdpr = require('./gdpr');
 const moderation = require('./moderation');
+const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
 const { isObjectionable, publicName } = require('./content-filter');
 const guest = require('./guest');
 const roomPassword = require('./room-password');
@@ -198,6 +199,7 @@ const Room = require('./Room');
 const schemas = require('./schemas');
 const { createAppleCatalog } = require('./apple-catalog');
 const { createYouTubeQuota } = require('./youtube-quota');
+const { createYouTubeRenewal } = require('./youtube-renewal');
 const { readsNothing } = require('./unread');
 
 // The day's YouTube searches and units, kept in the database so a restart
@@ -1251,12 +1253,11 @@ wss.on("connection", (ws, req) => {
                         if (!activeIds.has(dbr.id)) {
                             let lobbyPreview = null;
                             if (dbr.lobby_preview) {
-                                const TWENTY_EIGHT_DAYS_S = 28 * 24 * 60 * 60;
                                 try {
                                     // Not shown once its title is too old. One from before it carried
                                     // that date counts from when the room was last in use.
                                     const { fetched_at = dbr.last_active_at, ...preview } = JSON.parse(dbr.lobby_preview);
-                                    if (Date.now() / 1000 - fetched_at <= TWENTY_EIGHT_DAYS_S) lobbyPreview = preview;
+                                    if (Date.now() / 1000 - fetched_at <= MAX_METADATA_AGE_S) lobbyPreview = preview;
                                 } catch (e) { /* ignore */ }
                             }
                             roomList.push({
@@ -1571,16 +1572,28 @@ setInterval(() => {
     }
 }, 5 * 60 * 1000);
 
+// Once the worker has cleaned up, YouTube is asked again about the videos that
+// are left (youtube-renewal.js). The worker does not say when it is done, and
+// after a start the channels come first.
+const RENEWAL_AFTER_CLEANUP_MS = 2 * 60 * 1000;
+const youtubeRenewal = createYouTubeRenewal({ apiKey: YOUTUBE_API_KEY, rooms, quota: youtubeQuota });
+function cleanUpAndRenew() {
+    dbAsync.runDailyCleanup();
+    setTimeout(() => {
+        youtubeRenewal.run().catch((err) => logger.error({ err }, '[YouTube] Looking up the stored videos again failed'));
+    }, RENEWAL_AFTER_CLEANUP_MS).unref();
+}
+
 // Cleanup Old Room History, expired sessions, and stale API caches (Once a day)
 setInterval(() => {
     logger.info("Running daily cleanup task...");
-    dbAsync.runDailyCleanup();
+    cleanUpAndRenew();
     appleSignIn.processRevocations();
     clearWhatDeletedAccountsLeft();
 }, 24 * 60 * 60 * 1000);
 
 // Run all cleanups once on startup as well
-dbAsync.runDailyCleanup();
+cleanUpAndRenew();
 
 function gracefulShutdown(signal) {
     logger.info(`[Shutdown] ${signal} received. Closing ${wss.clients.size} connections...`);
