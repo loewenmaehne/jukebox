@@ -506,6 +506,7 @@ class Room {
         this.destroyed = false;
         this.isRehydrating = false;        // Guards the on-join metadata re-fetch from concurrent duplicate runs
         this.askAgainAt = new Map();       // videoId -> when a join may ask YouTube about it again
+        this.refilledFor = null;           // The one of these times for which the Auto-DJ has looked in the library (tickWaiting)
         this.unchecked = new Set();        // Saved videos nobody looked up under the rules yet (video-rules.js)
         // Apple rooms: the owner socket that plays the room { ws, state, lastSeen },
         // and since when no player has been able to play while the room plays.
@@ -962,11 +963,6 @@ class Room {
             this.isRehydrating = false;
         }
         if (later.length > 0) await this.rehydrateVisibleMetadata();
-        // If nothing else in the queue may play without an answer either, the
-        // Auto-DJ adds a song that may: tickWaiting lets it go first.
-        if (this.destroyed || !this.state.autoRefill || !this.waitsWithoutAnswer()) return;
-        const unchecked = this.uncheckedAmong(this.state.queue);
-        if (this.state.queue.every((track) => unchecked.has(track.videoId))) await this.populateQueueFromHistory({ checkedOnly: true });
     }
 
     // ---- A current track that nobody has looked at yet (video-rules.js) ----
@@ -1028,7 +1024,8 @@ class Room {
     // Once a second while the current track waits (tick). Its clock stands
     // still until the videos table knows it, whoever asked YouTube. When that
     // gave no answer, the next one the table knows goes first, and this one
-    // after it. With none the room waits, and asks again in a minute.
+    // after it. With none the Auto-DJ adds one from the library. Without that
+    // the room waits, and asks again in a minute.
     tickWaiting() {
         this.setTrackPosition(this.state.progress || 0);
         const { startedAt, ...waiting } = this.state.currentTrack;
@@ -1044,7 +1041,17 @@ class Room {
             return;
         }
         const next = upcoming.find((track) => !unchecked.has(track.videoId));
-        if (!next) return;
+        if (!next) {
+            // It looks once. If the library has none either, it looks again
+            // after the next question.
+            const { autoRefill, history, isRefilling } = this.state;
+            const question = this.askAgainAt.get(waiting.videoId);
+            if (!autoRefill || history.length === 0 || isRefilling || this.refilledFor === question) return;
+            this.refilledFor = question;
+            this.populateQueueFromHistory({ checkedOnly: true });
+            return;
+        }
+        this.refilledFor = null;
         logger.info(`[Room ${this.id}] No answer about ${waiting.videoId}. ${next.videoId} goes first.`);
         const currentTrack = { ...next, startedAt: Date.now() };
         this.updateState({ currentTrack, queue: [currentTrack, waiting, ...upcoming.filter((track) => track !== next)], progress: 0 });
@@ -1562,7 +1569,7 @@ class Room {
     }
 
     // checkedOnly: one song that may play without asking YouTube, for a room
-    // that gets no answer from it (rehydrateVisibleMetadata).
+    // that gets no answer from it (tickWaiting).
     async populateQueueFromHistory({ checkedOnly = false } = {}) {
         if (this.state.isRefilling) {
             logger.info(`[AutoRefill] Already refilling, skip.`);
@@ -1618,7 +1625,11 @@ class Room {
             // If unique history is small, we might just re-add same songs?
             // "If there is less than half of the queue size in history, add the total amount of songs"
 
-            const shuffledHistory = shuffleArray([...uniqueHistory]);
+            // One at a time, chance would bring back what has just played: then
+            // the song that was played longest ago.
+            const shuffledHistory = checkedOnly
+                ? uniqueHistory.sort((a, b) => (a.playedAt || 0) - (b.playedAt || 0))
+                : shuffleArray([...uniqueHistory]);
 
             const candidates = [];
 
