@@ -43,7 +43,7 @@ export const WORST_CHANNEL_NAME = 'Geburtstagsüberraschungsparty für Aleksandr
 
 // [title, artist]. YouTube titles end at 100 characters, Apple Music's
 // classical titles run longer. null: the field is missing, as after the
-// 28-day cleanup of YouTube metadata.
+// server's daily clean-up of old data from YouTube.
 export const WORST_SONGS = [
 	['Symphony No. 9 in D Minor, Op. 125 "Choral": IV. Finale. Presto – Allegro assai – Rezitativo (Ode to Joy)', 'Berliner Philharmoniker, Herbert von Karajan, Wiener Singverein, Gundula Janowitz & Walter Berry'],
 	['Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz', 'K'],

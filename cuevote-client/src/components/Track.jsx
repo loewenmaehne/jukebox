@@ -222,8 +222,8 @@ export function Track({
           className="-my-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:-outline-offset-2 [@container(max-width:13.74rem)]:basis-full"
         >
         {!isApple ? (
-          // Metadata still loading — cleared by the 28-day cleanup, refilled on
-          // join. Don't show YouTube imagery until we have fresh metadata.
+          // Without a title the data from YouTube is on its way: the server's
+          // daily clean-up removed it with age. No picture until it is fresh.
           <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={ROW_STILL} />
         ) : !track.title ? (
           <div className={`skeleton bg-raised ${coverBox}`} aria-hidden="true" />
@@ -247,8 +247,7 @@ export function Track({
               {track.title}
             </span>
           ) : (
-            // Title cleared after YouTube's 28-day metadata limit — re-fetched
-            // on join. Skeleton bridges the brief gap instead of showing "null".
+            // On its way, as the picture is: no "null" meanwhile.
             <Skeleton className="h-4 w-40 max-w-full" />
           )}
           {track.artist ? (
