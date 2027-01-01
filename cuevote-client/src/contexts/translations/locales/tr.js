@@ -10,6 +10,7 @@ export default {
 		"madeForKids": "Bu video YouTube'da “çocuklara özel” olarak işaretlenmiş. CueVote 16 yaş ve üzerindekiler içindir, bu yüzden video burada oynatılmaz.",
 		"ageRestricted": "Bu videonun YouTube'da yaş sınırı var, bu yüzden burada oynatılmaz.",
 		"onlyOnYouTube": "Bu video yalnızca doğrudan YouTube'da oynatılır.",
+		"linkNotSupported": "Bu bağlantı bir YouTube videosuna gitmiyor.",
 		"noOtherVersion": "Burada oynatılabilen başka bir sürüm bulunamadı.",
 		"sessionNotReady": "Oturumunuz henüz hazır değil. Lütfen sayfayı yenileyin.",
 		"appleMusicUnavailable": "Apple Music bu sunucuda kullanılamıyor.",

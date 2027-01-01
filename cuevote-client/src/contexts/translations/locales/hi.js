@@ -10,6 +10,7 @@ export default {
 		"madeForKids": "YouTube पर यह वीडियो “बच्चों के लिए बनाया गया” के रूप में चिह्नित है। CueVote 16 साल और उससे ज़्यादा उम्र के लोगों के लिए है, इसलिए यह वीडियो यहाँ नहीं चलता।",
 		"ageRestricted": "YouTube पर इस वीडियो के लिए आयु सीमा लागू है, इसलिए यह यहाँ नहीं चलता।",
 		"onlyOnYouTube": "यह वीडियो केवल YouTube पर ही चलता है।",
+		"linkNotSupported": "यह लिंक किसी YouTube वीडियो पर नहीं ले जाता।",
 		"noOtherVersion": "यहाँ चलने वाला कोई दूसरा वर्शन नहीं मिला।",
 		"sessionNotReady": "आपका सत्र अभी तैयार नहीं है। कृपया पेज रीलोड करें।",
 		"appleMusicUnavailable": "इस सर्वर पर Apple Music उपलब्ध नहीं है।",

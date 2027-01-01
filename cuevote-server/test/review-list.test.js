@@ -27,7 +27,7 @@ const track = (id, by = FIRST) => ({
   suggestedBy: by.id, suggestedByUsername: by.name, suggestedAt: Date.now(),
 });
 const fullList = () => Array.from({ length: MAX_WAITING }, (_, n) => track(`w${n}`, { id: `guest-w${n}`, name: 'Guest' }));
-const listOf = (person, length = MAX_PER_PERSON) => Array.from({ length }, (_, n) => track(`${person.id}-${n}`, person));
+const listOf = (person, length = MAX_PER_PERSON) => Array.from({ length }, (_, n) => track(`${person.id}-${String(n).padStart(3, '0')}`, person));
 
 // YouTube: finds the video a search names, and knows every video.
 const thumbnails = { high: { url: 'https://i.ytimg.com/t.jpg' } };

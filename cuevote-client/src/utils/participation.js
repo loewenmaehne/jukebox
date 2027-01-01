@@ -27,6 +27,7 @@ export function participationErrorKey(code) {
 		case 'NOT_EMBEDDABLE': return 'errors.onlyOnYouTube';
 		case 'NO_OTHER_VERSION': return 'errors.noOtherVersion';
 		case 'NO_IDENTITY': return 'errors.sessionNotReady';
+		case 'LINK_NOT_SUPPORTED': return 'errors.linkNotSupported';
 		case 'SUGGESTIONS_OFF': return 'suggest.disabledPlaceholder';
 		case 'SUGGESTED_TOO_SOON': return 'errors.tooFast';
 		case 'TOO_MANY_WAITING': return 'errors.suggestionsWaiting';

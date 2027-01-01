@@ -10,6 +10,7 @@ export default {
 		"madeForKids": "Video này được đánh dấu là “dành cho trẻ em” trên YouTube. CueVote dành cho người từ 16 tuổi trở lên, nên video này không phát ở đây.",
 		"ageRestricted": "Video này có giới hạn độ tuổi trên YouTube nên không phát ở đây.",
 		"onlyOnYouTube": "Video này chỉ phát được trên chính YouTube.",
+		"linkNotSupported": "Link này không dẫn đến video YouTube.",
 		"noOtherVersion": "Không tìm thấy phiên bản nào khác phát được ở đây.",
 		"sessionNotReady": "Phiên của bạn chưa sẵn sàng. Vui lòng tải lại trang.",
 		"appleMusicUnavailable": "Apple Music không khả dụng trên máy chủ này.",

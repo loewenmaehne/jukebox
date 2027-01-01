@@ -10,6 +10,7 @@ export default {
 		"madeForKids": "Deze video is op YouTube gemarkeerd als “gemaakt voor kinderen”. CueVote is voor mensen vanaf 16 jaar. Daarom wordt de video hier niet afgespeeld.",
 		"ageRestricted": "Deze video heeft op YouTube een leeftijdsgrens. Daarom wordt hij hier niet afgespeeld.",
 		"onlyOnYouTube": "Deze video kan alleen op YouTube zelf worden afgespeeld.",
+		"linkNotSupported": "Deze link leidt niet naar een YouTube-video.",
 		"noOtherVersion": "Er is geen andere versie gevonden die hier kan worden afgespeeld.",
 		"sessionNotReady": "Je sessie is nog niet klaar. Herlaad de pagina.",
 		"appleMusicUnavailable": "Apple Music is niet beschikbaar op deze server.",

@@ -14,6 +14,7 @@ const { HOLD_BACK_BYTES } = require("./unread");
 const guest = require("./guest");
 const { appleTrackKey, parseTrackKey } = require("./track-keys");
 const { bestMatch, isAppleMusicPage, isStorefront, looksLikeLink, parseAppleMusicLink } = require("./apple-catalog");
+const { addressIn, youTubeVideoIn } = require("./links");
 const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
@@ -3052,10 +3053,19 @@ class Room {
         };
 
         // 1. Resolve Video ID (URL or Search)
-        const urlMatch = query.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
+        const linkedId = youTubeVideoIn(query);
 
-        if (urlMatch) {
-            videoId = urlMatch[1];
+        if (!linkedId && (looksLikeLink(query) || addressIn(query))) {
+            // Searched for as text, a link to another site finds some unrelated
+            // video and spends one of the day's searches. Nobody was asked, so
+            // the right link may follow at once.
+            ws.lastSuggestionTime = previousSuggestionTime;
+            ws.send(JSON.stringify({ type: "error", code: "LINK_NOT_SUPPORTED", message: "This link does not lead to a YouTube video." }));
+            return;
+        }
+
+        if (linkedId) {
+            videoId = linkedId;
             if (wantsOther && this.apiKey) {
                 if (isBanned()) return;
                 const found = await this.findOtherVersion(ws, who, videoId);
@@ -3139,7 +3149,7 @@ class Room {
             ws.send(JSON.stringify({ type: "error", ...REFUSALS.blocked }));
             return;
         }
-        const versions = urlMatch ? [] : [videoLink(videoId), versionTerm(videoId, query)].map(term => db.getSearchTermVideo(term));
+        const versions = linkedId ? [] : [videoLink(videoId), versionTerm(videoId, query)].map(term => db.getSearchTermVideo(term));
         if (isBanned() || this.hasEnoughWaiting(ws, videoId, ...versions)) return;
 
         // Check Video DB Cache
@@ -3205,7 +3215,7 @@ class Room {
                         // Words ask for a song, not for this very video: the
                         // version known for it will do, or one of the other hits.
                         let other = null;
-                        if (replaceable && !urlMatch) {
+                        if (replaceable && !linkedId) {
                             const inTime = AbortSignal.timeout(Math.max(0, now + SUGGESTION_TIMEOUT_MS - Date.now()));
                             try {
                                 // For these words alone: what somebody typed decides

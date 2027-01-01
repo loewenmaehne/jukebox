@@ -10,6 +10,7 @@ export default {
 		"madeForKids": "Minarkahan ang video na ito bilang “para sa mga bata” sa YouTube. Para sa mga taong 16 taong gulang pataas ang CueVote, kaya hindi ito pine-play dito.",
 		"ageRestricted": "May limitasyon sa edad ang video na ito sa YouTube, kaya hindi ito pine-play dito.",
 		"onlyOnYouTube": "Sa YouTube lang mismo nagpe-play ang video na ito.",
+		"linkNotSupported": "Hindi papunta sa isang video sa YouTube ang link na ito.",
 		"noOtherVersion": "Walang nahanap na ibang bersyon na nagpe-play dito.",
 		"sessionNotReady": "Hindi pa handa ang iyong session. I-reload ang pahina.",
 		"appleMusicUnavailable": "Hindi available ang Apple Music sa server na ito.",
