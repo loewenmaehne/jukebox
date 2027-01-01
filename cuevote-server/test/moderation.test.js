@@ -1358,7 +1358,7 @@ describe('moderation', () => {
     // So many hours pass for a channel's reports.
     function later(roomId, hours) {
       rawDb().prepare('UPDATE reports SET created_at = created_at - ? * 3600 WHERE target_key = ?').run(hours, `room:${roomId}`);
-      rawDb().prepare('UPDATE rooms SET reports_hid_at = reports_hid_at - @s, reports_hid_until = reports_hid_until - @s WHERE id = @roomId').run({ s: hours * 3600, roomId });
+      rawDb().prepare('UPDATE rooms SET reports_hid_at = reports_hid_at - @s, reports_hid_until = reports_hid_until - @s, reports_count_from = reports_count_from - @s WHERE id = @roomId').run({ s: hours * 3600, roomId });
       moderation.refresh();
     }
     // The 30 days since reports took it out are over; nothing else has aged.
@@ -1437,14 +1437,26 @@ describe('moderation', () => {
       for (const id of ['undecided-7', 'undecided-8']) report(id, 'sexual');
       assert.equal(hidden(), false, 'two new ones: those from before do not count');
       report('undecided-9', 'sexual');
-      assert.equal(hidden(), true);
-      assert.deepEqual(moderation.lobbyNotice(db.getRoom('undecided-hide')).reasons, ['sexual'], 'its owner reads the reasons of the new ones');
+      for (let time = 0; time < 2; time++) { // what it says holds for the next refresh as well
+        assert.equal(hidden(), true);
+        assert.deepEqual(moderation.lobbyNotice(db.getRoom('undecided-hide')).reasons, ['sexual'], 'its owner reads the reasons of the new ones');
+        moderation.refresh();
+      }
       later('undecided-hide', 72);
       assert.equal(hidden(), false);
       // And so a third time.
       later('undecided-hide', 28 * 24);
       for (const id of ['undecided-10', 'undecided-11', 'undecided-12']) report(id, 'spam');
+      moderation.refresh();
       assert.equal(hidden(), true);
+      assert.deepEqual(moderation.lobbyNotice(db.getRoom('undecided-hide')).reasons, ['spam']);
+      // The operator dismisses these three. Those from before keep nothing out.
+      for (const r of db.listReports({ status: 'open', limit: 200 }).filter((r) => r.target_key === 'room:undecided-hide').slice(-3)) {
+        assert.equal(r.reason, 'spam');
+        moderation.resolveReport(r.id, { status: 'dismissed', scope: 'report' });
+      }
+      assert.equal(db.openReportCount('room:undecided-hide').reports, 9);
+      assert.equal(hidden(), false);
     });
 
     // What ended it does not matter: three others could else take it out right

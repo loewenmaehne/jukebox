@@ -1464,14 +1464,14 @@ module.exports = {
   roomsTakenOut: () => db.prepare(
     'SELECT id FROM rooms WHERE unlisted_at IS NOT NULL OR closed_at IS NOT NULL',
   ).all().map(r => r.id),
-  // When reports last took a channel out of the lobby, and until when (roomId
-  // -> { since, until }, in seconds).
+  // When reports last took a channel out of the lobby, until when, and since
+  // when they counted (roomId -> { since, until, from }, in seconds).
   roomsHidByReports: () => new Map(db.prepare(
-    'SELECT id, reports_hid_at AS since, reports_hid_until AS until FROM rooms WHERE reports_hid_at IS NOT NULL',
-  ).all().map(({ id, since, until }) => [id, { since, until }])),
-  noteHidByReports: (roomId, { since, until }) => db.prepare(
-    'UPDATE rooms SET reports_hid_at = ?, reports_hid_until = ? WHERE id = ?',
-  ).run(since, until, roomId).changes,
+    'SELECT id, reports_hid_at AS since, reports_hid_until AS until, reports_count_from AS "from" FROM rooms WHERE reports_hid_at IS NOT NULL',
+  ).all().map(({ id, since, until, from }) => [id, { since, until, from }])),
+  noteHidByReports: (roomId, { since, until, from }) => db.prepare(
+    'UPDATE rooms SET reports_hid_at = ?, reports_hid_until = ?, reports_count_from = ? WHERE id = ?',
+  ).run(since, until, from, roomId).changes,
 
   listBlocks: (blockerId) => db.prepare(
     'SELECT blocked_id, blocked_name, created_at FROM user_blocks WHERE blocker_id = ? ORDER BY created_at DESC',
