@@ -594,7 +594,7 @@ export default {
 		"agreeByAccepting": "Genom att godkänna bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"agreeBySigningIn": "Genom att logga in bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"terms": "användarvillkor",
-		"changed": "Den {date} ändrade vi våra användarvillkor och vår integritetspolicy. Nytt: regler för innehåll och program, hur du anmäler något eller blockerar någon, vad vi lagrar i samband med det och tillägg för USA, Kanada och Brasilien.",
+		"changed": "Den {date} ändrade vi våra användarvillkor och vår integritetspolicy. Nytt: regler för innehåll och program, hur du anmäler något eller blockerar någon, vad vi lagrar i samband med det, mer om annonser och data hos YouTube och tillägg för USA, Kanada och Brasilien.",
 		"policy": "integritetspolicy",
 		"autoplay": "Videor i kön startar av sig själva."
 	}

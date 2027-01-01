@@ -599,7 +599,7 @@ export default {
 		"agreeByAccepting": "Ao aceitar, você confirma que tem 16 anos ou mais e concorda com nossos {terms} e nossa {policy}.",
 		"agreeBySigningIn": "Ao entrar com sua conta, você confirma que tem 16 anos ou mais e concorda com nossos {terms} e nossa {policy}.",
 		"terms": "termos de serviço",
-		"changed": "Em {date}, alteramos nossos termos de serviço e nossa política de privacidade. Novidades: regras para conteúdo e programas, a forma de denunciar algo ou bloquear alguém, o que armazenamos para isso e complementos para os Estados Unidos, o Canadá e o Brasil.",
+		"changed": "Em {date}, alteramos nossos termos de serviço e nossa política de privacidade. Novidades: regras para conteúdo e programas, a forma de denunciar algo ou bloquear alguém, o que armazenamos para isso, mais informações sobre anúncios e dados no YouTube e complementos para os Estados Unidos, o Canadá e o Brasil.",
 		"policy": "política de privacidade",
 		"autoplay": "Os vídeos da fila começam sozinhos."
 	}

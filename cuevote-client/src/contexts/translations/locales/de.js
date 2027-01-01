@@ -594,7 +594,7 @@ export default {
 		"agreeByAccepting": "Mit dem Akzeptieren bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"agreeBySigningIn": "Mit der Anmeldung bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"terms": "Nutzungsbedingungen",
-		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: Regeln für Inhalte und Programme, wie man etwas meldet oder jemanden blockiert, was wir dafür speichern, und Ergänzungen für die USA, Kanada und Brasilien.",
+		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: Regeln für Inhalte und Programme, wie man etwas meldet oder jemanden blockiert, was wir dafür speichern, mehr über Werbung und Daten bei YouTube und Ergänzungen für die USA, Kanada und Brasilien.",
 		"policy": "Datenschutzerklärung",
 		"autoplay": "Videos in der Warteschlange starten von selbst."
 	}
