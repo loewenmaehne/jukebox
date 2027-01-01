@@ -9,6 +9,7 @@ import { Consent } from './contexts/ConsentContext';
 import { ConsentContext } from './contexts/ConsentContextValue.js';
 import { Language } from './contexts/LanguageContext';
 import { Header } from "./components/Header";
+import { YouTubeLogoBar } from "./components/YouTubeLogo";
 import { SuggestSongForm } from "./components/SuggestSongForm";
 import { Player } from "./components/Player";
 import { AppleMusicHostPlayer } from "./components/AppleMusicHostPlayer";
@@ -2954,9 +2955,10 @@ function RoomBody() {
       {/* The room is there, the connection is not: one line under the header.
           Without a header (cinema mode) it lies at the top edge, and the video
           makes room for it, as for the one about the network. The programme
-          page says so itself. */}
-      {cinemaBar && !programmeOpen && (
-        <div ref={setCinemaLine} className="fixed inset-x-0 top-0 z-[100] bg-page">{cinemaBar}</div>
+          page says so itself. Cinema mode has no header for YouTube's logo
+          either: in a YouTube channel that line is always there, with the logo. */}
+      {isCinemaMode && !programmeOpen && (cinemaBar || !isAppleRoom) && (
+        <div ref={setCinemaLine} className="fixed inset-x-0 top-0 z-[100] bg-page">{cinemaBar}{!isAppleRoom && <YouTubeLogoBar />}</div>
       )}
       {!isCinemaMode && (
         <div ref={setHeaderBar} className="sticky top-0 z-[55] bg-page/95 backdrop-blur-md border-b border-line group-data-[tight]/room:hidden">

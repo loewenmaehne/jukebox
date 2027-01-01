@@ -14,7 +14,7 @@ const { LanguageSwitcher, languages } = LanguageSwitcherExports;
 import { SignInButton } from './SignInButton';
 import { useSignIn } from '../hooks/useSignIn';
 import { GoogleGIcon } from './GoogleGIcon';
-import { YouTubeBrandSubtitle } from './YouTubeBrandSubtitle';
+import { YouTubeLogo } from './YouTubeLogo';
 import { channelLanguages, getFlagEmoji, hasFlag } from '../constants/channelLanguages';
 import { formatCount } from '../utils/numbers';
 import { Avatar } from './Avatar';
@@ -911,12 +911,9 @@ export function Lobby() {
 
             <header className={`relative z-50 mb-8 flex w-full max-w-5xl items-center justify-between gap-2 sm:mb-10 sm:gap-4 flex-wrap gap-y-3 ${isSignedIn(user) ? 'sm:flex-nowrap' : ''}`}>
                 <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-4">
-                    <div className="flex flex-col">
-                        <h1 className="text-[1.75rem] font-bold leading-8 tracking-tight text-accent">
-                            CueVote
-                        </h1>
-                        <YouTubeBrandSubtitle className="mt-0.5 sm:whitespace-nowrap" />
-                    </div>
+                    <h1 className="text-[1.75rem] font-bold leading-8 tracking-tight text-accent">
+                        CueVote
+                    </h1>
 
                     {/* Language Switcher */}
                     <LanguageSwitcher
@@ -1082,7 +1079,11 @@ export function Lobby() {
                     {/* Filters: three equal tabs on a phone, as wide as their words
                         above that. Words that do not fit beside each other (large
                         text) take a second row: a page wider than the screen would
-                        push the windows out of it. */}
+                        push the windows out of it. YouTube's logo stands at the end
+                        of their row, right above the channels and away from the
+                        wordmark; on a phone it takes the next row. It ends where
+                        the channels end: its free room on that side is the page's. */}
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <div className="flex w-full flex-wrap gap-1 rounded-xl border border-line bg-card p-1 sm:w-fit">
                         <button onClick={() => setChannelType('public')} className={tabClass(channelType === 'public', -2)}>
                             <Globe size={16} className="max-sm:hidden" /> {t('lobby.public')}
@@ -1095,6 +1096,8 @@ export function Lobby() {
                                 <UserRound size={16} className="max-sm:hidden" /> {t('lobby.myChannels')}
                             </button>
                         )}
+                    </div>
+                    <YouTubeLogo className="-me-3 -my-1 ms-auto" />
                     </div>
                 </div>
 

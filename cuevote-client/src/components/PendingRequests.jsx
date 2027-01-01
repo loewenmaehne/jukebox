@@ -5,7 +5,7 @@ import React from 'react';
 import { Check, X, Clock, ChevronLeft, Ban, Headphones } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { useSafety } from '../hooks/useSafety';
-import { YouTubeBrandSubtitle } from './YouTubeBrandSubtitle';
+import { YouTubeLogo } from './YouTubeLogo';
 import { RequestAction as Action, RequestRow as Row, RequestSummary as Request } from './RequestParts';
 
 // Reporting a request, blocking whoever made it or removing them from the
@@ -74,7 +74,8 @@ export const PendingRequestsExports = {
 		const safety = useSafety();
 		return (
 		<div data-requests="" className="fixed inset-0 z-[60] flex flex-col bg-page text-ink animate-in fade-in duration-200">
-			{/* With large text the button takes a row of its own. */}
+			{/* With large text the button takes a row of its own. YouTube's logo
+			    ends the bar; on a phone it takes the next row. */}
 			<div className="flex flex-wrap items-center justify-end gap-3 border-b border-line px-3 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-6">
 				<div className="flex min-w-0 grow items-center gap-3 [flex-basis:min-content]">
 					<button
@@ -85,13 +86,10 @@ export const PendingRequestsExports = {
 						{t('header.back')}
 					</button>
 					<div className="h-5 w-px flex-none bg-line" aria-hidden="true" />
-					<div className="min-w-0 break-words">
-						<h1 className="text-base font-semibold text-ink">
-							{t('pending.title')}{'\u00a0'}
-							<span className="ms-1 whitespace-nowrap font-normal tabular-nums text-ink-3">{requests.length}</span>
-						</h1>
-						{showYouTubeAttribution && <YouTubeBrandSubtitle />}
-					</div>
+					<h1 className="min-w-0 break-words text-base font-semibold text-ink">
+						{t('pending.title')}{'\u00a0'}
+						<span className="ms-1 whitespace-nowrap font-normal tabular-nums text-ink-3">{requests.length}</span>
+					</h1>
 				</div>
 				<button
 					onClick={onManageBanned}
@@ -102,6 +100,7 @@ export const PendingRequestsExports = {
 					<Ban size={16} className="text-ink-2" aria-hidden="true" />
 					<span className="max-sm:hidden">{t('pending.bannedVideos')}</span>
 				</button>
+				{showYouTubeAttribution && <YouTubeLogo className="-my-1" />}
 			</div>
 
 			<div className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-6">
