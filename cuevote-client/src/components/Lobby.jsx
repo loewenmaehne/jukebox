@@ -64,11 +64,13 @@ const WINDOW = "fixed inset-0 z-50 flex items-center justify-center overflow-y-a
 const WINDOW_CARD = "my-auto min-w-0 w-full bg-card border border-line rounded-2xl p-[min(1.5rem,7.5vw)] shadow-2xl scale-100 animate-in zoom-in-95 duration-200";
 
 // Where the arrow keys can stand below the grid (see focusedIndex): on the
-// two entries of the footer, and under them on the note that the consent is
+// entries of the footer, and under them on the note that the consent is
 // withdrawn, while it is open.
 const INDEX_TERMS = -20;
-const INDEX_WITHDRAW = -21;
-const INDEX_NOTE = -22;
+const INDEX_PRIVACY = -21;
+const INDEX_WITHDRAW = -22;
+const INDEX_NOTE = -23;
+const FOOTER_ENTRIES = { [INDEX_TERMS]: 'terms', [INDEX_PRIVACY]: 'privacy', [INDEX_WITHDRAW]: 'withdraw' };
 
 export function Lobby() {
     const navigate = useNavigate();
@@ -559,8 +561,9 @@ export function Lobby() {
                     document.getElementById('channel-search')?.focus();
                     setFocusedIndex(-3);
                 }
-                // Footer: Terms -> Withdraw (only while there is a consent)
-                else if (focusedIndex === INDEX_TERMS && canWithdraw) setFocusedIndex(INDEX_WITHDRAW);
+                // Footer: Terms -> Privacy -> Withdraw (only while there is a consent)
+                else if (focusedIndex === INDEX_TERMS) setFocusedIndex(INDEX_PRIVACY);
+                else if (focusedIndex === INDEX_PRIVACY && canWithdraw) setFocusedIndex(INDEX_WITHDRAW);
                 else if (focusedIndex >= 0) setFocusedIndex(prev => Math.min(prev + 1, totalItems - 1));
             } else if (e.key === 'ArrowLeft') {
                 e.preventDefault();
@@ -568,8 +571,9 @@ export function Lobby() {
                 if (focusedIndex === INDEX_PROFILE) setFocusedIndex(INDEX_LANGUAGE);
                 else if (focusedIndex === INDEX_LANGUAGE) { /* Stop at Language (Leftmost) */ }
 
-                // Footer: Withdraw -> Terms
-                else if (focusedIndex === INDEX_WITHDRAW) setFocusedIndex(INDEX_TERMS);
+                // Footer: Withdraw -> Privacy -> Terms
+                else if (focusedIndex === INDEX_WITHDRAW) setFocusedIndex(INDEX_PRIVACY);
+                else if (focusedIndex === INDEX_PRIVACY) setFocusedIndex(INDEX_TERMS);
 
                 // Filter Navigation
                 else if (focusedIndex === -1) setFocusedIndex(-2); // Private -> Public
@@ -587,7 +591,7 @@ export function Lobby() {
                     setFocusedIndex(-1);
                 }
                 // Footer -> Note, the last stop
-                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+                else if (FOOTER_ENTRIES[focusedIndex]) {
                     if (noteOpen) setFocusedIndex(INDEX_NOTE);
                 }
                 else if (focusedIndex === INDEX_NOTE) { /* stay */ }
@@ -606,7 +610,7 @@ export function Lobby() {
 
                 // Note -> Footer -> Grid End
                 else if (focusedIndex === INDEX_NOTE) setFocusedIndex(INDEX_TERMS);
-                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) setFocusedIndex(Math.max(totalItems - 1, 0));
+                else if (FOOTER_ENTRIES[focusedIndex]) setFocusedIndex(Math.max(totalItems - 1, 0));
 
                 // Filters -> Search
                 else if (focusedIndex === -1 || focusedIndex === -2 || focusedIndex === -4) {
@@ -645,6 +649,7 @@ export function Lobby() {
                 else if (focusedIndex === -1) setChannelType('private');
                 else if (focusedIndex === -4) setChannelType('my_channels');
                 else if (focusedIndex === INDEX_TERMS) navigate('/legal');
+                else if (focusedIndex === INDEX_PRIVACY) navigate('/legal?tab=privacy');
                 else if (focusedIndex === INDEX_WITHDRAW) { if (canWithdraw) withdrawConsent(); }
                 else if (focusedIndex === INDEX_NOTE) closeWithdrawn();
                 else if (focusedIndex >= 0 && focusedIndex < totalItems) {
@@ -729,7 +734,7 @@ export function Lobby() {
             document.getElementById('lobby-language-switcher')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else if (focusedIndex === INDEX_PROFILE) {
             document.getElementById('lobby-profile-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+        } else if (FOOTER_ENTRIES[focusedIndex]) {
             document.getElementById('lobby-footer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1599,7 +1604,7 @@ export function Lobby() {
 
             <footer id="lobby-footer" className="mt-12 w-full max-w-5xl">
                 <LegalLinks
-                    marked={isFocused(INDEX_TERMS) ? 'terms' : isFocused(INDEX_WITHDRAW) ? 'withdraw' : null}
+                    marked={isFocused(focusedIndex) ? FOOTER_ENTRIES[focusedIndex] ?? null : null}
                 />
             </footer>
 

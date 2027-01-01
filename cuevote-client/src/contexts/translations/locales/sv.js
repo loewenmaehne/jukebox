@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Sök länder...",
 		"listedNote": "Alla ser den här kanalen i lobbyn.",
 		"showHost": "Visa också mitt namn (”{line}”)",
-		"deleteAccountYouTube": "Detta raderar inte uppgifter som YouTube eller Google har om dig. Dem raderar du på YouTube eller i ditt Google-konto."
+		"deleteAccountYouTube": "Detta raderar inte uppgifter som YouTube eller Google har om dig. Dem raderar du på YouTube eller i ditt Google-konto.",
+		"privacyPolicy": "Integritetspolicy"
 	},
 	"player": {
 		"errorGeneric": "Ett fel uppstod när videon spelades upp.",

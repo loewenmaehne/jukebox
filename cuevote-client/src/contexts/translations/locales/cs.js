@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Hledat země...",
 		"listedNote": "Tento kanál vidí v lobby všichni.",
 		"showHost": "Zobrazit také mé jméno („{line}“)",
-		"deleteAccountYouTube": "Tím se nesmažou údaje, které o vás má YouTube nebo Google. Ty smažete na YouTube nebo ve svém účtu Google."
+		"deleteAccountYouTube": "Tím se nesmažou údaje, které o vás má YouTube nebo Google. Ty smažete na YouTube nebo ve svém účtu Google.",
+		"privacyPolicy": "Zásady ochrany osobních údajů"
 	},
 	"player": {
 		"errorGeneric": "Při přehrávání tohoto videa došlo k chybě.",

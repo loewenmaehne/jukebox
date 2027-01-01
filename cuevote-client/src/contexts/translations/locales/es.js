@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Buscar países...",
 		"listedNote": "Todos ven este canal en el lobby.",
 		"showHost": "Mostrar también mi nombre (“{line}”)",
-		"deleteAccountYouTube": "Esto no elimina los datos que YouTube o Google tiene sobre ti. Esos los eliminas en YouTube o en tu cuenta de Google."
+		"deleteAccountYouTube": "Esto no elimina los datos que YouTube o Google tiene sobre ti. Esos los eliminas en YouTube o en tu cuenta de Google.",
+		"privacyPolicy": "Política de privacidad"
 	},
 	"player": {
 		"errorGeneric": "Ocurrió un error al reproducir este video.",

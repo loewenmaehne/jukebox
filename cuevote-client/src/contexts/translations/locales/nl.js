@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Zoek landen...",
 		"listedNote": "Iedereen ziet dit kanaal in de lobby.",
 		"showHost": "Ook mijn naam tonen (“{line}”)",
-		"deleteAccountYouTube": "Hiermee verwijder je geen gegevens die YouTube of Google over je heeft. Die verwijder je op YouTube of in je Google-account."
+		"deleteAccountYouTube": "Hiermee verwijder je geen gegevens die YouTube of Google over je heeft. Die verwijder je op YouTube of in je Google-account.",
+		"privacyPolicy": "Privacybeleid"
 	},
 	"player": {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",

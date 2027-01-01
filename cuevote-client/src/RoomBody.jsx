@@ -1014,33 +1014,25 @@ function RoomBody() {
   // The lobby notice that was closed here: another one shows again.
   const [closedNotice, setClosedNotice] = useState(null);
   const [controlsVisible, setControlsVisible] = useState(true); // Track footer visibility
-  const [isWindowTooSmall, setIsWindowTooSmall] = useState(false);
 
   // Monitor Window Size for TOS Compliance & Reactive Layout
   const [windowHeight, setWindowHeight] = useState(window.innerHeight);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [isMeasured, setIsMeasured] = useState(false);
+  const phoneTurnsRef = useRef(null); // The effect below: cinema mode for a phone on its side.
 
   useEffect(() => {
     const handleResize = () => {
+      // First, and in here: React renders after each listener of this event,
+      // and for one render a phone on its side would be a window too small for
+      // the room, which takes the player off the page, full screen or not.
+      phoneTurnsRef.current?.();
       // Above an open keyboard a small phone would count as too small, and the
       // field being typed into would go.
       if (isKeyboardUp()) return;
       setWindowHeight(window.innerHeight);
       setWindowWidth(window.innerWidth);
-
-      let tooSmall = false;
-      if (isCinemaMode) {
-        // Strict TOS Minimum in Cinema Mode (200x200)
-        tooSmall = window.innerWidth < 200 || window.innerHeight < 200 + CINEMA_EDGE;
-      } else {
-        // Standard UI minimum (280x400): the room's phone layout is built
-        // and checked down to this size (the header, the tabs, the rows and
-        // the bars wrap or shrink instead of leaving the screen). A phone with
-        // a large display size is that narrow, and nobody can widen it. The
-        // player keeps its 200x200.
-        tooSmall = window.innerWidth < 280 || window.innerHeight < 400;
-      }
-      setIsWindowTooSmall(tooSmall);
+      setIsMeasured(true);
     };
 
     // Check initially
@@ -1048,7 +1040,16 @@ function RoomBody() {
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [isCinemaMode]);
+  }, []);
+
+  // In cinema mode YouTube's minimum for the player counts (200x200). Else the
+  // room's own (280x400): the phone layout is built and checked down to this
+  // size (the header, the tabs, the rows and the bars wrap or shrink instead
+  // of leaving the screen). A phone with a large display size is that narrow,
+  // and nobody can widen it. The player keeps its 200x200.
+  const isWindowTooSmall = isMeasured && (isCinemaMode
+    ? windowWidth < 200 || windowHeight < 200 + CINEMA_EDGE
+    : windowWidth < 280 || windowHeight < 400);
 
   // Mobile Auto-Fullscreen on Landscape
   useEffect(() => {
@@ -1075,10 +1076,10 @@ function RoomBody() {
 
     mediaQuery.addEventListener("change", handleTurn);
     // Turned with the keyboard open, the query matches before and after.
-    window.addEventListener("resize", handleTurn);
+    phoneTurnsRef.current = handleTurn;
     return () => {
       mediaQuery.removeEventListener("change", handleTurn);
-      window.removeEventListener("resize", handleTurn);
+      phoneTurnsRef.current = null;
     };
   }, [isCinemaMode]);
 
