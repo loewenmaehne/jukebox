@@ -223,3 +223,52 @@ describe('sharing a video from another app', () => {
     assert.equal((await post(null, { method: 'PUT', raw: '{}' })).status, 405);
   });
 });
+
+// In this process: the one above has no catalog to ask.
+describe('sharing a song from Apple Music', () => {
+  const GUEST = { id: 'guest-apple', name: 'Guest', isGuest: true, guestTag: 'AAAA' };
+  let dir;
+  let room;
+  let listener;
+  let Room;
+
+  before(async () => {
+    dir = makeWorkDir();
+    const cwd = process.cwd();
+    process.chdir(dir); // db.js opens ./cuevote.db
+    const db = require('../db');
+    process.chdir(cwd);
+    Room = require('../Room');
+    db.upsertUser(OWNER);
+    db.createRoom({ id: 'apple', name: 'Apple Room', description: 'test', owner_id: OWNER.id, color: 'from-gray-700 to-black', is_public: 1, password: null });
+    room = new Room('apple', 'Apple Room', 'test-key', { ...db.getRoom('apple'), provider: 'apple', apple_storefront: 'nl' });
+    Room.setAppleCatalog({
+      lookup: async (storefront, keys) => new Map(keys.map((key) => [key, { videoId: key, provider: 'apple', kind: 'song', title: 'A song', artist: 'Artist', thumbnail: '', duration: 200 }])),
+    });
+    const handle = require('../share-endpoint').setup({ db, rooms: new Map([['apple', room]]), wakeRoom: () => null, logger: console });
+    listener = http.createServer(handle);
+    await new Promise((resolve) => listener.listen(0, '127.0.0.1', resolve));
+  });
+
+  after(() => {
+    Room.setAppleCatalog(null);
+    listener.close();
+    room.destroy();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  const share = async (text) => {
+    const { ticket } = require('../share-tickets').issue({ user: GUEST, roomId: 'apple' });
+    const res = await fetch(`http://127.0.0.1:${listener.address().port}/api/share`, { method: 'POST', body: JSON.stringify({ ticket, text }) });
+    return { status: res.status, ...await res.json() };
+  };
+
+  it('puts it into an Apple Music channel, where a YouTube video does not go', async () => {
+    const answer = await share('https://music.apple.com/nl/album/an-album/1440000001?i=1440000002');
+    assert.deepEqual(answer, { status: 200, ok: true, code: 'queued', title: 'A song', channel: 'Apple Room' });
+    assert.deepEqual(room.state.queue.map((track) => track.videoId), ['am:song:1440000002']);
+    room.state.queue = [];
+    require('../share-tickets').forgetUser(GUEST.id);
+    assert.deepEqual(await share(`https://youtu.be/${'a'.repeat(11)}`), { status: 422, ok: false, code: 'refused', reason: 'APPLE_MUSIC_ROOM' });
+  });
+});
