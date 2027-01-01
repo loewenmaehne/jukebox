@@ -2415,10 +2415,11 @@ function RoomBody() {
       return;
     }
     // The title waits for the player to come into view: the press starts it.
+    // Where the channel or this device is paused, it ends that as well.
     if (awaitsView) {
       if (programmeEntry) loadEntry(currentTrack);
       else loadSong(currentTrack);
-      return;
+      if ((isPlaying || isLocallyPlaying) && !isLocallyPaused) return;
     }
     // Someone paused a block's entry here: it goes on where the block is now.
     if (programmeEntry && isLocallyPaused) {
