@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Pornește cu subtitrări",
 		"searchCountries": "Caută țări...",
 		"listedNote": "Toată lumea vede acest canal în lobby.",
-		"showHost": "Afișează și numele meu („{line}”)"
+		"showHost": "Afișează și numele meu („{line}”)",
+		"deleteAccountYouTube": "Aceasta nu șterge datele pe care YouTube sau Google le are despre tine. Pe acelea le ștergi pe YouTube sau în Contul tău Google."
 	},
 	"player": {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",

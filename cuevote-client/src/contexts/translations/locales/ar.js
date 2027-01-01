@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "ابدأ بالترجمة",
 		"searchCountries": "البحث عن دول...",
 		"listedNote": "يرى الجميع هذه القناة في الردهة.",
-		"showHost": "إظهار اسمي أيضًا («{line}»)"
+		"showHost": "إظهار اسمي أيضًا («{line}»)",
+		"deleteAccountYouTube": "هذا لا يحذف البيانات التي يحتفظ بها YouTube أو Google عنك. يمكنك حذفها على YouTube أو في حسابك على Google."
 	},
 	"player": {
 		"errorGeneric": "حدث خطأ أثناء تشغيل هذا الفيديو.",

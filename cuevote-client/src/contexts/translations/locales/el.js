@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Έναρξη με υπότιτλους",
 		"searchCountries": "Αναζήτηση χωρών...",
 		"listedNote": "Όλοι βλέπουν αυτό το κανάλι στο λόμπι.",
-		"showHost": "Να εμφανίζεται και το όνομά μου («{line}»)"
+		"showHost": "Να εμφανίζεται και το όνομά μου («{line}»)",
+		"deleteAccountYouTube": "Αυτό δεν διαγράφει τα δεδομένα που έχει το YouTube ή η Google για εσάς. Αυτά τα διαγράφετε στο YouTube ή στον Λογαριασμό σας Google."
 	},
 	"player": {
 		"errorGeneric": "Παρουσιάστηκε σφάλμα κατά την αναπαραγωγή αυτού του βίντεο.",

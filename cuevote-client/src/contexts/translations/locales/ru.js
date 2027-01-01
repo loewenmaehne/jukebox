@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Начать с субтитрами",
 		"searchCountries": "Поиск стран...",
 		"listedNote": "Все видят этот канал в лобби.",
-		"showHost": "Показывать также моё имя («{line}»)"
+		"showHost": "Показывать также моё имя («{line}»)",
+		"deleteAccountYouTube": "Это не удаляет данные, которые есть о вас у YouTube или Google. Их можно удалить на YouTube или в аккаунте Google."
 	},
 	"player": {
 		"errorGeneric": "При воспроизведении этого видео произошла ошибка.",

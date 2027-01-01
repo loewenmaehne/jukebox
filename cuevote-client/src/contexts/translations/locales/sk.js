@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Spustiť s titulkami",
 		"searchCountries": "Hľadať krajiny...",
 		"listedNote": "Tento kanál vidia v lobby všetci.",
-		"showHost": "Zobraziť aj moje meno („{line}“)"
+		"showHost": "Zobraziť aj moje meno („{line}“)",
+		"deleteAccountYouTube": "Tým sa nezmažú údaje, ktoré o vás má YouTube alebo Google. Tie zmažete na YouTube alebo vo svojom účte Google."
 	},
 	"player": {
 		"errorGeneric": "Pri prehrávaní tohto videa sa vyskytla chyba.",

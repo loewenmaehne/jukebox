@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Mula dengan sari kata",
 		"searchCountries": "Cari negara...",
 		"listedNote": "Semua orang boleh melihat saluran ini di lobi.",
-		"showHost": "Tunjukkan nama saya juga (“{line}”)"
+		"showHost": "Tunjukkan nama saya juga (“{line}”)",
+		"deleteAccountYouTube": "Ini tidak memadam data yang disimpan oleh YouTube atau Google tentang anda. Anda memadamnya di YouTube atau dalam Akaun Google anda."
 	},
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",

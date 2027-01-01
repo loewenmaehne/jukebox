@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Start med undertekster",
 		"searchCountries": "Søg lande...",
 		"listedNote": "Alle kan se denne kanal i lobbyen.",
-		"showHost": "Vis også mit navn (”{line}”)"
+		"showHost": "Vis også mit navn (”{line}”)",
+		"deleteAccountYouTube": "Dette sletter ikke data, som YouTube eller Google har om dig. Dem sletter du på YouTube eller i din Google-konto."
 	},
 	"player": {
 		"errorGeneric": "Der opstod en fejl under afspilning af denne video.",

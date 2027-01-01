@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Altyazıyla başlat",
 		"searchCountries": "Ülke ara...",
 		"listedNote": "Bu kanalı lobide herkes görür.",
-		"showHost": "Adımı da göster (“{line}”)"
+		"showHost": "Adımı da göster (“{line}”)",
+		"deleteAccountYouTube": "Bu, YouTube veya Google'ın sizinle ilgili tuttuğu verileri silmez. Onları YouTube'da veya Google Hesabınızda silersiniz."
 	},
 	"player": {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",

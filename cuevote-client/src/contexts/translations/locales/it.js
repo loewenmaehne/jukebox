@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Avvia con sottotitoli",
 		"searchCountries": "Cerca paesi...",
 		"listedNote": "Tutti vedono questo canale nella lobby.",
-		"showHost": "Mostra anche il mio nome (“{line}”)"
+		"showHost": "Mostra anche il mio nome (“{line}”)",
+		"deleteAccountYouTube": "Questo non elimina i dati che YouTube o Google ha su di te. Quelli li elimini su YouTube o nel tuo account Google."
 	},
 	"player": {
 		"errorGeneric": "Si è verificato un errore durante la riproduzione.",

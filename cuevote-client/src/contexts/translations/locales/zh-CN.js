@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "启用字幕开始",
 		"searchCountries": "搜索国家...",
 		"listedNote": "所有人都能在大厅看到此频道。",
-		"showHost": "同时显示我的名字（“{line}”）"
+		"showHost": "同时显示我的名字（“{line}”）",
+		"deleteAccountYouTube": "这不会删除 YouTube 或 Google 保存的关于你的数据。你可以在 YouTube 或你的 Google 账号中删除这些数据。"
 	},
 	"player": {
 		"errorGeneric": "播放此视频时发生错误。",

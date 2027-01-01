@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Magsimula nang may Caption",
 		"searchCountries": "Maghanap ng bansa...",
 		"listedNote": "Nakikita ng lahat ang channel na ito sa lobby.",
-		"showHost": "Ipakita rin ang pangalan ko (“{line}”)"
+		"showHost": "Ipakita rin ang pangalan ko (“{line}”)",
+		"deleteAccountYouTube": "Hindi nito binubura ang data na hawak ng YouTube o Google tungkol sa iyo. Buburahin mo iyon sa YouTube o sa iyong Google Account."
 	},
 	"player": {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",

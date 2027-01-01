@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Aloita tekstityksellä",
 		"searchCountries": "Hae maita...",
 		"listedNote": "Kaikki näkevät tämän kanavan aulassa.",
-		"showHost": "Näytä myös nimeni (”{line}”)"
+		"showHost": "Näytä myös nimeni (”{line}”)",
+		"deleteAccountYouTube": "Tämä ei poista tietoja, joita YouTubella tai Googlella on sinusta. Ne poistat YouTubessa tai Google-tililläsi."
 	},
 	"player": {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",

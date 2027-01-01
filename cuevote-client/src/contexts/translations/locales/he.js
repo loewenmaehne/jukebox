@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "התחל עם כתוביות",
 		"searchCountries": "חיפוש מדינות...",
 		"listedNote": "כולם רואים את הערוץ הזה בלובי.",
-		"showHost": "הצג גם את השם שלי (״{line}״)"
+		"showHost": "הצג גם את השם שלי (״{line}״)",
+		"deleteAccountYouTube": "פעולה זו לא מוחקת נתונים ש-YouTube או Google מחזיקות עליך. אותם מוחקים ב-YouTube או בחשבון Google שלך."
 	},
 	"player": {
 		"errorGeneric": "אירעה שגיאה בעת הפעלת הסרטון הזה.",

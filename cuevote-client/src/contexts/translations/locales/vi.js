@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Bắt đầu với phụ đề",
 		"searchCountries": "Tìm quốc gia...",
 		"listedNote": "Mọi người đều thấy kênh này trong sảnh chờ.",
-		"showHost": "Hiển thị cả tên của tôi (“{line}”)"
+		"showHost": "Hiển thị cả tên của tôi (“{line}”)",
+		"deleteAccountYouTube": "Việc này không xóa dữ liệu mà YouTube hoặc Google lưu giữ về bạn. Bạn xóa dữ liệu đó trên YouTube hoặc trong Tài khoản Google của mình."
 	},
 	"player": {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",

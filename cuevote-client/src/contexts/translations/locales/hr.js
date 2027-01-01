@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Pokreni s titlovima",
 		"searchCountries": "Pretraži zemlje...",
 		"listedNote": "Svi vide ovaj kanal u predvorju.",
-		"showHost": "Prikaži i moje ime („{line}”)"
+		"showHost": "Prikaži i moje ime („{line}”)",
+		"deleteAccountYouTube": "Time se ne brišu podaci koje YouTube ili Google ima o vama. Njih brišete na YouTubeu ili na svom Google računu."
 	},
 	"player": {
 		"errorGeneric": "Došlo je do pogreške pri reproduciranju ovog videa.",

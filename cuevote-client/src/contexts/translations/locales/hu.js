@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Indítás felirattal",
 		"searchCountries": "Országok keresése...",
 		"listedNote": "Ezt a csatornát mindenki látja a lobbyban.",
-		"showHost": "A nevem is jelenjen meg („{line}”)"
+		"showHost": "A nevem is jelenjen meg („{line}”)",
+		"deleteAccountYouTube": "Ez nem törli azokat az adatokat, amelyeket a YouTube vagy a Google tárol rólad. Azokat a YouTube-on vagy a Google-fiókodban törölheted."
 	},
 	"player": {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",

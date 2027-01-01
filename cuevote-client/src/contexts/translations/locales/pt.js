@@ -106,7 +106,8 @@ export default {
 		"startWithCaptions": "Iniciar com legendas",
 		"searchCountries": "Pesquisar países...",
 		"listedNote": "Todos veem este canal no lobby.",
-		"showHost": "Mostrar também meu nome (“{line}”)"
+		"showHost": "Mostrar também meu nome (“{line}”)",
+		"deleteAccountYouTube": "Isso não exclui os dados que o YouTube ou o Google tem sobre você. Esses você exclui no YouTube ou na sua Conta do Google."
 	},
 	"player": {
 		"errorGeneric": "Ocorreu um erro ao reproduzir este vídeo.",
