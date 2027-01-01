@@ -25,4 +25,12 @@ struct PrivacyManifestTests {
         // The ads in YouTube's player; nothing CueVote stores about a person.
         #expect(forAds == Set(["ProductInteraction", "DeviceID", "AdvertisingData", "CoarseLocation"].map { "NSPrivacyCollectedDataType\($0)" }))
     }
+    @Test("Says why the app keeps something in UserDefaults")
+    func accessedAPIs() throws {
+        let url = try #require(Bundle(for: WebViewStore.self).url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let manifest = try #require(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let accessed = try #require(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        #expect(accessed.map { $0["NSPrivacyAccessedAPIType"] as? String } == ["NSPrivacyAccessedAPICategoryUserDefaults"])
+        #expect(accessed.first?["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
+    }
 }

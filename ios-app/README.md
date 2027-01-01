@@ -18,8 +18,9 @@ Settings that matter for the store live in `project.yml` (bundle ID in
 `CUEVOTE_BUNDLE_ID`, version, team, signing), `CueVote/Info.plist` (no
 background modes, camera text in `*.lproj/InfoPlist.strings`, encryption
 answer, launch screen), `CueVote/CueVote.entitlements` (Sign in with Apple,
-associated domains) and `CueVote/PrivacyInfo.xcprivacy`. The app icon is
-`AppIcon.svg`, rendered with the command in that file.
+associated domains, Declared Age Range) and `CueVote/PrivacyInfo.xcprivacy`.
+The App ID needs the same three capabilities. The app icon is `AppIcon.svg`,
+rendered with the command in that file.
 
 ## Against a local server
 
@@ -31,8 +32,8 @@ That origin then counts as trusted. Release builds ignore it.
 ## UI tests
 
 `CueVoteUITests` starts the app in English on a simulator in any
-language. The tests of a page alert, the text size, Try again, an empty page
-and a server error serve their own page; Try again is reached through
+language. The tests of a page alert, the age check, the text size, Try again, an
+empty page and a server error serve their own page; Try again is reached through
 `CUEVOTE_DEBUG_STOP_PAGE`, a debug-only hook that stops WebKit's page process.
 The lobby, share sheet and channel tests need a local CueVote with a public
 channel `uitest`:
@@ -44,6 +45,27 @@ channel `uitest`:
 3. `TEST_RUNNER_CUEVOTE_BASE_URL=http://localhost:5173 xcodebuild test -scheme CueVote -destination …`.
    Without the variable those tests are skipped. `TEST_RUNNER_CUEVOTE_UI_SHOTS=<folder>`
    also writes the screenshots there.
+
+## Age check
+
+Texas, California and Brazil make apps ask for a person's age. At the start,
+`AgeCheck.swift` asks Apple's Declared Age Range, but only where the system
+says that a law requires it. Everywhere else nobody is asked. Under 16 the app
+shows a message and loads no page. Without a clear answer the person's own word
+counts, as on the website: the Terms let people in from 16 on.
+
+- The age range stays on the device. The app keeps the outcome alone,
+  `notRequired`, `passed` or `tooYoung`, in `UserDefaults`, so only the first
+  start waits for the system's answer.
+- When a parent withdraws their consent, Apple keeps the app from opening.
+- Before a significant change (the Terms, the privacy policy, the age rating,
+  what the app can do), see Apple's
+  [Significant Change API](https://developer.apple.com/support/age-assurance/):
+  minors in Texas may need a parent's consent to go on.
+- To try it in a debug build: `CUEVOTE_DEBUG_AGE=under16`, `over16` or
+  `unknown` gives that answer, `system` asks the system's question in any place.
+  On a device with iOS 26.2 or later: Settings > Developer > Sandbox Apple
+  Account > Manage > Age Assurance.
 
 ## Rules the shell keeps
 

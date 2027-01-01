@@ -57,6 +57,9 @@ final class FixturePage: Sendable {
         return url
     }
 
+    /// How often the app asked for the page.
+    var loads: Int { responses.pages }
+
     func stop() {
         listener.cancel()
     }
@@ -67,15 +70,19 @@ private final class Responses: @unchecked Sendable {
     private let lock = NSLock()
     private var first: [Data]
     private let last: Data
+    private var count = 0
 
     init(first: [Data], then last: Data) {
         self.first = first
         self.last = last
     }
 
+    var pages: Int { lock.withLock { count } }
+
     func next(isPage: Bool) -> Data {
         lock.lock()
         defer { lock.unlock() }
+        if isPage { count += 1 }
         return isPage && !first.isEmpty ? first.removeFirst() : last
     }
 }

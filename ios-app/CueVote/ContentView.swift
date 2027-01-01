@@ -31,6 +31,7 @@ enum Motion {
 struct ContentView: View {
     @StateObject private var store = WebViewStore()
     @StateObject private var network = NetworkMonitor()
+    @StateObject private var age = AgeCheck.forApp()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -38,7 +39,7 @@ struct ContentView: View {
             WebViewHost(webView: store.webView)
                 .ignoresSafeArea()
 
-            if store.isLoading && store.problem == nil {
+            if isLoading {
                 LoadingView()
                     .transition(.opacity)
             }
@@ -54,7 +55,13 @@ struct ContentView: View {
                     .padding(.bottom, 24)
                     .transition(reduceMotion ? .opacity : .scale(scale: 0.9).combined(with: .opacity))
             }
+
+            if age.status == .tooYoung {
+                TooYoungView()
+                    .transition(.opacity)
+            }
         }
+        .animation(Motion.easeOut(0.2), value: age.status)
         .animation(Motion.easeOut(0.2), value: store.isLoading)
         .animation(Motion.easeOut(0.2), value: store.problem)
         .animation(Motion.easeOut(0.2), value: store.showsScanButton)
@@ -70,7 +77,23 @@ struct ContentView: View {
         .onReceive(network.$isConnected.removeDuplicates().dropFirst()) { connected in
             store.networkChanged(connected: connected)
         }
-        .task { store.start() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            // A birthday since, or an age put right in Settings.
+            if age.status == .tooYoung { Task { await age.run(over: Presenter.ready) } }
+        }
+        .onReceive(age.$status) { status in
+            // The page loads only once the person may come in.
+            if status == .allowed { store.start() }
+        }
+        .task { await age.run(over: Presenter.ready) }
+    }
+
+    private var isLoading: Bool {
+        switch age.status {
+        case .checking: true
+        case .allowed: store.isLoading && store.problem == nil
+        case .tooYoung: false
+        }
     }
 }
 
@@ -93,15 +116,12 @@ private struct ProblemView: View {
     let retry: () -> Void
 
     var body: some View {
-        ZStack {
-            Color("LaunchBackground").ignoresSafeArea()
-            // At the largest text sizes in landscape the message does not
-            // fit; it scrolls then instead of being cut short.
-            ViewThatFits(in: .vertical) {
-                message
-                ScrollView { message }
-            }
-        }
+        MessageView(
+            symbol: problem == .offline ? "wifi.slash" : "exclamationmark.triangle",
+            title: title,
+            text: explanation,
+            retry: retry
+        )
     }
 
     private var title: LocalizedStringKey {
@@ -119,31 +139,66 @@ private struct ProblemView: View {
         case .serverDown: "The server has a problem right now. Try again in a moment."
         }
     }
+}
+
+/// The system says the person is under 16. The screen says no more than
+/// that: California's law forbids asking them to change their age.
+private struct TooYoungView: View {
+    var body: some View {
+        MessageView(
+            title: "CueVote is for people aged 16 and over",
+            text: "Your Apple Account says you are under 16, so you can't use CueVote yet."
+        )
+    }
+}
+
+/// A message instead of the page.
+private struct MessageView: View {
+    var symbol: String?
+    let title: LocalizedStringKey
+    let text: LocalizedStringKey
+    var retry: (() -> Void)?
+
+    var body: some View {
+        ZStack {
+            Color("LaunchBackground").ignoresSafeArea()
+            // At the largest text sizes in landscape the message does not
+            // fit; it scrolls then instead of being cut short.
+            ViewThatFits(in: .vertical) {
+                message
+                ScrollView { message }
+            }
+        }
+    }
 
     private var message: some View {
         VStack(spacing: 12) {
-            Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
-                .font(.system(size: 34, weight: .regular))
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 4)
-                .accessibilityHidden(true)
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 34, weight: .regular))
+                    .foregroundStyle(.secondary)
+                    .padding(.bottom, 4)
+                    .accessibilityHidden(true)
+            }
             Text(title)
                 .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
-            Text(explanation)
+            Text(text)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 300)
-            Button(action: retry) {
-                Text("Try again")
-                    .font(.body.weight(.semibold))
-                    .frame(minWidth: 160, minHeight: 44)
+            if let retry {
+                Button(action: retry) {
+                    Text("Try again")
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 160, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 249 / 255, green: 115 / 255, blue: 22 / 255))
+                .foregroundStyle(Color(red: 26 / 255, green: 13 / 255, blue: 3 / 255))
+                .padding(.top, 12)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color(red: 249 / 255, green: 115 / 255, blue: 22 / 255))
-            .foregroundStyle(Color(red: 26 / 255, green: 13 / 255, blue: 3 / 255))
-            .padding(.top, 12)
         }
         .padding(24)
         .frame(maxWidth: .infinity)

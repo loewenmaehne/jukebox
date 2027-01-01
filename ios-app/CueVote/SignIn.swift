@@ -225,6 +225,17 @@ enum Presenter {
         return top
     }
 
+    /// The top screen once it can show something over itself. Right after the
+    /// launch its window is not there yet.
+    static func ready() async -> UIViewController? {
+        for _ in 0..<100 {
+            if let top = top(), let window = top.viewIfLoaded?.window,
+               window.windowScene?.activationState == .foregroundActive { return top }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return top()
+    }
+
     static func alert(title: String, message: String) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))

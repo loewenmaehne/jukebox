@@ -150,7 +150,10 @@ final class WebViewStore: NSObject, ObservableObject {
         }
     }
 
+    /// Before the start nothing loads: whether the person may come in is
+    /// still open (AgeCheck). Without a network, the start finds out itself.
     func networkChanged(connected: Bool) {
+        guard started else { return }
         switch NetworkRecovery.action(connected: connected, isOffline: problem != nil, pageLoaded: pageLoaded, failedLoad: failedURL != nil) {
         case .showOffline: problem = .offline
         case .reconnect: problem = nil; reconnect()

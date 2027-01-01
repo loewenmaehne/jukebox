@@ -50,6 +50,34 @@ final class CueVoteUITests: XCTestCase {
         expectResult("prompt: null", in: app)
     }
 
+    /// Where a law asks for the age and the system says under 16, the app says
+    /// so and loads no page, not after a visit to another app either. From 16
+    /// on, and without a clear answer, the page opens as everywhere else.
+    @MainActor
+    func testUnder16KeepsThePageShut() async throws {
+        let page = try FixturePage(html: Self.alertPage)
+        let url = try await page.start()
+        defer { page.stop() }
+
+        for textSize in [nil, Self.largestTextSize] {
+            let app = launch(url, textSize: textSize, environment: ["CUEVOTE_DEBUG_AGE": "under16"])
+            let message = app.staticTexts["CueVote is for people aged 16 and over"]
+            XCTAssertTrue(message.waitForExistence(timeout: Self.timeout))
+            save(app, as: textSize == nil ? "age-under16" : "age-under16-large")
+            XCUIDevice.shared.press(.home)
+            app.activate()
+            XCTAssertTrue(message.waitForExistence(timeout: Self.timeout))
+            XCTAssertFalse(app.webViews.buttons["Alert"].waitForExistence(timeout: 3))
+        }
+        XCTAssertEqual(page.loads, 0)
+
+        for answer in ["over16", "unknown"] {
+            let app = launch(url, environment: ["CUEVOTE_DEBUG_AGE": answer])
+            XCTAssertTrue(app.webViews.buttons["Alert"].waitForExistence(timeout: Self.timeout), answer)
+            XCTAssertFalse(app.staticTexts["CueVote is for people aged 16 and over"].exists, answer)
+        }
+    }
+
     /// The largest text size zooms the page, as far as the page keeps the
     /// 280 by 400 CSS pixels a channel needs: a box of 100 CSS pixels grows
     /// past 100 points, the page lays out no wider than it shows, its
@@ -151,7 +179,8 @@ final class CueVoteUITests: XCTestCase {
                 XCTAssertFalse(app.buttons["Alert"].exists)
                 app.buttons["Try again"].tap()
             }
-            XCTAssertTrue(app.buttons["Alert"].waitForExistence(timeout: Self.timeout), "The page did not load again")
+            // Ten seconds pass before the app calls a page empty, more on a busy Mac.
+            XCTAssertTrue(app.buttons["Alert"].waitForExistence(timeout: 2 * Self.timeout), "The page did not load again")
             XCTAssertFalse(app.staticTexts["The page stopped"].exists)
             app.terminate()
         }
