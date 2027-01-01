@@ -6,6 +6,7 @@
 // date through the review list, the queue, the library and a ban, and nothing
 // that stores the track makes its title younger than it is.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -321,7 +322,8 @@ describe('a title', () => {
       room.clients.add(socket({ ...GUEST }));
       room.renewOldTitles();
       await settled();
-      assert.deepEqual(asked, [[videoId(54)]]);
+      // The others are there to check the answer (youtube-witnesses.js).
+      assert.deepEqual(asked.map(([first]) => first), [videoId(54)]);
       for (const track of places(room)) assert.deepEqual([track.title, isNow(track.fetched_at)], [`New ${videoId(54)}`, true]);
     });
 

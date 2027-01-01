@@ -10,6 +10,7 @@
 // deleted owner's name, to its former members (12.12.2026). The answer now
 // reaches no socket and no table, and the room asks nothing more.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
@@ -420,7 +421,7 @@ describe('a room destroyed while it waits for an answer', () => {
   });
 
   it('missing titles of a long queue: asks for no further part', TIME_LIMIT, async () => {
-    // 51 titles: YouTube is asked in parts of 50. The first part fails.
+    // 51 titles: YouTube is asked in parts of 47. The first part fails.
     const { room, pending } = await start.missingTitles(51);
     const refused = { ok: false, status: 403, json: async () => ({}), text: async () => 'quotaExceeded' };
     assert.deepEqual(await answerAfterDestroy(room, pending, refused), NOTHING);

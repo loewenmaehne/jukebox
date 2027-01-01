@@ -7,6 +7,7 @@
 // whoever searched for words, and on request for whoever pasted the link of
 // the video.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

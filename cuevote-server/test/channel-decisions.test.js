@@ -4,6 +4,7 @@
 // Why a channel is not in the lobby, as its owner reads it, and what the
 // operator decides about one channel: out of the lobby, or closed.
 
+require('./helpers/no-network');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

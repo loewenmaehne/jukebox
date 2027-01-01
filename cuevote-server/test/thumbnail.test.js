@@ -4,6 +4,7 @@
 // The picture of a video has the shape of the video, 16:9. YouTube also has
 // larger ones that are 4:3 with black bars, and nobody may cut those off.
 
+require('./helpers/no-network');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

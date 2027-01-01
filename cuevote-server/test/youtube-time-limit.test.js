@@ -13,6 +13,7 @@
 // seconds: AbortSignal.timeout records the limit the room asks for and
 // returns a signal the test controls.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -365,10 +366,35 @@ describe('a request to YouTube without an answer', () => {
     });
   }
 
+  // YouTube may count otherwise than we do. Every lookup, by the shortest way:
+  const LOOKUPS = [
+    ...WAYS.filter((way) => way.looksUp),
+    { name: 'the check of a programme', start: (room) => ({ done: room.fetchProgrammeChecks([track(1).videoId], 'nl') }) },
+    { name: 'a look at the other hits of a search', start: (room) => ({ done: room.askAboutVideos([track(1).videoId]).catch(() => {}) }) },
+  ];
+  for (const way of LOOKUPS) {
+    it(`${way.name}: YouTube says that the lookups of the day are spent, and no room asks again`, TIME_LIMIT, async () => {
+      const quota = createYouTubeQuota();
+      Room.setYouTubeQuota(quota);
+      const body = { error: { code: 403, message: 'The request cannot be completed', errors: [{ domain: 'youtube.quota', reason: 'quotaExceeded' }] } };
+      globalThis.fetch = async (url, { signal } = {}) => {
+        requests.push({ url, signal });
+        return { ok: false, status: 403, json: async () => body, text: async () => JSON.stringify(body) };
+      };
+      const room = makeRoom();
+      const run = way.start(room);
+      const result = await within(run.done, 'the room still waits');
+      way.check?.({ ...run, result, room });
+      assert.deepEqual([requests.length, quota.lookupsLeft()], [1, 0]);
+      await makeRoom().checkVideoAvailability([track(3).videoId]);
+      assert.equal(requests.length, 1);
+    });
+  }
+
   it('a list longer than one request: gives each part a limit of its own', TIME_LIMIT, async () => {
     globalThis.fetch = silent;
     const room = makeRoom();
-    // YouTube is asked for 50 videos at a time.
+    // YouTube is asked for 47 videos at a time.
     const ids = Array.from({ length: 51 }, (_, i) => track(i + 1).videoId);
     const done = room.checkVideoAvailability(ids);
     await settle();

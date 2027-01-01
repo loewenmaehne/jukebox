@@ -5,6 +5,7 @@
 // and what may not stay in there: whoever deleted their account, and a
 // suggestion that waited for 28 days. For the titles see title-age.test.js.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -754,8 +755,11 @@ describe('what a room keeps', () => {
         assert.equal(db.getRoomHistory(room.id).length, room.state.history.length);
         return room.state.history.length;
       };
+      db.upsertVideo({ ...fresh(9), id: videoId(9), category_id: '10', language: null });
+      assert.equal(await left(3, { items: [] }), 3, 'not even the one it confirmed last is there (youtube-witnesses.js)');
+      raw.prepare('UPDATE videos SET checked = 0').run();
       assert.equal(await left(4, { items: [] }), 4);
-      assert.equal(await left(3, { items: [] }), 0, 'so few may all be gone');
+      assert.equal(await left(3, { items: [] }), 0, 'so few may all be gone, with none to compare');
       assert.equal(await left(1, {}), 1, 'an answer without a list says nothing');
     });
 
