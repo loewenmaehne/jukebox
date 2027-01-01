@@ -108,7 +108,7 @@ describe('a channel without a library that nobody uses', () => {
 
   // Every way a library loses songs that are gone or may not play here.
   const LOSSES = {
-    'the daily renewal found them gone or refused': (id) => db.removeVideos({ gone: [videoId(1)], refused: [videoId(2)] }, new Set()),
+    'the daily renewal found them gone or refused': () => db.removeVideos({ gone: [videoId(1)], refused: [videoId(2)] }, new Set()),
     'the channel looked them up when somebody joined': (id) => load(id).rehydrateVisibleMetadata(),
     'the Auto-DJ looked them up': (id) => load(id).populateQueueFromHistory(),
   };
