@@ -1579,6 +1579,9 @@ class Room {
             const invalidVideoIds = new Set();
 
             for (const track of candidates) {
+                // Blocked by the operator while YouTube was asked. The stored
+                // library keeps it, for when it is allowed again.
+                if (isBlocked(track.videoId)) continue;
                 if (validVideos.has(track.videoId)) {
                     const fresh = validVideos.get(track.videoId);
                     const copy = {
@@ -2307,8 +2310,10 @@ class Room {
         const wanted = new Set(programme.items.map(item => item.videoId));
         const checkedAt = Date.now();
         const fetched_at = unixNow();
-        for (const [id, check] of answers) {
+        for (const [id, answer] of answers) {
             if (!wanted.has(id)) continue;
+            // Blocked by the operator while YouTube was asked.
+            const check = isBlocked(id) ? programmes.blockedCheck() : answer;
             if (unanswered(check) && !unanswered(this.programmeChecks.get(id))) continue;
             // A title from the videos cache is older than this answer.
             this.programmeChecks.set(id, { fetched_at, ...check, checkedAt });
@@ -2810,7 +2815,8 @@ class Room {
         const found = await this.checkVideoAvailability(unknown);
         const kept = results.filter((result) => !unknown.includes(result.videoId) || found.has(result.videoId));
         if (kept.length < results.length) db.trimRelatedVideos(videoId, kept);
-        return kept.filter((result) => !unknown.includes(result.videoId) || found.get(result.videoId));
+        // One may have been blocked while YouTube was asked about the others.
+        return kept.filter((result) => !isBlocked(result.videoId) && (!unknown.includes(result.videoId) || found.get(result.videoId)));
     }
 
     async handleFetchSuggestions(ws, { videoId }) {
