@@ -340,7 +340,8 @@ export default {
 		"modalTitle": "Powiązane filmy",
 		"basedOn": "Na podstawie:",
 		"loading": "Wyszukiwanie podobnych filmów...",
-		"empty": "Nie znaleziono propozycji."
+		"empty": "Nie znaleziono propozycji.",
+		"source": "Z wyszukiwania wykonawcy w YouTube, w kategorii Muzyka. CueVote pomija filmy, których nie da się tu odtworzyć."
 	},
 	"banned": {
 		"title": "Zablokowane filmy",

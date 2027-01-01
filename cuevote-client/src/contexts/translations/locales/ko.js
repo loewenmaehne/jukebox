@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "관련 동영상",
 		"basedOn": "기반:",
 		"loading": "유사 동영상 검색 중...",
-		"empty": "추천을 찾을 수 없습니다."
+		"empty": "추천을 찾을 수 없습니다.",
+		"source": "YouTube에서 아티스트를 '음악' 카테고리로 검색한 결과입니다. 여기서 재생할 수 없는 동영상은 CueVote가 제외합니다."
 	},
 	"banned": {
 		"title": "차단된 동영상",

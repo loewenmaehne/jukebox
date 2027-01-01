@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "関連動画",
 		"basedOn": "基準:",
 		"loading": "類似動画を検索中...",
-		"empty": "おすすめが見つかりません。"
+		"empty": "おすすめが見つかりません。",
+		"source": "YouTubeでアーティスト名を「音楽」カテゴリで検索した結果です。ここで再生できない動画は、CueVoteが除外しています。"
 	},
 	"banned": {
 		"title": "禁止された動画",

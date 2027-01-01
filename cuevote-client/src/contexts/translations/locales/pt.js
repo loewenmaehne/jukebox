@@ -338,7 +338,8 @@ export default {
 		"modalTitle": "Vídeos relacionados",
 		"basedOn": "Baseado em:",
 		"loading": "Buscando vídeos similares...",
-		"empty": "Nenhuma sugestão encontrada."
+		"empty": "Nenhuma sugestão encontrada.",
+		"source": "De uma busca no YouTube pelo artista, na categoria Música. O CueVote deixa de fora os vídeos que não podem tocar aqui."
 	},
 	"banned": {
 		"title": "Vídeos banidos",

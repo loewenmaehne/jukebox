@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "Video terkait",
 		"basedOn": "Berdasarkan:",
 		"loading": "Mencari video serupa...",
-		"empty": "Tidak ada saran ditemukan."
+		"empty": "Tidak ada saran ditemukan.",
+		"source": "Dari pencarian YouTube untuk artis ini, dalam kategori Musik. CueVote tidak menampilkan video yang tidak dapat diputar di sini."
 	},
 	"banned": {
 		"title": "Video diblokir",

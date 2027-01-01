@@ -338,7 +338,8 @@ export default {
 		"modalTitle": "Videoclipuri asemănătoare",
 		"basedOn": "Bazat pe:",
 		"loading": "Se caută videoclipuri similare...",
-		"empty": "Nu au fost găsite sugestii."
+		"empty": "Nu au fost găsite sugestii.",
+		"source": "Dintr-o căutare pe YouTube după artist, în categoria Muzică. CueVote lasă deoparte videoclipurile care nu pot fi redate aici."
 	},
 	"banned": {
 		"title": "Videoclipuri interzise",

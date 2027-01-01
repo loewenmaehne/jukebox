@@ -213,7 +213,8 @@ export default {
 		"basedOn": "Basado en:",
 		"loading": "Buscando videos similares...",
 		"empty": "No se encontraron sugerencias.",
-		"title": "Videos relacionados"
+		"title": "Videos relacionados",
+		"source": "De una búsqueda en YouTube del artista, en la categoría Música. CueVote deja fuera los videos que no se pueden reproducir aquí."
 	},
 	"app": {
 		"switching": "Cambiando canales...",

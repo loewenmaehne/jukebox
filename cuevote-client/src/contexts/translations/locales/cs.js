@@ -340,7 +340,8 @@ export default {
 		"modalTitle": "Související videa",
 		"basedOn": "Na základě:",
 		"loading": "Hledání podobných videí...",
-		"empty": "Nebyly nalezeny žádné návrhy."
+		"empty": "Nebyly nalezeny žádné návrhy.",
+		"source": "Z vyhledávání interpreta na YouTube, v kategorii Hudba. CueVote vynechává videa, která se tu nedají přehrát."
 	},
 	"banned": {
 		"title": "Zakázaná videa",

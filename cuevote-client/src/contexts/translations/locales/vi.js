@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "Video liên quan",
 		"basedOn": "Dựa trên:",
 		"loading": "Đang tìm video tương tự...",
-		"empty": "Không tìm thấy gợi ý."
+		"empty": "Không tìm thấy gợi ý.",
+		"source": "Từ kết quả tìm kiếm nghệ sĩ trên YouTube, trong danh mục Âm nhạc. CueVote bỏ qua những video không phát được ở đây."
 	},
 	"banned": {
 		"title": "Video bị cấm",

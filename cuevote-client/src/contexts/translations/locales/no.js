@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "Relaterte videoer",
 		"basedOn": "Basert på:",
 		"loading": "Søker etter lignende videoer...",
-		"empty": "Ingen forslag funnet."
+		"empty": "Ingen forslag funnet.",
+		"source": "Fra et YouTube-søk på artisten, i kategorien Musikk. CueVote utelater videoer som ikke kan spilles av her."
 	},
 	"banned": {
 		"title": "Bannlyste videoer",

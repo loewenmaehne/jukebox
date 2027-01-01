@@ -213,7 +213,8 @@ export default {
 		"modalTitle": "Vidéos similaires",
 		"basedOn": "Basé sur :",
 		"loading": "Recherche de vidéos similaires...",
-		"empty": "Aucune suggestion trouvée."
+		"empty": "Aucune suggestion trouvée.",
+		"source": "D'après une recherche YouTube sur l'artiste, dans la catégorie Musique. CueVote écarte les vidéos qui ne peuvent pas être lues ici."
 	},
 	"app": {
 		"switching": "Changement de chaîne...",

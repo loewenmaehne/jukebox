@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "Relaterade videor",
 		"basedOn": "Baserat på:",
 		"loading": "Söker liknande videor...",
-		"empty": "Inga förslag hittades."
+		"empty": "Inga förslag hittades.",
+		"source": "Från en YouTube-sökning på artisten, i kategorin Musik. CueVote utelämnar videor som inte kan spelas upp här."
 	},
 	"banned": {
 		"title": "Bannade videor",

@@ -338,7 +338,8 @@ export default {
 		"modalTitle": "Povezani videi",
 		"basedOn": "Na temelju:",
 		"loading": "Tražim slične videe...",
-		"empty": "Nisu pronađeni prijedlozi."
+		"empty": "Nisu pronađeni prijedlozi.",
+		"source": "Iz pretraživanja izvođača na YouTubeu, u kategoriji Glazba. CueVote izostavlja videe koji se ovdje ne mogu reproducirati."
 	},
 	"banned": {
 		"title": "Zabranjeni videi",

@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "Kapcsolódó videók",
 		"basedOn": "Alapja:",
 		"loading": "Hasonló videók keresése...",
-		"empty": "Nem találhatók javaslatok."
+		"empty": "Nem találhatók javaslatok.",
+		"source": "Az előadóra indított YouTube-keresésből, a Zene kategóriában. A CueVote kihagyja azokat a videókat, amelyek itt nem játszhatók le."
 	},
 	"banned": {
 		"title": "Tiltott videók",

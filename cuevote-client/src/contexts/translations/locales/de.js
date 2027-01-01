@@ -213,7 +213,8 @@ export default {
 		"modalTitle": "Ähnliche Videos",
 		"basedOn": "Basierend auf:",
 		"loading": "Suche ähnliche Videos...",
-		"empty": "Keine Vorschläge gefunden."
+		"empty": "Keine Vorschläge gefunden.",
+		"source": "Aus einer YouTube-Suche nach dem Interpreten, in der Kategorie Musik. CueVote lässt Videos weg, die sich hier nicht abspielen lassen."
 	},
 	"app": {
 		"switching": "Kanal wechseln...",

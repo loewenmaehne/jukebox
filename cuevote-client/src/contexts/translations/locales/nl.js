@@ -213,7 +213,8 @@ export default {
 		"modalTitle": "Gerelateerde video's",
 		"basedOn": "Gebaseerd op:",
 		"loading": "Zoeken naar vergelijkbare video's...",
-		"empty": "Geen suggesties gevonden."
+		"empty": "Geen suggesties gevonden.",
+		"source": "Uit een YouTube-zoekopdracht naar de artiest, in de categorie Muziek. CueVote laat video's weg die hier niet kunnen worden afgespeeld."
 	},
 	"app": {
 		"switching": "Kanaal wisselen...",

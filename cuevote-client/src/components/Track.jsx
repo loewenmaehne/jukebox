@@ -16,6 +16,7 @@ import { isAppleKey } from "../utils/trackKeys";
 import { useSafety } from "../hooks/useSafety";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { TextWithName } from "./TextWithName";
+import { textDirection } from "./programmeFormat";
 
 const buildWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
 
@@ -370,6 +371,19 @@ export function Track({
                 <div className="py-4 text-center text-sm text-ink-2">
                   {t('suggestions.empty', 'No suggestions found.')}
                 </div>
+              )}
+
+              {/* Where these videos come from, and that some are left out:
+                  YouTube's Developer Policies allow no filter that a viewer
+                  does not know of. Under the videos, as a source stands under
+                  what it is the source of. */}
+              {!isFetchingSuggestions && !isApple && (
+                <p
+                  dir={textDirection(language)}
+                  className={`text-balance px-1 text-xs leading-[18px] text-ink-2 ${suggestions && suggestions.length > 0 ? "" : "text-center"}`}
+                >
+                  {t('suggestions.source')}
+                </p>
               )}
             </div>
           )}

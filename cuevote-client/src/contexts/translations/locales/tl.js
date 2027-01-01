@@ -309,7 +309,8 @@ export default {
 		"modalTitle": "Mga kaugnay na video",
 		"basedOn": "Batay sa:",
 		"loading": "Naghahanap ng mga katulad na video...",
-		"empty": "Walang nakitang mungkahi."
+		"empty": "Walang nakitang mungkahi.",
+		"source": "Mula sa paghahanap sa YouTube para sa artist, sa kategoryang Music. Hindi isinasama ng CueVote ang mga video na hindi mapapatugtog dito."
 	},
 	"banned": {
 		"title": "Mga ipinagbabawal na video",

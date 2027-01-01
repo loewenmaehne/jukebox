@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "相关视频",
 		"basedOn": "基于:",
 		"loading": "正在查找相似视频...",
-		"empty": "未找到推荐。"
+		"empty": "未找到推荐。",
+		"source": "来自 YouTube 上对该艺人的搜索，类别为“音乐”。CueVote 会略去无法在此播放的视频。"
 	},
 	"banned": {
 		"title": "已禁视频",

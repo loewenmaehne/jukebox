@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "Liittyvät videot",
 		"basedOn": "Perustuu:",
 		"loading": "Etsitään samankaltaisia videoita...",
-		"empty": "Ehdotuksia ei löytynyt."
+		"empty": "Ehdotuksia ei löytynyt.",
+		"source": "YouTube-hausta artistin nimellä, luokassa Musiikki. CueVote jättää pois videot, joita ei voi toistaa täällä."
 	},
 	"banned": {
 		"title": "Estetyt videot",

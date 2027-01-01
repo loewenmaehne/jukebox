@@ -213,7 +213,8 @@ export default {
 		"modalTitle": "Related Videos",
 		"basedOn": "Based on:",
 		"loading": "Finding similar videos...",
-		"empty": "No suggestions found."
+		"empty": "No suggestions found.",
+		"source": "From a YouTube search for the artist, in the category Music. CueVote leaves out videos that cannot play here."
 	},
 	"app": {
 		"switching": "Switching Channels...",

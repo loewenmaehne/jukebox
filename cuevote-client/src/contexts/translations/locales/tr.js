@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "İlgili videolar",
 		"basedOn": "Şuna dayanarak:",
 		"loading": "Benzer videolar aranıyor...",
-		"empty": "Öneri bulunamadı."
+		"empty": "Öneri bulunamadı.",
+		"source": "Sanatçı için yapılan bir YouTube aramasından, Müzik kategorisinde. CueVote burada oynatılamayan videoları göstermez."
 	},
 	"banned": {
 		"title": "Yasaklı videolar",

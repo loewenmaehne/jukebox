@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "相關影片",
 		"basedOn": "基於:",
 		"loading": "正在尋找相似影片...",
-		"empty": "未找到推薦。"
+		"empty": "未找到推薦。",
+		"source": "來自 YouTube 上對該藝人的搜尋，類別為「音樂」。CueVote 會略過無法在此播放的影片。"
 	},
 	"banned": {
 		"title": "已封鎖影片",
