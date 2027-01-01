@@ -6,9 +6,9 @@
 // the privacy policy every visitor is asked once again, and reads what is new:
 // write that into `consent.changed`.
 export const LEGAL_DATES = {
-	terms: '2026-12-28',
-	privacy: '2026-12-28',
-	imprint: '2026-12-28',
+	terms: '2027-01-01',
+	privacy: '2027-01-01',
+	imprint: '2027-01-01',
 	attributions: '2026-11-13',
 };
 
