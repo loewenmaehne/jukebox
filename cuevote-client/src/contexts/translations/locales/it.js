@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Avvia con sottotitoli",
 		"searchCountries": "Cerca paesi...",
 		"listedNote": "Tutti vedono questo canale nella lobby.",
-		"showHost": "Mostra anche il mio nome (“{line}”)"
+		"showHost": "Mostra anche il mio nome (“{line}”)",
+		"deleteAccountYouTube": "Questo non elimina i dati che YouTube o Google ha su di te. Quelli li elimini su YouTube o nel tuo account Google."
 	},
 	"player": {
 		"errorGeneric": "Si è verificato un errore durante la riproduzione.",
 		"errorNotFound": "Questo video non è disponibile.",
-		"errorRestricted": "Questo video non è disponibile nel tuo paese.",
-		"errorIPBlocked": "YouTube sta limitando la riproduzione su questa rete.",
-		"ipBlockTitle": "Impossibile riprodurre su questa rete",
-		"ipBlockMessage": "YouTube sta limitando la riproduzione video sulla tua rete attuale. Prova a passare ai dati mobili o a una diversa connessione Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Riproduzione limitata",
-		"ipBlockRetry": "Ricarica",
-		"ipBlockDismiss": "Chiudi"
+		"errorRestricted": "Questo video non può essere riprodotto qui. YouTube o il proprietario del video non lo consente in questo lettore.",
+		"ipBlockMessage": "Il video non parte su questo dispositivo o su questa rete. Ricarica la pagina oppure prova con i dati mobili o con un'altra rete Wi-Fi.",
+		"ipBlockRetry": "Ricarica"
 	},
 	"cookie": {
 		"title": "Caricare YouTube?",
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "nella libreria",
 		"about": "Informazioni sulla libreria",
 		"info1": "Questa libreria mostra brani unici riprodotti negli ultimi <strong>28 giorni</strong>.",
-		"info2": "I brani più vecchi sono nascosti per garantire la freschezza dei metadati, ma non vengono <strong>mai eliminati</strong>. La funzione <strong>Riempimento Automatico</strong> ricorda l'intera cronologia e riporterà automaticamente i vecchi brani nella coda (e in questo elenco) quando necessario!",
+		"info2": "I brani più vecchi sono nascosti per garantire la freschezza dei metadati. La funzione <strong>Riempimento Automatico</strong> li ricorda e li riporta automaticamente nella coda (e in questo elenco) quando serve, finché sono ancora disponibili.",
 		"empty": "Nessun brano trovato"
 	},
 	"pending": {
@@ -304,9 +301,7 @@ export default {
 		"upNext": "In coda",
 		"queueEmpty": "Coda vuota",
 		"errorNotFound": "Video non trovato",
-		"errorRestricted": "Video non disponibile nel tuo paese",
 		"skippedRestricted": "'{title}' saltato (Non disponibile)",
-		"skippedIPBlocked": "'{title}' saltato — YouTube sta limitando questa rete",
 		"backToNow": "Torna a ora",
 		"addVideos": "Aggiungi video per iniziare"
 	},

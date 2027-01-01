@@ -14,6 +14,8 @@ import { remToPx } from "../utils/remToPx";
 // How long the bar shows by itself in cinema mode, when the title changes or
 // somebody has touched it.
 const SHOWN_MS = 3000;
+// How long it takes to slide out there (duration-300 below).
+const SLIDE_MS = 300;
 
 export function PlaybackControls({
   isPlaying,
@@ -51,12 +53,15 @@ export function PlaybackControls({
   // Shown in cinema mode too, without fading out: the Play button is the
   // next thing to press (a block that waits to be switched on).
   stayShown = false,
+  // How high the strip is that brings the bar back in cinema mode, in pixels.
+  // The video ends above it.
+  edge = 0,
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [tempVisible, setTempVisible] = useState(false);
   const hideTimeoutRef = useRef(null);
   const progressBarRef = useRef(null);
-  const overlayRef = useRef(null);
+
   const isHoveredRef = useRef(false);
   const { t, language } = Language.useLanguage();
   // The title plays in another version than its music video. The bar says so
@@ -146,11 +151,16 @@ export function PlaybackControls({
   // Calculate visibility before using it in effects
   const shouldShow = (!isCinemaMode || isHovered || tempVisible || stayShown) && canShowControls;
 
-  // Notify parent of visibility changes
+  // Notify parent of visibility changes. A bar that hides slides out first, and
+  // the video takes its place once it is gone: nothing may lie over the player.
   useEffect(() => {
-    if (onVisibilityChange) {
-      onVisibilityChange(shouldShow);
+    if (!onVisibilityChange) return undefined;
+    if (shouldShow) {
+      onVisibilityChange(true);
+      return undefined;
     }
+    const gone = setTimeout(() => onVisibilityChange(false), SLIDE_MS);
+    return () => clearTimeout(gone);
   }, [shouldShow, onVisibilityChange]);
 
   // Handle window blur (e.g. clicking into iframe) as a "leave" event
@@ -233,12 +243,14 @@ export function PlaybackControls({
 
       {isCinemaMode && (
         <div
-          ref={overlayRef}
-          className="fixed bottom-0 left-0 w-full h-2 z-[60] bg-transparent"
+          className="fixed bottom-0 left-0 z-[60] flex w-full items-center justify-center bg-black"
+          style={{ height: `${edge}px` }}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleTouchInteraction}
-        />
+        >
+          <span aria-hidden="true" className="h-1 w-12 rounded-full bg-white/25" />
+        </div>
       )}
       <footer
         ref={footerRef}
@@ -250,6 +262,8 @@ export function PlaybackControls({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onTouchStart={handleTouchInteraction}
+        // A remote control or a keyboard reaches its buttons while it is away.
+        onFocus={activateTemporaryVisibility}
       >
         {/* Progress Bar. The owner seeks on it: the area that takes the
             pointer reaches above and below the line, which is too thin to hit
@@ -447,4 +461,5 @@ PlaybackControls.propTypes = {
   docked: PropTypes.bool,
   showVolume: PropTypes.bool,
   stayShown: PropTypes.bool,
+  edge: PropTypes.number,
 };

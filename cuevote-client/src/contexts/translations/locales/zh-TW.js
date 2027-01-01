@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "啟用字幕開始",
 		"searchCountries": "搜尋國家...",
 		"listedNote": "所有人都能在大廳看到此頻道。",
-		"showHost": "同時顯示我的名字（「{line}」）"
+		"showHost": "同時顯示我的名字（「{line}」）",
+		"deleteAccountYouTube": "這不會刪除 YouTube 或 Google 保存的關於你的資料。你可以在 YouTube 或你的 Google 帳戶中刪除這些資料。"
 	},
 	"player": {
 		"errorGeneric": "播放此影片時發生錯誤。",
 		"errorNotFound": "此影片無法使用。",
-		"errorRestricted": "此影片在你所在的國家/地區無法使用。",
-		"errorIPBlocked": "YouTube 正在限制此網路上的播放。",
-		"ipBlockTitle": "無法在此網路上播放",
-		"ipBlockMessage": "YouTube 正在限制你目前網路上的影片播放。請嘗試切換到行動數據或其他 Wi-Fi 連線。",
-		"ipBlockYouTubeStatus": "youtube.com — 播放受限",
-		"ipBlockRetry": "重新載入",
-		"ipBlockDismiss": "關閉"
+		"errorRestricted": "此影片無法在這裡播放。YouTube 或影片擁有者不允許在此播放器中播放。",
+		"ipBlockMessage": "影片無法在此裝置或網路上開始播放。請重新載入頁面，或改用行動數據或其他 Wi-Fi 網路。",
+		"ipBlockRetry": "重新載入"
 	},
 	"cookie": {
 		"title": "要載入 YouTube 嗎？",
@@ -264,7 +261,7 @@ export default {
 		"inLibrary": "在庫中",
 		"about": "關於媒體庫",
 		"info1": "此庫顯示過去 <strong>28 天</strong> 內播放過的影片，不重複顯示。",
-		"info2": "為了保持中繼資料的新鮮度，較舊的影片會被隱藏，但<strong>絕不會被刪除</strong>。<strong>自動填補</strong>功能仍會記住你的完整歷史記錄，並在需要時自動將舊影片帶回佇列（及此清單）！",
+		"info2": "為了保持資訊新鮮，較舊的影片會被隱藏。<strong>自動填補</strong>功能仍會記住它們，只要影片仍然可用，就會在需要時自動將其帶回佇列（及此清單）。",
 		"empty": "未找到影片"
 	},
 	"pending": {
@@ -300,9 +297,7 @@ export default {
 		"upNext": "即將播放",
 		"queueEmpty": "佇列為空",
 		"errorNotFound": "找不到影片",
-		"errorRestricted": "影片在你所在地區不可用",
 		"skippedRestricted": "已跳過'{title}'（不可用）",
-		"skippedIPBlocked": "已跳過'{title}' — YouTube 正在限制此網路",
 		"backToNow": "回到目前",
 		"addVideos": "新增影片以開始播放"
 	},

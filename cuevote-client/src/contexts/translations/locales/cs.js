@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Spustit s titulky",
 		"searchCountries": "Hledat země...",
 		"listedNote": "Tento kanál vidí v lobby všichni.",
-		"showHost": "Zobrazit také mé jméno („{line}“)"
+		"showHost": "Zobrazit také mé jméno („{line}“)",
+		"deleteAccountYouTube": "Tím se nesmažou údaje, které o vás má YouTube nebo Google. Ty smažete na YouTube nebo ve svém účtu Google."
 	},
 	"player": {
 		"errorGeneric": "Při přehrávání tohoto videa došlo k chybě.",
 		"errorNotFound": "Toto video není dostupné.",
-		"errorRestricted": "Toto video není dostupné ve vaší zemi.",
-		"errorIPBlocked": "YouTube omezuje přehrávání v této síti.",
-		"ipBlockTitle": "Nelze přehrát v této síti",
-		"ipBlockMessage": "YouTube omezuje přehrávání videa ve vaší aktuální síti. Zkuste přepnout na mobilní data nebo jiné Wi-Fi připojení.",
-		"ipBlockYouTubeStatus": "youtube.com — Přehrávání omezeno",
-		"ipBlockRetry": "Znovu načíst",
-		"ipBlockDismiss": "Zavřít"
+		"errorRestricted": "Toto video zde nelze přehrát. YouTube nebo vlastník videa to v tomto přehrávači nepovoluje.",
+		"ipBlockMessage": "Video se na tomto zařízení nebo v této síti nespustí. Načtěte stránku znovu nebo zkuste mobilní data či jinou síť Wi-Fi.",
+		"ipBlockRetry": "Znovu načíst"
 	},
 	"cookie": {
 		"title": "Načíst YouTube?",
@@ -267,7 +264,7 @@ export default {
 		"inLibrary": "v knihovně",
 		"about": "O knihovně",
 		"info1": "Tato knihovna zobrazuje unikátní skladby přehrané za posledních <strong>28 dní</strong>.",
-		"info2": "Starší skladby jsou skryty pro čerstvost metadat, ale <strong>nikdy nejsou smazány</strong>. Funkce <strong>Automatické Doplnění</strong> si pamatuje celou vaši historii a automaticky vrátí starší skladby do fronty (a tohoto seznamu), když je potřeba!",
+		"info2": "Starší skladby jsou skryty, aby údaje zůstaly aktuální. Funkce <strong>Automatické Doplnění</strong> si je dál pamatuje a v případě potřeby je automaticky vrátí do fronty (a do tohoto seznamu), pokud jsou stále dostupné.",
 		"empty": "Nebyly nalezeny žádné skladby"
 	},
 	"pending": {
@@ -305,9 +302,7 @@ export default {
 		"upNext": "Další",
 		"queueEmpty": "Fronta je prázdná",
 		"errorNotFound": "Video nenalezeno",
-		"errorRestricted": "Nedostupné ve vaší zemi",
 		"skippedRestricted": "'{title}' přeskočeno (nedostupné)",
-		"skippedIPBlocked": "'{title}' přeskočeno — YouTube omezuje tuto síť",
 		"backToNow": "Zpět na aktuální",
 		"addVideos": "Přidejte videa pro zahájení",
 		"channelSuffix": "Kanál"

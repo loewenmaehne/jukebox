@@ -107,11 +107,15 @@ let hidden = null;
  * seconds). It gets the new ones, and the end of those that are back sooner.
  * The reasons are those of the reports it took, not of every one there is:
  * their owner reads them (lobbyNotice), and more would tell how many reported.
+ * Reports that took it out once and still wait for a decision do not stand in
+ * the way of new ones: after the 30 days these count by themselves.
  */
 function hiddenByReports(rows, nowSeconds, lastHidden) {
     const reasons = new Map(); // roomId -> reporter -> reason
+    const countFrom = new Map(); // roomId -> since when its reports count anew
     const out = new Map();
     for (const row of rows) {
+        if (row.created_at < countFrom.get(row.room_id)) continue;
         let seen = reasons.get(row.room_id);
         if (!seen) reasons.set(row.room_id, (seen = new Map()));
         if (seen.size >= LOBBY_HIDE_WEIGHT || seen.has(row.reporter)) continue;
@@ -119,7 +123,11 @@ function hiddenByReports(rows, nowSeconds, lastHidden) {
         if (seen.size !== LOBBY_HIDE_WEIGHT) continue;
         let time = lastHidden.get(row.room_id);
         if (!time || row.created_at >= time.since + LOBBY_HIDE_AGAIN_S) time = { since: row.created_at, until: row.created_at + LOBBY_HIDE_MAX_S };
-        if (time.until <= nowSeconds) continue;
+        if (time.until <= nowSeconds) {
+            countFrom.set(row.room_id, time.since + LOBBY_HIDE_AGAIN_S);
+            reasons.delete(row.room_id);
+            continue;
+        }
         lastHidden.set(row.room_id, time);
         const given = new Set(seen.values());
         out.set(row.room_id, { until: time.until, reasons: REPORT_REASONS.filter((reason) => given.has(reason)) });

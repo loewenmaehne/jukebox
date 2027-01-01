@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Iniciar com legendas",
 		"searchCountries": "Pesquisar países...",
 		"listedNote": "Todos veem este canal no lobby.",
-		"showHost": "Mostrar também meu nome (“{line}”)"
+		"showHost": "Mostrar também meu nome (“{line}”)",
+		"deleteAccountYouTube": "Isso não exclui os dados que o YouTube ou o Google tem sobre você. Esses você exclui no YouTube ou na sua Conta do Google."
 	},
 	"player": {
 		"errorGeneric": "Ocorreu um erro ao reproduzir este vídeo.",
 		"errorNotFound": "Este vídeo não está disponível.",
-		"errorRestricted": "Este vídeo não está disponível no seu país.",
-		"errorIPBlocked": "O YouTube está limitando a reprodução nesta rede.",
-		"ipBlockTitle": "Não é possível reproduzir nesta rede",
-		"ipBlockMessage": "O YouTube está restringindo a reprodução de vídeo na sua rede atual. Tente mudar para dados móveis ou outra conexão Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Reprodução restrita",
-		"ipBlockRetry": "Recarregar",
-		"ipBlockDismiss": "Fechar"
+		"errorRestricted": "Este vídeo não pode ser reproduzido aqui. O YouTube ou o proprietário do vídeo não permite isso neste player.",
+		"ipBlockMessage": "O vídeo não inicia neste dispositivo ou nesta rede. Recarregue a página ou tente com dados móveis ou outra rede Wi-Fi.",
+		"ipBlockRetry": "Recarregar"
 	},
 	"cookie": {
 		"title": "Carregar o YouTube?",
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "na biblioteca",
 		"about": "Sobre a biblioteca",
 		"info1": "Esta biblioteca exibe vídeos únicos tocados nos últimos <strong>28 dias</strong>.",
-		"info2": "Vídeos mais antigos são ocultados para garantir a atualização dos metadados, mas <strong>nunca são excluídos</strong>. O recurso de <strong>Preenchimento Automático</strong> lembra de todo o seu histórico e trará automaticamente vídeos antigos de volta para a fila (e para esta lista) quando necessário!",
+		"info2": "Vídeos mais antigos são ocultados para garantir a atualização dos metadados. O recurso de <strong>Preenchimento Automático</strong> se lembra deles e os traz automaticamente de volta para a fila (e para esta lista) quando necessário, enquanto ainda estiverem disponíveis.",
 		"empty": "Nenhum vídeo encontrado"
 	},
 	"pending": {
@@ -303,9 +300,7 @@ export default {
 		"upNext": "A seguir",
 		"queueEmpty": "Fila vazia",
 		"errorNotFound": "Vídeo não encontrado",
-		"errorRestricted": "Vídeo indisponível no seu país",
 		"skippedRestricted": "'{title}' ignorado (indisponível)",
-		"skippedIPBlocked": "'{title}' ignorado — YouTube limitando esta rede",
 		"backToNow": "Voltar ao atual",
 		"addVideos": "Adicione vídeos para começar",
 		"channelSuffix": "Canal"

@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Magsimula nang may Caption",
 		"searchCountries": "Maghanap ng bansa...",
 		"listedNote": "Nakikita ng lahat ang channel na ito sa lobby.",
-		"showHost": "Ipakita rin ang pangalan ko (“{line}”)"
+		"showHost": "Ipakita rin ang pangalan ko (“{line}”)",
+		"deleteAccountYouTube": "Hindi nito binubura ang data na hawak ng YouTube o Google tungkol sa iyo. Buburahin mo iyon sa YouTube o sa iyong Google Account."
 	},
 	"player": {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",
 		"errorNotFound": "Hindi available ang video na ito.",
-		"errorRestricted": "Hindi available ang video na ito sa iyong bansa.",
-		"errorIPBlocked": "Nililimitahan ng YouTube ang pag-play sa network na ito.",
-		"ipBlockTitle": "Hindi makapag-play sa network na ito",
-		"ipBlockMessage": "Nililimitahan ng YouTube ang pag-play ng video sa kasalukuyang network mo. Subukang lumipat sa mobile data o ibang koneksyon ng Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Limitado ang pag-play",
-		"ipBlockRetry": "I-reload",
-		"ipBlockDismiss": "I-dismiss"
+		"errorRestricted": "Hindi ma-play ang video na ito rito. Hindi ito pinapayagan ng YouTube o ng may-ari ng video sa player na ito.",
+		"ipBlockMessage": "Hindi nagsisimula ang video sa device o network na ito. I-reload ang page, o subukan ang mobile data o ibang Wi-Fi network.",
+		"ipBlockRetry": "I-reload"
 	},
 	"cookie": {
 		"title": "I-load ang YouTube?",
@@ -265,7 +262,7 @@ export default {
 		"inLibrary": "nasa library",
 		"about": "Tungkol sa library",
 		"info1": "Ipinapakita ng library na ito ang mga natatanging kanta na pinatugtog sa nakaraang <strong>28 araw</strong>.",
-		"info2": "Ang mga lumang kanta ay nakatago para sa pagiging bago ng metadata, ngunit <strong>hindi kailanman tatanggalin</strong>. Naaalala pa rin ng tampok na <strong>Auto Refill</strong> ang iyong buong kasaysayan at awtomatiko nitong ibabalik ang mga lumang kanta sa pila (at sa listahang ito) kapag kailangan!",
+		"info2": "Nakatago ang mga lumang kanta para manatiling bago ang datos. Naaalala pa rin ang mga ito ng tampok na <strong>Auto Refill</strong> at awtomatiko nitong ibinabalik sa pila (at sa listahang ito) kapag kailangan, hangga't available pa ang mga ito.",
 		"empty": "Walang kanta na nahanap"
 	},
 	"pending": {
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Susunod",
 		"queueEmpty": "Walang laman ang pila",
 		"errorNotFound": "Hindi nahanap ang video",
-		"errorRestricted": "Hindi available sa iyong bansa",
 		"skippedRestricted": "'{title}' nilaktawan (Hindi available)",
-		"skippedIPBlocked": "'{title}' nilaktawan — Nililimitahan ng YouTube ang network na ito",
 		"backToNow": "Bumalik sa Ngayon",
 		"channelSuffix": "Channel",
 		"addVideos": "Magdagdag ng mga video upang magsimula"

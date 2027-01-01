@@ -670,11 +670,16 @@ The **public** "AI DJ" endpoint (`cuevote-mcp/src/http.ts`, served at
 `mcp.cuevote.com`) lets any CueVote user connect an AI assistant via OAuth. See
 `cuevote-mcp/DESIGN-remote-dj.md`. This is **separate** from the stdio ops MCP.
 
-> ⚠️ **Gate the public flip on the YouTube quota review.** Steps 1–3 stand the
-> service up bound to **localhost only** (not reachable from the internet) — safe
-> to do anytime. Only Step 4 (nginx vhost) + Step 5 (Cloudflare DNS) actually
-> expose it; do those **only once the quota review is green**, since a public
-> AI-suggest channel raises YouTube Search-API usage.
+> ⚠️ **Switched off until YouTube has agreed.** YouTube's Developer Policies
+> (III.I.15) forbid an API service of one's own for its data. Whether an
+> assistant that reads a channel's queue and suggests videos is one, only YouTube
+> can say: the application for more quota asks it. Until there is a written yes,
+> `CUEVOTE_PUBLIC_DJ` stays unset. The service then answers `/health` only (so
+> deploys still check it), and everything else with 503; nobody can connect an
+> assistant, and none connected before has access. This switch does not touch the
+> operator's own stdio MCP. To switch it on: set `CUEVOTE_PUBLIC_DJ=on`, restart
+> the service, and take the sentence "switched off" out of the privacy policy
+> (`legalContent.js`, AI DJ, English and Dutch).
 
 **1. Server env** (`cuevote-server/.env`) — then restart the server:
 ```ini
@@ -691,6 +696,7 @@ pm2 restart cuevote-server
 **2. Remote-MCP env** (`cuevote-mcp/.env`, the file `setup-mcp.sh` also writes;
 a re-run of it changes only its three admin keys and keeps these):
 ```ini
+# CUEVOTE_PUBLIC_DJ=on                      # only with YouTube's written yes, see above
 CUEVOTE_HTTP_HOST=127.0.0.1
 CUEVOTE_HTTP_PORT=8082
 CUEVOTE_PUBLIC_URL=https://mcp.cuevote.com
@@ -708,12 +714,12 @@ CUEVOTE_WS_ORIGIN=https://cuevote.com
 cd /var/www/cuevote/cuevote-mcp && npm run build   # ensure dist/http.js is current
 pm2 start dist/http.js --name cuevote-mcp-dj
 pm2 save
-curl -fsS http://127.0.0.1:8082/health             # -> {"status":"ok",...}
+curl -fsS http://127.0.0.1:8082/health             # -> {"status":"ok","public":false,...}
 ```
 The consent page is already served at `https://cuevote.com/connect-ai` by the
 existing SPA (no nginx change needed for it).
 
-**4. nginx vhost — PUBLIC EXPOSURE (quota-gated).** `sudo nano /etc/nginx/sites-available/cuevote-mcp`:
+**4. nginx vhost — PUBLIC EXPOSURE (serves only with the switch on).** `sudo nano /etc/nginx/sites-available/cuevote-mcp`:
 ```nginx
 server {
     listen 80;
@@ -735,7 +741,7 @@ sudo nginx -t && sudo systemctl restart nginx
 sudo certbot --nginx -d mcp.cuevote.com            # TLS
 ```
 
-**5. Cloudflare — PUBLIC EXPOSURE (quota-gated).** Add a DNS record for `mcp`
+**5. Cloudflare — PUBLIC EXPOSURE (serves only with the switch on).** Add a DNS record for `mcp`
 pointing at the VPS and **orange-cloud it** (proxied) so the origin IP stays
 hidden, like the apex domain.
 

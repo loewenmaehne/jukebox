@@ -274,6 +274,36 @@ describe('a video that the operator blocked', () => {
     assert.equal(room.state.currentTrack.videoId, videoId(3));
   });
 
+  // YouTube takes 50 videos in one question.
+  for (const [when, library, blocksAt] of [
+    ['and YouTube does not answer then', [1, 2], 1],
+    ['and it was in a question before', Array.from({ length: 80 }, (_, n) => n + 1), 2],
+  ]) {
+    it(`is left out by the Auto-DJ when it is blocked meanwhile ${when}, and the library has it back later`, async () => {
+      const room = load({ library }, { maxQueueSize: 200 });
+      room.clients.add(socket());
+      const answering = globalThis.fetch;
+      let first;
+      globalThis.fetch = async (url) => {
+        const answer = await answering(url);
+        first ??= asked[0][0];
+        if (asked.length < blocksAt) return answer;
+        moderation.blockVideo(first, 'illegal');
+        return { ok: false, status: 503, text: async () => 'unavailable' };
+      };
+      await room.populateQueueFromHistory();
+      assert.equal(asked.length, blocksAt);
+      const left = library.map(videoId).filter((id) => id !== first);
+      assert.ok(room.state.queue.length > 0);
+      assert.deepEqual(ids(room.state.queue).filter((id) => !left.includes(id)), []);
+      assert.notEqual(room.state.currentTrack.videoId, first);
+      await settle();
+      sleep(room);
+      moderation.unblockVideo(first);
+      assert.ok(ids(wake(room.id).state.history).includes(first));
+    });
+  }
+
   it('is not offered as similar to another one', async () => {
     for (const n of [1, 2, 9]) db.upsertVideo({ id: videoId(n), title: `Song ${n}`, artist: 'Artist', thumbnail: '', duration: 200, category_id: '10', language: null });
     db.saveRelatedVideos(videoId(9), [1, 2].map((n) => ({ videoId: videoId(n), title: `Song ${n}`, artist: 'Artist', thumbnail: '' })));
@@ -282,6 +312,14 @@ describe('a video that the operator blocked', () => {
     await load().handleFetchSuggestions(ws, { videoId: videoId(9) });
     assert.deepEqual(ids(ws.sent[0].payload.suggestions), [videoId(2)]);
     assert.deepEqual(asked, []);
+
+    // Nor when it is blocked while YouTube is asked about another of them.
+    db.saveRelatedVideos(videoId(9), [2, 3].map((n) => ({ videoId: videoId(n), title: `Song ${n}`, artist: 'Artist', thumbnail: '' })));
+    const answering = globalThis.fetch;
+    globalThis.fetch = async (url) => { const answer = await answering(url); moderation.blockVideo(videoId(2), 'hateful'); return answer; };
+    const next = socket(OWNER);
+    await load().handleFetchSuggestions(next, { videoId: videoId(9) });
+    assert.deepEqual([asked, ids(next.sent[0].payload.suggestions)], [[[videoId(3)]], [videoId(3)]]);
   });
 
   describe('on Apple Music', () => {
@@ -358,6 +396,25 @@ describe('a video that the operator blocked', () => {
       await other.handleMessage(socket(HOST), { type: 'PROGRAMME_SAVE', payload: { title: '', startsAt: T0 + 60 * MIN, items: [{ videoId: videoId(1), start: 0, end: null }] } });
       await settle();
       assert.deepEqual([statuses(other), asked], [['blocked'], []]);
+    });
+
+    it('stays blocked when that comes while YouTube is asked about the rest of a long list', async () => {
+      const room = load({ is_public: 0 }, { autoRefill: false });
+      const items = Array.from({ length: 60 }, (_, n) => ({ videoId: videoId(n + 1), start: 0, end: null }));
+      const answering = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        const answer = await answering(url);
+        if (asked.length === 2) moderation.blockVideo(videoId(1), 'illegal');
+        return answer;
+      };
+      await room.handleMessage(socket(HOST), { type: 'PROGRAMME_SAVE', payload: { title: '', startsAt: T0, items } });
+      await settle();
+      await settle();
+      assert.equal(asked.length, 2);
+      assert.deepEqual(statuses(room), ['blocked', ...Array(59).fill('ok')]);
+      mock.timers.tick(5 * MIN + SECOND);
+      room.tick();
+      assert.equal(room.state.currentTrack.videoId, videoId(2));
     });
 
     it('ends at once when it plays, and the next ones move up', async () => {

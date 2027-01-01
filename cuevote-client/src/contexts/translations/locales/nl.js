@@ -106,18 +106,15 @@ export default {
 		"international": "Internationaal",
 		"searchCountries": "Zoek landen...",
 		"listedNote": "Iedereen ziet dit kanaal in de lobby.",
-		"showHost": "Ook mijn naam tonen (“{line}”)"
+		"showHost": "Ook mijn naam tonen (“{line}”)",
+		"deleteAccountYouTube": "Hiermee verwijder je geen gegevens die YouTube of Google over je heeft. Die verwijder je op YouTube of in je Google-account."
 	},
 	"player": {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",
 		"errorNotFound": "Deze video is niet beschikbaar.",
-		"errorRestricted": "Deze video is niet beschikbaar in jouw land.",
-		"errorIPBlocked": "YouTube beperkt het afspelen op dit netwerk.",
-		"ipBlockTitle": "Kan niet afspelen op dit netwerk",
-		"ipBlockMessage": "YouTube beperkt het afspelen van video's op je huidige netwerk. Probeer over te schakelen naar mobiele data of een andere Wi-Fi-verbinding.",
-		"ipBlockYouTubeStatus": "youtube.com — Afspelen beperkt",
-		"ipBlockRetry": "Herladen",
-		"ipBlockDismiss": "Sluiten"
+		"errorRestricted": "Deze video kan hier niet worden afgespeeld. YouTube of de eigenaar van de video staat dat in deze speler niet toe.",
+		"ipBlockMessage": "De video start niet op dit apparaat of netwerk. Laad de pagina opnieuw of probeer mobiele data of een ander wifi-netwerk.",
+		"ipBlockRetry": "Herladen"
 	},
 	"cookie": {
 		"title": "YouTube laden?",
@@ -272,7 +269,7 @@ export default {
 		"inLibrary": "in de bibliotheek",
 		"about": "Over de bibliotheek",
 		"info1": "Deze bibliotheek toont unieke video's die in de laatste <strong>28 dagen</strong> zijn gespeeld.",
-		"info2": "Oudere video's worden verborgen om de metadata actueel te houden, maar worden <strong>nooit verwijderd</strong>. De functie <strong>Automatisch Aanvullen</strong> onthoudt je volledige geschiedenis en zet oudere video's automatisch terug in de wachtrij (en deze lijst) wanneer nodig!",
+		"info2": "Oudere video's worden verborgen om de metadata actueel te houden. De functie <strong>Automatisch Aanvullen</strong> onthoudt ze wel en zet ze automatisch terug in de wachtrij (en in deze lijst) wanneer dat nodig is, zolang ze nog beschikbaar zijn.",
 		"empty": "Geen video's gevonden"
 	},
 	"pending": {
@@ -309,9 +306,7 @@ export default {
 		"upNext": "Volgende",
 		"queueEmpty": "Wachtrij leeg",
 		"errorNotFound": "Video niet gevonden",
-		"errorRestricted": "Video niet beschikbaar in jouw land",
 		"skippedRestricted": "'{title}' overgeslagen (Niet beschikbaar)",
-		"skippedIPBlocked": "'{title}' overgeslagen — YouTube beperkt dit netwerk",
 		"backToNow": "Terug naar nu",
 		"addVideos": "Voeg video's toe om af te spelen"
 	},

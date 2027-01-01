@@ -106,18 +106,15 @@ export default {
 		"international": "International",
 		"searchCountries": "Länder suchen",
 		"listedNote": "Alle sehen diesen Kanal in der Lobby.",
-		"showHost": "Auch meinen Namen anzeigen („{line}“)"
+		"showHost": "Auch meinen Namen anzeigen („{line}“)",
+		"deleteAccountYouTube": "Damit löschst du keine Daten, die YouTube oder Google über dich haben. Die löschst du bei YouTube oder in deinem Google-Konto."
 	},
 	"player": {
 		"errorGeneric": "Ein Fehler ist bei der Wiedergabe aufgetreten.",
 		"errorNotFound": "Dieses Video ist nicht verfügbar.",
-		"errorRestricted": "Dieses Video ist in deinem Land nicht verfügbar.",
-		"errorIPBlocked": "YouTube beschränkt die Wiedergabe in diesem Netzwerk.",
-		"ipBlockTitle": "Wiedergabe in diesem Netzwerk nicht möglich",
-		"ipBlockMessage": "YouTube beschränkt die Videowiedergabe in deinem aktuellen Netzwerk. Versuche, zu mobilen Daten oder einer anderen WLAN-Verbindung zu wechseln.",
-		"ipBlockYouTubeStatus": "youtube.com — Wiedergabe eingeschränkt",
-		"ipBlockRetry": "Neu laden",
-		"ipBlockDismiss": "Schließen"
+		"errorRestricted": "Dieses Video kann hier nicht abgespielt werden. YouTube oder der Inhaber des Videos erlaubt das in diesem Player nicht.",
+		"ipBlockMessage": "Das Video startet auf diesem Gerät oder in diesem Netz nicht. Lade die Seite neu oder versuche es mit mobilen Daten oder einem anderen WLAN.",
+		"ipBlockRetry": "Neu laden"
 	},
 	"cookie": {
 		"title": "YouTube laden?",
@@ -272,7 +269,7 @@ export default {
 		"inLibrary": "in der Bibliothek",
 		"about": "Über die Bibliothek",
 		"info1": "Diese Bibliothek zeigt alle Videos, die in den letzten <strong>28 Tagen</strong> gespielt wurden, jedes nur einmal.",
-		"info2": "Ältere Videos werden ausgeblendet, um die Aktualität der Metadaten zu gewährleisten, aber sie werden <strong>niemals gelöscht</strong>. Die <strong>Auto-Fill</strong>-Funktion merkt sich weiterhin deinen gesamten Verlauf und bringt ältere Videos bei Bedarf automatisch zurück in die Warteschlange (und diese Liste)!",
+		"info2": "Ältere Videos werden ausgeblendet, damit die Angaben aktuell bleiben. Die <strong>Auto-Fill</strong>-Funktion merkt sie sich weiterhin und bringt sie bei Bedarf automatisch zurück in die Warteschlange (und in diese Liste), solange es sie noch gibt.",
 		"empty": "Keine Videos gefunden"
 	},
 	"pending": {
@@ -309,9 +306,7 @@ export default {
 		"upNext": "Als Nächstes",
 		"queueEmpty": "Warteschlange leer",
 		"errorNotFound": "Video nicht gefunden",
-		"errorRestricted": "Video in deinem Land nicht verfügbar",
 		"skippedRestricted": "'{title}' übersprungen (Nicht verfügbar)",
-		"skippedIPBlocked": "'{title}' übersprungen — YouTube beschränkt dieses Netzwerk",
 		"backToNow": "Zurück zum Aktuellen",
 		"addVideos": "Füge Videos hinzu, um zu starten"
 	},

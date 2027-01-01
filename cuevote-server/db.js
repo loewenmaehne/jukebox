@@ -595,10 +595,13 @@ module.exports = {
     })();
     blocked.add(id);
   },
-  // Whether it was blocked.
+  // Whether it was blocked. Of some song the search cache may say that there is
+  // no other version (Room.findOtherVersion) only because this one was blocked:
+  // those are looked for again.
   unblockVideo: (id) => {
     const lifted = db.prepare('DELETE FROM blocked_videos WHERE id = ?').run(id).changes > 0;
     blocked.delete(id);
+    if (lifted) db.prepare("DELETE FROM search_cache WHERE term = 'https://www.youtube.com/watch?v=' || video_id").run();
     return lifted;
   },
   listBlockedVideos: () => db.prepare('SELECT id, reason, created_at FROM blocked_videos ORDER BY created_at DESC, id').all(),

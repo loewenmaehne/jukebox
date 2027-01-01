@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "字幕付きで開始",
 		"searchCountries": "国を検索...",
 		"listedNote": "このチャンネルはロビーで全員に表示されます。",
-		"showHost": "自分の名前も表示する（「{line}」）"
+		"showHost": "自分の名前も表示する（「{line}」）",
+		"deleteAccountYouTube": "この操作では、YouTubeやGoogleが保有しているあなたのデータは削除されません。それらはYouTubeまたはGoogleアカウントで削除できます。"
 	},
 	"player": {
 		"errorGeneric": "この動画の再生中にエラーが発生しました。",
 		"errorNotFound": "この動画は再生できません。",
-		"errorRestricted": "この動画はお住まいの国では視聴できません。",
-		"errorIPBlocked": "YouTubeがこのネットワークで再生を制限しています。",
-		"ipBlockTitle": "このネットワークでは再生できません",
-		"ipBlockMessage": "YouTubeが現在のネットワークでの動画再生を制限しています。モバイルデータや別のWi-Fi接続に切り替えてみてください。",
-		"ipBlockYouTubeStatus": "youtube.com — 再生が制限されています",
-		"ipBlockRetry": "再読み込み",
-		"ipBlockDismiss": "閉じる"
+		"errorRestricted": "この動画はここでは再生できません。YouTubeまたは動画の所有者が、このプレーヤーでの再生を許可していません。",
+		"ipBlockMessage": "この端末またはネットワークでは動画が始まりません。ページを再読み込みするか、モバイルデータや別のWi-Fiネットワークをお試しください。",
+		"ipBlockRetry": "再読み込み"
 	},
 	"cookie": {
 		"title": "YouTube を読み込みますか？",
@@ -264,7 +261,7 @@ export default {
 		"inLibrary": "ライブラリ内",
 		"about": "ライブラリについて",
 		"info1": "このライブラリは過去 <strong>28日間</strong> に再生されたユニークな動画を表示します。",
-		"info2": "メタデータを最新に保つため古い動画は非表示になりますが、<strong>削除されることはありません</strong>。<strong>自動補充</strong>機能は全履歴を記憶しており、必要な時に自動的に古い動画をキュー（およびこのリスト）に戻します！",
+		"info2": "情報を最新に保つため、古い動画は非表示になります。<strong>自動補充</strong>機能は引き続きそれらを記憶しており、まだ視聴できるものは、必要なときに自動的にキュー（およびこのリスト）に戻します。",
 		"empty": "動画が見つかりません"
 	},
 	"pending": {
@@ -300,9 +297,7 @@ export default {
 		"upNext": "次に再生",
 		"queueEmpty": "キューは空です",
 		"errorNotFound": "動画が見つかりません",
-		"errorRestricted": "お住まいの国では視聴できません",
 		"skippedRestricted": "'{title}'をスキップしました（利用不可）",
-		"skippedIPBlocked": "'{title}'をスキップ — YouTubeがこのネットワークを制限中",
 		"backToNow": "現在へ戻る",
 		"addVideos": "動画を追加して再生を開始"
 	},

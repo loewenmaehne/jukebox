@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Rozpocznij z napisami",
 		"searchCountries": "Szukaj krajów...",
 		"listedNote": "Wszyscy widzą ten kanał w lobby.",
-		"showHost": "Pokaż też moje imię i nazwisko („{line}”)"
+		"showHost": "Pokaż też moje imię i nazwisko („{line}”)",
+		"deleteAccountYouTube": "Nie usuwa to danych, które ma o Tobie YouTube lub Google. Usuniesz je w YouTube lub na swoim koncie Google."
 	},
 	"player": {
 		"errorGeneric": "Wystąpił błąd podczas odtwarzania tego wideo.",
 		"errorNotFound": "To wideo jest niedostępne.",
-		"errorRestricted": "To wideo jest niedostępne w Twoim kraju.",
-		"errorIPBlocked": "YouTube ogranicza odtwarzanie w tej sieci.",
-		"ipBlockTitle": "Nie można odtwarzać w tej sieci",
-		"ipBlockMessage": "YouTube ogranicza odtwarzanie wideo w Twojej obecnej sieci. Spróbuj przełączyć się na dane mobilne lub inne połączenie Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Odtwarzanie ograniczone",
-		"ipBlockRetry": "Przeładuj",
-		"ipBlockDismiss": "Zamknij"
+		"errorRestricted": "Tego wideo nie można tutaj odtworzyć. YouTube lub właściciel wideo nie zezwala na to w tym odtwarzaczu.",
+		"ipBlockMessage": "Wideo nie uruchamia się na tym urządzeniu lub w tej sieci. Przeładuj stronę albo spróbuj użyć danych mobilnych lub innej sieci Wi-Fi.",
+		"ipBlockRetry": "Przeładuj"
 	},
 	"cookie": {
 		"title": "Załadować YouTube?",
@@ -267,7 +264,7 @@ export default {
 		"inLibrary": "w bibliotece",
 		"about": "O bibliotece",
 		"info1": "Ta biblioteka wyświetla unikalne utwory odtwarzane w ciągu ostatnich <strong>28 dni</strong>.",
-		"info2": "Starsze utwory są ukrywane dla świeżości metadanych, ale <strong>nigdy nie są usuwane</strong>. Funkcja <strong>automatycznego uzupełniania</strong> wciąż pamięta całą historię i automatycznie przywróci starsze utwory do kolejki (i tej listy) w razie potrzeby!",
+		"info2": "Starsze utwory są ukrywane, aby metadane były aktualne. Funkcja <strong>automatycznego uzupełniania</strong> nadal je pamięta i w razie potrzeby automatycznie przywraca je do kolejki (i na tę listę), o ile są jeszcze dostępne.",
 		"empty": "Nie znaleziono utworów"
 	},
 	"pending": {
@@ -306,9 +303,7 @@ export default {
 		"upNext": "Następne",
 		"queueEmpty": "Kolejka pusta",
 		"errorNotFound": "Nie znaleziono wideo",
-		"errorRestricted": "Niedostępne w Twoim kraju",
 		"skippedRestricted": "Pominięto '{title}' (niedostępne)",
-		"skippedIPBlocked": "Pominięto '{title}' — YouTube ogranicza tę sieć",
 		"backToNow": "Wróć do teraz",
 		"addVideos": "Dodaj wideo, aby rozpocząć"
 	},

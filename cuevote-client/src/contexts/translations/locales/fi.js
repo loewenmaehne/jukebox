@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Aloita tekstityksellä",
 		"searchCountries": "Hae maita...",
 		"listedNote": "Kaikki näkevät tämän kanavan aulassa.",
-		"showHost": "Näytä myös nimeni (”{line}”)"
+		"showHost": "Näytä myös nimeni (”{line}”)",
+		"deleteAccountYouTube": "Tämä ei poista tietoja, joita YouTubella tai Googlella on sinusta. Ne poistat YouTubessa tai Google-tililläsi."
 	},
 	"player": {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",
 		"errorNotFound": "Tämä video ei ole saatavilla.",
-		"errorRestricted": "Tämä video ei ole saatavilla maassasi.",
-		"errorIPBlocked": "YouTube rajoittaa toistoa tässä verkossa.",
-		"ipBlockTitle": "Ei voi toistaa tässä verkossa",
-		"ipBlockMessage": "YouTube rajoittaa videon toistoa nykyisessä verkossasi. Kokeile vaihtaa mobiilidataan tai toiseen Wi-Fi-yhteyteen.",
-		"ipBlockYouTubeStatus": "youtube.com — Toisto rajoitettu",
-		"ipBlockRetry": "Lataa uudelleen",
-		"ipBlockDismiss": "Sulje"
+		"errorRestricted": "Tätä videota ei voi toistaa täällä. YouTube tai videon omistaja ei salli sitä tässä soittimessa.",
+		"ipBlockMessage": "Video ei käynnisty tällä laitteella tai tässä verkossa. Lataa sivu uudelleen tai kokeile mobiilidataa tai toista Wi-Fi-verkkoa.",
+		"ipBlockRetry": "Lataa uudelleen"
 	},
 	"cookie": {
 		"title": "Ladataanko YouTube?",
@@ -265,7 +262,7 @@ export default {
 		"inLibrary": "kirjastossa",
 		"about": "Tietoja kirjastosta",
 		"info1": "Tämä kirjasto näyttää viimeisen <strong>28 päivän</strong> aikana soitetut ainutlaatuiset kappaleet.",
-		"info2": "Vanhemmat kappaleet piilotetaan tietojen tuoreuden vuoksi, mutta niitä <strong>ei koskaan poisteta</strong>. <strong>Automaattitäyttö</strong> muistaa koko historiasi ja palauttaa vanhemmat kappaleet automaattisesti jonoon (ja tähän listaan) tarvittaessa!",
+		"info2": "Vanhemmat kappaleet piilotetaan, jotta tiedot pysyvät tuoreina. <strong>Automaattitäyttö</strong> muistaa ne edelleen ja palauttaa ne tarvittaessa automaattisesti jonoon (ja tähän listaan), niin kauan kuin ne ovat vielä saatavilla.",
 		"empty": "Kappaleita ei löytynyt"
 	},
 	"pending": {
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Seuraava",
 		"queueEmpty": "Jono tyhjä",
 		"errorNotFound": "Videota ei löydy",
-		"errorRestricted": "Ei saatavilla maassasi",
 		"skippedRestricted": "'{title}' ohitettu (Ei saatavilla)",
-		"skippedIPBlocked": "'{title}' ohitettu — YouTube rajoittaa tätä verkkoa",
 		"backToNow": "Takaisin nykyiseen",
 		"addVideos": "Lisää videoita aloittaaksesi",
 		"channelSuffix": "Kanava"
