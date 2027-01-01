@@ -572,7 +572,7 @@ export default {
 		"agreeByAccepting": "Painamalla ”Hyväksy” vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"agreeBySigningIn": "Kirjautumalla sisään vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"terms": "käyttöehdot",
-		"changed": "Muutimme käyttöehtojamme ja tietosuojakäytäntöämme {date}. Uutta: säännöt sisällölle ja ohjelmille sekä tietoa siitä, miten voit ilmiantaa jotain tai estää jonkun ja mitä tallennamme sitä varten.",
+		"changed": "Muutimme käyttöehtojamme ja tietosuojakäytäntöämme {date}. Uutta: säännöt sisällölle ja ohjelmille, tietoa siitä, miten voit ilmiantaa jotain tai estää jonkun ja mitä tallennamme sitä varten, sekä täydennyksiä Yhdysvaltoja, Kanadaa ja Brasiliaa varten.",
 		"policy": "tietosuojakäytännön",
 		"autoplay": "Jonossa olevat videot käynnistyvät itsestään."
 	}

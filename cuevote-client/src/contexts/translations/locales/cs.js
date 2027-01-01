@@ -582,7 +582,7 @@ export default {
 		"agreeByAccepting": "Přijetím potvrzujete, že je vám alespoň 16 let, a souhlasíte s našimi {terms} a s našimi {policy}.",
 		"agreeBySigningIn": "Přihlášením potvrzujete, že je vám alespoň 16 let, a souhlasíte s našimi {terms} a s našimi {policy}.",
 		"terms": "podmínkami používání",
-		"changed": "Dne {date} jsme změnili své podmínky používání a zásady ochrany osobních údajů. Novinky: pravidla pro obsah a programy, jak něco nahlásit nebo někoho zablokovat a co kvůli tomu ukládáme.",
+		"changed": "Dne {date} jsme změnili své podmínky používání a zásady ochrany osobních údajů. Novinky: pravidla pro obsah a programy, jak něco nahlásit nebo někoho zablokovat, co kvůli tomu ukládáme a doplnění pro USA, Kanadu a Brazílii.",
 		"policy": "zásadami ochrany osobních údajů",
 		"autoplay": "Videa ve frontě se spouštějí sama."
 	}
