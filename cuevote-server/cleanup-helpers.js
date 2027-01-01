@@ -308,15 +308,20 @@ const PAST_PROGRAMME_KEEP_S = 28 * 24 * 60 * 60;
  * channel in use, with its saved state (CASCADE). A channel with a programme
  * is not empty either: its block may be weeks ahead. One that began more than
  * 28 days ago keeps nothing (PAST_PROGRAMME_KEEP_S). A closed channel waits
- * longer (CLOSED_ROOM_KEEP_S). Call it in a transaction.
+ * longer (CLOSED_ROOM_KEEP_S). A channel stays for good whose last videos are
+ * gone or may not play here any more: its owner has emptied nothing. It notes
+ * that (migrations/019) until it has a library again; if its owner clears that
+ * one, it counts like any other. Call it in a transaction.
  */
 function deleteEmptyRooms(db, nowSeconds) {
   const weekAgo = nowSeconds - 7 * 24 * 60 * 60;
+  db.prepare('UPDATE rooms SET library_lost = 0 WHERE library_lost = 1 AND id IN (SELECT room_id FROM room_history)').run();
   const empty = db.prepare(`
     SELECT id FROM rooms
     WHERE created_at < ?
       AND COALESCE(last_active_at, 0) < ?
       AND (closed_at IS NULL OR closed_at < ?)
+      AND library_lost = 0
       AND id NOT IN (SELECT DISTINCT room_id FROM room_history)
       AND id NOT IN (SELECT room_id FROM room_programmes WHERE starts_at >= ?)
   `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S, (nowSeconds - PAST_PROGRAMME_KEEP_S) * 1000);

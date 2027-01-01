@@ -1726,7 +1726,7 @@ class Room {
                 const cleanedHistory = this.state.history.filter(t => !invalidVideoIds.has(t.videoId));
                 this.updateState({ history: cleanedHistory });
                 // From the stored library too, or they come back when the room loads again.
-                this.forgetInHistoryDb(invalidVideoIds);
+                this.forgetInHistoryDb([...invalidVideoIds]);
                 logger.info(`[AutoRefill] Removed ${invalidVideoIds.size} invalid videos from history.`);
             }
 
@@ -4083,14 +4083,12 @@ class Room {
     }
 
     // Removes these items from the stored library as well, which the room
-    // reads back the next time it loads.
+    // reads back the next time it loads. They are gone, or cannot play here.
     forgetInHistoryDb(videoIds) {
-        for (const videoId of videoIds) {
-            try {
-                db.removeFromRoomHistory(this.id, videoId);
-            } catch (err) {
-                logger.error(`[Room ${this.id}] Failed to remove ${videoId} from the stored history: ${err && err.message}`);
-            }
+        try {
+            db.loseFromRoomHistory(this.id, videoIds);
+        } catch (err) {
+            logger.error(`[Room ${this.id}] Failed to remove ${videoIds.length} video(s) from the stored history: ${err && err.message}`);
         }
     }
 

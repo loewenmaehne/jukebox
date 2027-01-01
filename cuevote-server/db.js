@@ -170,6 +170,16 @@ runMigrations(db);
 const { blocked } = require('./video-rules');
 for (const id of db.prepare('SELECT id FROM blocked_videos').pluck().all()) blocked.add(id);
 
+// These channels have just lost videos that are gone or may not play here. One
+// that has none left notes why its library is empty (migrations/019).
+function noteLostLibraries(roomIds) {
+  const note = db.prepare(`
+    UPDATE rooms SET library_lost = 1
+    WHERE id = ? AND NOT EXISTS (SELECT 1 FROM room_history WHERE room_id = rooms.id)
+  `);
+  for (const roomId of roomIds) note.run(roomId);
+}
+
 // How long a ban, a block or a channel removal outlives the deleted account at
 // most, as a marker. The policy says two years; the cleanup runs once a day.
 const BAN_MARKER_DAYS = 729;
@@ -714,10 +724,10 @@ module.exports = {
     const leaving = new Set([...gone, ...refused]);
     if (leaving.size === 0) return;
     db.transaction(() => {
-      const fromLibraries = db.prepare('DELETE FROM room_history WHERE video_id = ?');
+      const fromLibraries = db.prepare('DELETE FROM room_history WHERE video_id = ? RETURNING room_id').pluck();
       const fromSearches = db.prepare('DELETE FROM search_cache WHERE video_id = ?');
       const fromVideos = db.prepare('DELETE FROM videos WHERE id = ?');
-      for (const id of leaving) fromLibraries.run(id);
+      noteLostLibraries(new Set([...leaving].flatMap((id) => fromLibraries.all(id))));
       for (const id of refused) module.exports.refuseVideo(id);
       for (const id of gone) {
         fromSearches.run(id);
@@ -922,8 +932,19 @@ module.exports = {
     }));
   },
 
+  // The owner takes a video out of the library by hand.
   removeFromRoomHistory: (roomId, videoId) => {
     db.prepare('DELETE FROM room_history WHERE room_id = ? AND video_id = ?').run(roomId, videoId);
+  },
+
+  // The library loses videos that are gone or may not play here. A channel that
+  // has none left for that reason is no empty one (noteLostLibraries).
+  loseFromRoomHistory: (roomId, videoIds) => {
+    db.transaction(() => {
+      const remove = db.prepare('DELETE FROM room_history WHERE room_id = ? AND video_id = ?');
+      const lost = videoIds.filter((id) => remove.run(roomId, id).changes > 0);
+      if (lost.length > 0) noteLostLibraries([roomId]);
+    })();
   },
 
   // Sessions cleanup
