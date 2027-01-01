@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",
 		"errorNotFound": "Tämä video ei ole saatavilla.",
 		"errorRestricted": "Tätä videota ei voi toistaa täällä. YouTube tai videon omistaja ei salli sitä tässä soittimessa.",
-		"errorIPBlocked": "YouTube rajoittaa toistoa tässä verkossa.",
 		"ipBlockMessage": "Video ei käynnisty tällä laitteella tai tässä verkossa. Lataa sivu uudelleen tai kokeile mobiilidataa tai toista Wi-Fi-verkkoa.",
 		"ipBlockRetry": "Lataa uudelleen"
 	},
@@ -263,7 +262,7 @@ export default {
 		"inLibrary": "kirjastossa",
 		"about": "Tietoja kirjastosta",
 		"info1": "Tämä kirjasto näyttää viimeisen <strong>28 päivän</strong> aikana soitetut ainutlaatuiset kappaleet.",
-		"info2": "Vanhemmat kappaleet piilotetaan tietojen tuoreuden vuoksi, mutta niitä <strong>ei koskaan poisteta</strong>. <strong>Automaattitäyttö</strong> muistaa koko historiasi ja palauttaa vanhemmat kappaleet automaattisesti jonoon (ja tähän listaan) tarvittaessa!",
+		"info2": "Vanhemmat kappaleet piilotetaan, jotta tiedot pysyvät tuoreina. <strong>Automaattitäyttö</strong> muistaa ne edelleen ja palauttaa ne tarvittaessa automaattisesti jonoon (ja tähän listaan), niin kauan kuin ne ovat vielä saatavilla.",
 		"empty": "Kappaleita ei löytynyt"
 	},
 	"pending": {

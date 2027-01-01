@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
 		"errorRestricted": "Video ini tidak dapat diputar di sini. YouTube atau pemilik video tidak mengizinkannya di pemutar ini.",
-		"errorIPBlocked": "YouTube membatasi pemutaran di jaringan ini.",
 		"ipBlockMessage": "Video tidak mulai diputar di perangkat atau jaringan ini. Muat ulang halaman, atau coba data seluler atau jaringan Wi-Fi lain.",
 		"ipBlockRetry": "Muat ulang"
 	},
@@ -262,7 +261,7 @@ export default {
 		"inLibrary": "di pustaka",
 		"about": "Tentang pustaka",
 		"info1": "Pustaka ini menampilkan video unik yang diputar dalam <strong>28 hari</strong> terakhir.",
-		"info2": "Video lama disembunyikan agar data tetap segar, tapi <strong>tidak pernah dihapus</strong>. Fitur <strong>Isi Otomatis</strong> tetap mengingat seluruh riwayat Anda dan akan otomatis mengembalikan video lama saat dibutuhkan!",
+		"info2": "Video lama disembunyikan agar data tetap segar. Fitur <strong>Isi Otomatis</strong> tetap mengingatnya dan otomatis mengembalikannya ke antrean (dan daftar ini) saat dibutuhkan, selama masih tersedia.",
 		"empty": "Video tidak ditemukan"
 	},
 	"pending": {

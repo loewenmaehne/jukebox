@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Det oppstod en feil under avspilling av denne videoen.",
 		"errorNotFound": "Denne videoen er ikke tilgjengelig.",
 		"errorRestricted": "Denne videoen kan ikke spilles av her. YouTube eller eieren av videoen tillater det ikke i denne spilleren.",
-		"errorIPBlocked": "YouTube begrenser avspilling i dette nettverket.",
 		"ipBlockMessage": "Videoen starter ikke på denne enheten eller dette nettverket. Last inn siden på nytt, eller prøv mobildata eller et annet Wi-Fi-nettverk.",
 		"ipBlockRetry": "Last inn på nytt"
 	},
@@ -263,7 +262,7 @@ export default {
 		"inLibrary": "i biblioteket",
 		"about": "Om biblioteket",
 		"info1": "Dette biblioteket viser unike sanger spilt i de siste <strong>28 dagene</strong>.",
-		"info2": "Eldre sanger skjules for å holde metadata friske, men de <strong>slettes aldri</strong>. Funksjonen <strong>Autorefill</strong> husker fortsatt hele historikken din og vil automatisk hente eldre sanger tilbake i køen (og denne listen) når det trengs!",
+		"info2": "Eldre sanger skjules for at opplysningene skal holde seg ferske. Funksjonen <strong>Autorefill</strong> husker dem fortsatt og henter dem automatisk tilbake til køen (og denne listen) ved behov, så lenge de fortsatt er tilgjengelige.",
 		"empty": "Ingen sanger funnet"
 	},
 	"pending": {

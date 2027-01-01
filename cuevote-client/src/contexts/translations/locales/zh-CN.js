@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "播放此视频时发生错误。",
 		"errorNotFound": "此视频不可用。",
 		"errorRestricted": "此视频无法在这里播放。YouTube 或视频所有者不允许在此播放器中播放。",
-		"errorIPBlocked": "YouTube 正在限制此网络上的播放。",
 		"ipBlockMessage": "视频无法在此设备或网络上开始播放。请重新加载页面，或尝试使用移动数据或其他 Wi-Fi 网络。",
 		"ipBlockRetry": "重新加载"
 	},
@@ -262,7 +261,7 @@ export default {
 		"inLibrary": "在库中",
 		"about": "关于媒体库",
 		"info1": "此库显示过去 <strong>28 天</strong> 内播放过的视频，不重复显示。",
-		"info2": "为了保持元数据新鲜度，较旧的视频会被隐藏，但<strong>绝不会被删除</strong>。<strong>自动填充</strong>功能仍会记住你的完整历史记录，并在需要时自动将旧视频带回队列（及此列表）！",
+		"info2": "为了保持信息新鲜，较旧的视频会被隐藏。<strong>自动填充</strong>功能仍会记住它们，只要视频仍然可用，就会在需要时自动将其带回队列（及此列表）。",
 		"empty": "未找到视频"
 	},
 	"pending": {

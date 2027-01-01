@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Si è verificato un errore durante la riproduzione.",
 		"errorNotFound": "Questo video non è disponibile.",
 		"errorRestricted": "Questo video non può essere riprodotto qui. YouTube o il proprietario del video non lo consente in questo lettore.",
-		"errorIPBlocked": "YouTube sta limitando la riproduzione su questa rete.",
 		"ipBlockMessage": "Il video non parte su questo dispositivo o su questa rete. Ricarica la pagina oppure prova con i dati mobili o con un'altra rete Wi-Fi.",
 		"ipBlockRetry": "Ricarica"
 	},
@@ -264,7 +263,7 @@ export default {
 		"inLibrary": "nella libreria",
 		"about": "Informazioni sulla libreria",
 		"info1": "Questa libreria mostra brani unici riprodotti negli ultimi <strong>28 giorni</strong>.",
-		"info2": "I brani più vecchi sono nascosti per garantire la freschezza dei metadati, ma non vengono <strong>mai eliminati</strong>. La funzione <strong>Riempimento Automatico</strong> ricorda l'intera cronologia e riporterà automaticamente i vecchi brani nella coda (e in questo elenco) quando necessario!",
+		"info2": "I brani più vecchi sono nascosti per garantire la freschezza dei metadati. La funzione <strong>Riempimento Automatico</strong> li ricorda e li riporta automaticamente nella coda (e in questo elenco) quando serve, finché sono ancora disponibili.",
 		"empty": "Nessun brano trovato"
 	},
 	"pending": {

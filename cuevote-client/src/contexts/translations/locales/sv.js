@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Ett fel uppstod när videon spelades upp.",
 		"errorNotFound": "Den här videon är inte tillgänglig.",
 		"errorRestricted": "Den här videon kan inte spelas upp här. YouTube eller videons ägare tillåter det inte i den här spelaren.",
-		"errorIPBlocked": "YouTube begränsar uppspelning i det här nätverket.",
 		"ipBlockMessage": "Videon startar inte på den här enheten eller i det här nätverket. Ladda om sidan, eller prova mobildata eller ett annat Wi-Fi-nätverk.",
 		"ipBlockRetry": "Ladda om"
 	},
@@ -263,7 +262,7 @@ export default {
 		"inLibrary": "i biblioteket",
 		"about": "Om biblioteket",
 		"info1": "Detta bibliotek visar unika låtar som spelats de senaste <strong>28 dagarna</strong>.",
-		"info2": "Äldre låtar döljs för metadata-färskhet, men de <strong>raderas aldrig</strong>. Funktionen <strong>Autopåfyllning</strong> kommer ihåg hela din historik och hämtar automatiskt tillbaka äldre låtar till kön (och denna lista) vid behov!",
+		"info2": "Äldre låtar döljs för att uppgifterna ska vara aktuella. Funktionen <strong>Autopåfyllning</strong> kommer fortfarande ihåg dem och hämtar automatiskt tillbaka dem till kön (och den här listan) vid behov, så länge de fortfarande finns.",
 		"empty": "Inga låtar hittades"
 	},
 	"pending": {

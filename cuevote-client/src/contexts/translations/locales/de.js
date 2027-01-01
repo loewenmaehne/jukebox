@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Ein Fehler ist bei der Wiedergabe aufgetreten.",
 		"errorNotFound": "Dieses Video ist nicht verfügbar.",
 		"errorRestricted": "Dieses Video kann hier nicht abgespielt werden. YouTube oder der Inhaber des Videos erlaubt das in diesem Player nicht.",
-		"errorIPBlocked": "YouTube beschränkt die Wiedergabe in diesem Netzwerk.",
 		"ipBlockMessage": "Das Video startet auf diesem Gerät oder in diesem Netz nicht. Lade die Seite neu oder versuche es mit mobilen Daten oder einem anderen WLAN.",
 		"ipBlockRetry": "Neu laden"
 	},
@@ -270,7 +269,7 @@ export default {
 		"inLibrary": "in der Bibliothek",
 		"about": "Über die Bibliothek",
 		"info1": "Diese Bibliothek zeigt alle Videos, die in den letzten <strong>28 Tagen</strong> gespielt wurden, jedes nur einmal.",
-		"info2": "Ältere Videos werden ausgeblendet, um die Aktualität der Metadaten zu gewährleisten, aber sie werden <strong>niemals gelöscht</strong>. Die <strong>Auto-Fill</strong>-Funktion merkt sich weiterhin deinen gesamten Verlauf und bringt ältere Videos bei Bedarf automatisch zurück in die Warteschlange (und diese Liste)!",
+		"info2": "Ältere Videos werden ausgeblendet, damit die Angaben aktuell bleiben. Die <strong>Auto-Fill</strong>-Funktion merkt sie sich weiterhin und bringt sie bei Bedarf automatisch zurück in die Warteschlange (und in diese Liste), solange es sie noch gibt.",
 		"empty": "Keine Videos gefunden"
 	},
 	"pending": {

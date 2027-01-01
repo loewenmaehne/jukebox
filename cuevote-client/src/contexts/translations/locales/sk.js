@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Pri prehrávaní tohto videa sa vyskytla chyba.",
 		"errorNotFound": "Toto video nie je k dispozícii.",
 		"errorRestricted": "Toto video tu nie je možné prehrať. YouTube alebo vlastník videa to v tomto prehrávači nepovoľuje.",
-		"errorIPBlocked": "YouTube obmedzuje prehrávanie v tejto sieti.",
 		"ipBlockMessage": "Video sa na tomto zariadení alebo v tejto sieti nespustí. Načítajte stránku znova alebo skúste mobilné dáta či inú sieť Wi-Fi.",
 		"ipBlockRetry": "Znova načítať"
 	},
@@ -265,7 +264,7 @@ export default {
 		"inLibrary": "v knižnici",
 		"about": "O knižnici",
 		"info1": "Táto knižnica zobrazuje unikátne skladby prehrané za posledných <strong>28 dní</strong>.",
-		"info2": "Staršie skladby sú skryté pre čerstvosť metadát, ale <strong>nikdy nie sú zmazané</strong>. Funkcia <strong>Automatické Doplnenie</strong> si pamätá celú vašu históriu a automaticky vráti staršie skladby do fronty (a tohto zoznamu), keď je potrebné!",
+		"info2": "Staršie skladby sú skryté, aby údaje zostali aktuálne. Funkcia <strong>Automatické Doplnenie</strong> si ich stále pamätá a v prípade potreby ich automaticky vráti do fronty (a do tohto zoznamu), ak sú stále dostupné.",
 		"empty": "Neboli nájdené žiadne skladby"
 	},
 	"pending": {

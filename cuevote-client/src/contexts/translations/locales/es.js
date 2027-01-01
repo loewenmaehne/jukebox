@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Ocurrió un error al reproducir este video.",
 		"errorNotFound": "Este video no está disponible.",
 		"errorRestricted": "Este video no se puede reproducir aquí. YouTube o el propietario del video no lo permite en este reproductor.",
-		"errorIPBlocked": "YouTube está limitando la reproducción en esta red.",
 		"ipBlockMessage": "El video no se inicia en este dispositivo o en esta red. Recarga la página o prueba con datos móviles u otra red Wi-Fi.",
 		"ipBlockRetry": "Recargar"
 	},
@@ -271,7 +270,7 @@ export default {
 		"inLibrary": "en la biblioteca",
 		"about": "Acerca de la biblioteca",
 		"info1": "Esta biblioteca muestra videos únicos reproducidos en los últimos <strong>28 días</strong>.",
-		"info2": "Los videos más antiguos se ocultan para garantizar la frescura de los metadatos, pero <strong>nunca se eliminan</strong>. ¡La función de <strong>Relleno Automático</strong> recuerda todo tu historial y traerá automáticamente los videos antiguos a la cola (y a esta lista) cuando sea necesario!",
+		"info2": "Los videos más antiguos se ocultan para garantizar la frescura de los metadatos. La función de <strong>Relleno Automático</strong> los recuerda y los devuelve automáticamente a la cola (y a esta lista) cuando hace falta, mientras sigan disponibles.",
 		"empty": "No se encontraron videos"
 	},
 	"pending": {

@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Došlo je do greške pri reprodukovanju ovog videa.",
 		"errorNotFound": "Ovaj video nije dostupan.",
 		"errorRestricted": "Ovaj video ovde ne može da se reprodukuje. YouTube ili vlasnik videa to ne dozvoljava u ovom plejeru.",
-		"errorIPBlocked": "YouTube ograničava reprodukciju na ovoj mreži.",
 		"ipBlockMessage": "Video se ne pokreće na ovom uređaju ili u ovoj mreži. Ponovo učitajte stranicu ili pokušajte sa mobilnim podacima ili drugom Wi-Fi mrežom.",
 		"ipBlockRetry": "Ponovo učitaj"
 	},
@@ -264,7 +263,7 @@ export default {
 		"inLibrary": "u biblioteci",
 		"about": "O biblioteci",
 		"info1": "Ova biblioteka prikazuje jedinstvene pesme svirane u zadnjih <strong>28 dana</strong>.",
-		"info2": "Starije pesme su skrivene radi svežine podataka, ali <strong>nikada nisu obrisane</strong>. Funkcija <strong>Automatsko Punjenje</strong> pamti celu vašu istoriju i automatski će vratiti starije pesme u red (i ovu listu) kada je potrebno!",
+		"info2": "Starije pesme su skrivene da bi podaci ostali sveži. Funkcija <strong>Automatsko Punjenje</strong> ih i dalje pamti i po potrebi ih automatski vraća u red (i na ovu listu), dok su još dostupne.",
 		"empty": "Nisu pronađene pesme"
 	},
 	"pending": {

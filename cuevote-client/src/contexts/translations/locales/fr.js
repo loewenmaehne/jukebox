@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Une erreur est survenue lors de la lecture.",
 		"errorNotFound": "Cette vidéo n'est pas disponible.",
 		"errorRestricted": "Cette vidéo ne peut pas être lue ici. YouTube ou le propriétaire de la vidéo ne l'autorise pas dans ce lecteur.",
-		"errorIPBlocked": "YouTube limite la lecture sur ce réseau.",
 		"ipBlockMessage": "La vidéo ne démarre pas sur cet appareil ou ce réseau. Rechargez la page, ou essayez les données mobiles ou un autre réseau Wi-Fi.",
 		"ipBlockRetry": "Recharger"
 	},
@@ -271,7 +270,7 @@ export default {
 		"inLibrary": "dans la bibliothèque",
 		"about": "À propos de la bibliothèque",
 		"info1": "Cette bibliothèque affiche les vidéos uniques jouées au cours des <strong>28 derniers jours</strong>.",
-		"info2": "Les anciennes vidéos sont masquées pour garantir la fraîcheur des métadonnées, mais elles ne sont <strong>jamais supprimées</strong>. La fonction <strong>Remplissage Auto</strong> se souvient de tout votre historique et ramènera automatiquement les anciennes vidéos dans la file d'attente (et cette liste) si nécessaire !",
+		"info2": "Les anciennes vidéos sont masquées pour garantir la fraîcheur des métadonnées. La fonction <strong>Remplissage Auto</strong> s'en souvient et les ramène automatiquement dans la file d'attente (et dans cette liste) si nécessaire, tant qu'elles sont encore disponibles.",
 		"empty": "Aucune vidéo trouvée"
 	},
 	"pending": {

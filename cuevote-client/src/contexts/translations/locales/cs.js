@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Při přehrávání tohoto videa došlo k chybě.",
 		"errorNotFound": "Toto video není dostupné.",
 		"errorRestricted": "Toto video zde nelze přehrát. YouTube nebo vlastník videa to v tomto přehrávači nepovoluje.",
-		"errorIPBlocked": "YouTube omezuje přehrávání v této síti.",
 		"ipBlockMessage": "Video se na tomto zařízení nebo v této síti nespustí. Načtěte stránku znovu nebo zkuste mobilní data či jinou síť Wi-Fi.",
 		"ipBlockRetry": "Znovu načíst"
 	},
@@ -265,7 +264,7 @@ export default {
 		"inLibrary": "v knihovně",
 		"about": "O knihovně",
 		"info1": "Tato knihovna zobrazuje unikátní skladby přehrané za posledních <strong>28 dní</strong>.",
-		"info2": "Starší skladby jsou skryty pro čerstvost metadat, ale <strong>nikdy nejsou smazány</strong>. Funkce <strong>Automatické Doplnění</strong> si pamatuje celou vaši historii a automaticky vrátí starší skladby do fronty (a tohoto seznamu), když je potřeba!",
+		"info2": "Starší skladby jsou skryty, aby údaje zůstaly aktuální. Funkce <strong>Automatické Doplnění</strong> si je dál pamatuje a v případě potřeby je automaticky vrátí do fronty (a do tohoto seznamu), pokud jsou stále dostupné.",
 		"empty": "Nebyly nalezeny žádné skladby"
 	},
 	"pending": {

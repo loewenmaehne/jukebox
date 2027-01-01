@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",
 		"errorNotFound": "Video này không khả dụng.",
 		"errorRestricted": "Không thể phát video này ở đây. YouTube hoặc chủ sở hữu video không cho phép phát trong trình phát này.",
-		"errorIPBlocked": "YouTube đang giới hạn phát lại trên mạng này.",
 		"ipBlockMessage": "Video không bắt đầu phát trên thiết bị hoặc mạng này. Hãy tải lại trang, hoặc thử dữ liệu di động hay mạng Wi-Fi khác.",
 		"ipBlockRetry": "Tải lại"
 	},
@@ -262,7 +261,7 @@ export default {
 		"inLibrary": "trong thư viện",
 		"about": "Giới thiệu về thư viện",
 		"info1": "Thư viện hiển thị các bài hát không trùng lặp đã phát trong <strong>28 ngày</strong> qua.",
-		"info2": "Các bài cũ được ẩn để giữ dữ liệu mới, nhưng <strong>không bao giờ bị xóa</strong>. Tính năng <strong>Tự động điền</strong> vẫn nhớ toàn bộ lịch sử và sẽ tự động đưa bài cũ trở lại khi cần!",
+		"info2": "Các bài cũ được ẩn để thông tin luôn mới. Tính năng <strong>Tự động điền</strong> vẫn nhớ chúng và sẽ tự động đưa chúng trở lại hàng đợi (và danh sách này) khi cần, miễn là chúng vẫn còn.",
 		"empty": "Không tìm thấy bài hát"
 	},
 	"pending": {

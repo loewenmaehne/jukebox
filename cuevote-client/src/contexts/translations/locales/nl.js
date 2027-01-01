@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",
 		"errorNotFound": "Deze video is niet beschikbaar.",
 		"errorRestricted": "Deze video kan hier niet worden afgespeeld. YouTube of de eigenaar van de video staat dat in deze speler niet toe.",
-		"errorIPBlocked": "YouTube beperkt het afspelen op dit netwerk.",
 		"ipBlockMessage": "De video start niet op dit apparaat of netwerk. Laad de pagina opnieuw of probeer mobiele data of een ander wifi-netwerk.",
 		"ipBlockRetry": "Herladen"
 	},
@@ -270,7 +269,7 @@ export default {
 		"inLibrary": "in de bibliotheek",
 		"about": "Over de bibliotheek",
 		"info1": "Deze bibliotheek toont unieke video's die in de laatste <strong>28 dagen</strong> zijn gespeeld.",
-		"info2": "Oudere video's worden verborgen om de metadata actueel te houden, maar worden <strong>nooit verwijderd</strong>. De functie <strong>Automatisch Aanvullen</strong> onthoudt je volledige geschiedenis en zet oudere video's automatisch terug in de wachtrij (en deze lijst) wanneer nodig!",
+		"info2": "Oudere video's worden verborgen om de metadata actueel te houden. De functie <strong>Automatisch Aanvullen</strong> onthoudt ze wel en zet ze automatisch terug in de wachtrij (en in deze lijst) wanneer dat nodig is, zolang ze nog beschikbaar zijn.",
 		"empty": "Geen video's gevonden"
 	},
 	"pending": {

@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",
 		"errorNotFound": "Acest videoclip nu este disponibil.",
 		"errorRestricted": "Acest videoclip nu poate fi redat aici. YouTube sau proprietarul videoclipului nu permite acest lucru în acest player.",
-		"errorIPBlocked": "YouTube restricționează redarea pe această rețea.",
 		"ipBlockMessage": "Videoclipul nu pornește pe acest dispozitiv sau în această rețea. Reîncarcă pagina sau încearcă cu date mobile ori cu altă rețea Wi-Fi.",
 		"ipBlockRetry": "Reîncarcă"
 	},
@@ -264,7 +263,7 @@ export default {
 		"inLibrary": "în bibliotecă",
 		"about": "Despre bibliotecă",
 		"info1": "Această bibliotecă afișează videoclipurile unice redate în ultimele <strong>28 de zile</strong>.",
-		"info2": "Videoclipurile mai vechi sunt ascunse pentru prospețimea datelor, dar <strong>nu sunt șterse niciodată</strong>. Funcția <strong>Reumplere Automată</strong> ține minte întregul istoric și va aduce automat videoclipurile vechi înapoi în coadă (și în această listă) când este nevoie!",
+		"info2": "Videoclipurile mai vechi sunt ascunse pentru ca datele să rămână actuale. Funcția <strong>Reumplere Automată</strong> le ține minte în continuare și le aduce automat înapoi în coadă (și în această listă) când este nevoie, cât timp mai sunt disponibile.",
 		"empty": "Nu s-au găsit videoclipuri"
 	},
 	"pending": {

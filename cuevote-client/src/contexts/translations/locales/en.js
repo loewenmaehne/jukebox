@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "An error occurred while playing this video.",
 		"errorNotFound": "This video is unavailable.",
 		"errorRestricted": "This video can't be played here. YouTube or the owner of the video does not allow it in this player.",
-		"errorIPBlocked": "YouTube is limiting playback on this network.",
 		"ipBlockMessage": "The video does not start on this device or network. Reload the page, or try mobile data or another Wi-Fi network.",
 		"ipBlockRetry": "Reload"
 	},
@@ -270,7 +269,7 @@ export default {
 		"inLibrary": "in library",
 		"about": "About the library",
 		"info1": "This library displays unique videos played in the last <strong>28 days</strong>.",
-		"info2": "Older videos are hidden to ensure metadata freshness, but they are <strong>never deleted</strong>. The <strong>Auto Refill</strong> feature still remembers your entire history and will automatically bring older videos back into the queue (and this list) when needed!",
+		"info2": "Older videos are hidden to keep the details up to date. The <strong>Auto Refill</strong> feature still remembers them and automatically brings them back into the queue (and this list) when needed, as long as they are still available.",
 		"empty": "No videos found"
 	},
 	"pending": {

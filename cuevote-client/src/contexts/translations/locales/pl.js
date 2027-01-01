@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Wystąpił błąd podczas odtwarzania tego wideo.",
 		"errorNotFound": "To wideo jest niedostępne.",
 		"errorRestricted": "Tego wideo nie można tutaj odtworzyć. YouTube lub właściciel wideo nie zezwala na to w tym odtwarzaczu.",
-		"errorIPBlocked": "YouTube ogranicza odtwarzanie w tej sieci.",
 		"ipBlockMessage": "Wideo nie uruchamia się na tym urządzeniu lub w tej sieci. Przeładuj stronę albo spróbuj użyć danych mobilnych lub innej sieci Wi-Fi.",
 		"ipBlockRetry": "Przeładuj"
 	},
@@ -265,7 +264,7 @@ export default {
 		"inLibrary": "w bibliotece",
 		"about": "O bibliotece",
 		"info1": "Ta biblioteka wyświetla unikalne utwory odtwarzane w ciągu ostatnich <strong>28 dni</strong>.",
-		"info2": "Starsze utwory są ukrywane dla świeżości metadanych, ale <strong>nigdy nie są usuwane</strong>. Funkcja <strong>automatycznego uzupełniania</strong> wciąż pamięta całą historię i automatycznie przywróci starsze utwory do kolejki (i tej listy) w razie potrzeby!",
+		"info2": "Starsze utwory są ukrywane, aby metadane były aktualne. Funkcja <strong>automatycznego uzupełniania</strong> nadal je pamięta i w razie potrzeby automatycznie przywraca je do kolejki (i na tę listę), o ile są jeszcze dostępne.",
 		"empty": "Nie znaleziono utworów"
 	},
 	"pending": {

@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
 		"errorRestricted": "Video ini tidak boleh dimainkan di sini. YouTube atau pemilik video tidak membenarkannya dalam pemain ini.",
-		"errorIPBlocked": "YouTube mengehadkan main balik di rangkaian ini.",
 		"ipBlockMessage": "Video tidak bermula pada peranti atau rangkaian ini. Muat semula halaman, atau cuba data mudah alih atau rangkaian Wi-Fi lain.",
 		"ipBlockRetry": "Muat semula"
 	},
@@ -262,7 +261,7 @@ export default {
 		"inLibrary": "dalam pustaka",
 		"about": "Tentang pustaka",
 		"info1": "Pustaka ini memaparkan video unik yang dimainkan dalam <strong>28 hari</strong> lepas.",
-		"info2": "Video lama disembunyikan untuk kesegaran data, tetapi <strong>tidak pernah dipadam</strong>. Ciri <strong>Isi Semula Auto</strong> masih mengingati sejarah penuh anda dan akan mengembalikan video lama apabila diperlukan!",
+		"info2": "Video lama disembunyikan supaya data kekal segar. Ciri <strong>Isi Semula Auto</strong> masih mengingatinya dan akan mengembalikannya secara automatik ke barisan (dan senarai ini) apabila diperlukan, selagi ia masih tersedia.",
 		"empty": "Tiada video ditemui"
 	},
 	"pending": {

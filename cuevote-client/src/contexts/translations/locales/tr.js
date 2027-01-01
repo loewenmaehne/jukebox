@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",
 		"errorNotFound": "Bu video kullanılamıyor.",
 		"errorRestricted": "Bu video burada oynatılamıyor. YouTube veya videonun sahibi bu oynatıcıda buna izin vermiyor.",
-		"errorIPBlocked": "YouTube bu ağda oynatmayı kısıtlıyor.",
 		"ipBlockMessage": "Video bu cihazda veya bu ağda başlamıyor. Sayfayı yenileyin ya da mobil veriyi veya başka bir Wi-Fi ağını deneyin.",
 		"ipBlockRetry": "Yenile"
 	},
@@ -263,7 +262,7 @@ export default {
 		"inLibrary": "kütüphanede",
 		"about": "Kütüphane hakkında",
 		"info1": "Bu kütüphane son <strong>28 gün</strong> içinde çalınan benzersiz videoları görüntüler.",
-		"info2": "Eski videolar meta veri tazeliği için gizlenir, ancak <strong>asla silinmezler</strong>. <strong>Otomatik Doldurma</strong> özelliği tüm geçmişinizi hatırlar ve gerektiğinde eski videoları kuyruğa (ve bu listeye) otomatik olarak geri getirir!",
+		"info2": "Eski videolar, bilgiler güncel kalsın diye gizlenir. <strong>Otomatik Doldurma</strong> özelliği onları hatırlamaya devam eder ve hâlâ erişilebilir oldukları sürece gerektiğinde otomatik olarak kuyruğa (ve bu listeye) geri getirir.",
 		"empty": "Video bulunamadı"
 	},
 	"pending": {

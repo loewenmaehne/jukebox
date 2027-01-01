@@ -113,7 +113,6 @@ export default {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",
 		"errorNotFound": "Ez a videó nem érhető el.",
 		"errorRestricted": "Ez a videó itt nem játszható le. A YouTube vagy a videó tulajdonosa nem engedélyezi ebben a lejátszóban.",
-		"errorIPBlocked": "A YouTube korlátozza a lejátszást ezen a hálózaton.",
 		"ipBlockMessage": "A videó nem indul el ezen az eszközön vagy ezen a hálózaton. Töltsd újra az oldalt, vagy próbáld mobiladattal vagy másik Wi-Fi hálózattal.",
 		"ipBlockRetry": "Újratöltés"
 	},
@@ -263,7 +262,7 @@ export default {
 		"inLibrary": "a könyvtárban",
 		"about": "A könyvtárról",
 		"info1": "Ez a könyvtár az elmúlt <strong>28 napban</strong> lejátszott egyedi dalokat jeleníti meg.",
-		"info2": "A régebbi dalok el vannak rejtve az adatok frissessége érdekében, de <strong>soha nem törlődnek</strong>. Az <strong>Automatikus Újratöltés</strong> funkció emlékszik a teljes előzményekre, és szükség esetén automatikusan visszahozza a régebbi dalokat a sorba (és ebbe a listába)!",
+		"info2": "A régebbi dalok el vannak rejtve, hogy az adatok frissek maradjanak. Az <strong>Automatikus Újratöltés</strong> funkció továbbra is emlékszik rájuk, és szükség esetén automatikusan visszahozza őket a sorba (és ebbe a listába), amíg még elérhetők.",
 		"empty": "Nem található dal"
 	},
 	"pending": {
