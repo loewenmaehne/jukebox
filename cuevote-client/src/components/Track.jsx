@@ -8,6 +8,7 @@ import { Consent } from '../contexts/ConsentContext';
 import { Suggestions } from "./Suggestions";
 import { Skeleton } from "./Skeleton";
 import { CoverImage } from "./CoverImage";
+import { VersionNote } from "./VersionNote";
 import { suggesterLabel } from "../utils/participation";
 import { formatCount } from "../utils/numbers";
 import { isAppleKey } from "../utils/trackKeys";
@@ -16,7 +17,11 @@ const buildWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
 const buildThumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
 // One row of a list: the cover, the title over the artist, who suggested it,
-// and the vote. A tap opens what can be done with the track.
+// and the vote. A tap opens what can be done with the track. A title that
+// plays in another version than its music video says so in plain words, and
+// the open row says why. `narrow`: the row stands in a column as narrow as a
+// phone (the room's list beside the video) and is laid out as on a phone,
+// whatever the window's width.
 export function Track({
   track,
   isActive,
@@ -34,7 +39,8 @@ export function Track({
   activeSuggestionId, // <--- New Prop
   suggestions,        // <--- New Prop
   isFetchingSuggestions, // <--- New Prop
-  queueVideoIds       // <--- New Prop
+  queueVideoIds,      // <--- New Prop
+  narrow = false,
 }) {
   // Check prioritized status
   const isPriority = track.isOwnerPriority;
@@ -150,23 +156,41 @@ export function Track({
           {track.artist ? (
             <span className={`mt-0.5 flex min-w-0 items-center gap-x-2 text-[13px] leading-5 text-ink-2 ${isExpanded ? "flex-wrap" : ""}`}>
               <span dir="auto" className={`cv-bidi min-w-0 ${isExpanded ? "break-words" : "truncate"}`}>{track.artist}</span>
-              {/* Phones: who suggested it sits here, where a row with votes
-                  has no room for it on the right. When both are long, the
-                  artist keeps its room and this name gives way first. */}
+              {/* Phones and narrow columns: who suggested it sits here, where a
+                  row with votes has no room for it on the right. When both
+                  are long, the artist keeps its room and this name gives way
+                  first. */}
               {suggester && showVotes && (
-                <span className="flex min-w-[3rem] max-w-[6.5rem] shrink-[100] items-center gap-1 text-xs text-ink-3 sm:hidden">
+                <span className={`flex min-w-[3rem] max-w-[6.5rem] shrink-[100] items-center gap-1 text-xs text-ink-3 ${narrow ? "" : "sm:hidden"}`}>
                   <UserRound size={12} className="flex-none" aria-hidden="true" />
                   <span dir="auto" className="cv-bidi truncate">{suggesterShort}</span>
+                </span>
+              )}
+              {/* A wide row has room for it behind the artist, and stays as
+                  high as the rows around it. */}
+              {track.versionOf && (
+                <span className={`flex flex-none items-center gap-x-2 text-xs text-ink-3 ${narrow ? "hidden" : "max-sm:hidden"}`}>
+                  <span aria-hidden="true">·</span>
+                  {t('track.otherVersion')}
                 </span>
               )}
             </span>
           ) : isActive ? null : (
             <Skeleton className="mt-1.5 h-3.5 w-24 max-w-full" />
           )}
+          {/* Phones and narrow columns: the artist and who suggested it fill
+              their line, so this one gets its own. Only such a row is higher.
+              The two words are never cut short: with large letters they take
+              a second line, where half of them would say nothing. */}
+          {track.versionOf && (
+            <span className={`block break-words text-xs leading-4 text-ink-3 ${track.artist ? (narrow ? "" : "sm:hidden") : ""}`}>
+              {t('track.otherVersion')}
+            </span>
+          )}
         </span>
 
         {suggester && (
-          <span dir="auto" className={`cv-bidi max-w-[6.5rem] flex-shrink-0 truncate text-xs text-ink-3 ${showVotes ? "max-sm:hidden" : ""}`}>
+          <span dir="auto" className={`cv-bidi max-w-[6.5rem] flex-shrink-0 truncate text-xs text-ink-3 ${showVotes ? (narrow ? "hidden" : "max-sm:hidden") : ""}`}>
             {suggester}
           </span>
         )}
@@ -225,6 +249,10 @@ export function Track({
       <div className="min-h-0 overflow-hidden" inert={!isExpanded}>
       {panelShown && (
         <div className="mt-3 space-y-3 border-t border-line pt-3 text-ink">
+
+          {/* First, as the answer to the words above: why this version, and
+              where the music video is. */}
+          {track.versionOf && <VersionNote versionOf={track.versionOf} className="px-1" />}
 
           {/* Inline Suggestions Accordion (Moved to Top) */}
           {isActiveSuggestion && (
@@ -327,7 +355,9 @@ export function Track({
               onClick={(event) => event.stopPropagation()}
               className="inline-flex items-center gap-2 px-1 text-sm text-ink-2 underline decoration-ink-3 underline-offset-4 transition-colors duration-150 hover:text-ink"
             >
-              {t('track.watch')}
+              {/* Beside the link to the music video, this one names what it
+                  opens: the version that plays here. */}
+              {track.versionOf ? t('track.watchVersion') : t('track.watch')}
             </a>
           )}
         </div>
@@ -356,4 +386,5 @@ Track.propTypes = {
   suggestions: PropTypes.array,
   isFetchingSuggestions: PropTypes.bool,
   queueVideoIds: PropTypes.object, // Set
+  narrow: PropTypes.bool,
 };

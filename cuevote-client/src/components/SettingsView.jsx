@@ -2,8 +2,9 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useEffect, useId, useState } from "react";
 import PropTypes from "prop-types";
-import { HelpCircle, ChevronLeft } from "lucide-react";
+import { HelpCircle, ChevronLeft, ChevronRight, CalendarClock } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
+import { Toggle } from './Toggle';
 
 // One setting: its name, an optional explanation that opens under the name
 // when the question mark is tapped (a hover bubble cannot be reached on a
@@ -55,31 +56,6 @@ Row.propTypes = {
 	children: PropTypes.func.isRequired,
 };
 
-// A switch: orange when on. Named by its row for screen readers.
-function Toggle({ on, onChange, labelledBy }) {
-	return (
-		<button
-			type="button"
-			role="switch"
-			aria-checked={on}
-			aria-labelledby={labelledBy}
-			onClick={(event) => {
-				event.stopPropagation();
-				onChange(!on);
-			}}
-			className={`cv-hit relative inline-flex h-6 w-11 flex-none cursor-pointer items-center rounded-full transition-colors duration-150 ${on ? "bg-accent" : "bg-ink/20"}`}
-		>
-			<span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform duration-150 ease-cv ${on ? "translate-x-6" : "translate-x-1"}`} />
-		</button>
-	);
-}
-
-Toggle.propTypes = {
-	on: PropTypes.bool,
-	onChange: PropTypes.func.isRequired,
-	labelledBy: PropTypes.string,
-};
-
 // A choice out of a few values, as the device's own picker.
 function Choice({ value, onChange, labelledBy, children }) {
 	return (
@@ -121,6 +97,8 @@ export function SettingsView({
 	pendingCount,
 	suggestionMode,
 	onManageRequests,
+	// Private YouTube channels: opens the programme editor (ProgrammePage).
+	onOpenProgramme,
 	onUpdateSettings,
 	suggestionsEnabled,
 	autoApproveKnown,
@@ -207,6 +185,28 @@ export function SettingsView({
 
 					{/* Column 2: Queue & Playback */}
 					<Section title={t('header.queuePlayback')}>
+						{/* The one row of this page that leads somewhere: the programme's
+						    own page. Its icon carries a little of the brand's orange,
+						    the arrow says that it opens, and the line under the name
+						    says what a programme is. */}
+						{onOpenProgramme && (
+							<button
+								type="button"
+								onClick={(e) => {
+									e.stopPropagation();
+									onOpenProgramme();
+								}}
+								className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-card px-3 py-2.5 text-left transition-[background-color,transform] duration-150 ease-cv hover:bg-raised active:scale-[0.99]"
+							>
+								<CalendarClock size={18} className="flex-none text-accent" aria-hidden="true" />
+								<span className="min-w-0 flex-1">
+									<span className="block text-sm font-medium text-ink">{t('programme.title')}</span>
+									<span className="block text-[13px] leading-5 text-ink-2">{t('programme.settingsHint')}</span>
+								</span>
+								<ChevronRight size={16} className="flex-none text-ink-3" aria-hidden="true" />
+							</button>
+						)}
+
 						{!isAppleRoom && (
 							<Row label={t('header.musicOnly')}>
 								{(id) => <Toggle on={musicOnly} onChange={set('musicOnly')} labelledBy={id} />}
@@ -371,6 +371,7 @@ SettingsView.propTypes = {
 	pendingCount: PropTypes.number,
 	suggestionMode: PropTypes.string,
 	onManageRequests: PropTypes.func,
+	onOpenProgramme: PropTypes.func,
 	onUpdateSettings: PropTypes.func,
 	suggestionsEnabled: PropTypes.bool,
 	autoApproveKnown: PropTypes.bool,

@@ -40,29 +40,26 @@ async function runBackup() {
 			logger.warn(`[Backup] Could not chmod ${filename} to 0600:`, e.message);
 		}
 		logger.info(`[Backup] detailed success: ${destination}`);
-
-		// Prune old backups
-		pruneBackups();
 	} catch (error) {
 		logger.error('[Backup] Failed:', error);
 	}
+	pruneBackups();
 }
 
+// Deleted accounts are gone from the backups as well after these days, also
+// while new ones fail. The newest stays in any case: it may be the last good one.
 function pruneBackups() {
 	logger.info('[Backup] Pruning old backups...');
 	try {
-		const files = fs.readdirSync(BACKUP_DIR);
-		const now = Date.now();
 		const maxAge = KEEP_BACKUPS_DAYS * 24 * 60 * 60 * 1000;
-
-		files.forEach(file => {
-			const filePath = path.join(BACKUP_DIR, file);
-			const stats = fs.statSync(filePath);
-			if (now - stats.mtimeMs > maxAge) {
-				logger.info(`[Backup] Deleting old backup: ${file}`);
-				fs.unlinkSync(filePath);
-			}
-		});
+		const files = fs.readdirSync(BACKUP_DIR)
+			.map((file) => ({ file, madeAt: fs.statSync(path.join(BACKUP_DIR, file)).mtimeMs }))
+			.sort((a, b) => b.madeAt - a.madeAt);
+		for (const { file, madeAt } of files.slice(1)) {
+			if (Date.now() - madeAt <= maxAge) continue;
+			logger.info(`[Backup] Deleting old backup: ${file}`);
+			fs.unlinkSync(path.join(BACKUP_DIR, file));
+		}
 	} catch (error) {
 		logger.error('[Backup] Prune failed:', error);
 	}

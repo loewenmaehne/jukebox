@@ -31,12 +31,16 @@ function fetchedAt(track, savedAt) {
  * told about a track (title, artist, thumbnail, …) more than 28 days ago, and
  * the suggestions nobody decided on in time. Video IDs and all application data
  * stay, so that the Auto-DJ and the on-join rehydrate can refill the metadata.
+ * Why another version plays (`versionOf` in Room.js) goes by its own date: the
+ * title may be renewed without it.
  */
 function cleanState(state, savedAt) {
+  const isOld = (seconds) => Date.now() / 1000 - seconds > MAX_METADATA_AGE_S;
   const clean = (track) => {
-    if (!track || Date.now() / 1000 - fetchedAt(track, savedAt) <= MAX_METADATA_AGE_S) return track;
+    if (!track) return track;
     const kept = { ...track };
-    for (const field of YT_METADATA_FIELDS) if (kept[field] != null) kept[field] = null;
+    if (isOld(fetchedAt(track, savedAt))) for (const field of YT_METADATA_FIELDS) if (kept[field] != null) kept[field] = null;
+    if (kept.versionOf && isOld(kept.versionOf.fetched_at ?? 0)) delete kept.versionOf;
     return kept;
   };
   const cleaned = { ...state, currentTrack: clean(state.currentTrack) };
@@ -132,4 +136,32 @@ function scrubUserFromState(stateJson, userId) {
   return changed ? { json: JSON.stringify(state), changed: true } : { json: stateJson, changed: false };
 }
 
-module.exports = { MAX_METADATA_AGE_S, tracksOf, fetchedAt, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState };
+// Shared by db.js and the worker (db-worker.js), so both clean up alike.
+//
+// An empty channel: older than 7 days, dormant for 7 days, never finished a
+// track, and without a programme that began at most 28 days ago or lies
+// ahead. Rooms in active use can have an empty room_history, and a programme
+// may be planned weeks ahead; one long past keeps no channel. Parameters:
+// two times in seconds (created_at, last_active_at), then one in ms
+// (starts_at).
+const DELETE_EMPTY_ROOMS_SQL = `
+  DELETE FROM rooms
+  WHERE created_at < ?
+    AND COALESCE(last_active_at, 0) < ?
+    AND id NOT IN (SELECT DISTINCT room_id FROM room_history)
+    AND id NOT IN (SELECT room_id FROM room_programmes WHERE starts_at >= ?)
+`;
+
+// Cleared 28 days after the block began (the parameter is a time in ms):
+// its lengths, which come partly from YouTube (an entry without an end runs
+// as long as the video; YouTube API TOS), and its region, the country of the
+// host's connection, which the check needs only until the block has run.
+const CLEAR_PAST_PROGRAMME_DATA_SQL = `
+  UPDATE room_programmes SET lengths_json = NULL, region = NULL
+  WHERE (lengths_json IS NOT NULL OR region IS NOT NULL) AND starts_at < ?
+`;
+
+module.exports = {
+  MAX_METADATA_AGE_S, tracksOf, fetchedAt, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState,
+  DELETE_EMPTY_ROOMS_SQL, CLEAR_PAST_PROGRAMME_DATA_SQL,
+};

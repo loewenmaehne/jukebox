@@ -139,10 +139,10 @@ export function ConnectAI() {
         <GoogleAuthButton
           onLoginSuccess={handleLoginSuccess}
           render={(login, disabled) => (
+            // Without the consent for Google login asks for it.
             <button
               onClick={() => login()}
-              disabled={disabled}
-              className={`flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 font-medium text-neutral-900 transition hover:bg-neutral-200 ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 font-medium text-neutral-900 transition hover:bg-neutral-200 ${disabled ? 'opacity-50' : ''}`}
             >
               <GoogleGIcon className="h-5 w-5" />
               {t('lobby.signInGoogle')}
