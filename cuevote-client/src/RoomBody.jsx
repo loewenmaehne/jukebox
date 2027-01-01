@@ -2086,10 +2086,15 @@ function RoomBody() {
     if (viewerDidRef.current.plays === shouldPlay) return; // They have done it.
     // An entry that ended here waits for the room's next one: Play would start
     // its video from the top (measured), also where the host cut it.
-    if (entry && shouldPlay && !loadRef.current && playerRef.current.getPlayerState?.() === YouTubeState.ENDED) return;
-    if (shouldPlay) callPlayer('playVideo');
+    const state = playerRef.current.getPlayerState?.();
+    if (entry && shouldPlay && !loadRef.current && state === YouTubeState.ENDED) return;
+    // To go on after a pause is a start by script as well, and needs the player
+    // in view (see playerVisible): otherwise the title waits like a new one.
+    const stands = state === YouTubeState.PAUSED || state === YouTubeState.CUED;
+    if (shouldPlay && stands && !previewTrack && !playerVisibleRef.current && !askedNow()) waitForView(songId);
+    else if (shouldPlay) callPlayer('playVideo');
     else pausePlayer();
-  }, [isPlayerReady, songId, wantsPlay, viewerActs, hasFullscreenOverlay, programmeEntry, previewTrack, switchedOn, pausePlayer, callPlayer]);
+  }, [isPlayerReady, songId, wantsPlay, viewerActs, hasFullscreenOverlay, programmeEntry, previewTrack, switchedOn, pausePlayer, callPlayer, playerVisibleRef, askedNow, waitForView]);
 
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current || !isPlaying || previewTrack) return;
