@@ -1293,10 +1293,16 @@ class Room {
     setTrackPosition(seconds) {
         const track = this.state.currentTrack;
         if (!track) return;
-        this.state.currentTrack = { ...track, startedAt: Date.now() - (seconds * 1000) };
-        if (this.state.queue[0] && this.state.queue[0].id === track.id) {
-            this.state.queue = [this.state.currentTrack, ...this.state.queue.slice(1)];
+        const startedAt = Date.now() - (seconds * 1000);
+        const [head, ...upcoming] = this.state.queue;
+        if (!head || head.id !== track.id) {
+            this.state.currentTrack = { ...track, startedAt };
+            return;
         }
+        // The votes are in the queue: that is where people see it while it
+        // waits for YouTube (shownState), and this runs every second then.
+        this.state.currentTrack = { ...track, score: head.score, voters: head.voters, startedAt };
+        this.state.queue = [this.state.currentTrack, ...upcoming];
     }
 
     updateState(newState) {
@@ -3808,9 +3814,10 @@ class Room {
     // ended last can still be reported, blocked or removed: somebody may be
     // writing a report just then, and a host's first step with a bad song is to
     // take it off. When the next one ends, only the guest's tag is left. One
-    // that could not play does not count: nobody heard it.
+    // that could not play, or still waits for YouTube to say whether it may,
+    // does not count: nobody heard it.
     libraryAfter(track) {
-        if (!track) return this.state.history;
+        if (!track || this.waitsForCheck()) return this.state.history;
         const played = forLibrary(track);
         dbAsync.addToRoomHistory(this.id, played); // in the worker thread
         return [...this.state.history.map(withoutGuest), played].slice(-200);

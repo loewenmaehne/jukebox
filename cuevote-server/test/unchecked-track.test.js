@@ -293,6 +293,50 @@ describe('a current track that nobody has asked YouTube about', () => {
     });
   });
 
+  it('keeps the votes it gets in the queue meanwhile', async (t) => {
+    lookedAt(3);
+    isDown = true;
+    const room = load(t, { saved: { currentTrack: track(1), queue: tracks(1, 2), progress: 30 } });
+    const people = [OWNER, GUEST].map((user) => join(room, user));
+    const votes = () => room.state.queue.map(({ score, voters }) => [score, voters]);
+    await seconds(t, 2);
+    for (const ws of people) room.handleVote(ws, { trackId: 's-1', voteType: 'up' });
+    await seconds(t, 3);
+    assert.deepEqual(votes(), [[2, { [OWNER.id]: 'up', [GUEST.id]: 'up' }], [0, {}]]);
+    room.handleVote(people[1], { trackId: 's-1', voteType: 'up' }); // takes it back
+    await seconds(t, 3);
+    assert.deepEqual(votes()[0], [1, { [OWNER.id]: 'up' }]);
+
+    // It has them when another one goes first, and when it plays.
+    room.updateState({ queue: [...room.state.queue, track(3)] });
+    await seconds(t, 1);
+    assert.deepEqual([numbers(room.state.queue), votes()[1]], [[3, 1, 2], [1, { [OWNER.id]: 'up' }]]);
+    isDown = false;
+    await seconds(t, 205);
+    assert.deepEqual([number(room.state.currentTrack), room.state.currentTrack.score, votes()[0]], [1, 1, [1, { [OWNER.id]: 'up' }]]);
+  });
+
+  it('does not come to the library when the host skips it or takes it away', async (t) => {
+    const played = t.mock.method(dbAsync, 'addToRoomHistory', () => {});
+    isDown = true;
+    for (const act of [(room) => room.handleNextTrack(), (room) => room.handleDeleteSong({ trackId: room.state.currentTrack.id })]) {
+      raw.prepare('UPDATE videos SET checked = 0').run();
+      const room = load(t, { saved: { currentTrack: track(1), queue: tracks(1, 2, 3), progress: 0 } });
+      join(room);
+      await seconds(t, 2);
+      assert.ok(room.waitsForCheck());
+      act(room);
+      assert.deepEqual([number(room.state.currentTrack), room.state.history, played.mock.callCount()], [2, [], 0]);
+      // One that plays does.
+      lookedAt(2);
+      await seconds(t, 2);
+      act(room);
+      assert.deepEqual([number(room.state.currentTrack), numbers(room.state.history), played.mock.callCount()], [3, [2], 1]);
+      played.mock.resetCalls();
+      t.mock.timers.reset();
+    }
+  });
+
   it('is asked about with the first question, whatever else has no title', async (t) => {
     const nameless = (n) => track(n, { title: null, suggestedBy: GUEST.id });
     const room = load(t, { saved: { currentTrack: track(1), queue: tracks(1, 2), pendingSuggestions: range(3, 120).map(nameless) } });
