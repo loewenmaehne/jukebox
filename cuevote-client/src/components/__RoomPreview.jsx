@@ -532,12 +532,14 @@ export default function RoomPreview() {
 			case 'APPLE_PLAYER_CLAIM':
 				setLease(true);
 				break;
-			case 'FETCH_SUGGESTIONS':
-				setLastMessage({
+			case 'FETCH_SUGGESTIONS': {
+				const answer = {
 					type: 'SUGGESTION_RESULT',
-					payload: { suggestions: [12, 13, 14].map(i => track(provider, i, { id: `similar-${i}` })) },
-				});
+					payload: { sourceVideoId: payload.videoId, suggestions: [12, 13, 14].map(i => track(provider, i, { id: `similar-${i}` })) },
+				};
+				setTimeout(() => listeners.current.forEach((listener) => listener(answer)), 0);
 				break;
+			}
 			case 'REMOVE_FROM_LIBRARY':
 				setRoom(current => ({ ...current, history: current.history.filter(entry => entry.videoId !== payload.videoId) }));
 				break;

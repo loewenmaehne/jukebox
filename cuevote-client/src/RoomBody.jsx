@@ -820,10 +820,23 @@ function RoomBody() {
   // misreported as a stall.
   const hasEverPlayedRef = useRef(false);
 
-  // Suggestion state (must be declared before effects that use it)
-  const [manualSuggestions, setManualSuggestions] = useState([]);
-  const [activeSuggestionId, setActiveSuggestionId] = useState(null);
-  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
+  // Similar videos to one title of this room: { trackId, videoId } of the row
+  // that asked last, `waiting` for the answer, and `videos` once they are here.
+  const [similar, setSimilar] = useState(null);
+  // Read as it arrives, not from lastMessage: the next message can take its
+  // place there, and the last list would show again under the next title.
+  useEffect(() => subscribe(({ type, payload }) => {
+    if (type === "SUGGESTION_RESULT") {
+      setSimilar((asked) => (asked?.videoId === payload.sourceVideoId ? { ...asked, waiting: false, videos: payload.suggestions } : asked));
+    } else if (type === "error") {
+      // Refused, and the toast says why. An error does not name what it is
+      // about: if it was something else, the list still opens when it comes.
+      setSimilar((asked) => (asked?.waiting ? { ...asked, waiting: false } : asked));
+    }
+  }), [subscribe]);
+  // No answer comes over a line that has gone down.
+  if (similar?.waiting && !isConnected) setSimilar({ ...similar, waiting: false });
+  const similarOpenId = similar && (similar.waiting || similar.videos) ? similar.trackId : null;
   const THROTTLE_DISMISS_KEY = 'cuevote_throttle_dismissed_until';
   const isThrottleDismissActive = useCallback(() => {
     try {
@@ -957,15 +970,6 @@ function RoomBody() {
     }
   }, [lastMessage, isOwner, currentTrack, t]);
 
-  // Handle manual suggestion results from server
-  useEffect(() => {
-    if (!lastMessage || lastMessage.type !== "SUGGESTION_RESULT") return;
-    if (!activeSuggestionId) return; // Ignore if no suggestion panel is open
-
-    const suggestions = lastMessage.payload?.suggestions || [];
-    setManualSuggestions(suggestions);
-    setIsFetchingSuggestions(false);
-  }, [lastMessage, activeSuggestionId]);
   const [showPendingPage, setShowPendingPage] = useState(false);
   // The requests that waited when the owner closed the popup with them. It
   // stays closed on this device until another one comes in.
@@ -2518,19 +2522,30 @@ function RoomBody() {
     sendMessage({ type: "REMOVE_FROM_LIBRARY", payload: { videoId } });
   }, [sendMessage]);
 
+  // Said by the bar of a lost connection, and to a press that needs one.
+  const lineDownText = isOnline ? `${t('app.reconnecting', 'Reconnecting')}...` : t('app.noInternet', 'No Internet Connection');
+
   const handleFetchSuggestions = useCallback((track) => {
     // Toggle if clicking same track
-    if (activeSuggestionId === track.id) {
-      setActiveSuggestionId(null);
+    if (similarOpenId === track.id) {
+      setSimilar(null);
+      return;
+    }
+    // The server enforces this too: a search is scarce, so it takes an account.
+    if (!isSignedIn(user)) {
+      setToast({ message: t(user ? 'errors.accountRequired' : 'errors.sessionNotReady'), type: 'error' });
+      return;
+    }
+    // The bar only comes after a moment.
+    if (!isConnected) {
+      setToast({ message: lineDownText, type: 'error' });
       return;
     }
 
     if (import.meta.env.DEV) {
       console.log("[App] handleFetchSuggestions triggered for:", track.title);
     }
-    setActiveSuggestionId(track.id);
-    setManualSuggestions([]); // Clear previous
-    setIsFetchingSuggestions(true);
+    setSimilar({ trackId: track.id, videoId: track.videoId, waiting: true });
 
     sendMessage({
       type: "FETCH_SUGGESTIONS",
@@ -2539,7 +2554,7 @@ function RoomBody() {
       // and the search term.
       payload: { videoId: track.videoId }
     });
-  }, [activeSuggestionId, sendMessage]);
+  }, [similarOpenId, user, isConnected, lineDownText, sendMessage, t]);
 
 
 
@@ -2852,7 +2867,7 @@ function RoomBody() {
           <StatusBarButton onClick={forceReconnect}>{t('app.retry', 'Retry')}</StatusBarButton>
         ) : null}
       >
-        {isOnline ? `${t('app.reconnecting', 'Reconnecting')}...` : t('app.noInternet', 'No Internet Connection')}
+        {lineDownText}
       </StatusBar>
     );
   } else if (passwordError === "retrying" && !showPasswordModal) {
@@ -2894,9 +2909,6 @@ function RoomBody() {
       isAppleRoom={isAppleRoom}
       docked={docked}
       currentTrack={currentTrack}
-      onRecommend={isAppleRoom ? undefined : handleFetchSuggestions}
-      suggestions={manualSuggestions}
-      isFetchingSuggestions={isFetchingSuggestions}
       queueVideoIds={queueVideoIds}
     />
   );
@@ -3204,9 +3216,9 @@ function RoomBody() {
               onRecommend={isAppleRoom ? undefined : handleFetchSuggestions} // Passed handler
               onAdd={addToQueue}
               // Suggestions Props
-              activeSuggestionId={activeSuggestionId}
-              suggestions={manualSuggestions}
-              isFetchingSuggestions={isFetchingSuggestions}
+              activeSuggestionId={similarOpenId}
+              suggestions={similar?.videos}
+              isFetchingSuggestions={similar?.waiting}
               queueVideoIds={queueVideoIds}
               disableFloatingUI={!!previewTrack || programmeOpen}
               onLibraryDelete={isOwner ? handleRemoveFromLibrary : undefined}
@@ -3307,9 +3319,9 @@ function RoomBody() {
             isOwner={isOwner}
             onRecommend={isAppleRoom ? undefined : handleFetchSuggestions}
             onAdd={addToQueue}
-            activeSuggestionId={activeSuggestionId}
-            suggestions={manualSuggestions}
-            isFetchingSuggestions={isFetchingSuggestions}
+            activeSuggestionId={similarOpenId}
+            suggestions={similar?.videos}
+            isFetchingSuggestions={similar?.waiting}
             queueVideoIds={queueVideoIds}
             programme={programme}
             block={block}
