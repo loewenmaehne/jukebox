@@ -1826,6 +1826,15 @@ describe('Room', () => {
       room.destroy();
     });
 
+    // What the page gets for a refused request: the reason, and then the word
+    // that no list comes for this video. Without it the page would wait on.
+    const refusedSuggestions = (ws, videoId) => {
+      const [refusal, end] = ws._messages.slice(-2);
+      assert.equal(refusal.type, 'error');
+      assert.deepEqual(end, { type: 'SUGGESTION_RESULT', payload: { sourceVideoId: videoId, suggestions: null } });
+      return refusal;
+    };
+
     it('requires an account to spend Search quota, even for a guest', async () => {
       const room = new Room('quota-room', 'Quota', null, { owner_id: 'owner-1' });
       const ws = guestWs();
@@ -1833,9 +1842,7 @@ describe('Room', () => {
 
       await room.handleFetchSuggestions(ws, { videoId: 'dQw4w9WgXcQ' });
 
-      const lastMsg = ws._messages[ws._messages.length - 1];
-      assert.equal(lastMsg.type, 'error');
-      assert.equal(lastMsg.code, 'ACCOUNT_REQUIRED');
+      assert.equal(refusedSuggestions(ws, 'dQw4w9WgXcQ').code, 'ACCOUNT_REQUIRED');
       room.destroy();
     });
 
@@ -1850,6 +1857,7 @@ describe('Room', () => {
       await new Promise((resolve) => setImmediate(resolve));
 
       assert.equal(db.getVideo.mock.callCount(), 1);
+      assert.equal(refusedSuggestions(ws, 'dQw4w9WgXcQ').message, 'Failed to fetch suggestions.');
       room.destroy();
     });
 
@@ -1868,8 +1876,7 @@ describe('Room', () => {
 
         await room.handleFetchSuggestions(ws, { videoId: 'dQw4w9WgXcQ' });
 
-        const lastMsg = ws._messages[ws._messages.length - 1];
-        assert.equal(lastMsg.code, 'SEARCH_PAUSED');
+        assert.equal(refusedSuggestions(ws, 'dQw4w9WgXcQ').code, 'SEARCH_PAUSED');
         assert.equal(calls, 0);
       } finally {
         global.fetch = originalFetch;

@@ -800,16 +800,23 @@ function RoomBody() {
   // Similar videos to one title of this room: { trackId, videoId } of the row
   // that asked, and `videos` once the answer is there.
   const [similar, setSimilar] = useState(null);
+  // The videos whose answer is on its way. Another press waits for it as well:
+  // a second search for the same list would be wasted.
+  const similarAsked = useRef(new Set());
   // Read as it arrives, not from lastMessage: the next message can take its
   // place there, and the last list would show again under the next title.
   useEffect(() => subscribe(({ type, payload }) => {
-    if (type === "SUGGESTION_RESULT") setSimilar((asked) => (asked?.videoId === payload.sourceVideoId ? { ...asked, videos: payload.suggestions } : asked));
-    // Refused, such as once the day's searches are used up: the toast says why.
-    else if (type === "error") setSimilar((asked) => (asked?.videos ? asked : null));
+    if (type !== "SUGGESTION_RESULT") return;
+    const { sourceVideoId, suggestions } = payload;
+    similarAsked.current.delete(sourceVideoId);
+    // Without a list the request was refused, and the toast says why.
+    setSimilar((asked) => (asked?.videoId !== sourceVideoId ? asked : suggestions && { ...asked, videos: suggestions }));
   }), [subscribe]);
   const fetchingSimilar = !!similar && !similar.videos;
-  // No answer comes over a line that has gone down.
+  // No answer comes over a line that has gone down, and perhaps none from a
+  // room this page has left.
   if (fetchingSimilar && !isConnected) setSimilar(null);
+  useEffect(() => similarAsked.current.clear(), [isConnected, activeRoomId]);
   const THROTTLE_DISMISS_KEY = 'cuevote_throttle_dismissed_until';
   const isThrottleDismissActive = useCallback(() => {
     try {
@@ -2496,6 +2503,8 @@ function RoomBody() {
       console.log("[App] handleFetchSuggestions triggered for:", track.title);
     }
     setSimilar({ trackId: track.id, videoId: track.videoId });
+    if (similarAsked.current.has(track.videoId)) return;
+    similarAsked.current.add(track.videoId);
 
     sendMessage({
       type: "FETCH_SUGGESTIONS",

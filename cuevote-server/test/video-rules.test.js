@@ -198,7 +198,7 @@ describe('a video that may not play here', () => {
     // Its row in the videos table has no title to search similar ones by.
     const ws = socket({ ...OWNER });
     await room.handleFetchSuggestions(ws, { videoId: videoId(1) });
-    assert.deepEqual(ws.sent.map((m) => m.message), ['Unknown video.']);
+    assert.equal(ws.sent[0].message, 'Unknown video.');
     assert.equal(searches, 1);
   });
 
