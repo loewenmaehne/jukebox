@@ -577,7 +577,7 @@ export default {
 		"agreeByAccepting": "Acceptând, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"agreeBySigningIn": "Autentificându-te, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"terms": "termenii de utilizare",
-		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli privind conținutul și programele, cum poți să raportezi ceva sau să blochezi pe cineva și ce stocăm în acest scop.",
+		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli privind conținutul și programele, cum poți să raportezi ceva sau să blochezi pe cineva, ce stocăm în acest scop și completări pentru Statele Unite, Canada și Brazilia.",
 		"policy": "politica de confidențialitate",
 		"autoplay": "Videoclipurile din coadă pornesc singure."
 	}

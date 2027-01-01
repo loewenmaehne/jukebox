@@ -577,7 +577,7 @@ export default {
 		"agreeByAccepting": "En acceptant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"agreeBySigningIn": "En vous connectant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"terms": "conditions d'utilisation",
-		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, et ce que nous conservons pour cela.",
+		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, ce que nous conservons pour cela et des compléments pour les États-Unis, le Canada et le Brésil.",
 		"policy": "politique de confidentialité",
 		"autoplay": "Les vidéos de la file d'attente démarrent toutes seules."
 	}
