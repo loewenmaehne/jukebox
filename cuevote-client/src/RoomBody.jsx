@@ -103,6 +103,11 @@ const AFTERMATH_MS = 100;
 // page hears that it is hidden.
 const LEAVING_MS = 1000;
 
+// In cinema mode the playback controls slide out after a moment. What brings
+// them back is this strip at the window's lower edge, in pixels: the video
+// ends above it, as nothing may lie over YouTube's player.
+const CINEMA_EDGE = 16;
+
 // For this long after a press on Play, what starts here is what the press
 // asked for, not a start by script: a slow connection brings it late.
 const ASKED_MS = 5 * 1000;
@@ -1024,7 +1029,7 @@ function RoomBody() {
       let tooSmall = false;
       if (isCinemaMode) {
         // Strict TOS Minimum in Cinema Mode (200x200)
-        tooSmall = window.innerWidth < 200 || window.innerHeight < 200;
+        tooSmall = window.innerWidth < 200 || window.innerHeight < 200 + CINEMA_EDGE;
       } else {
         // Standard UI minimum (280x400): the room's phone layout is built
         // and checked down to this size (the header, the tabs, the rows and
@@ -1235,6 +1240,14 @@ function RoomBody() {
   // call.
   const viewerDidRef = useRef({});
   const [viewerActs, setViewerActs] = useState(0);
+  // The sound can be set on this page and in the player's own controls, and
+  // both show the same. Every call that sets it goes through here: until the
+  // player has answered, it still tells how it was before.
+  const soundAskedAtRef = useRef(0);
+  const callSound = useCallback((method, ...args) => {
+    soundAskedAtRef.current = Date.now();
+    playerRef.current?.[method]?.(...args);
+  }, []);
   const forgetViewerDid = useCallback(() => {
     clearTimeout(viewerDidRef.current.timer);
     viewerDidRef.current = {};
@@ -1295,10 +1308,10 @@ function RoomBody() {
     viewerPlays(true, roomPlayed);
     setSwitchedOnBlock(currentTrackRef.current?.programmeId);
     setIsMuted(false);
-    playerRef.current?.unMute?.();
-    playerRef.current?.setVolume?.(volumeRef.current);
+    callSound('unMute');
+    callSound('setVolume', volumeRef.current);
     if (!roomPlayed) endPauseRef.current();
-  }, [viewerPlays, volumeRef, endPauseRef]);
+  }, [viewerPlays, callSound, volumeRef, endPauseRef]);
   useEffect(() => {
     if (isPlaying || !isLocallyPlaying) endedPauseRef.current = null;
   }, [isPlaying, isLocallyPlaying]);
@@ -1537,12 +1550,11 @@ function RoomBody() {
       playerRef.current = buildPlayer(YT, container, {
         playerVars: {
           autoplay: 0,
-          // Hide YouTube's native chrome (scrubber, volume, mute, "more videos").
-          // Our app's controls are the single source of truth — without this,
-          // users could scrub off-sync from the server or unmute via the iframe
-          // without our React state catching up. The YouTube logo bottom-right
-          // stays visible, satisfying the IFrame API branding requirement.
-          controls: 0,
+          // YouTube's own controls: captions, quality and sound belong to the
+          // viewer, and the page follows what they set there (see below).
+          // Whoever seeks in them alone is taken back to the room
+          // (followRoom); a note beside the player says so.
+          controls: 1,
           // In the iPhone app the video stays in its place on the page: without
           // this, YouTube may open it over the whole screen there.
           playsinline: 1,
@@ -1557,7 +1569,7 @@ function RoomBody() {
           hl: languageRef.current === 'sr' ? 'sr-Latn' : languageRef.current
         },
         events: {
-          onReady: (event) => {
+          onReady: () => {
             // console.log("[Player] YouTube Player onReady fired");
             setIsPlayerReady(true);
             // Anchor the stuck-deadline detector's "last successful play"
@@ -1567,12 +1579,8 @@ function RoomBody() {
             // so the detector would fire immediately on remount before the
             // first PLAYING event has had a chance to refresh it.
             lastSuccessfulPlayRef.current = Date.now();
-            event.target.setVolume(volumeRef.current);
-            if (isMutedRef.current) {
-              event.target.mute();
-            } else {
-              event.target.unMute();
-            }
+            callSound('setVolume', volumeRef.current);
+            callSound(isMutedRef.current ? 'mute' : 'unMute');
           },
           onStateChange: (event) => {
             const state = event.data;
@@ -1710,7 +1718,7 @@ function RoomBody() {
       probe.onerror = () => { probe.remove(); failed(); };
       document.head.appendChild(probe);
     }, failed);
-  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap]);
+  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap]);
 
   const [playerNumber, setPlayerNumber] = useState(1); // A new number builds a new player.
   const [awaitsPlayer, setAwaitsPlayer] = useState(false); // One is being built, or is there.
@@ -1745,6 +1753,20 @@ function RoomBody() {
     }, playerFailed ? NEW_PLAYER_AFTER_MS : READY_WITHIN_MS);
     return () => clearTimeout(again);
   }, [awaitsPlayer, isPlayerReady, playerFailed, playerNumber]);
+
+  // What somebody sets in the player's own controls shows on the page, too,
+  // and the server hears whether the room can hear this device.
+  useEffect(() => {
+    if (!isPlayerReady) return undefined;
+    const interval = setInterval(() => {
+      if (Date.now() - soundAskedAtRef.current < ANSWER_MS) return;
+      const muted = playerRef.current?.isMuted?.();
+      const loudness = playerRef.current?.getVolume?.();
+      if (typeof muted === 'boolean') setIsMuted(muted);
+      if (Number.isFinite(loudness)) setVolume(loudness);
+    }, 500);
+    return () => clearInterval(interval);
+  }, [isPlayerReady]);
 
   // Main playback logic. The player starts muted by default (isMuted=true),
   // which lets the browser allow muted autoplay even before any user
@@ -2111,12 +2133,17 @@ function RoomBody() {
         loadEntry(entry);
         return;
       }
-      const currentTime = playerRef.current.getCurrentTime?.() || progressRef.current;
-      loadVideo(currentTrackRef.current?.videoId, currentTime);
+      // Whoever seeks in YouTube's own bar can have got stuck there: it loads
+      // where the room is.
+      const here = playerRef.current.getCurrentTime?.() || progressRef.current;
+      const room = roomPositionNow(progressRef, progressAtRef, true);
+      const start = isPlayingRef.current && Math.abs(here - room) > AWAY_S ? room : here;
+      placeInRoomRef.current = sentTo(placeInRoomRef.current, start, false);
+      loadVideo(currentTrackRef.current?.videoId, start);
     }, 2000);
 
     return () => clearInterval(checkInterval);
-  }, [isPlaying, isPlayerReady, isOwner, progressRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef]);
+  }, [isPlaying, isPlayerReady, isOwner, progressRef, progressAtRef, isPlayingRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef]);
 
   // The notice takes the player's place. Without it, a new player starts where
   // the room is. (In a preview, error 5 is YouTube's own.)
@@ -2302,12 +2329,11 @@ function RoomBody() {
     setIsLocallyPaused(false);
     setIsLocallyPlaying(!isPlayingRef.current);
     setIsMuted(false);
-    const player = playerRef.current;
-    if (!player) return;
-    player.unMute?.();
-    player.setVolume?.(volumeRef.current);
+    if (!playerRef.current) return;
+    callSound('unMute');
+    callSound('setVolume', volumeRef.current);
     loadEntry(currentTrackRef.current);
-  }, [isPlayingRef, loadEntry, volumeRef]);
+  }, [isPlayingRef, loadEntry, callSound, volumeRef]);
 
   const handlePlayPause = () => {
     // What a press on this page starts is no start by script.
@@ -2367,13 +2393,8 @@ function RoomBody() {
 
 
   const handleMuteToggle = () => {
-
-    if (isMuted) playerRef.current?.unMute?.();
-
-    else playerRef.current?.mute?.();
-
+    callSound(isMuted ? 'unMute' : 'mute');
     setIsMuted(!isMuted);
-
   };
 
 
@@ -2390,19 +2411,12 @@ function RoomBody() {
     }
 
     if (playerRef.current) {
-
-      playerRef.current.setVolume?.(newVolume);
-
+      callSound('setVolume', newVolume);
       if (isMuted) {
-
-        playerRef.current.unMute?.();
-
+        callSound('unMute');
         setIsMuted(false);
-
       }
-
     }
-
   };
 
 
@@ -3110,7 +3124,7 @@ function RoomBody() {
           )
         }
         style={isCinemaMode
-          ? { top: `${cinemaLineHeight}px`, bottom: controlsVisible || messageShown || previewTrack ? `${cinemaBarHeight}px` : "0px" }
+          ? { top: `${cinemaLineHeight}px`, bottom: `${controlsVisible || messageShown || previewTrack ? cinemaBarHeight : CINEMA_EDGE}px` }
           : videoRoom}
       >
         {/* A preview is framed in the brand's orange; green belongs to the
@@ -3374,6 +3388,7 @@ function RoomBody() {
               canShowControls={canShowControls}
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
+              edge={CINEMA_EDGE}
               docked={isPhoneLayout}
               showVolume={showVolume && playerConsent}
             />
