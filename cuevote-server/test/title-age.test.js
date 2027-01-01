@@ -340,6 +340,14 @@ describe('a title', () => {
       await settled();
     });
 
+    it('but not the one of a programme\'s entry, which has a check of its own', () => {
+      const entry = { ...song(58, 13.1), programmeId: 'p1' };
+      const room = load(newRoomId(), { currentTrack: entry, queue: [song(58, 13.1)] });
+      room.renewOldTitles();
+      assert.equal(room.state.currentTrack, entry);
+      assert.equal(room.state.queue[0].title, null, 'the song it interrupted loses its own');
+    });
+
     it('also one from Apple, which is asked again then', async (t) => {
       const asked = [];
       Room.setAppleCatalog({

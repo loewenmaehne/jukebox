@@ -506,15 +506,19 @@ describe('the daily renewal of the stored videos', () => {
       }
     });
 
-    it('keeps the entry of a programme, while the song that waits behind it leaves', async () => {
-      const room = load(sleeping());
-      const entry = track(1, { programmeId: 'p1', id: 'p1-0' });
-      room.state = { ...room.state, currentTrack: entry, queue: [1, 2].map((n) => track(n)), isPlaying: true };
-      sleeping({ library: [1, 2] });
-      plays(2);
-      await run();
-      assert.equal(room.state.currentTrack, entry);
-      assert.deepEqual(idsOf(room.state.queue), videoIds(2));
+    it('keeps the entry of a programme as it is, while the song that waits behind it leaves', async () => {
+      for (const n of [1, 2]) { // one that is gone, and one with a new title
+        store(1);
+        store(2);
+        sleeping({ library: [1, 2] });
+        const room = load(sleeping());
+        const entry = track(n, { programmeId: 'p1', id: 'p1-0' });
+        room.state = { ...room.state, currentTrack: entry, queue: [1, 2].map((i) => track(i)), isPlaying: true };
+        plays(2);
+        await run({ loaded: [room] });
+        assert.equal(room.state.currentTrack, entry);
+        assert.deepEqual([idsOf(room.state.queue), room.state.queue[0].title], [videoIds(2), `New ${videoId(2)}`]);
+      }
     });
 
     it('is left alone once it is destroyed: what it has saved counts', async () => {
