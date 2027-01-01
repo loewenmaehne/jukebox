@@ -7,7 +7,8 @@
 // that it is the app's and not YouTube's, and a way to the whole thing, which
 // is the link to the video on YouTube. Four notes:
 //   SyncNote         next to the player: everyone sees the same moment of the
-//                    video, and only the host moves it
+//                    video, and only the host moves it. The bar under the
+//                    player opens it (SyncNoteButton).
 //   RemoteNote       in a view without a player: the video plays on the
 //                    host's screen
 //   HiddenPauseNote  the video paused because its tab was hidden
@@ -16,7 +17,7 @@
 // page, and what a note opens stands under it and moves the rest down.
 import React, { useId, useState } from 'react';
 import PropTypes from 'prop-types';
-import { ChevronDown, Eye, EyeOff } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, Info } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { textDirection } from './programmeFormat';
 import { StatusBar, StatusBarButton } from './PlayerStatus';
@@ -26,8 +27,11 @@ import { StatusBar, StatusBarButton } from './PlayerStatus';
 const sentenceGap = (language) => (/^(zh|ja)/.test(language) ? '' : ' ');
 
 // A sentence that ends in the link to the video on YouTube. The link's text
-// is the name "YouTube", in every language.
-function Watch({ text, href }) {
+// is the name "YouTube", in every language. Where a link opens nothing (a TV),
+// the sentence stands without it and ends after the word YouTube: every
+// language writes it "… YouTube: {link}."
+function Watch({ text, href, linked = true }) {
+	if (!linked) return text.replace(/\s*[:：]\s*\{link\}/, '');
 	const [before, after = ''] = text.split('{link}');
 	return (
 		<>
@@ -48,6 +52,7 @@ function Watch({ text, href }) {
 Watch.propTypes = {
 	text: PropTypes.string.isRequired,
 	href: PropTypes.string.isRequired,
+	linked: PropTypes.bool,
 };
 
 // The part both quiet notes are made of: a first sentence that is always
@@ -117,8 +122,10 @@ Note.propTypes = {
  * `expanded`: false (default) shows the first sentence, which opens the rest;
  * true shows all of it; 'wide' shows all of it where the note is at least
  * 34rem wide.
+ * `linked`: off where a link opens nothing (a TV). The sentence then only
+ * says that the video is on YouTube.
  */
-export function SyncNote({ videoUrl, inProgramme = false, expanded = false, className = '' }) {
+export function SyncNote({ videoUrl, inProgramme = false, expanded = false, linked = true, className = '' }) {
 	const { t, language } = Language.useLanguage();
 	const gap = sentenceGap(language);
 	return (
@@ -126,7 +133,7 @@ export function SyncNote({ videoUrl, inProgramme = false, expanded = false, clas
 			{/* What the host can do, then whose doing that is: the second
 			    paragraph speaks for all of the first. */}
 			<p>{t('sync.host')}{inProgramme && gap + t('sync.programme')}</p>
-			<p>{t('sync.own')}{videoUrl && <>{gap}<Watch text={t('sync.watch')} href={videoUrl} /></>}</p>
+			<p>{t('sync.own')}{videoUrl && <>{gap}<Watch text={t('sync.watch')} href={videoUrl} linked={linked} /></>}</p>
 		</Note>
 	);
 }
@@ -135,6 +142,43 @@ SyncNote.propTypes = {
 	videoUrl: PropTypes.string,
 	inProgramme: PropTypes.bool,
 	expanded: expandedType,
+	linked: PropTypes.bool,
+	className: PropTypes.string,
+};
+
+/**
+ * What opens the SyncNote from the bar under the player, after the title's
+ * second line: the sign for a note, and its name in words where the bar is
+ * at least 36rem wide. A phone's bar keeps the room for the title, and the
+ * sign alone carries the name for a screen reader and a pointer that rests.
+ * `open`, `controls` (the id of what it opens) and `onToggle` as for any
+ * button that opens something.
+ */
+export function SyncNoteButton({ open, controls, onToggle, className = '' }) {
+	const { t } = Language.useLanguage();
+	return (
+		<button
+			type="button"
+			aria-expanded={open}
+			aria-controls={controls}
+			aria-label={t('sync.label')}
+			title={t('sync.label')}
+			onClick={(event) => {
+				event.stopPropagation();
+				onToggle();
+			}}
+			className={`cv-hit flex flex-none items-center gap-1 rounded-md text-[12px] leading-5 transition-colors duration-150 ease-cv hover:text-ink ${open ? 'text-ink' : 'text-ink-2'} ${className}`}
+		>
+			<Info size={14} aria-hidden="true" className="flex-none" />
+			<span className="hidden whitespace-nowrap [@container(min-width:36rem)]:inline">{t('sync.label')}</span>
+		</button>
+	);
+}
+
+SyncNoteButton.propTypes = {
+	open: PropTypes.bool.isRequired,
+	controls: PropTypes.string,
+	onToggle: PropTypes.func.isRequired,
 	className: PropTypes.string,
 };
 

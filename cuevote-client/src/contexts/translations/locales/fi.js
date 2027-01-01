@@ -380,6 +380,7 @@ export default {
 		"devices": "Yhdistettyjen laitteiden määrä tulee CueVotesta, ei YouTubesta."
 	},
 	"sync": {
+		"label": "Yhteiskatselu",
 		"lead": "Kaikki tällä kanavalla näkevät saman kohdan videosta.",
 		"host": "Vain isäntä voi kelata eteen- tai taaksepäin CueVoten omalla kelauspalkilla, eikä ohjelman aikana.",
 		"own": "Tämä tulee CueVotesta, ei YouTubesta.",

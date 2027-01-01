@@ -15,7 +15,7 @@ import { AppleMusicHostPlayer } from "./components/AppleMusicHostPlayer";
 import { AppleContentNotice } from "./components/AppleContentNotice";
 import { ApplePreviewOverlay } from "./components/ApplePreviewOverlay";
 import { StatusBar, StatusBarButton } from "./components/PlayerStatus";
-import { HiddenPauseNote } from "./components/PlayerNotes";
+import { HiddenPauseNote, OutOfViewNote } from "./components/PlayerNotes";
 import { useAppleMusicHost } from "./hooks/useAppleMusicHost";
 import { AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo } from "./utils/roomPosition";
 import { isKeyboardUp, isTyping } from "./utils/keyboard";
@@ -2886,6 +2886,11 @@ function RoomBody() {
     </StatusBar>
   ) : null;
 
+  // No title plays, but the list has some: the next one is on its way (the
+  // server asks YouTube about a stored video first). Placeholders stand for
+  // it, not the words for an empty queue.
+  const titleComes = !currentTrack && queue.length > 0 && !isAppleRoom;
+
   // The video stopped with its tab. Once per visit, and it goes by itself.
   const hiddenBar = hiddenNoteOpen && !connectionBar && !networkBar ? <HiddenPauseNote onClose={closeHiddenNote} /> : null;
 
@@ -3250,7 +3255,7 @@ function RoomBody() {
                         )}
                       </PlayerErrorBoundary>
                     </div>
-                    {!(currentTrack || previewTrack) && <div className="flex h-full w-full items-center justify-center text-ink-2 bg-card">{t('playlist.queueEmpty')}</div>}
+                    {!(currentTrack || previewTrack) && <div className="flex h-full w-full items-center justify-center text-ink-2 bg-card">{titleComes ? <Skeleton className="h-4 w-40 max-w-[60%]" /> : t('playlist.queueEmpty')}</div>}
                   </>
                 )}
               </div>
@@ -3395,6 +3400,13 @@ function RoomBody() {
               stayShown={needsSwitchOn}
               edge={CINEMA_EDGE}
               showYouTubeAttribution={!isAppleRoom}
+              // The bar is what is always next to the player: it opens the
+              // note about the shared playback, and says that the next title
+              // waits for a player that was scrolled away.
+              syncNote={!isAppleRoom && playerConsent}
+              inProgramme={!!programmeEntry}
+              titleComes={titleComes}
+              notice={awaitsView ? <OutOfViewNote onShowPlayer={showPlayer} /> : null}
               docked={isPhoneLayout}
               showVolume={showVolume && playerConsent}
             />

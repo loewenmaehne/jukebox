@@ -378,6 +378,7 @@ export default {
 		"devices": "Bilangan peranti yang disambungkan datang daripada CueVote, bukan daripada YouTube."
 	},
 	"sync": {
+		"label": "Menonton bersama",
 		"lead": "Semua orang dalam saluran ini menonton detik video yang sama.",
 		"host": "Hanya hos boleh melangkau ke depan atau ke belakang, dengan bar CueVote sendiri, dan bukan semasa atur cara.",
 		"own": "Ini datang daripada CueVote, bukan daripada YouTube.",

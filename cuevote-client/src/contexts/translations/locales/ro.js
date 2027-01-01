@@ -382,6 +382,7 @@ export default {
 		"devices": "Numărul de dispozitive conectate vine de la CueVote, nu de la YouTube."
 	},
 	"sync": {
+		"label": "Vizionare împreună",
 		"lead": "Toată lumea din acest canal vede același moment al videoclipului.",
 		"host": "Doar gazda poate derula înainte sau înapoi, cu bara CueVote, și nu în timpul unui program.",
 		"own": "Asta vine de la CueVote, nu de la YouTube.",

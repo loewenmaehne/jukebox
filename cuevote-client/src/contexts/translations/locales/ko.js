@@ -378,6 +378,7 @@ export default {
 		"devices": "연결된 기기 수는 YouTube가 아닌 CueVote의 정보입니다."
 	},
 	"sync": {
+		"label": "함께 보기",
 		"lead": "이 채널의 모든 사람이 동영상의 같은 순간을 봅니다.",
 		"host": "앞이나 뒤로 이동하는 것은 주최자만 할 수 있으며, CueVote 자체 막대를 사용합니다. 프로그램 중에는 할 수 없습니다.",
 		"own": "이는 YouTube가 아닌 CueVote의 방식입니다.",

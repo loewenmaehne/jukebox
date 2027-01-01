@@ -380,6 +380,7 @@ export default {
 		"devices": "Antallet af tilsluttede enheder kommer fra CueVote, ikke fra YouTube."
 	},
 	"sync": {
+		"label": "Se sammen",
 		"lead": "Alle i denne kanal ser det samme øjeblik i videoen.",
 		"host": "Kun værten kan spole frem eller tilbage, med CueVotes egen tidslinje og ikke under et program.",
 		"own": "Det kommer fra CueVote, ikke fra YouTube.",

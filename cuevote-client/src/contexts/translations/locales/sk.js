@@ -384,6 +384,7 @@ export default {
 		"devices": "Počet pripojených zariadení pochádza z CueVote, nie z YouTube."
 	},
 	"sync": {
+		"label": "Spoločné sledovanie",
 		"lead": "Všetci v tomto kanáli vidia rovnaký okamih videa.",
 		"host": "Pretáčať dopredu alebo dozadu môže iba hostiteľ, a to lištou CueVote a nie počas programu.",
 		"own": "Takto to určuje CueVote, nie YouTube.",

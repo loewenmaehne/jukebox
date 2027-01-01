@@ -380,6 +380,7 @@ export default {
 		"devices": "Die Zahl der verbundenen Geräte stammt von CueVote, nicht von YouTube."
 	},
 	"sync": {
+		"label": "Gemeinsam schauen",
 		"lead": "Alle in diesem Kanal sehen dieselbe Stelle des Videos.",
 		"host": "Nur der Host kann vor- oder zurückspringen, mit der Leiste von CueVote und nicht während eines Programms.",
 		"own": "Das liegt an CueVote, nicht an YouTube.",

@@ -382,6 +382,7 @@ export default {
 		"devices": "El número de dispositivos conectados proviene de CueVote, no de YouTube."
 	},
 	"sync": {
+		"label": "Ver juntos",
 		"lead": "Todos en este canal ven el mismo momento del video.",
 		"host": "Solo el anfitrión puede adelantar o retroceder, con la barra de CueVote, y no durante un programa.",
 		"own": "Esto viene de CueVote, no de YouTube.",

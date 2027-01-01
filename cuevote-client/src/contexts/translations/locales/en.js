@@ -380,6 +380,7 @@ export default {
 		"devices": "The number of connected devices comes from CueVote, not from YouTube."
 	},
 	"sync": {
+		"label": "Watching together",
 		"lead": "Everyone in this channel watches the same moment of the video.",
 		"host": "Only the host can skip ahead or back, with CueVote's own bar, and not during a programme.",
 		"own": "This comes from CueVote, not from YouTube.",

@@ -378,6 +378,7 @@ export default {
 		"devices": "已连接设备数来自 CueVote，而非 YouTube。"
 	},
 	"sync": {
+		"label": "一起观看",
 		"lead": "此频道里的所有人看到的都是视频的同一时刻。",
 		"host": "只有主持人可以快进或快退，使用的是 CueVote 自己的进度条，节目单播放期间不可以。",
 		"own": "这是 CueVote 的规则，而非 YouTube 的规则。",

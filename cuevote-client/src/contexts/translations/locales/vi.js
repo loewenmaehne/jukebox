@@ -378,6 +378,7 @@ export default {
 		"devices": "Số thiết bị đang kết nối là của CueVote, không phải của YouTube."
 	},
 	"sync": {
+		"label": "Xem cùng nhau",
 		"lead": "Mọi người trong kênh này đều xem cùng một thời điểm của video.",
 		"host": "Chỉ người tổ chức mới có thể tua tới hoặc tua lại, bằng thanh riêng của CueVote, và không tua được trong lúc chương trình đang chạy.",
 		"own": "Đây là quy định của CueVote, không phải của YouTube.",

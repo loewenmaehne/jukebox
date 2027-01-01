@@ -382,6 +382,7 @@ export default {
 		"devices": "Broj povezanih uređaja dolazi iz CueVote-a, a ne sa YouTube-a."
 	},
 	"sync": {
+		"label": "Zajedničko gledanje",
 		"lead": "Svi u ovom kanalu gledaju isti trenutak videa.",
 		"host": "Samo domaćin može da premotava unapred ili unazad, trakom CueVote-a, i ne tokom programa.",
 		"own": "To dolazi iz CueVote-a, a ne sa YouTube-a.",

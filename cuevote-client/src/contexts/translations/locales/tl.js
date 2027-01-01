@@ -380,6 +380,7 @@ export default {
 		"devices": "Galing sa CueVote ang bilang ng mga nakakonektang device, hindi sa YouTube."
 	},
 	"sync": {
+		"label": "Sabay-sabay na panonood",
 		"lead": "Iisang sandali ng video ang pinapanood ng lahat sa channel na ito.",
 		"host": "Ang host lang ang makakapag-skip pasulong o pabalik, gamit ang sariling bar ng CueVote, at hindi habang may programa.",
 		"own": "Galing ito sa CueVote, hindi sa YouTube.",
