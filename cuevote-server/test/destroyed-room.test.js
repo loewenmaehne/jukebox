@@ -421,7 +421,7 @@ describe('a room destroyed while it waits for an answer', () => {
   });
 
   it('missing titles of a long queue: asks for no further part', TIME_LIMIT, async () => {
-    // 51 titles: YouTube is asked in parts of 50. The first part fails.
+    // 51 titles: YouTube is asked in parts of 47. The first part fails.
     const { room, pending } = await start.missingTitles(51);
     const refused = { ok: false, status: 403, json: async () => ({}), text: async () => 'quotaExceeded' };
     assert.deepEqual(await answerAfterDestroy(room, pending, refused), NOTHING);

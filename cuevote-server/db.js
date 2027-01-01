@@ -631,6 +631,13 @@ module.exports = {
     const checked = db.prepare('SELECT 1 FROM videos WHERE id = ? AND checked = 1').pluck();
     return ids.filter((id) => !checked.get(id));
   },
+  // The videos that YouTube confirmed last, at most `count` and none of `ids`:
+  // a question about `ids` names them as well (youtube-witnesses.js).
+  lastConfirmedVideos: (ids, count) => db.prepare(`
+    SELECT id FROM videos
+    WHERE checked = 1 AND id NOT LIKE 'am:%' AND id NOT IN (SELECT value FROM json_each(?))
+    ORDER BY fetched_at DESC LIMIT ?
+  `).pluck().all(JSON.stringify(ids), count),
   // The first hit for these words, kept as long as anything from YouTube, or
   // for fewer days: the cleanup goes by its age. It has a row in the videos
   // table from now on, without a title until YouTube was asked about it.

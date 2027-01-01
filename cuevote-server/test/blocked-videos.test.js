@@ -320,7 +320,8 @@ describe('a video that the operator blocked', () => {
     globalThis.fetch = async (url) => { const answer = await answering(url); moderation.blockVideo(videoId(2), 'hateful'); return answer; };
     const next = socket(OWNER);
     await load().handleFetchSuggestions(next, { videoId: videoId(9) });
-    assert.deepEqual([asked, ids(next.sent[0].payload.suggestions)], [[[videoId(3)]], [videoId(3)]]);
+    // The others are there to check the answer (youtube-witnesses.js).
+    assert.deepEqual([asked.map(([first]) => first), ids(next.sent[0].payload.suggestions)], [[videoId(3)], [videoId(3)]]);
   });
 
   describe('on Apple Music', () => {

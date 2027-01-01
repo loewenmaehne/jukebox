@@ -9,11 +9,12 @@
 // library or a queue for ever.
 //
 // index.js runs it once a day, after the clean-up, and once after a start. It
-// asks about 50 videos at a time, one question after the other:
+// asks about 47 videos at a time, one question after the other. Each names
+// three more that show whether the answer is a sound one (youtube-witnesses.js).
 //
 // - One that may play gets its new title, and is as young as on its first day.
 // - One that may not leaves the libraries and the saved channels.
-// - One that is missing from the answer is asked about once more. Missing
+// - One that is missing from a sound answer is asked about once more. Missing
 //   again, it is gone, and leaves everything.
 //
 // What YouTube does not answer for stays as it is, until the next day. The
@@ -28,21 +29,17 @@ const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
 const { providerOfKey } = require('./track-keys');
 const { isGone, parseDuration, refusalByYouTube, thumbnailOf } = require('./video-rules');
 const { isQuotaExceeded } = require('./youtube-quota');
+const { WITNESSES, ASKED_AT_ONCE, isSound } = require('./youtube-witnesses');
 
 // A day before the clean-up would clear the title: this runs once a day.
 const RENEW_AFTER_S = MAX_METADATA_AGE_S - 24 * 60 * 60;
-// The most that videos.list takes in one question.
-const BATCH = 50;
 // Nobody waits for it: a question a second leaves the server to the channels.
 const PAUSE_MS = 1000;
 const TIMEOUT_MS = 10 * 1000;
 // The share of the day's units that stays for the people who are there.
 const KEPT_FREE = 1 / 5;
-// After that many questions in a row without an answer it is no use today.
+// After that many questions in a row without a sound answer it is no use today.
 const MAX_FAILURES = 3;
-// Nothing at all about more videos than this is rather a faulty answer than
-// the end of them all.
-const MAY_ALL_BE_GONE = 3;
 
 const batches = (ids, size) => Array.from({ length: Math.ceil(ids.length / size) }, (_, n) => ids.slice(n * size, (n + 1) * size));
 
@@ -87,57 +84,44 @@ function createYouTubeRenewal({ apiKey, rooms, quota, pauseMs = PAUSE_MS }) {
     async function lookUp(due) {
         const renewed = new Set();
         const refused = new Set();
-        const gone = new Set();
-        const missing = [];
-        let seen = null; // the last video YouTube has told about
         let questions = 0;
         let failures = 0; // in a row
 
-        const mayAsk = () => failures < MAX_FAILURES && quota.lookupsLeft(KEPT_FREE) >= 1;
-        async function ask(ids) {
-            if (questions > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
-            questions += 1;
-            try {
-                const items = await askAbout(ids);
-                failures = items.size === 0 && ids.length > MAY_ALL_BE_GONE ? failures + 1 : 0;
-                return items;
-            } catch (err) {
-                failures = err.quotaIsOut ? MAX_FAILURES : failures + 1;
-                logger.warn(`[YouTube] Renewal: no answer about ${ids.length} video(s): ${err.message}`);
-                return null;
-            }
-        }
-        // Keeps what the answer says about these videos. Returns those it does
-        // not have.
+        // Keeps what the answer says about these videos.
         function take(ids, items) {
             const fresh = [];
             for (const item of ids.map((id) => items.get(id)).filter(Boolean)) {
-                seen = item.id;
                 if (!item.status || !item.snippet) continue; // It does not say enough.
                 if (isGone(item) || refusalByYouTube(item)) refused.add(item.id);
                 else fresh.push(storedOf(item));
             }
             db.upsertVideos(fresh);
             for (const { id } of fresh) renewed.add(id);
-            return ids.filter((id) => !items.has(id));
+        }
+        // Resolves with those of `all` that YouTube does not have.
+        async function missingOf(all) {
+            const missing = [];
+            for (const ids of batches(all, ASKED_AT_ONCE)) {
+                if (failures >= MAX_FAILURES || quota.lookupsLeft(KEPT_FREE) < 1) break;
+                if (questions > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+                questions += 1;
+                const witnesses = db.lastConfirmedVideos(ids, WITNESSES);
+                try {
+                    const items = await askAbout([...ids, ...witnesses]);
+                    take(ids, items);
+                    if (!isSound(items, witnesses, all.length)) throw new Error('a faulty answer');
+                    missing.push(...ids.filter((id) => !items.has(id)));
+                    failures = 0;
+                } catch (err) {
+                    failures = err.quotaIsOut ? MAX_FAILURES : failures + 1;
+                    logger.warn(`[YouTube] Renewal: no answer about some of ${ids.length} video(s): ${err.message}`);
+                }
+            }
+            return missing;
         }
 
-        for (const ids of batches(due, BATCH)) {
-            if (!mayAsk()) break;
-            const items = await ask(ids);
-            if (items) missing.push(...take(ids, items));
-        }
-        // Once more about the missing ones, together with a video that YouTube
-        // has just told about: is that one missing as well, the answer is a
-        // faulty one.
-        for (const ids of batches(missing, BATCH - 1)) {
-            if (!mayAsk()) break;
-            const witness = seen;
-            const items = await ask(witness ? [witness, ...ids] : ids);
-            if (!items) continue;
-            const isSound = witness ? items.has(witness) : items.size > 0 || ids.length <= MAY_ALL_BE_GONE;
-            if (isSound) for (const id of take(ids, items)) gone.add(id);
-        }
+        // What is missing is asked about once more.
+        const gone = new Set(await missingOf(await missingOf(due)));
         return { questions, renewed, refused, gone };
     }
 

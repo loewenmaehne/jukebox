@@ -18,6 +18,7 @@ const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
 const { isBlocked, isGone, parseDuration, refusalOf, thumbnailOf } = require("./video-rules");
+const { WITNESSES, ASKED_AT_ONCE, isSound } = require("./youtube-witnesses");
 const { MUSIC, mayHaveOther, otherVersion, songSearch } = require("./other-version");
 const programmes = require("./programme");
 
@@ -824,7 +825,7 @@ class Room {
     // cached title nulled by the daily cleanup. Keyed on "title is missing",
     // not age, so it reliably fills gaps and skips work otherwise. Also asks
     // about what nobody looked up under the rules for videos yet (unchecked).
-    // Cheap: one batched YouTube call per 50 ids the videos table cannot tell,
+    // Cheap: one batched YouTube call per 47 ids the videos table cannot tell,
     // and only the first viewer after a dormant gap pays for it — once healed,
     // later joins find nothing missing and return immediately. A current track
     // that waits for the answer (waitsForCheck) begins with it.
@@ -851,7 +852,7 @@ class Room {
         if (ids.length === 0) return;
         // What waits to play is not to wait for all of them: the first question
         // is about it and what comes next, and the rest follows (see the end).
-        const later = this.waitsForCheck() ? ids.splice(50) : [];
+        const later = this.waitsForCheck() ? ids.splice(ASKED_AT_ONCE) : [];
         for (const id of later) seen.delete(id);
 
         this.isRehydrating = true;
@@ -1867,14 +1868,14 @@ class Room {
 
         const validVideos = new Map();
 
-        const chunkSize = 50;
-        for (let i = 0; i < videoIds.length; i += chunkSize) {
+        for (let i = 0; i < videoIds.length; i += ASKED_AT_ONCE) {
             // A room destroyed meanwhile asks no more and caches nothing.
             if (this.destroyed) return unchecked();
-            const chunk = videoIds.slice(i, i + chunkSize);
+            const chunk = videoIds.slice(i, i + ASKED_AT_ONCE);
             try {
+                const witnesses = db.lastConfirmedVideos(chunk, WITNESSES);
                 youtubeQuota.startLookup();
-                const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${chunk.join(',')}&part=status,snippet,contentDetails&key=${this.apiKey}`;
+                const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${[...chunk, ...witnesses].join(',')}&part=status,snippet,contentDetails&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, { signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS) });
 
                 if (!response.ok) {
@@ -1887,50 +1888,49 @@ class Room {
                 const data = await response.json();
                 if (this.destroyed) return unchecked();
 
-                // What YouTube does not return counts as gone and is deleted
-                // for good. Nothing at all for several videos is rather a
-                // faulty answer: they count as not checked.
-                if (!data.items || (data.items.length === 0 && chunk.length > 3)) {
-                    logger.warn(`[AutoRefill] API returned none of ${chunk.length} video(s).`);
-                    for (const id of chunk) validVideos.set(id, null);
-                } else {
-                    for (const item of data.items) {
-                        const status = item.status;
-                        if (status) {
-                            if (isGone(item)) continue;
-                            if (refusalOf(item)) {
-                                refused.add(item.id);
-                                db.refuseVideo(item.id);
-                                continue;
-                            }
-
-                            const snippet = item.snippet;
-                            const freshData = snippet ? {
-                                thumbnail: thumbnailOf(snippet),
-                                title: snippet.title,
-                                artist: snippet.channelTitle,
-                                duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
-                                fetched_at: unixNow(),
-                            } : null;
-
-                            validVideos.set(item.id, freshData);
-
-                            if (snippet) {
-                                try {
-                                    db.upsertVideo({
-                                        id: item.id,
-                                        title: snippet.title,
-                                        artist: snippet.channelTitle,
-                                        thumbnail: freshData.thumbnail,
-                                        duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
-                                        category_id: snippet.categoryId || null,
-                                        language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
-                                    });
-                                } catch (e) { /* ignore cache refresh errors */ }
-                            }
+                const items = new Map((data.items || []).map((item) => [item.id, item]));
+                const found = chunk.map((id) => items.get(id)).filter(Boolean);
+                // What YouTube does not return is gone, and stays out of
+                // validVideos: it is deleted for good. Missing from a faulty
+                // answer it counts as not checked.
+                if (!data.items || !isSound(items, witnesses, videoIds.length)) {
+                    logger.warn(`[AutoRefill] A faulty answer with ${found.length} of ${chunk.length} video(s).`);
+                    for (const id of chunk) if (!items.has(id)) validVideos.set(id, null);
+                }
+                for (const item of found) {
+                    const { status, snippet } = item;
+                    if (status) {
+                        if (isGone(item)) continue;
+                        if (refusalOf(item)) {
+                            refused.add(item.id);
+                            db.refuseVideo(item.id);
+                            continue;
                         }
                     }
-                    // IDs not returned by the API are genuinely deleted/private — leave them out of validVideos
+                    if (!status || !snippet) { // It does not say enough.
+                        validVideos.set(item.id, null);
+                        continue;
+                    }
+
+                    const freshData = {
+                        thumbnail: thumbnailOf(snippet),
+                        title: snippet.title,
+                        artist: snippet.channelTitle,
+                        duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
+                        fetched_at: unixNow(),
+                    };
+                    validVideos.set(item.id, freshData);
+                    try {
+                        db.upsertVideo({
+                            id: item.id,
+                            title: snippet.title,
+                            artist: snippet.channelTitle,
+                            thumbnail: freshData.thumbnail,
+                            duration: freshData.duration,
+                            category_id: snippet.categoryId || null,
+                            language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
+                        });
+                    } catch (e) { /* ignore cache refresh errors */ }
                 }
             } catch (e) {
                 logger.error("[AutoRefill] API Check Failed:", e);

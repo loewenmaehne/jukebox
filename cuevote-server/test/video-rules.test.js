@@ -263,10 +263,10 @@ describe('a video that may not play here', () => {
   it('is not offered as similar to another one, where the page plays it as a preview', async () => {
     lookedAt(9);
     const room = load({ autoRefill: false });
-    youtube = { [videoId(1)]: PLAYS, [videoId(2)]: REFUSED.age_restricted, [videoId(3)]: REFUSED.live, [videoId(4)]: PLAYS };
+    youtube = { [videoId(1)]: PLAYS, [videoId(2)]: REFUSED.age_restricted, [videoId(3)]: REFUSED.live, [videoId(4)]: PLAYS, [videoId(9)]: PLAYS };
     assert.deepEqual(await offered(room, 9), [1, 4].map(videoId));
     assert.deepEqual(await offered(room, 9), [1, 4].map(videoId), 'nor from the cache');
-    assert.deepEqual([searches, asked], [1, [[1, 2, 3, 4].map(videoId)]], 'each is asked about once');
+    assert.deepEqual([searches, asked], [1, [[1, 2, 3, 4, 9].map(videoId)]], 'each is asked about once, with one that it knows (youtube-witnesses.js)');
 
     // Having met it there vouches for nothing.
     for (const n of [2, 3]) await room.handleSuggestSong(socket(GUEST), { query: `https://youtu.be/${videoId(n)}` });
@@ -330,6 +330,7 @@ describe('a video that may not play here', () => {
       // In each list one that plays, one that may not play here and one that is gone.
       const lists = { queue: [1, 2, 3], review: [4, 5, 6], library: [7, 8, 9], banned: [10, 11, 12] };
       youtube = Object.fromEntries(Object.values(lists).flatMap(([plays, refused], i) => [[videoId(plays), PLAYS], [videoId(refused), REFUSED[REASONS[i]]]]));
+      youtube[videoId(20)] = PLAYS; // it shows that the answer is a sound one (youtube-witnesses.js)
       const room = load({
         library: lists.library,
         saved: {
@@ -341,7 +342,7 @@ describe('a video that may not play here', () => {
       room.unchecked.add(videoId(21));
       room.clients.add(socket(GUEST));
       await room.rehydrateVisibleMetadata();
-      assert.deepEqual(asked, [[...lists.queue, ...lists.review, ...lists.library].map(videoId)], 'not about what the library no longer shows');
+      assert.deepEqual(asked, [[...lists.queue, ...lists.review, ...lists.library, 20].map(videoId)], 'not about what the library no longer shows');
       assert.deepEqual(ids(room.state.queue), [20, 1].map(videoId));
       assert.deepEqual(ids(room.state.pendingSuggestions), [videoId(4)]);
       assert.deepEqual(ids(room.state.history), [21, 7].map(videoId));

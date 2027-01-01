@@ -298,12 +298,13 @@ describe('a current track that nobody has asked YouTube about', () => {
     const room = load(t, { saved: { currentTrack: track(1), queue: tracks(1, 2), pendingSuggestions: range(3, 120).map(nameless) } });
     held = [];
     const ws = join(room);
-    assert.deepEqual(asked, [range(1, 50).map(videoId)]);
+    assert.deepEqual(asked, [range(1, 47).map(videoId)]);
     await answer();
     await seconds(t, 1);
     assert.deepEqual(told(ws), [null, 1], 'it begins before the others are there');
     for (let i = 0; i < 3; i++) await answer();
-    assert.deepEqual(asked.slice(1), [range(51, 100).map(videoId), range(101, 120).map(videoId)]);
+    // Each with three that YouTube confirmed last (youtube-witnesses.js).
+    assert.deepEqual(asked.slice(1).map((ids) => ids.slice(0, -3)), [range(48, 94).map(videoId), range(95, 120).map(videoId)]);
     assert.ok(room.state.pendingSuggestions.every((song) => song.title));
     assert.equal(room.state.pendingSuggestions.length, 118, 'what was not asked about yet does not count as gone');
   });
@@ -384,7 +385,8 @@ describe('a current track that nobody has asked YouTube about', () => {
       youtube[videoId(2)] = FOR_KIDS;
       db.refuseVideo(videoId(2));
       await seconds(t, 15);
-      assert.deepEqual([told(ws), asked, numbers(page(ws).queue)], [[1, null, 3], [[videoId(2)]], [3]]);
+      // Two that YouTube confirmed go with the question (youtube-witnesses.js).
+      assert.deepEqual([told(ws), asked.map((ids) => [ids[0], ids.length]), numbers(page(ws).queue)], [[1, null, 3], [[videoId(2), 3]], [3]]);
     });
 
     it('when the Auto-DJ takes it again, unasked, after it was refused while somebody watched it', async (t) => {

@@ -322,7 +322,8 @@ describe('a title', () => {
       room.clients.add(socket({ ...GUEST }));
       room.renewOldTitles();
       await settled();
-      assert.deepEqual(asked, [[videoId(54)]]);
+      // The others are there to check the answer (youtube-witnesses.js).
+      assert.deepEqual(asked.map(([first]) => first), [videoId(54)]);
       for (const track of places(room)) assert.deepEqual([track.title, isNow(track.fetched_at)], [`New ${videoId(54)}`, true]);
     });
 

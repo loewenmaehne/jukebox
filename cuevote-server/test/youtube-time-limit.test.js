@@ -369,7 +369,7 @@ describe('a request to YouTube without an answer', () => {
   it('a list longer than one request: gives each part a limit of its own', TIME_LIMIT, async () => {
     globalThis.fetch = silent;
     const room = makeRoom();
-    // YouTube is asked for 50 videos at a time.
+    // YouTube is asked for 47 videos at a time.
     const ids = Array.from({ length: 51 }, (_, i) => track(i + 1).videoId);
     const done = room.checkVideoAvailability(ids);
     await settle();

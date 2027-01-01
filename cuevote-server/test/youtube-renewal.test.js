@@ -163,13 +163,13 @@ describe('the daily renewal of the stored videos', () => {
       sleeping({ currentTrack: track(4), queue: [track(4), track(5)], pendingSuggestions: [track(6)], knownVideos: videoIds(7) });
       plays(1, 2, 3, 4, 5, 6, 7);
       const result = await run();
-      assert.deepEqual(asked, [videoIds(6, 1, 5, 4, 3)]);
+      assert.deepEqual(asked, [videoIds(6, 1, 5, 4, 3, 7, 2)], 'and about the two it confirmed last, to check the answer');
       assert.deepEqual(result, { due: 5, questions: 1, renewed: 5, refused: 0, gone: 0, unused: 0 });
       await run();
       assert.equal(asked.length, 1, 'all are young now');
     });
 
-    it('about 50 videos at a time, one question after the other', async () => {
+    it('about 47 videos at a time and three that YouTube confirmed last, one question after the other', async () => {
       const songs = range(1, 120);
       sleeping({ library: songs });
       plays(...songs);
@@ -182,8 +182,8 @@ describe('the daily renewal of the stored videos', () => {
       };
       const quota = createYouTubeQuota();
       await run({ quota });
-      assert.deepEqual(asked.map((ids) => ids.length), [50, 50, 20]);
-      assert.deepEqual(new Set(asked.flat()).size, 120);
+      assert.deepEqual(asked.map((ids) => ids.length), [50, 50, 29]);
+      assert.deepEqual(new Set(asked.flatMap((ids) => ids.slice(0, -3))).size, 120);
       assert.equal(quota.usedToday().units, 3);
     });
 
@@ -226,12 +226,12 @@ describe('the daily renewal of the stored videos', () => {
       const quota = createYouTubeQuota({ dailyUnits: 10, now: () => now });
       for (let i = 0; i < 6; i++) quota.startLookup(); // by people
       const first = await run({ quota });
-      assert.deepEqual([first.due, first.renewed, quota.usedToday().units], [150, 100, 8]);
+      assert.deepEqual([first.due, first.renewed, quota.usedToday().units], [150, 94, 8]);
       assert.equal((await run({ quota })).questions, 0);
       now += DAY_S * 1000;
       const second = await run({ quota });
-      assert.deepEqual([second.due, second.renewed], [50, 50]);
-      assert.deepEqual(asked[2], videoIds(...range(101, 150)));
+      assert.deepEqual([second.due, second.renewed], [56, 56]);
+      assert.deepEqual(asked.slice(2).flatMap((ids) => ids.slice(0, -3)), videoIds(...range(95, 150)));
     });
   });
 
@@ -292,7 +292,7 @@ describe('the daily renewal of the stored videos', () => {
       try {
         const result = await run();
         assert.deepEqual([result.questions, result.gone, result.renewed], [2, 1, 1]);
-        assert.deepEqual(asked.slice(1), [videoIds(2, 1)], 'together with one that YouTube has just told about');
+        assert.deepEqual(asked.slice(1), [videoIds(1, 2)], 'together with one that YouTube has just told about');
         assert.deepEqual(stored(), videoIds(2));
         assert.deepEqual(ids.map(library), [videoIds(2), []]);
         assert.equal(db.getSearchTermVideo('a song'), null);
@@ -329,10 +329,11 @@ describe('the daily renewal of the stored videos', () => {
 
     it('is gone with many others, however many they are', async () => {
       const id = sleeping({ library: range(1, 120) });
-      plays(120);
+      store(121, { days: 1 });
+      plays(120, 121);
       const result = await run();
       assert.deepEqual([result.questions, result.gone], [6, 119]);
-      assert.ok(asked.slice(3).every((ids) => ids.length <= 50 && ids[0] === videoId(120)));
+      assert.ok(asked.every((ids) => ids.length <= 50 && ids.includes(videoId(121))));
       assert.deepEqual(library(id), videoIds(120));
     });
 
@@ -364,12 +365,37 @@ describe('the daily renewal of the stored videos', () => {
       });
     }
 
+    // Three that are not due. YouTube has them.
+    const confirmed = () => { for (const n of [91, 92, 93]) store(n, { days: n - 90 }); plays(91, 92, 93); };
+
+    it('about what a list lacks that has none of the videos YouTube confirmed last. What it has counts', async () => {
+      const id = sleeping({ library: [1, 2, 3] });
+      confirmed();
+      plays(1);
+      answerWith = (ids) => answer(ids.slice(0, 3)); // the end is missing
+      const result = await run();
+      assert.deepEqual([result.questions, result.renewed, result.gone], [1, 1, 0]);
+      assert.deepEqual([asked, library(id)], [[videoIds(1, 2, 3, 91, 92, 93)], videoIds(1, 2, 3)]);
+      // One of them is enough, and then the rest is gone.
+      answerWith = (ids) => answer(ids.filter((video) => video !== videoId(1) && video !== videoId(91)));
+      assert.equal((await run()).gone, 2);
+      assert.deepEqual(library(id), videoIds(1));
+    });
+
+    it('about the last of many, when there is none to compare with and the list is empty each time', async () => {
+      for (const n of range(1, 48)) store(n, { checked: 0 });
+      const id = sleeping({ library: range(1, 48) });
+      answerWith = faulty;
+      const result = await run();
+      assert.deepEqual([asked.map((ids) => ids.length), result.gone, library(id).length], [[47, 1], 0, 48]);
+    });
+
     it('and after three questions in a row the day is over', async () => {
       sleeping({ library: range(1, 300) });
       plays(...range(1, 300));
       answerWith = (ids, n) => (n === 2 ? undefined : down());
       const result = await run();
-      assert.deepEqual([result.questions, result.renewed], [5, 50]);
+      assert.deepEqual([result.questions, result.renewed], [5, 47]);
     });
 
     it('once YouTube says that its quota is used up, at once', async () => {
@@ -397,7 +423,7 @@ describe('the daily renewal of the stored videos', () => {
     const result = await run();
     assert.equal(result.unused, 2);
     assert.deepEqual(stored(), videoIds(2, 3, 4, 6));
-    assert.deepEqual(asked.flat().sort(), videoIds(2, 3, 4));
+    assert.deepEqual(asked.map((ids) => ids.sort()), [videoIds(2, 3, 4, 6)], 'the last one only to check the answer');
   });
 
   describe('a channel that sleeps', () => {
@@ -425,6 +451,7 @@ describe('the daily renewal of the stored videos', () => {
         assert.deepEqual([state.currentTrack, state.queue, state.progress, state.isPlaying, state.nextTrackWaits], [null, [], 0, false, !isPlaying]);
         const room = load(id);
         store(2, { days: 0 });
+        plays(2);
         await room.handleSuggestSong(socket(), { query: `https://youtu.be/${videoId(2)}` });
         assert.deepEqual([room.state.currentTrack.videoId, room.state.isPlaying], [videoId(2), isPlaying]);
       }
