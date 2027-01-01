@@ -235,7 +235,8 @@ describe('The suggestions that wait for approval', () => {
         const room = newRoom({ pendingSuggestions: [] });
         const account = { id: 'account-of-that-guest', name: 'Account' };
         const page = join(room, { ...OWNER });
-        moderation.init({ rooms: new Map([[room.id, room]]), clients: new Set([page]) });
+        const open = new Set([page]); // every page, also in the lobby
+        moderation.init({ rooms: new Map([[room.id, room]]), clients: open });
         moderation.loadBlocks(page);
         moderation.guestSignedIn(visitor.id, account.id);
         const seen = (ws) => { ws.news(); room.sendStateTo(ws); return ws.news().at(-1)[1].payload.pendingSuggestions.map((t) => t.videoId); };
@@ -246,10 +247,20 @@ describe('The suggestions that wait for approval', () => {
           assert.deepEqual(waiting(room), [[videoId(1), account.id], [videoId(1), SECOND.id]]);
           assert.deepEqual(seen(page), [videoId(1)], 'the one of somebody else is there');
 
+          // So it is while that page is in the lobby: it hides the account
+          // when it comes back in.
+          room.state.pendingSuggestions = [];
+          room.removeClient(page);
+          assert.deepEqual(await suggest(room, link(1), account), [SUBMITTED]);
+          assert.deepEqual(await suggest(room, link(1)), [SUBMITTED]);
+          room.addClient(page);
+          assert.deepEqual([waiting(room), seen(page)], [[[videoId(1), account.id], [videoId(1), SECOND.id]], [videoId(1)]]);
+
           // A page that came later shows the account: then its suggestion counts.
           room.state.pendingSuggestions = [];
           assert.deepEqual(await suggest(room, link(2), account), [SUBMITTED]);
           const later = join(room, { ...OWNER });
+          open.add(later);
           moderation.loadBlocks(later);
           assert.deepEqual([seen(page), seen(later)], [[], [videoId(2)]]);
           assert.deepEqual(await suggest(room, link(2)), [SUBMITTED]);

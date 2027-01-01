@@ -458,9 +458,13 @@ function resendState(ws) {
 }
 
 // Every socket of one viewer: a person's tabs and devices hide the same people.
+/** The open pages of one person: in any channel, or in the lobby. */
+function socketsOf(id) {
+    return [...ctx.clients].filter((client) => viewerId(client) === id);
+}
+
 function updateViewerBlocks(id, change) {
-    for (const client of ctx.clients) {
-        if (viewerId(client) !== id) continue;
+    for (const client of socketsOf(id)) {
         const next = new Set(client.blocks || []);
         change(next, client.hiddenWith);
         setSocketBlocks(client, next);
@@ -971,6 +975,7 @@ module.exports = {
     blockAgain,
     guestSignedIn,
     parseCaps,
+    socketsOf,
     needsTerms,
     termsRefusal,
     createNotices,
