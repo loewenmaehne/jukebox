@@ -2833,6 +2833,12 @@ class Room {
             ws.send(JSON.stringify({ type: "error", code: "ACCOUNT_REQUIRED", message: "You must be logged in to fetch suggestions." }));
             return;
         }
+        // Nor may a banned person take from that pot: they can suggest nothing.
+        if (moderation.isBanned(ws.user.id)) {
+            const { code, message } = moderation.bannedRefusal();
+            ws.send(JSON.stringify({ type: "error", code, message }));
+            return;
+        }
 
         // Title and artist come from the server, never from the payload. The
         // client used to supply both the cache key AND the search term, which
@@ -3398,10 +3404,18 @@ class Room {
     // mostly knows the video, so YouTube is not asked about it again.
     async handleProgrammeOtherVersion(ws, videoId) {
         if (!this.apiKey || !this.programmeAvailable()) return;
+        const answer = (found) => ws.send(JSON.stringify({ type: "OTHER_VERSION", payload: { of: videoId, videoId: found.videoId, refusal: found.refusal } }));
+        // A banned person plans nothing (handleProgrammeSave), so no search
+        // is spent on them.
+        if (moderation.isBanned(ws.user.id)) {
+            const { code, message } = moderation.bannedRefusal();
+            answer({ refusal: { code, message } });
+            return;
+        }
         const { mayHaveOther: offered, title, artist, channelId, duration } = this.programmeChecks.get(videoId) || {};
         const video = offered ? { id: videoId, snippet: { title, channelTitle: artist, channelId }, contentDetails: { duration: `PT${duration}S` } } : null;
         const found = await this.findOtherVersion(ws, suggester(ws), videoId, video);
-        if (found) ws.send(JSON.stringify({ type: "OTHER_VERSION", payload: { of: videoId, videoId: found.videoId, refusal: found.refusal } }));
+        if (found) answer(found);
     }
 
     // Finds what a suggestion in an Apple Music room means: a music.apple.com

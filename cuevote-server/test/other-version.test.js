@@ -1619,6 +1619,28 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual(await ask(host, id(1), load()), [], 'a public channel has no programme');
   });
 
+  it('is not searched for on behalf of somebody who is banned', async () => {
+    const moderation = require('../moderation');
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    db.upsertUser({ id: 'banned-host', email: 'banned-host@example.test', name: 'Host', picture: '' });
+    const room = load({}, 0);
+    room.metadata.owner_id = 'banned-host';
+    const host = person({ ...OWNER, id: 'banned-host' });
+    moderation.banUser('banned-host');
+    try {
+      await room.handleMessage(host, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId: id(1) } });
+      await new Promise(setImmediate);
+      assert.deepEqual(host.sent.map(({ type, payload }) => [type, payload.of, payload.videoId, payload.refusal.code]), [['OTHER_VERSION', id(1), undefined, 'BANNED']]);
+      host.sent.length = 0;
+      db.upsertVideo({ id: id(3), title: 'Needed Me', artist: 'Rihanna', thumbnail: '', duration: 192, category_id: '10', language: null });
+      await room.handleMessage(host, { type: 'FETCH_SUGGESTIONS', payload: { videoId: id(3) } });
+      assert.deepEqual(host.sent.map(({ type, code }) => [type, code]), [['error', 'BANNED']]);
+      assert.deepEqual([searches, asked], [[], []]);
+    } finally {
+      moderation.unbanUser('banned-host');
+    }
+  });
+
   it('gives way to the sound that its own channel has, for words, for a link and in the programme', async (t) => {
     ownQuota(t);
     const wap = (name, rules) => item(`Cardi B - WAP [Official ${name}]`, 'Cardi B', rules, { channelId: 'UC1' });
