@@ -1168,6 +1168,15 @@ export function Lobby() {
                             const playing = channel.currentTrack;
                             const hasThumbnail = !!playing?.thumbnail && hasConsent && !failedThumbnails.has(playing.thumbnail);
                             const hosted = hostLine(channel.description);
+                            // Every card names where its channel's videos come from,
+                            // YouTube's as Apple's, in the same words and the same
+                            // look: the lobby shows both side by side, and each
+                            // card that shows something of YouTube's says so itself
+                            // (YouTube's Developer Policies, III.F.2.b). Plain
+                            // words, never translated; the logo with its link
+                            // stands once, at the filters.
+                            const source = channel.provider === 'apple' ? 'Apple Music' : 'YouTube';
+                            const sourceLook = "flex-none font-semibold text-orange-400";
                             // Report this channel: shown on a touch screen, on hover
                             // or focus with a mouse. Not on one's own channels.
                             const reportButton = channelType !== 'my_channels' && !channel.isMine ? (place) => (
@@ -1229,20 +1238,26 @@ export function Lobby() {
                                                         {playing.title}
                                                     </p>
                                                 )}
-                                                {playing.artist && (
-                                                    <p dir="auto" className="cv-bidi truncate text-xs leading-4 text-ink-2">
-                                                        {playing.artist}
-                                                    </p>
-                                                )}
+                                                {/* The source leads the line and keeps its place;
+                                                    a long name of the video's channel is what
+                                                    gets cut. */}
+                                                <p className="mt-0.5 flex min-w-0 items-baseline text-xs leading-4">
+                                                    <span className={sourceLook}>{source}</span>
+                                                    {playing.artist && (
+                                                        <>
+                                                            <span aria-hidden="true" className="flex-none whitespace-pre text-ink-3">{' · '}</span>
+                                                            <span dir="auto" className="cv-bidi min-w-0 truncate text-ink-2">{playing.artist}</span>
+                                                        </>
+                                                    )}
+                                                </p>
                                             </div>
                                         ) : (
                                             // The source in words, set like the rest of the card: Apple
                                             // allows its badges and icon only as links to Apple Music,
                                             // and the name stays "Apple Music" in every language. The
-                                            // line is there in every plain card: it keeps a long name
-                                            // from under the report button.
-                                            <span className="min-h-6 flex-none text-xs font-semibold text-orange-400">
-                                                {channel.provider === 'apple' ? 'Apple Music' : ''}
+                                            // line also keeps a long name from under the report button.
+                                            <span className={`min-h-6 text-xs ${sourceLook}`}>
+                                                {source}
                                             </span>
                                         )}
 
