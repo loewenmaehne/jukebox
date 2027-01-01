@@ -412,13 +412,13 @@ function RoomBody() {
   const isForcedVenueMode = deviceDetection.isMobileWebBrowser();
   const isVenueMode = (playlistViewMode && !keepsPlayer && !deviceDetection.isTV()) || isForcedVenueMode
     || (isAppleRoom && !isOwner);
-  // Prelisten streams audio through the YT player. Disable it ONLY in forced
-  // Venue Mode (mobile browser + app not running) — unreliable there and outside
-  // the browser feature set we advertise. Configured venue mode keeps prelisten.
-  // In Apple rooms guests prelisten with Apple's previews through MusicKit, on
-  // phones too: Apple allows previews in any browser. The owner cannot,
-  // MusicKit on their device already plays the room.
-  const prelistenEnabled = allowPrelisten && (isAppleRoom ? !isOwner : !isForcedVenueMode);
+  // Guests listen in to a title on every device, a phone's browser included:
+  // in YouTube's own player, which shows for that alone there, or in Apple
+  // rooms with Apple's previews through MusicKit. What one of the two offers,
+  // the other offers as well (YouTube's Developer Policies, III.C.8). The
+  // owner of an Apple room cannot, MusicKit on their device already plays the
+  // room.
+  const prelistenEnabled = allowPrelisten && !(isAppleRoom && isOwner);
   // The owner's desktop plays an Apple room; on a phone nothing plays.
   const appleHostEnabled = isAppleRoom && !!isOwner && !isForcedVenueMode;
   const apple = useAppleMusicHost({
@@ -440,9 +440,9 @@ function RoomBody() {
   }, [lastMessage, reportAppleProblem]);
   // Android web guests can sideload the native app; offer it via a footer + a
   // pre-download comparison. iOS cannot sideload, so it never sees this.
-  // Its comparison (video, prelisten, hosting only in the app) describes YouTube
-  // channels; in an Apple channel guests prelisten in the browser and the app
-  // adds nothing, so the footer stays off there.
+  // Its comparison (video and hosting only in the app) describes YouTube
+  // channels; in an Apple channel the app adds nothing, so the footer stays
+  // off there.
   const showAppFooter = deviceDetection.isAndroid() && !deviceDetection.isNativeApp() && !isAppleRoom;
   // TV always defaults to Fullscreen (CinemaMode), unless manually exited
   const isAnyPlaylistView = isVenueMode || localPlaylistView;
@@ -2703,8 +2703,12 @@ function RoomBody() {
   const handlePreviewTrack = useCallback((track) => {
     setIsLocallyPaused(true);
     setPreviewTrack(track);
+    // A phone's browser plays nothing else, and never had its sound turned on:
+    // the press asks to hear this. Where the browser wants a press in the
+    // player itself for that, YouTube's own start button shows.
+    if (isForcedVenueMode) setIsMuted(false);
     if (!playerInView) showPlayer();
-  }, [playerInView, showPlayer]);
+  }, [playerInView, showPlayer, isForcedVenueMode]);
 
 
 
