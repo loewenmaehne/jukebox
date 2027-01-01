@@ -65,8 +65,10 @@ RequestRow.propTypes = {
 };
 
 // The cover, the title over the artist, and who suggested it: a request reads
-// like a row of the playlist. As there, it opens what else can be done about
-// the song and the person (onOpen); the three dots say so.
+// like a row of the playlist. One for another version than the music video
+// says so: the host decides about what will play, a still cover as a rule. As
+// in the playlist, the row opens what else can be done about the song and the
+// person (onOpen); the three dots say so.
 export function RequestSummary({ track, t, coverClass, onOpen }) {
 	const suggester = suggesterLabel(track, t) || t('pending.unknown');
 	const summary = (
@@ -94,6 +96,7 @@ export function RequestSummary({ track, t, coverClass, onOpen }) {
 						</>
 					)}
 				</span>
+				{track.versionOf && <span className="block break-words text-xs leading-4 text-ink-3">{t('track.otherVersion')}</span>}
 			</span>
 		</>
 	);

@@ -24,6 +24,12 @@ function toCanonicalUrl(input: string): string | null {
   return id ? `https://www.youtube.com/watch?v=${id}` : null;
 }
 
+// Why the server added another version of a song than its music video.
+const VERSION_REASONS: Record<string, string> = {
+  AGE_RESTRICTED: "The music video has an age limit on YouTube, so this is another version of the song.",
+  NOT_EMBEDDABLE: "The music video plays only on YouTube itself, so this is another version of the song.",
+};
+
 interface Track {
   id?: string;
   videoId?: string;
@@ -184,8 +190,10 @@ export function registerDjTools(server: McpServer, bridge: CueVoteBridge): void 
         // The list of what waits goes to the owner alone; anybody else only
         // hears that their suggestion does.
         const pending = (state.pendingSuggestions ?? []).length;
+        const reason = VERSION_REASONS[res.versionOf ?? ""];
         return ok(
           `Suggested ${usedServerSearch ? `"${query}" via server search (prefer a URL next time)` : sent}.\n` +
+            (reason ? `${reason}\n` : "") +
             (res.submitted && !pending ? "It's awaiting owner approval.\n" : "") +
             (pending ? `It's awaiting owner approval (${pending} pending).\n` : "") +
             `\n${queueTable(state.queue ?? [], state.currentTrack)}`,

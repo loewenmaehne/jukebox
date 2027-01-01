@@ -39,4 +39,13 @@ function refusalOf(item) {
     return null;
 }
 
-module.exports = { blocked, isBlocked, isForKids, isLive, refusalOf };
+/** Seconds in a YouTube duration (P1DT2H3M4S). 0 for anything else. */
+function parseDuration(iso) {
+    const match = typeof iso === 'string'
+        && iso.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+    if (!match) return 0;
+    const part = (i) => parseInt(match[i] || '0', 10);
+    return part(1) * 86400 + part(2) * 3600 + part(3) * 60 + part(4);
+}
+
+module.exports = { blocked, isBlocked, isForKids, isLive, parseDuration, refusalOf };

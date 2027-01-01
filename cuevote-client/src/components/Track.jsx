@@ -8,6 +8,7 @@ import { Consent } from '../contexts/ConsentContext';
 import { Suggestions } from "./Suggestions";
 import { Skeleton } from "./Skeleton";
 import { CoverImage } from "./CoverImage";
+import { VersionNote } from "./VersionNote";
 import { suggesterLabel } from "../utils/participation";
 import { formatCount } from "../utils/numbers";
 import { isAppleKey } from "../utils/trackKeys";
@@ -37,9 +38,11 @@ function handOnFocus(button, buttonsRef, rowRef) {
 }
 
 // One row of a list: the cover, the title over the artist, who suggested it,
-// and the vote. A tap opens what can be done with the track. `narrow`: the
-// row stands in a column as narrow as a phone (the room's list beside the
-// video) and is laid out as on a phone, whatever the window's width.
+// and the vote. A tap opens what can be done with the track. A title that
+// plays in another version than its music video says so in plain words, and
+// the open row says why. `narrow`: the row stands in a column as narrow as a
+// phone (the room's list beside the video) and is laid out as on a phone,
+// whatever the window's width.
 export function Track({
   track,
   isActive,
@@ -254,9 +257,26 @@ export function Track({
                   <span dir="auto" className="cv-bidi truncate">{suggesterShort}</span>
                 </span>
               )}
+              {/* A wide row has room for it behind the artist, and stays as
+                  high as the rows around it. */}
+              {track.versionOf && (
+                <span className={`flex flex-none items-center gap-x-2 text-xs text-ink-3 ${narrow ? "hidden" : "max-sm:hidden"}`}>
+                  <span aria-hidden="true">·</span>
+                  {t('track.otherVersion')}
+                </span>
+              )}
             </span>
           ) : isActive ? null : (
             <Skeleton className="mt-1.5 h-3.5 w-24 max-w-full" />
+          )}
+          {/* Phones and narrow columns: the artist and who suggested it fill
+              their line, so this one gets its own. Only such a row is higher.
+              The two words are never cut short: with large letters they take
+              a second line, where half of them would say nothing. */}
+          {track.versionOf && (
+            <span className={`block break-words text-xs leading-4 text-ink-3 ${track.artist ? (narrow ? "" : "sm:hidden") : ""}`}>
+              {t('track.otherVersion')}
+            </span>
           )}
         </span>
 
@@ -320,6 +340,10 @@ export function Track({
       <div className="min-h-0 overflow-hidden" inert={!isExpanded}>
       {panelShown && (
         <div className="mt-3 space-y-3 border-t border-line pt-3 text-ink">
+
+          {/* First, as the answer to the words above: why this version, and
+              where the music video is. */}
+          {track.versionOf && <VersionNote versionOf={track.versionOf} className="px-1" />}
 
           {/* Inline Suggestions Accordion (Moved to Top) */}
           {isActiveSuggestion && (
@@ -507,7 +531,9 @@ export function Track({
               onClick={(event) => event.stopPropagation()}
               className="inline-flex items-center gap-2 px-1 text-sm text-ink-2 underline decoration-ink-3 underline-offset-4 transition-colors duration-150 hover:text-ink"
             >
-              {t('track.watch')}
+              {/* Beside the link to the music video, this one names what it
+                  opens: the version that plays here. */}
+              {track.versionOf ? t('track.watchVersion') : t('track.watch')}
             </a>
           )}
         </div>

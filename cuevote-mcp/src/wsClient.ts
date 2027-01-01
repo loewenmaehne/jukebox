@@ -37,6 +37,7 @@ export class CueVoteBridge {
   private suggestHits: number[] = [];
   private searchFallbackHits: number[] = [];
   private submitted = false; // the server's answer to a suggestion that waits for approval
+  private versionOf: string | null = null; // why another version than the music video was added
   private lock: Promise<unknown> = Promise.resolve();
   private readonly tokenSource: string | (() => Promise<string>);
 
@@ -131,6 +132,7 @@ export class CueVoteBridge {
     else if (m.type === "state_delta") this.latestState = { ...(this.latestState || {}), ...m.payload };
     else if (m.type === "PING") this.safeSend({ type: "PONG" });
     else if (m.type === "info" && m.message === "Submitted") this.submitted = true;
+    if (m.versionOf?.code) this.versionOf = m.versionOf.code;
 
     for (const w of [...this.waiters]) {
       if (w.match(m)) {
@@ -256,13 +258,18 @@ export class CueVoteBridge {
     return true;
   }
 
-  /** `submitted`: the suggestion waits for the owner's approval. */
-  suggest(query: string): Promise<{ ok: boolean; error?: string; submitted?: boolean; state?: any }> {
+  /**
+   * `submitted`: the suggestion waits for the owner's approval. `versionOf`:
+   * the words meant a music video that YouTube shows only on its own site, and
+   * the server took another version of the song; the code says why.
+   */
+  suggest(query: string): Promise<{ ok: boolean; error?: string; submitted?: boolean; versionOf?: string | null; state?: any }> {
     return this.withLock(async () => {
       await this._ensureJoined();
       this.submitted = false;
+      this.versionOf = null;
       const res = await this.sendAcked({ type: "SUGGEST_SONG", payload: { query } }, "sug-" + randomUUID());
-      return { ...res, submitted: this.submitted, state: this.latestState };
+      return { ...res, submitted: this.submitted, versionOf: this.versionOf, state: this.latestState };
     });
   }
 
