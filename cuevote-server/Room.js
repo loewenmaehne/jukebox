@@ -3038,7 +3038,7 @@ class Room {
             }
 
             const apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&videoCategoryId=10&maxResults=6&key=${this.apiKey}`;
-            logger.info("[Suggestions] Fetching Search for query:", encodeURIComponent(query));
+            logger.info(`[Suggestions] Searching for videos like ${videoId}.`);
 
             const response = await fetch(apiUrl, {
                 headers: { 'Referer': process.env.URL || 'https://cuevote.com' },
@@ -3726,7 +3726,7 @@ class Room {
             const isKnown = this.knownVideos.has(track.videoId);
             if (this.state.autoApproveKnown && isKnown) {
                 // Auto-approve: Skip adding to pending, proceed to queue
-                logger.info(`[Auto-Approve] Video ${track.title} (${track.videoId}) is known. Bypassing review.`);
+                logger.info(`[Auto-Approve] Video ${track.videoId} is known. Bypassing review.`);
                 // Fallthrough to add to queue and send success at the end
             } else {
                 // Others of theirs may have come in during the lookup.

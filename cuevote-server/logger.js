@@ -2,6 +2,9 @@
 // Copyright (c) 2026 Julian Zienert
 const pino = require('pino');
 
+// A line names a video by its id, never by its title or its channel. Those are
+// YouTube's: they go after two weeks, and the log and its copies stay for longer.
+
 // Some lines name what a visitor sent, such as the id of their connection. The
 // log is kept by its size: without this, a few long messages could push the
 // lines of all other days out of it.

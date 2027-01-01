@@ -12,7 +12,9 @@ const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Database = require('better-sqlite3');
+const { inspect } = require('node:util');
 const { makeWorkDir, waitFor } = require('./helpers/server');
+const logger = require('../logger');
 
 const DAY_S = 24 * 60 * 60;
 const OWNER = { id: 'owner-sub', email: 'owner@example.test', name: 'Room Owner', picture: '' };
@@ -160,5 +162,40 @@ describe('after the daily clean-up', () => {
     } finally {
       room.destroy();
     }
+  });
+
+  // Nothing cleans the log, and it is kept for longer.
+  it('there is no title and no channel name in the log either', async (t) => {
+    const lines = [];
+    for (const level of ['debug', 'info', 'warn', 'error']) t.mock.method(logger, level, (...parts) => lines.push(inspect(parts)));
+    const item = (id) => ({
+      id, snippet: { title: 'Sometitle', channelTitle: 'Somechannel', categoryId: '10', liveBroadcastContent: 'none', thumbnails: { medium: { url: 'https://i.ytimg.com/vi/x/mqdefault.jpg' } } },
+      contentDetails: { duration: 'PT3M' }, status: { embeddable: true },
+    });
+    t.mock.method(globalThis, 'fetch', async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      const items = pathname.endsWith('/search') ? [{ ...item(), id: { videoId: videoId(9) } }] : searchParams.get('id').split(',').map(item);
+      return { ok: true, status: 200, json: async () => ({ items }) };
+    });
+
+    const row = db.getRoom(newRoom('logged'));
+    const room = new Room(row.id, row.name, 'test-key', row);
+    const ws = { readyState: 1, user: OWNER, bufferedAmount: 0, send() {} };
+    try {
+      // The search for similar videos takes the name of the channel, or else the title.
+      for (const [n, artist] of [[1, 'Somechannel'], [2, 'Unknown Artist']]) {
+        db.upsertVideo({ id: videoId(n), title: 'Sometitle', artist, thumbnail: '', duration: 200, category_id: '10', language: null });
+        await room.handleFetchSuggestions(ws, { videoId: videoId(n) });
+      }
+      // The review lets this one through: it was accepted before.
+      Object.assign(room.state, { suggestionMode: 'manual', autoApproveKnown: true, ownerBypass: false });
+      room.knownVideos.add(videoId(3));
+      await room.handleSuggestSong(ws, { query: `https://youtu.be/${videoId(3)}` });
+      assert.equal(room.state.currentTrack.title, 'Sometitle');
+    } finally {
+      room.destroy();
+    }
+    for (const n of [1, 2, 3]) assert.ok(lines.some((line) => line.includes(videoId(n))), `a line about ${videoId(n)}`);
+    assert.deepEqual(lines.filter((line) => /Sometitle|Somechannel/.test(line)), []);
   });
 });
