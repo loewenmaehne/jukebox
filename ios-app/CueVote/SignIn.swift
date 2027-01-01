@@ -21,11 +21,16 @@ final class GoogleSignInFlow: NSObject, ASWebAuthenticationPresentationContextPr
     static let clientID = "296553515986-asvbr086mtb3e266srp1ccett5egjlh0.apps.googleusercontent.com"
 
     private var session: ASWebAuthenticationSession?
+    /// The sign-in that waits for the sheet's answer.
+    private var waiting: ResumeOnce<URL>?
 
     /// Resolves with the ID token.
     func signIn(nonce: String) async throws -> String {
         guard session == nil else { throw SignInFailure.busy }
-        defer { session = nil }
+        defer {
+            session = nil
+            waiting = nil
+        }
 
         let scheme = "com.googleusercontent.apps." + Self.clientID.replacingOccurrences(of: ".apps.googleusercontent.com", with: "")
         let redirect = scheme + ":/oauth2callback"
@@ -50,12 +55,21 @@ final class GoogleSignInFlow: NSObject, ASWebAuthenticationPresentationContextPr
             }
             session.presentationContextProvider = self
             self.session = session
+            waiting = once
             if !session.start() { once.resume(throwing: SignInFailure.failed) }
         }
 
         guard let code = URLComponents(url: callback, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "code" })?.value else { throw SignInFailure.failed }
         return try await exchange(code: code, verifier: verifier, redirect: redirect)
+    }
+
+    /// Closes the sheet when the page that asked for it is about to go. A
+    /// session that the app ends itself calls nobody back; without an answer
+    /// the sign-in would stay open and refuse every later one.
+    func cancel() {
+        session?.cancel()
+        waiting?.resume(throwing: SignInFailure.canceled)
     }
 
     /// Google's sign-in page for this client: the authorization code flow
@@ -226,11 +240,14 @@ enum Presenter {
     }
 
     /// The top screen once it can show something over itself. Right after the
-    /// launch its window is not there yet.
+    /// launch its window is not there yet, which takes five seconds at the
+    /// very most. Under Control Center or a call it takes as long as they do.
     static func ready() async -> UIViewController? {
-        for _ in 0..<100 {
+        var tries = 100
+        while tries > 0, !Task.isCancelled {
             if let top = top(), let window = top.viewIfLoaded?.window,
                window.windowScene?.activationState == .foregroundActive { return top }
+            if UIApplication.shared.applicationState == .active { tries -= 1 }
             try? await Task.sleep(for: .milliseconds(50))
         }
         return top()

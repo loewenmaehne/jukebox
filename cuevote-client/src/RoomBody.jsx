@@ -2429,13 +2429,15 @@ function RoomBody() {
   // The first time, the terms come first; after "Agree" the entry goes out,
   // and the server's answer reaches the form as usual.
   // `otherVersion`: not the linked video, but another version of its song.
-  const handleSongSuggested = useCallback((query, { otherVersion } = {}) => {
+  // `onSent` is called when the entry goes out.
+  const handleSongSuggested = useCallback((query, { otherVersion, onSent } = {}) => {
     if (!canParticipate(user, requireLogin)) {
       setToast({ message: t(user ? 'errors.loginRequired' : 'errors.sessionNotReady'), type: 'error' });
       return false;
     }
     return safety.requireTerms(() => {
       clearError();
+      onSent?.();
       sendMessage({ type: "SUGGEST_SONG", payload: { query, otherVersion, userId: user?.id } });
     });
   }, [user, requireLogin, sendMessage, clearError, t, safety]);

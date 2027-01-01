@@ -6,14 +6,57 @@ import SwiftUI
 final class NetworkMonitor: ObservableObject {
     @Published private(set) var isConnected = true
     private let monitor = NWPathMonitor()
+    /// What the system said last; nil right after the launch.
+    private var status: NWPath.Status?
 
     init() {
         monitor.pathUpdateHandler = { [weak self] path in
-            let connected = path.status == .satisfied
-            Task { @MainActor in self?.isConnected = connected }
+            let status = path.status
+            Task { @MainActor in self?.heard(status) }
         }
         monitor.start(queue: DispatchQueue(label: "com.cuevote.network"))
+        #if DEBUG
+        endDebugOfflineOnReturn()
+        #endif
     }
+
+    /// Whether anything can be reached, also over a VPN that connects only
+    /// when it is needed. The system's first word comes moments after the
+    /// launch.
+    func isOnline() async -> Bool {
+        for _ in 0..<20 where status == nil { try? await Task.sleep(for: .milliseconds(50)) }
+        return status != .unsatisfied
+    }
+
+    private func heard(_ said: NWPath.Status) {
+        #if DEBUG
+        let said = Self.isDebugOffline ? .unsatisfied : said
+        #endif
+        status = said
+        isConnected = said == .satisfied
+    }
+
+    #if DEBUG
+    /// UI tests only (CUEVOTE_DEBUG_OFFLINE=1): no network until the person
+    /// comes back to the app, as after a visit to Settings.
+    private(set) static var isDebugOffline = ProcessInfo.processInfo.environment["CUEVOTE_DEBUG_OFFLINE"] != nil
+    private static var hasLeft = false
+
+    private func endDebugOfflineOnReturn() {
+        guard Self.isDebugOffline else { return }
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { Self.hasLeft = true }
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                // The launch counts as coming to the foreground, too.
+                guard Self.hasLeft else { return }
+                Self.isDebugOffline = false
+                self?.heard(.satisfied)
+            }
+        }
+    }
+    #endif
 
     deinit {
         monitor.cancel()
@@ -56,6 +99,11 @@ struct ContentView: View {
                     .transition(reduceMotion ? .opacity : .scale(scale: 0.9).combined(with: .opacity))
             }
 
+            if age.status == .offline {
+                ProblemView(problem: .offline) { Task { await checkAge() } }
+                    .transition(.opacity)
+            }
+
             if age.status == .tooYoung {
                 TooYoungView()
                     .transition(.opacity)
@@ -76,23 +124,29 @@ struct ContentView: View {
         }
         .onReceive(network.$isConnected.removeDuplicates().dropFirst()) { connected in
             store.networkChanged(connected: connected)
+            if connected, age.status == .offline { Task { await checkAge() } }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-            // A birthday since, or an age put right in Settings.
-            if age.status == .tooYoung { Task { await age.run(over: Presenter.ready) } }
+            // An age put right in Settings, or the day on which Apple works
+            // the range out anew (README, "Age check").
+            if age.status == .tooYoung { Task { await checkAge() } }
         }
         .onReceive(age.$status) { status in
             // The page loads only once the person may come in.
             if status == .allowed { store.start() }
         }
-        .task { await age.run(over: Presenter.ready) }
+        .task { await checkAge() }
+    }
+
+    private func checkAge() async {
+        await age.run(over: Presenter.ready, isOnline: network.isOnline)
     }
 
     private var isLoading: Bool {
         switch age.status {
         case .checking: true
         case .allowed: store.isLoading && store.problem == nil
-        case .tooYoung: false
+        case .tooYoung, .offline: false
         }
     }
 }
