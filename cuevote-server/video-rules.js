@@ -48,4 +48,15 @@ function parseDuration(iso) {
     return part(1) * 86400 + part(2) * 3600 + part(3) * 60 + part(4);
 }
 
-module.exports = { blocked, isBlocked, isForKids, isLive, parseDuration, refusalOf };
+/**
+ * The address of a video's picture, from the snippet of YouTube's answer. The
+ * medium one has the shape of the video (320 x 180). The one called high is 4:3
+ * with black bars: the page would have to cut them off, and YouTube allows
+ * nobody to alter a picture. It is only for a video without the other.
+ */
+function thumbnailOf(snippet) {
+    const { medium, high, default: small } = (snippet && snippet.thumbnails) || {};
+    return medium?.url || high?.url || small?.url;
+}
+
+module.exports = { blocked, isBlocked, isForKids, isLive, parseDuration, refusalOf, thumbnailOf };

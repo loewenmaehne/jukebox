@@ -15,7 +15,7 @@
 // the lengths, which are fixed when the block starts: see migrations/012.
 
 const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
-const { isBlocked, parseDuration, refusalOf } = require('./video-rules');
+const { isBlocked, parseDuration, refusalOf, thumbnailOf } = require('./video-rules');
 const { mayHaveOther } = require('./other-version');
 
 const LIMITS = Object.freeze({
@@ -82,14 +82,13 @@ function readCheck(item, region) {
     else if (duration === 0) reason = 'live';
     else if (regionBlocked(details.regionRestriction, region)) reason = 'region_blocked';
 
-    const thumbnails = snippet.thumbnails || {};
     return {
         status: reason,
         duration,
         title: snippet.title || null,
         artist: snippet.channelTitle || null,
         channelId: snippet.channelId || null,
-        thumbnail: (thumbnails.high || thumbnails.default || {}).url || null,
+        thumbnail: thumbnailOf(snippet) || null,
         language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
         ...(mayHaveOther({ ...item, snippet }, reason) && { mayHaveOther: true }),
     };

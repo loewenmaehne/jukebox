@@ -17,7 +17,7 @@ const { bestMatch, isAppleMusicPage, isStorefront, looksLikeLink, parseAppleMusi
 const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
-const { isBlocked, parseDuration, refusalOf } = require("./video-rules");
+const { isBlocked, parseDuration, refusalOf, thumbnailOf } = require("./video-rules");
 const { MUSIC, mayHaveOther, otherVersion, songSearch } = require("./other-version");
 const programmes = require("./programme");
 
@@ -1791,7 +1791,7 @@ class Room {
 
                             const snippet = item.snippet;
                             const freshData = snippet ? {
-                                thumbnail: snippet.thumbnails?.high?.url || snippet.thumbnails?.default?.url,
+                                thumbnail: thumbnailOf(snippet),
                                 title: snippet.title,
                                 artist: snippet.channelTitle,
                                 duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
@@ -2899,7 +2899,7 @@ class Room {
                         videoId: item.id.videoId,
                         title: item.snippet.title,
                         artist: item.snippet.channelTitle,
-                        thumbnail: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.default?.url
+                        thumbnail: thumbnailOf(item.snippet)
                     }));
 
                 // Save to Cache
@@ -3240,7 +3240,7 @@ class Room {
                         videoId: videoId,
                         title: videoData.snippet.title,
                         artist: videoData.snippet.channelTitle,
-                        thumbnail: videoData.snippet.thumbnails.high?.url || videoData.snippet.thumbnails.default?.url,
+                        thumbnail: thumbnailOf(videoData.snippet),
                         duration: durationInSeconds,
                         score: 0,
                         voters: {},
