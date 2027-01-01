@@ -3,9 +3,9 @@
 // DEV-ONLY preview (route /__room-preview, gated by import.meta.env.DEV in
 // main.jsx, not bundled in production). Renders the real RoomBody without a
 // backend: a mock socket holds the room and answers votes, suggestions and the
-// host's controls locally. Nothing is loaded from YouTube or Apple: cover art
-// is generated SVG, and stand-ins take the place of the YouTube player and of
-// MusicKit.
+// host's controls locally. Nothing is loaded from YouTube (but for ?youtube) or
+// Apple: cover art is generated SVG, and stand-ins take the place of the
+// YouTube player and of MusicKit.
 //
 // Query parameters:
 //   ?provider=apple   an Apple Music channel (default: a YouTube channel)
@@ -20,6 +20,10 @@
 //                     subscription, other-device, standby, loading, error
 //   ?code=...         the error code of ?apple=problem (default MEDIA_PLAYBACK)
 //                     and of ?apple=signin-failed (default NETWORK_ERROR)
+//   ?youtube          YouTube's real player with real videos, which loads them
+//                     from YouTube. The room's clock runs then, and in the
+//                     console cuevotePreview.next() goes to the next title and
+//                     cuevotePreview.play(false) pauses the channel.
 //   ?stuck            the problem comes back on every retry
 //   ?auto=connect     press "Connect Apple Music" right away
 //   ?suggest          open the suggest field (on a phone: put the cursor in it)
@@ -151,10 +155,15 @@ const VERSION_OF = {
 	embed: { videoId: 'previewMV02', code: 'NOT_EMBEDDABLE' },
 };
 
+// ?youtube: films and talks that may be embedded anywhere.
+const REAL_PLAYER = PARAMS.has('youtube');
+const REAL_VIDEOS = ['aqz-KE-bpKQ', 'M7lc1UVf-VE', 'eRsGyueVLvQ', 'R6MlUcmOul8', 'jNQXAC9IVRw'];
+
 // Track keys as the server writes them: an 11-character YouTube id, or
 // am:song:<id> in an Apple Music channel.
 function trackKey(provider, index) {
-	return provider === 'apple' ? `am:song:${1000000000 + index}` : `preview${String(index).padStart(4, '0')}`;
+	if (provider === 'apple') return `am:song:${1000000000 + index}`;
+	return REAL_PLAYER ? REAL_VIDEOS[index % REAL_VIDEOS.length] : `preview${String(index).padStart(4, '0')}`;
 }
 
 function track(provider, index, extra = {}) {
@@ -397,7 +406,8 @@ function fakeYouTube(progressRef) {
 			setTimeout(() => this.events.onStateChange?.({ data: state, target: this }), 0);
 		}
 		getVideoUrl() { return this.videoId ? `https://www.youtube.com/watch?v=${this.videoId}` : 'https://www.youtube.com/watch'; }
-		loadVideoById(videoId) { this.videoId = videoId; this.setState(1); }
+		loadVideoById(video) { this.videoId = video.videoId ?? video; this.setState(1); }
+		cueVideoById(video) { this.videoId = video.videoId ?? video; this.setState(5); }
 		playVideo() { if (this.videoId && this.state !== 1) this.setState(1); }
 		pauseVideo() { if (this.videoId && this.state !== 2) this.setState(2); }
 		stopVideo() { this.videoId = null; this.state = 5; }
@@ -561,6 +571,28 @@ export default function RoomPreview() {
 		return connected;
 	}, [provider, isOwner, connected]);
 
+	// ?youtube: the room's clock, told every five seconds as the server does,
+	// and a way to move the room from the console.
+	const roomPlays = room.isPlaying;
+	useEffect(() => {
+		if (!REAL_PLAYER) return undefined;
+		progressAtRef.current = Date.now();
+		const tell = setInterval(() => {
+			if (roomPlays) progressRef.current += (Date.now() - progressAtRef.current) / 1000;
+			progressAtRef.current = Date.now();
+		}, 5000);
+		window.cuevotePreview = {
+			next: () => {
+				progressRef.current = 0;
+				progressAtRef.current = Date.now();
+				setRoom(({ queue: [, ...queue], ...current }) => ({ ...current, queue, currentTrack: queue[0] || null }));
+			},
+			play: (isPlaying) => setRoom((current) => ({ ...current, isPlaying })),
+			position: () => progressRef.current + (roomPlays ? (Date.now() - progressAtRef.current) / 1000 : 0),
+		};
+		return () => clearInterval(tell);
+	}, [roomPlays]);
+
 	const socket = useMemo(() => ({
 		state: locked || (!connected && CONNECTION.startsWith('opening')) ? null : room,
 		isConnected: connected,
@@ -640,7 +672,7 @@ export default function RoomPreview() {
 			return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }));
 		};
 		window.MusicKit = fakeMusicKit(scenario, { code: problemCode, stuck });
-		window.YT = fakeYouTube(progressRef);
+		if (!REAL_PLAYER) window.YT = fakeYouTube(progressRef);
 		return original;
 	});
 	useEffect(() => () => { window.fetch = realFetch; }, [realFetch]);
