@@ -1139,12 +1139,13 @@ function RoomBody() {
   // video ends half a rem above the card. Beside the video it stands in the
   // list's column. One size, requestsBottom, for all that follows.
   const belowVideo = previewTrack ? previewBarHeight : controlsHeight;
-  // The suggest field opens under the header, and an answer in it makes the
-  // header higher still. Where a low window then has too little room for the
-  // header, the video's 200 px and that bar, the bar lies lower by what is
-  // missing, until the field closes. The preview of an Apple channel over the
-  // playlist is no YouTube player: its bar stays.
-  const barMissing = showSuggest && !isPhoneLayout && !isCinemaMode && !(isAppleRoom && isAnyPlaylistView)
+  // The suggest field opens under the header, an answer in it makes the header
+  // higher still, and so does a line about the connection or the video. Where a
+  // low window then has too little room for the header, the video's 200 px and
+  // that bar, the bar lies lower by what is missing, until they close. The
+  // preview of an Apple channel over the playlist is no YouTube player: its bar
+  // stays.
+  const barMissing = !isPhoneLayout && !isCinemaMode && !(isAppleRoom && isAnyPlaylistView)
     ? Math.max(0, headerHeight + minVideoHeight + belowVideo - (aboveKeyboard || windowHeight))
     : 0;
   // Less than 2rem of it would show no button. Then all of it goes, and the
