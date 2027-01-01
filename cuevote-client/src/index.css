@@ -157,6 +157,12 @@ button,
     max-height: calc(var(--message-room) - var(--edge) - 0.5rem);
   }
 
+  /* YouTube allows nothing in front of its player. While a page or a window
+     of the app lies over it, it is hidden (RoomBody.jsx, isCovered). */
+  .cv-covered .cv-player {
+    visibility: hidden;
+  }
+
   /* A window too low for the header, the player's 200 px and this bar with an
      answer in it: the bar scrolls with the room, not over the video. Its
      tallest answer is a request that waits, with the sentence on another

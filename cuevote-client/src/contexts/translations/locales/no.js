@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Start med teksting",
 		"searchCountries": "Søk land...",
 		"listedNote": "Alle kan se denne kanalen i lobbyen.",
-		"showHost": "Vis også navnet mitt («{line}»)"
+		"showHost": "Vis også navnet mitt («{line}»)",
+		"deleteAccountYouTube": "Dette sletter ikke data som YouTube eller Google har om deg. Dem sletter du på YouTube eller i Google-kontoen din."
 	},
 	"player": {
 		"errorGeneric": "Det oppstod en feil under avspilling av denne videoen.",
 		"errorNotFound": "Denne videoen er ikke tilgjengelig.",
-		"errorRestricted": "Denne videoen er ikke tilgjengelig i landet ditt.",
-		"errorIPBlocked": "YouTube begrenser avspilling i dette nettverket.",
-		"ipBlockTitle": "Kan ikke spille av på dette nettverket",
-		"ipBlockMessage": "YouTube begrenser videoavspilling på ditt nåværende nettverk. Prøv å bytte til mobildata eller en annen Wi-Fi-tilkobling.",
-		"ipBlockYouTubeStatus": "youtube.com — Avspilling begrenset",
-		"ipBlockRetry": "Last inn på nytt",
-		"ipBlockDismiss": "Lukk"
+		"errorRestricted": "Denne videoen kan ikke spilles av her. YouTube eller eieren av videoen tillater det ikke i denne spilleren.",
+		"ipBlockMessage": "Videoen starter ikke på denne enheten eller dette nettverket. Last inn siden på nytt, eller prøv mobildata eller et annet Wi-Fi-nettverk.",
+		"ipBlockRetry": "Last inn på nytt"
 	},
 	"cookie": {
 		"title": "Laste inn YouTube?",
@@ -265,7 +262,7 @@ export default {
 		"inLibrary": "i biblioteket",
 		"about": "Om biblioteket",
 		"info1": "Dette biblioteket viser unike sanger spilt i de siste <strong>28 dagene</strong>.",
-		"info2": "Eldre sanger skjules for å holde metadata friske, men de <strong>slettes aldri</strong>. Funksjonen <strong>Autorefill</strong> husker fortsatt hele historikken din og vil automatisk hente eldre sanger tilbake i køen (og denne listen) når det trengs!",
+		"info2": "Eldre sanger skjules for at opplysningene skal holde seg ferske. Funksjonen <strong>Autorefill</strong> husker dem fortsatt og henter dem automatisk tilbake til køen (og denne listen) ved behov, så lenge de fortsatt er tilgjengelige.",
 		"empty": "Ingen sanger funnet"
 	},
 	"pending": {
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Neste",
 		"queueEmpty": "Køen er tom",
 		"errorNotFound": "Video ikke funnet",
-		"errorRestricted": "Ikke tilgjengelig i landet ditt",
 		"skippedRestricted": "'{title}' hoppet over (Ikke tilgjengelig)",
-		"skippedIPBlocked": "'{title}' hoppet over — YouTube begrenser dette nettverket",
 		"backToNow": "Tilbake til nå",
 		"addVideos": "Legg til videoer for å starte",
 		"channelSuffix": "Kanal"

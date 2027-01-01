@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Pokreni s titlovima",
 		"searchCountries": "Pretraži zemlje...",
 		"listedNote": "Svi vide ovaj kanal u predvorju.",
-		"showHost": "Prikaži i moje ime („{line}”)"
+		"showHost": "Prikaži i moje ime („{line}”)",
+		"deleteAccountYouTube": "Time se ne brišu podaci koje YouTube ili Google ima o vama. Njih brišete na YouTubeu ili na svom Google računu."
 	},
 	"player": {
 		"errorGeneric": "Došlo je do pogreške pri reproduciranju ovog videa.",
 		"errorNotFound": "Ovaj video nije dostupan.",
-		"errorRestricted": "Ovaj video nije dostupan u vašoj zemlji.",
-		"errorIPBlocked": "YouTube ograničava reprodukciju na ovoj mreži.",
-		"ipBlockTitle": "Nije moguće reproducirati na ovoj mreži",
-		"ipBlockMessage": "YouTube ograničava reprodukciju videa na vašoj trenutnoj mreži. Pokušajte se prebaciti na mobilne podatke ili drugu Wi-Fi vezu.",
-		"ipBlockYouTubeStatus": "youtube.com — Reprodukcija ograničena",
-		"ipBlockRetry": "Ponovno učitaj",
-		"ipBlockDismiss": "Zatvori"
+		"errorRestricted": "Ovaj se video ovdje ne može reproducirati. YouTube ili vlasnik videa to ne dopušta u ovom playeru.",
+		"ipBlockMessage": "Video se ne pokreće na ovom uređaju ili u ovoj mreži. Ponovno učitajte stranicu ili pokušajte s mobilnim podacima ili drugom Wi-Fi mrežom.",
+		"ipBlockRetry": "Ponovno učitaj"
 	},
 	"cookie": {
 		"title": "Učitati YouTube?",
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "u knjižnici",
 		"about": "O knjižnici",
 		"info1": "Ova knjižnica prikazuje jedinstvene pjesme svirane u zadnjih <strong>28 dana</strong>.",
-		"info2": "Starije pjesme su skrivene radi svježine podataka, ali <strong>nikada nisu izbrisane</strong>. Značajka <strong>Automatsko Punjenje</strong> pamti cijelu vašu povijest i automatski će vratiti starije pjesme u red (i ovaj popis) kada je potrebno!",
+		"info2": "Starije pjesme su skrivene kako bi podaci ostali svježi. Značajka <strong>Automatsko Punjenje</strong> i dalje ih pamti i po potrebi ih automatski vraća u red (i na ovaj popis), dok su još dostupne.",
 		"empty": "Nisu pronađene pjesme"
 	},
 	"pending": {
@@ -303,9 +300,7 @@ export default {
 		"upNext": "Sljedeće",
 		"queueEmpty": "Red je prazan",
 		"errorNotFound": "Video nije pronađen",
-		"errorRestricted": "Nedostupno u vašoj zemlji",
 		"skippedRestricted": "'{title}' preskočeno (nedostupno)",
-		"skippedIPBlocked": "'{title}' preskočeno — YouTube ograničava ovu mrežu",
 		"backToNow": "Natrag na slušanje",
 		"addVideos": "Dodaj videe za početak",
 		"channelSuffix": "Kanal"

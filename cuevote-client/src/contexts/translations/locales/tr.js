@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Altyazıyla başlat",
 		"searchCountries": "Ülke ara...",
 		"listedNote": "Bu kanalı lobide herkes görür.",
-		"showHost": "Adımı da göster (“{line}”)"
+		"showHost": "Adımı da göster (“{line}”)",
+		"deleteAccountYouTube": "Bu, YouTube veya Google'ın sizinle ilgili tuttuğu verileri silmez. Onları YouTube'da veya Google Hesabınızda silersiniz."
 	},
 	"player": {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",
 		"errorNotFound": "Bu video kullanılamıyor.",
-		"errorRestricted": "Bu video ülkenizde kullanılamıyor.",
-		"errorIPBlocked": "YouTube bu ağda oynatmayı kısıtlıyor.",
-		"ipBlockTitle": "Bu ağda oynatılamıyor",
-		"ipBlockMessage": "YouTube mevcut ağınızda video oynatmayı kısıtlıyor. Mobil veriye veya farklı bir Wi-Fi bağlantısına geçmeyi deneyin.",
-		"ipBlockYouTubeStatus": "youtube.com — Oynatma kısıtlandı",
-		"ipBlockRetry": "Yenile",
-		"ipBlockDismiss": "Kapat"
+		"errorRestricted": "Bu video burada oynatılamıyor. YouTube veya videonun sahibi bu oynatıcıda buna izin vermiyor.",
+		"ipBlockMessage": "Video bu cihazda veya bu ağda başlamıyor. Sayfayı yenileyin ya da mobil veriyi veya başka bir Wi-Fi ağını deneyin.",
+		"ipBlockRetry": "Yenile"
 	},
 	"cookie": {
 		"title": "YouTube yüklensin mi?",
@@ -265,7 +262,7 @@ export default {
 		"inLibrary": "kütüphanede",
 		"about": "Kütüphane hakkında",
 		"info1": "Bu kütüphane son <strong>28 gün</strong> içinde çalınan benzersiz videoları görüntüler.",
-		"info2": "Eski videolar meta veri tazeliği için gizlenir, ancak <strong>asla silinmezler</strong>. <strong>Otomatik Doldurma</strong> özelliği tüm geçmişinizi hatırlar ve gerektiğinde eski videoları kuyruğa (ve bu listeye) otomatik olarak geri getirir!",
+		"info2": "Eski videolar, bilgiler güncel kalsın diye gizlenir. <strong>Otomatik Doldurma</strong> özelliği onları hatırlamaya devam eder ve hâlâ erişilebilir oldukları sürece gerektiğinde otomatik olarak kuyruğa (ve bu listeye) geri getirir.",
 		"empty": "Video bulunamadı"
 	},
 	"pending": {
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Sıradaki",
 		"queueEmpty": "Kuyruk boş",
 		"errorNotFound": "Video bulunamadı",
-		"errorRestricted": "Ülkenizde mevcut değil",
 		"skippedRestricted": "'{title}' atlandı (Mevcut değil)",
-		"skippedIPBlocked": "'{title}' atlandı — YouTube bu ağı kısıtlıyor",
 		"backToNow": "Şimdiye Dön",
 		"addVideos": "Başlamak için video ekle",
 		"channelSuffix": "Kanal"

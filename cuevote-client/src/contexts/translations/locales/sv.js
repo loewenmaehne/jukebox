@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Starta med undertexter",
 		"searchCountries": "Sök länder...",
 		"listedNote": "Alla ser den här kanalen i lobbyn.",
-		"showHost": "Visa också mitt namn (”{line}”)"
+		"showHost": "Visa också mitt namn (”{line}”)",
+		"deleteAccountYouTube": "Detta raderar inte uppgifter som YouTube eller Google har om dig. Dem raderar du på YouTube eller i ditt Google-konto."
 	},
 	"player": {
 		"errorGeneric": "Ett fel uppstod när videon spelades upp.",
 		"errorNotFound": "Den här videon är inte tillgänglig.",
-		"errorRestricted": "Den här videon är inte tillgänglig i ditt land.",
-		"errorIPBlocked": "YouTube begränsar uppspelning i det här nätverket.",
-		"ipBlockTitle": "Kan inte spela upp i detta nätverk",
-		"ipBlockMessage": "YouTube begränsar videouppspelning på ditt nuvarande nätverk. Prova att byta till mobildata eller en annan Wi-Fi-anslutning.",
-		"ipBlockYouTubeStatus": "youtube.com — Uppspelning begränsad",
-		"ipBlockRetry": "Ladda om",
-		"ipBlockDismiss": "Stäng"
+		"errorRestricted": "Den här videon kan inte spelas upp här. YouTube eller videons ägare tillåter det inte i den här spelaren.",
+		"ipBlockMessage": "Videon startar inte på den här enheten eller i det här nätverket. Ladda om sidan, eller prova mobildata eller ett annat Wi-Fi-nätverk.",
+		"ipBlockRetry": "Ladda om"
 	},
 	"cookie": {
 		"title": "Ladda YouTube?",
@@ -265,7 +262,7 @@ export default {
 		"inLibrary": "i biblioteket",
 		"about": "Om biblioteket",
 		"info1": "Detta bibliotek visar unika låtar som spelats de senaste <strong>28 dagarna</strong>.",
-		"info2": "Äldre låtar döljs för metadata-färskhet, men de <strong>raderas aldrig</strong>. Funktionen <strong>Autopåfyllning</strong> kommer ihåg hela din historik och hämtar automatiskt tillbaka äldre låtar till kön (och denna lista) vid behov!",
+		"info2": "Äldre låtar döljs för att uppgifterna ska vara aktuella. Funktionen <strong>Autopåfyllning</strong> kommer fortfarande ihåg dem och hämtar automatiskt tillbaka dem till kön (och den här listan) vid behov, så länge de fortfarande finns.",
 		"empty": "Inga låtar hittades"
 	},
 	"pending": {
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Nästa",
 		"queueEmpty": "Kön är tom",
 		"errorNotFound": "Video hittades inte",
-		"errorRestricted": "Inte tillgänglig i ditt land",
 		"skippedRestricted": "Hoppade över '{title}' (Ej tillgänglig)",
-		"skippedIPBlocked": "Hoppade över '{title}' — YouTube begränsar det här nätverket",
 		"backToNow": "Tillbaka till nu",
 		"addVideos": "Lägg till videor för att börja",
 		"channelSuffix": "Kanal"

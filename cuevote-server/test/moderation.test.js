@@ -1424,6 +1424,29 @@ describe('moderation', () => {
       assert.equal(moderation.isHiddenFromLobby('again-hide'), true);
     });
 
+    it('lets three new reports take it out again after 30 days, also when those from before still wait for a decision', () => {
+      openRoom('undecided-hide', 'owner');
+      const report = (id, reason) => assert.equal(moderation.fileReport(socket(oldAccount(id)), { kind: 'room', roomId: 'undecided-hide', reason }).ok, true);
+      const hidden = () => moderation.isHiddenFromLobby('undecided-hide');
+      for (const id of ['undecided-1', 'undecided-2', 'undecided-3']) report(id, 'spam');
+      assert.equal(hidden(), true);
+      later('undecided-hide', 10 * 24);
+      for (const id of ['undecided-4', 'undecided-5', 'undecided-6']) report(id, 'hateful');
+      assert.equal(hidden(), false, 'too early');
+      later('undecided-hide', 21 * 24);
+      for (const id of ['undecided-7', 'undecided-8']) report(id, 'sexual');
+      assert.equal(hidden(), false, 'two new ones: those from before do not count');
+      report('undecided-9', 'sexual');
+      assert.equal(hidden(), true);
+      assert.deepEqual(moderation.lobbyNotice(db.getRoom('undecided-hide')).reasons, ['sexual'], 'its owner reads the reasons of the new ones');
+      later('undecided-hide', 72);
+      assert.equal(hidden(), false);
+      // And so a third time.
+      later('undecided-hide', 28 * 24);
+      for (const id of ['undecided-10', 'undecided-11', 'undecided-12']) report(id, 'spam');
+      assert.equal(hidden(), true);
+    });
+
     // What ended it does not matter: three others could else take it out right
     // after the operator has looked at it.
     const waysBack = {

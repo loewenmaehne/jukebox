@@ -1578,6 +1578,9 @@ class Room {
             const invalidVideoIds = new Set();
 
             for (const track of candidates) {
+                // Blocked by the operator while YouTube was asked. The stored
+                // library keeps it, for when it is allowed again.
+                if (isBlocked(track.videoId)) continue;
                 if (validVideos.has(track.videoId)) {
                     const fresh = validVideos.get(track.videoId);
                     const copy = {
@@ -2306,8 +2309,10 @@ class Room {
         const wanted = new Set(programme.items.map(item => item.videoId));
         const checkedAt = Date.now();
         const fetched_at = unixNow();
-        for (const [id, check] of answers) {
+        for (const [id, answer] of answers) {
             if (!wanted.has(id)) continue;
+            // Blocked by the operator while YouTube was asked.
+            const check = isBlocked(id) ? programmes.blockedCheck() : answer;
             if (unanswered(check) && !unanswered(this.programmeChecks.get(id))) continue;
             // A title from the videos cache is older than this answer.
             this.programmeChecks.set(id, { fetched_at, ...check, checkedAt });
@@ -2809,7 +2814,8 @@ class Room {
         const found = await this.checkVideoAvailability(unknown);
         const kept = results.filter((result) => !unknown.includes(result.videoId) || found.has(result.videoId));
         if (kept.length < results.length) db.trimRelatedVideos(videoId, kept);
-        return kept.filter((result) => !unknown.includes(result.videoId) || found.get(result.videoId));
+        // One may have been blocked while YouTube was asked about the others.
+        return kept.filter((result) => !isBlocked(result.videoId) && (!unknown.includes(result.videoId) || found.get(result.videoId)));
     }
 
     async handleFetchSuggestions(ws, { videoId }) {
@@ -2824,6 +2830,12 @@ class Room {
         // identity.
         if (!guest.hasAccount(ws)) {
             ws.send(JSON.stringify({ type: "error", code: "ACCOUNT_REQUIRED", message: "You must be logged in to fetch suggestions." }));
+            return;
+        }
+        // Nor may a banned person take from that pot: they can suggest nothing.
+        if (moderation.isBanned(ws.user.id)) {
+            const { code, message } = moderation.bannedRefusal();
+            ws.send(JSON.stringify({ type: "error", code, message }));
             return;
         }
 
@@ -3392,10 +3404,18 @@ class Room {
     // mostly knows the video, so YouTube is not asked about it again.
     async handleProgrammeOtherVersion(ws, videoId) {
         if (!this.apiKey || !this.programmeAvailable()) return;
+        const answer = (found) => ws.send(JSON.stringify({ type: "OTHER_VERSION", payload: { of: videoId, videoId: found.videoId, refusal: found.refusal } }));
+        // A banned person plans nothing (handleProgrammeSave), so no search
+        // is spent on them.
+        if (moderation.isBanned(ws.user.id)) {
+            const { code, message } = moderation.bannedRefusal();
+            answer({ refusal: { code, message } });
+            return;
+        }
         const { mayHaveOther: offered, title, artist, channelId, duration } = this.programmeChecks.get(videoId) || {};
         const video = offered ? { id: videoId, snippet: { title, channelTitle: artist, channelId }, contentDetails: { duration: `PT${duration}S` } } : null;
         const found = await this.findOtherVersion(ws, suggester(ws), videoId, video);
-        if (found) ws.send(JSON.stringify({ type: "OTHER_VERSION", payload: { of: videoId, videoId: found.videoId, refusal: found.refusal } }));
+        if (found) answer(found);
     }
 
     // Finds what a suggestion in an Apple Music room means: a music.apple.com
@@ -3475,6 +3495,14 @@ class Room {
         const id = this.metadata.owner_id;
         const blocks = new Set(db.listBlocks(id).map((b) => b.blocked_id));
         return { id, blocks, blockedTags: guest.tagsOf(blocks) };
+    }
+
+    // What the owner is shown of the suggestions that wait. An open page of
+    // theirs hides one more: the account of a guest they block who has signed
+    // in since (moderation.guestSignedIn). With no page open, nothing does.
+    shownToOwner(pending, owner) {
+        const pages = [...this.clients].filter((ws) => isOwner(this, ws)).map(viewerOf);
+        return pending.filter((t) => !isBlockedBy(t, owner) && (pages.length === 0 || pages.some((page) => !isBlockedBy(t, page))));
     }
 
     // Whether whoever suggests has as many waiting as one person may, and tells
@@ -3559,8 +3587,8 @@ class Room {
                 // suggested before makes way, or else the oldest.
                 const pending = this.state.pendingSuggestions;
                 const owner = this.ownerAsViewer();
-                const shown = pending.filter(t => !isBlockedBy(t, owner));
-                const waits = shown.some(t => t.videoId === track.videoId);
+                const shown = this.shownToOwner(pending, owner);
+                const waits = pending.some(t => t.videoId === track.videoId && (t.suggestedBy === track.suggestedBy || shown.includes(t)));
                 const isNew = !waits && !isBlockedBy(track, owner);
                 if (!waits && !isNew) this.notKept.set(track.suggestedBy, (this.notKept.get(track.suggestedBy) ?? new Set()).add(track.videoId));
                 const kept = pending.length < MAX_WAITING ? pending : shown;

@@ -106,18 +106,15 @@ export default {
 		"videoLanguage": "Video language",
 		"international": "International",
 		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"showHost": "Also show my name (“{line}”)",
+		"deleteAccountYouTube": "This does not delete data that YouTube or Google holds about you. You delete that on YouTube or in your Google Account."
 	},
 	"player": {
 		"errorGeneric": "An error occurred while playing this video.",
 		"errorNotFound": "This video is unavailable.",
-		"errorRestricted": "This video is not available in your country.",
-		"errorIPBlocked": "YouTube is limiting playback on this network.",
-		"ipBlockTitle": "Unable to play on this network",
-		"ipBlockMessage": "YouTube is restricting video playback on your current network. Try switching to mobile data or a different Wi-Fi connection.",
-		"ipBlockYouTubeStatus": "youtube.com — Playback restricted",
-		"ipBlockRetry": "Reload",
-		"ipBlockDismiss": "Dismiss"
+		"errorRestricted": "This video can't be played here. YouTube or the owner of the video does not allow it in this player.",
+		"ipBlockMessage": "The video does not start on this device or network. Reload the page, or try mobile data or another Wi-Fi network.",
+		"ipBlockRetry": "Reload"
 	},
 	"cookie": {
 		"title": "Load YouTube?",
@@ -272,7 +269,7 @@ export default {
 		"inLibrary": "in library",
 		"about": "About the library",
 		"info1": "This library displays unique videos played in the last <strong>28 days</strong>.",
-		"info2": "Older videos are hidden to ensure metadata freshness, but they are <strong>never deleted</strong>. The <strong>Auto Refill</strong> feature still remembers your entire history and will automatically bring older videos back into the queue (and this list) when needed!",
+		"info2": "Older videos are hidden to keep the details up to date. The <strong>Auto Refill</strong> feature still remembers them and automatically brings them back into the queue (and this list) when needed, as long as they are still available.",
 		"empty": "No videos found"
 	},
 	"pending": {
@@ -316,9 +313,7 @@ export default {
 		"upNext": "Up next",
 		"queueEmpty": "Queue empty",
 		"errorNotFound": "Video not found",
-		"errorRestricted": "Video not available in your country",
 		"skippedRestricted": "Skipped '{title}' (Unavailable)",
-		"skippedIPBlocked": "Skipped '{title}' — YouTube is limiting this network",
 		"backToNow": "Back to Now",
 		"addVideos": "Add videos to start playback"
 	},

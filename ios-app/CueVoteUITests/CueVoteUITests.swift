@@ -78,6 +78,39 @@ final class CueVoteUITests: XCTestCase {
         }
     }
 
+    /// Without a network the system cannot tell the age, and the page would not
+    /// come either. The check waits for the connection then; it does not take
+    /// the missing answer for one and open the page once the network is back.
+    @MainActor
+    func testOfflineStartStillChecksTheAge() async throws {
+        for answer in ["under16", "over16"] {
+            let page = try FixturePage(html: Self.alertPage)
+            let app = launch(try await page.start(), environment: ["CUEVOTE_DEBUG_AGE": answer, "CUEVOTE_DEBUG_OFFLINE": "1"])
+            defer { page.stop() }
+            let offline = app.staticTexts["You're offline"]
+            XCTAssertTrue(offline.waitForExistence(timeout: Self.timeout), answer)
+            app.buttons["Try again"].tap()
+            XCTAssertTrue(offline.waitForExistence(timeout: Self.timeout), answer)
+            save(app, as: "age-offline-\(answer)")
+            XCTAssertEqual(page.loads, 0)
+
+            // The network is back when the person is.
+            XCUIDevice.shared.press(.home)
+            app.activate()
+            let tooYoung = app.staticTexts["CueVote is for people aged 16 and over"]
+            if answer == "under16" {
+                XCTAssertTrue(tooYoung.waitForExistence(timeout: Self.timeout))
+                XCTAssertFalse(app.webViews.buttons["Alert"].waitForExistence(timeout: 3))
+                XCTAssertEqual(page.loads, 0)
+            } else {
+                XCTAssertTrue(app.webViews.buttons["Alert"].waitForExistence(timeout: Self.timeout))
+                XCTAssertFalse(tooYoung.exists)
+            }
+            XCTAssertFalse(offline.exists, answer)
+            app.terminate()
+        }
+    }
+
     /// The largest text size zooms the page, as far as the page keeps the
     /// 280 by 400 CSS pixels a channel needs: a box of 100 CSS pixels grows
     /// past 100 points, the page lays out no wider than it shows, its

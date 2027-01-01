@@ -118,8 +118,9 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
 
     // Delegate everything to server (Validation, Search, Metadata). The room
     // answers false when it did not send the entry (it says why itself): then
-    // no answer will come.
-    if (onSongSuggested(input, options) === false) {
+    // no answer will come. Where the rules come first, the entry goes out
+    // after "Agree", and the form waits for its answer from then on.
+    if (onSongSuggested(input, { ...options, onSent: () => setIsSubmittingSuggestion(true) }) === false) {
       setIsSubmittingSuggestion(false);
     }
 

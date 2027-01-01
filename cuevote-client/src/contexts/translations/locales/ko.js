@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "자막과 함께 시작",
 		"searchCountries": "국가 검색...",
 		"listedNote": "이 채널은 로비에서 모두에게 보입니다.",
-		"showHost": "내 이름도 표시(“{line}”)"
+		"showHost": "내 이름도 표시(“{line}”)",
+		"deleteAccountYouTube": "이 작업으로 YouTube나 Google이 보유한 데이터는 삭제되지 않습니다. 해당 데이터는 YouTube 또는 Google 계정에서 삭제할 수 있습니다."
 	},
 	"player": {
 		"errorGeneric": "이 동영상을 재생하는 중 오류가 발생했습니다.",
 		"errorNotFound": "이 동영상은 사용할 수 없습니다.",
-		"errorRestricted": "이 동영상은 해당 국가에서 사용할 수 없습니다.",
-		"errorIPBlocked": "YouTube가 이 네트워크에서 재생을 제한하고 있습니다.",
-		"ipBlockTitle": "이 네트워크에서 재생할 수 없습니다",
-		"ipBlockMessage": "YouTube가 현재 네트워크에서 동영상 재생을 제한하고 있습니다. 모바일 데이터 또는 다른 Wi-Fi 연결로 전환해 보세요.",
-		"ipBlockYouTubeStatus": "youtube.com — 재생 제한됨",
-		"ipBlockRetry": "새로고침",
-		"ipBlockDismiss": "닫기"
+		"errorRestricted": "이 동영상은 여기에서 재생할 수 없습니다. YouTube 또는 동영상 소유자가 이 플레이어에서의 재생을 허용하지 않습니다.",
+		"ipBlockMessage": "이 기기 또는 네트워크에서 동영상이 시작되지 않습니다. 페이지를 새로고침하거나 모바일 데이터 또는 다른 Wi-Fi 네트워크를 사용해 보세요.",
+		"ipBlockRetry": "새로고침"
 	},
 	"cookie": {
 		"title": "YouTube를 불러오시겠습니까?",
@@ -264,7 +261,7 @@ export default {
 		"inLibrary": "라이브러리에",
 		"about": "라이브러리 정보",
 		"info1": "이 라이브러리는 최근 <strong>28일</strong> 동안 재생된 고유한 동영상을 표시합니다.",
-		"info2": "메타데이터 최신화를 위해 오래된 동영상은 숨겨지지만, <strong>절대 삭제되지 않습니다</strong>. <strong>자동 리필</strong> 기능은 전체 기록을 기억하며 필요할 때 오래된 동영상을 대기열(및 이 목록)로 다시 가져옵니다!",
+		"info2": "정보를 최신으로 유지하기 위해 오래된 동영상은 숨겨집니다. <strong>자동 리필</strong> 기능은 이를 계속 기억하며, 아직 이용할 수 있는 동영상은 필요할 때 자동으로 대기열(및 이 목록)로 다시 가져옵니다.",
 		"empty": "동영상을 찾을 수 없음"
 	},
 	"pending": {
@@ -300,9 +297,7 @@ export default {
 		"upNext": "다음 동영상",
 		"queueEmpty": "대기열 비었음",
 		"errorNotFound": "동영상을 찾을 수 없음",
-		"errorRestricted": "해당 국가에서 사용 불가",
 		"skippedRestricted": "'{title}' 건너뜀 (사용 불가)",
-		"skippedIPBlocked": "'{title}' 건너뜀 — YouTube가 이 네트워크를 제한 중",
 		"backToNow": "현재로 이동",
 		"addVideos": "동영상을 추가하여 재생 시작"
 	},

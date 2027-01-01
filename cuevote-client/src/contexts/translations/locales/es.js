@@ -106,18 +106,15 @@ export default {
 		"international": "Internacional",
 		"searchCountries": "Buscar países...",
 		"listedNote": "Todos ven este canal en el lobby.",
-		"showHost": "Mostrar también mi nombre (“{line}”)"
+		"showHost": "Mostrar también mi nombre (“{line}”)",
+		"deleteAccountYouTube": "Esto no elimina los datos que YouTube o Google tiene sobre ti. Esos los eliminas en YouTube o en tu cuenta de Google."
 	},
 	"player": {
 		"errorGeneric": "Ocurrió un error al reproducir este video.",
 		"errorNotFound": "Este video no está disponible.",
-		"errorRestricted": "Este video no está disponible en tu país.",
-		"errorIPBlocked": "YouTube está limitando la reproducción en esta red.",
-		"ipBlockTitle": "No se puede reproducir en esta red",
-		"ipBlockMessage": "YouTube está restringiendo la reproducción de video en tu red actual. Intenta cambiar a datos móviles o a otra conexión Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Reproducción restringida",
-		"ipBlockRetry": "Recargar",
-		"ipBlockDismiss": "Cerrar"
+		"errorRestricted": "Este video no se puede reproducir aquí. YouTube o el propietario del video no lo permite en este reproductor.",
+		"ipBlockMessage": "El video no se inicia en este dispositivo o en esta red. Recarga la página o prueba con datos móviles u otra red Wi-Fi.",
+		"ipBlockRetry": "Recargar"
 	},
 	"cookie": {
 		"title": "¿Cargar YouTube?",
@@ -273,7 +270,7 @@ export default {
 		"inLibrary": "en la biblioteca",
 		"about": "Acerca de la biblioteca",
 		"info1": "Esta biblioteca muestra videos únicos reproducidos en los últimos <strong>28 días</strong>.",
-		"info2": "Los videos más antiguos se ocultan para garantizar la frescura de los metadatos, pero <strong>nunca se eliminan</strong>. ¡La función de <strong>Relleno Automático</strong> recuerda todo tu historial y traerá automáticamente los videos antiguos a la cola (y a esta lista) cuando sea necesario!",
+		"info2": "Los videos más antiguos se ocultan para garantizar la frescura de los metadatos. La función de <strong>Relleno Automático</strong> los recuerda y los devuelve automáticamente a la cola (y a esta lista) cuando hace falta, mientras sigan disponibles.",
 		"empty": "No se encontraron videos"
 	},
 	"pending": {
@@ -311,9 +308,7 @@ export default {
 		"upNext": "A continuación",
 		"queueEmpty": "Cola vacía",
 		"errorNotFound": "Video no encontrado",
-		"errorRestricted": "Video no disponible en tu país",
 		"skippedRestricted": "'{title}' saltada (No disponible)",
-		"skippedIPBlocked": "'{title}' saltada — YouTube está limitando esta red",
 		"backToNow": "Volver al actual",
 		"addVideos": "Añade videos para empezar"
 	},

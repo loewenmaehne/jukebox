@@ -55,8 +55,16 @@ shows a message and loads no page. Without a clear answer the person's own word
 counts, as on the website: the Terms let people in from 16 on.
 
 - The age range stays on the device. The app keeps the outcome alone,
-  `notRequired`, `passed` or `tooYoung`, in `UserDefaults`, so only the first
-  start waits for the system's answer.
+  `notRequired`, `passed` or `tooYoung`, in a file that stays out of backups.
+  Later starts then do not wait for the system. Without a clear answer nothing
+  is kept, and the next start asks again.
+- The system needs the network for an answer. Without one the app says that it
+  is offline, and asks as soon as the connection is back.
+- A system that does not say within three seconds whether a law asks, or shows
+  no question within ten, keeps nobody waiting.
+- After a birthday Apple goes on giving the old range until the anniversary of
+  the day on which the person first stated their age, or until they update it in
+  Settings. So somebody can turn 16 and stay out for some months.
 - When a parent withdraws their consent, Apple keeps the app from opening.
 - Before a significant change (the Terms, the privacy policy, the age rating,
   what the app can do), see Apple's
@@ -64,8 +72,9 @@ counts, as on the website: the Terms let people in from 16 on.
   minors in Texas may need a parent's consent to go on.
 - To try it in a debug build: `CUEVOTE_DEBUG_AGE=under16`, `over16` or
   `unknown` gives that answer, `system` asks the system's question in any place.
-  On a device with iOS 26.2 or later: Settings > Developer > Sandbox Apple
-  Account > Manage > Age Assurance.
+  With `CUEVOTE_DEBUG_OFFLINE=1` the app has no network until you leave it and
+  come back. On a device with iOS 26.2 or later: Settings > Developer > Sandbox
+  Apple Account > Manage > Age Assurance.
 
 ## Rules the shell keeps
 
@@ -80,9 +89,9 @@ counts, as on the website: the Terms let people in from 16 on.
 - After a network drop the page reconnects its socket and stays in the
   channel. The app loads the page again only when it did not come, when
   WebKit's page process stopped, or when the page stays empty (`#root` without
-  content after ten seconds). The second time within a minute it shows "Try
-  again" instead. An error page of the server shows as "CueVote can't be
-  reached".
+  content after ten seconds). It shows "Try again" instead when the process
+  stops a second time within a minute, or when the page is empty again after
+  that. An error page of the server shows as "CueVote can't be reached".
 - YouTube plays in its privacy-enhanced mode, without personalized ads
   (`PLAYER_HOST` in `cuevote-client/src/RoomBody.jsx`). `PrivacyInfo.xcprivacy`
   and the answers in App Store Connect say "no tracking" because of that.

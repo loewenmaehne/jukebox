@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Mulai dengan teks",
 		"searchCountries": "Cari negara...",
 		"listedNote": "Semua orang dapat melihat kanal ini di lobi.",
-		"showHost": "Tampilkan juga nama saya (“{line}”)"
+		"showHost": "Tampilkan juga nama saya (“{line}”)",
+		"deleteAccountYouTube": "Ini tidak menghapus data yang dimiliki YouTube atau Google tentang Anda. Data itu Anda hapus di YouTube atau di Akun Google Anda."
 	},
 	"player": {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
-		"errorRestricted": "Video ini tidak tersedia di negara Anda.",
-		"errorIPBlocked": "YouTube membatasi pemutaran di jaringan ini.",
-		"ipBlockTitle": "Tidak dapat memutar di jaringan ini",
-		"ipBlockMessage": "YouTube membatasi pemutaran video di jaringan Anda saat ini. Coba beralih ke data seluler atau koneksi Wi-Fi yang berbeda.",
-		"ipBlockYouTubeStatus": "youtube.com — Pemutaran dibatasi",
-		"ipBlockRetry": "Muat ulang",
-		"ipBlockDismiss": "Tutup"
+		"errorRestricted": "Video ini tidak dapat diputar di sini. YouTube atau pemilik video tidak mengizinkannya di pemutar ini.",
+		"ipBlockMessage": "Video tidak mulai diputar di perangkat atau jaringan ini. Muat ulang halaman, atau coba data seluler atau jaringan Wi-Fi lain.",
+		"ipBlockRetry": "Muat ulang"
 	},
 	"cookie": {
 		"title": "Muat YouTube?",
@@ -264,7 +261,7 @@ export default {
 		"inLibrary": "di pustaka",
 		"about": "Tentang pustaka",
 		"info1": "Pustaka ini menampilkan video unik yang diputar dalam <strong>28 hari</strong> terakhir.",
-		"info2": "Video lama disembunyikan agar data tetap segar, tapi <strong>tidak pernah dihapus</strong>. Fitur <strong>Isi Otomatis</strong> tetap mengingat seluruh riwayat Anda dan akan otomatis mengembalikan video lama saat dibutuhkan!",
+		"info2": "Video lama disembunyikan agar data tetap segar. Fitur <strong>Isi Otomatis</strong> tetap mengingatnya dan otomatis mengembalikannya ke antrean (dan daftar ini) saat dibutuhkan, selama masih tersedia.",
 		"empty": "Video tidak ditemukan"
 	},
 	"pending": {
@@ -300,9 +297,7 @@ export default {
 		"upNext": "Berikutnya",
 		"queueEmpty": "Antrean kosong",
 		"errorNotFound": "Video tidak ditemukan",
-		"errorRestricted": "Tidak tersedia di negara Anda",
 		"skippedRestricted": "'{title}' dilewati (Tidak tersedia)",
-		"skippedIPBlocked": "'{title}' dilewati — YouTube membatasi jaringan ini",
 		"backToNow": "Kembali ke Sekarang",
 		"addVideos": "Tambahkan video untuk mulai memutar"
 	},

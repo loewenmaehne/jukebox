@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "התחל עם כתוביות",
 		"searchCountries": "חיפוש מדינות...",
 		"listedNote": "כולם רואים את הערוץ הזה בלובי.",
-		"showHost": "הצג גם את השם שלי (״{line}״)"
+		"showHost": "הצג גם את השם שלי (״{line}״)",
+		"deleteAccountYouTube": "פעולה זו לא מוחקת נתונים ש-YouTube או Google מחזיקות עליך. אותם מוחקים ב-YouTube או בחשבון Google שלך."
 	},
 	"player": {
 		"errorGeneric": "אירעה שגיאה בעת הפעלת הסרטון הזה.",
 		"errorNotFound": "סרטון זה אינו זמין.",
-		"errorRestricted": "סרטון זה אינו זמין במדינתך.",
-		"errorIPBlocked": "YouTube מגביל את ההפעלה ברשת זו.",
-		"ipBlockTitle": "לא ניתן להפעיל ברשת זו",
-		"ipBlockMessage": "YouTube מגביל את ניגון הווידאו ברשת הנוכחית שלך. נסה לעבור לנתוני סלולר או חיבור Wi-Fi אחר.",
-		"ipBlockYouTubeStatus": "youtube.com — ההפעלה מוגבלת",
-		"ipBlockRetry": "טען מחדש",
-		"ipBlockDismiss": "סגור"
+		"errorRestricted": "אי אפשר להפעיל את הסרטון הזה כאן. YouTube או בעלי הסרטון לא מאפשרים זאת בנגן הזה.",
+		"ipBlockMessage": "הסרטון לא מתחיל במכשיר הזה או ברשת הזו. כדאי לטעון מחדש את הדף, או לנסות נתונים סלולריים או רשת Wi-Fi אחרת.",
+		"ipBlockRetry": "טען מחדש"
 	},
 	"cookie": {
 		"title": "לטעון את YouTube?",
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "בספרייה",
 		"about": "על הספרייה",
 		"info1": "ספרייה זו מציגה סרטונים ייחודיים שנוגנו ב-<strong>28 הימים</strong> האחרונים.",
-		"info2": "סרטונים ישנים יותר מוסתרים לרעננות מטא-נתונים, אך הם <strong>לעולם לא נמחקים</strong>. תכונת <strong>מילוי אוטומטי</strong> זוכרת את כל ההיסטוריה שלך ותחזיר אוטומטית סרטונים ישנים לתור (ולרשימה זו) בעת הצורך!",
+		"info2": "סרטונים ישנים יותר מוסתרים כדי שהנתונים יישארו עדכניים. תכונת <strong>מילוי אוטומטי</strong> ממשיכה לזכור אותם ומחזירה אותם אוטומטית לתור (ולרשימה זו) בעת הצורך, כל עוד הם עדיין זמינים.",
 		"empty": "לא נמצאו סרטונים"
 	},
 	"pending": {
@@ -303,9 +300,7 @@ export default {
 		"upNext": "הבא",
 		"queueEmpty": "התור ריק",
 		"errorNotFound": "הסרטון לא נמצא",
-		"errorRestricted": "לא זמין במדינתך",
 		"skippedRestricted": "\u200F'{title}' דולג (לא זמין)",
-		"skippedIPBlocked": "'{title}' דולג — YouTube מגביל רשת זו",
 		"backToNow": "חזרה לעכשיו",
 		"addVideos": "הוסף סרטונים כדי להתחיל",
 		"channelSuffix": "ערוץ"

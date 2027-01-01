@@ -106,18 +106,15 @@ export default {
 		"startWithCaptions": "Mula dengan sari kata",
 		"searchCountries": "Cari negara...",
 		"listedNote": "Semua orang boleh melihat saluran ini di lobi.",
-		"showHost": "Tunjukkan nama saya juga (“{line}”)"
+		"showHost": "Tunjukkan nama saya juga (“{line}”)",
+		"deleteAccountYouTube": "Ini tidak memadam data yang disimpan oleh YouTube atau Google tentang anda. Anda memadamnya di YouTube atau dalam Akaun Google anda."
 	},
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
-		"errorRestricted": "Video ini tidak tersedia di negara anda.",
-		"errorIPBlocked": "YouTube mengehadkan main balik di rangkaian ini.",
-		"ipBlockTitle": "Tidak dapat memainkan di rangkaian ini",
-		"ipBlockMessage": "YouTube mengehadkan main balik video di rangkaian semasa anda. Cuba tukar ke data mudah alih atau sambungan Wi-Fi lain.",
-		"ipBlockYouTubeStatus": "youtube.com — Main balik dihadkan",
-		"ipBlockRetry": "Muat semula",
-		"ipBlockDismiss": "Tutup"
+		"errorRestricted": "Video ini tidak boleh dimainkan di sini. YouTube atau pemilik video tidak membenarkannya dalam pemain ini.",
+		"ipBlockMessage": "Video tidak bermula pada peranti atau rangkaian ini. Muat semula halaman, atau cuba data mudah alih atau rangkaian Wi-Fi lain.",
+		"ipBlockRetry": "Muat semula"
 	},
 	"cookie": {
 		"title": "Muatkan YouTube?",
@@ -264,7 +261,7 @@ export default {
 		"inLibrary": "dalam pustaka",
 		"about": "Tentang pustaka",
 		"info1": "Pustaka ini memaparkan video unik yang dimainkan dalam <strong>28 hari</strong> lepas.",
-		"info2": "Video lama disembunyikan untuk kesegaran data, tetapi <strong>tidak pernah dipadam</strong>. Ciri <strong>Isi Semula Auto</strong> masih mengingati sejarah penuh anda dan akan mengembalikan video lama apabila diperlukan!",
+		"info2": "Video lama disembunyikan supaya data kekal segar. Ciri <strong>Isi Semula Auto</strong> masih mengingatinya dan akan mengembalikannya secara automatik ke barisan (dan senarai ini) apabila diperlukan, selagi ia masih tersedia.",
 		"empty": "Tiada video ditemui"
 	},
 	"pending": {
@@ -299,9 +296,7 @@ export default {
 		"upNext": "Seterusnya",
 		"queueEmpty": "Barisan kosong",
 		"errorNotFound": "Video tidak dijumpai",
-		"errorRestricted": "Tidak tersedia di negara anda",
 		"skippedRestricted": "'{title}' dilangkau (Tidak tersedia)",
-		"skippedIPBlocked": "'{title}' dilangkau — YouTube mengehadkan rangkaian ini",
 		"backToNow": "Kembali ke Sekarang",
 		"addVideos": "Tambah video untuk mulakan main balik",
 		"channelSuffix": "Saluran"

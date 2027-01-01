@@ -1378,6 +1378,7 @@ describe('a music video that YouTube shows only on its own site', () => {
       assert.deepEqual([code, otherVersionOf], ['VIDEO_BLOCKED', undefined]);
       // Nor for the version that was found before, by whoever asks for it all the same.
       db.unblockVideo(id(3));
+      assert.equal(db.getSearchTermVideo(link(1)), null, 'that there is none was true only while it was blocked');
       db.cacheSearchTerm(link(1), id(3));
       asked.length = 0;
       assert.equal((await suggest(load(), person(), link(1), true)).code, 'VIDEO_BLOCKED');
@@ -1617,6 +1618,28 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.deepEqual([refusal.code, refusal.retryAfter > 0], ['SEARCH_RATE_LIMITED', true]);
     assert.doesNotMatch(refusal.message, /link/, 'a link is what the host has');
     assert.deepEqual(await ask(host, id(1), load()), [], 'a public channel has no programme');
+  });
+
+  it('is not searched for on behalf of somebody who is banned', async () => {
+    const moderation = require('../moderation');
+    youtube = { 1: NEEDED_ME, 3: SOUND };
+    db.upsertUser({ id: 'banned-host', email: 'banned-host@example.test', name: 'Host', picture: '' });
+    const room = load({}, 0);
+    room.metadata.owner_id = 'banned-host';
+    const host = person({ ...OWNER, id: 'banned-host' });
+    moderation.banUser('banned-host');
+    try {
+      await room.handleMessage(host, { type: 'PROGRAMME_OTHER_VERSION', payload: { videoId: id(1) } });
+      await new Promise(setImmediate);
+      assert.deepEqual(host.sent.map(({ type, payload }) => [type, payload.of, payload.videoId, payload.refusal.code]), [['OTHER_VERSION', id(1), undefined, 'BANNED']]);
+      host.sent.length = 0;
+      db.upsertVideo({ id: id(3), title: 'Needed Me', artist: 'Rihanna', thumbnail: '', duration: 192, category_id: '10', language: null });
+      await room.handleMessage(host, { type: 'FETCH_SUGGESTIONS', payload: { videoId: id(3) } });
+      assert.deepEqual(host.sent.map(({ type, code }) => [type, code]), [['error', 'BANNED']]);
+      assert.deepEqual([searches, asked], [[], []]);
+    } finally {
+      moderation.unbanUser('banned-host');
+    }
   });
 
   it('gives way to the sound that its own channel has, for words, for a link and in the programme', async (t) => {
