@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 //
-// A title from YouTube or Apple is kept for 28 days from when they gave it:
+// A title from YouTube or Apple is kept for 13 days from when they gave it:
 // `fetched_at`, in unix seconds, as in the videos table. A track carries that
 // date through the review list, the queue, the library and a ban, and nothing
 // that stores the track makes its title younger than it is.
@@ -23,7 +23,7 @@ const isNow = (seconds) => Math.abs(Date.now() / 1000 - seconds) < 60;
 const videoId = (n) => `vid${String(n).padStart(8, '0')}`;
 const byLink = (n) => ({ query: `https://youtu.be/${videoId(n)}` });
 
-// What YouTube told of a video, and what is left of it after 28 days.
+// What YouTube told of a video, and what is left of it after 13 days.
 const told = (n) => ({ title: `Song ${n}`, artist: `Artist ${n}`, thumbnail: `https://i.ytimg.com/${n}.jpg`, duration: 200, language: 'nl' });
 const NOTHING = { title: null, artist: null, thumbnail: null, duration: null, language: null };
 
@@ -110,7 +110,7 @@ describe('a title', () => {
       const played = t.mock.method(dbAsync, 'addToRoomHistory', () => {});
       const room = load(newRoomId(), { suggestionMode: 'manual', autoRefill: false });
       for (const n of [1, 2]) {
-        putVideo(n, 27);
+        putVideo(n, 12);
         await room.handleSuggestSong(socket(GUEST), byLink(n));
       }
       const [first, second] = room.state.pendingSuggestions;
@@ -119,16 +119,16 @@ describe('a title', () => {
       const { queue, currentTrack, bannedVideos } = room.state;
       room.handleNextTrack();
       const stations = [first, second, queue[0], currentTrack, bannedVideos[0], room.state.history[0], played.mock.calls[0].arguments[1]];
-      assert.deepEqual(stations.map((track) => track.fetched_at), stations.map(() => daysAgo(27)));
+      assert.deepEqual(stations.map((track) => track.fetched_at), stations.map(() => daysAgo(12)));
     });
 
     it('from the library of a room that loads, also when the Auto-DJ picks it', async () => {
       const id = newRoomId();
-      putVideo(1, 27);
+      putVideo(1, 12);
       raw.prepare('INSERT INTO room_history (room_id, video_id, played_at) VALUES (?, ?, unixepoch())').run(id, videoId(1));
       const room = load(id);
       await room.populateQueueFromHistory(); // with nobody there it asks nobody
-      assert.deepEqual([...room.state.history, ...room.state.queue].map((track) => track.fetched_at), [daysAgo(27), daysAgo(27)]);
+      assert.deepEqual([...room.state.history, ...room.state.queue].map((track) => track.fetched_at), [daysAgo(12), daysAgo(12)]);
     });
 
     it('from now, where YouTube was asked', async (t) => {
@@ -140,7 +140,7 @@ describe('a title', () => {
         return { ok: true, status: 200, json: async () => ({ items }) };
       });
       const suggested = load(newRoomId(), { apiKey: 'test-key', duplicateCooldown: 0 });
-      putVideo(5, 28.1);
+      putVideo(5, 13.1);
       putVideo(6, 1, NOTHING);
       for (const n of [3, 5, 6]) await suggested.handleSuggestSong(socket(GUEST), byLink(n));
       assert.deepEqual(
@@ -174,7 +174,7 @@ describe('a title', () => {
       const checked = await room.checkVideoAvailability(['am:video:2']);
       assert.ok(isNow(checked.get('am:video:2').fetched_at), 'a check');
 
-      const current = { ...song(1, 27), videoId: 'am:video:1' };
+      const current = { ...song(1, 12), videoId: 'am:video:1' };
       Object.assign(room.state, { currentTrack: current, queue: [current] });
       await room.playAppleVideoAsSong({ videoId: current.videoId });
       for (const track of [room.state.currentTrack, room.state.queue[0]]) {
@@ -196,8 +196,8 @@ describe('a title', () => {
     });
   });
 
-  describe('goes after 28 days from a saved state', () => {
-    const [old, recent] = [song(1, 28.1), song(2, 27.9)];
+  describe('goes after 13 days from a saved state', () => {
+    const [old, recent] = [song(1, 13.1), song(2, 12.9)];
     const cleaned = everywhere([{ ...old, ...NOTHING }, recent]);
 
     it('of a sleeping room, wherever the track is and however recently it was saved', () => {
@@ -210,8 +210,8 @@ describe('a title', () => {
     it('counted from the save, or from the ban, for a track from before it carried the date', () => {
       const ban = (n, days) => ({ ...undated(song(n, 0)), bannedAt: daysAgo(days) * 1000 });
       const [longAgo, lately] = [newRoomId(), newRoomId()];
-      putState(longAgo, { queue: [undated(old)], bannedVideos: [ban(3, 28.2)] }, 28.1);
-      putState(lately, { queue: [undated(old)], bannedVideos: [ban(3, 28.2), ban(4, 27.9)] }, 27.9);
+      putState(longAgo, { queue: [undated(old)], bannedVideos: [ban(3, 13.2)] }, 13.1);
+      putState(lately, { queue: [undated(old)], bannedVideos: [ban(3, 13.2), ban(4, 12.9)] }, 12.9);
       db.runDailyCleanup();
       const titles = (id) => ['queue', 'bannedVideos'].map((list) => savedState(id)[list].map((track) => track.title));
       assert.deepEqual(titles(longAgo), [[null], [null]]);
@@ -221,7 +221,7 @@ describe('a title', () => {
     it('and the reason another version plays by a date of its own, whatever that of the title', () => {
       const id = newRoomId();
       const versionOf = (days) => ({ videoId: videoId(9), code: 'AGE_RESTRICTED', fetched_at: daysAgo(days) });
-      const [stays, ...goes] = [{ ...old, versionOf: versionOf(27.9) }, { ...recent, versionOf: versionOf(28.1) }, { ...recent, versionOf: undated(versionOf(0)) }];
+      const [stays, ...goes] = [{ ...old, versionOf: versionOf(12.9) }, { ...recent, versionOf: versionOf(13.1) }, { ...recent, versionOf: undated(versionOf(0)) }];
       putState(id, everywhere([stays, ...goes]), 0);
       db.runDailyCleanup();
       assert.deepEqual(savedState(id), everywhere([{ ...stays, ...NOTHING }, recent, recent]));
@@ -247,14 +247,14 @@ describe('a title', () => {
       const id = newRoomId();
       const track = undated(song(1, 0));
       const ban = { ...track, bannedAt: daysAgo(10) * 1000 };
-      putState(id, { currentTrack: track, queue: [track], pendingSuggestions: [track, song(2, 5)], bannedVideos: [ban] }, 20);
+      putState(id, { currentTrack: track, queue: [track], pendingSuggestions: [track, song(2, 5)], bannedVideos: [ban] }, 12);
       const room = load(id);
       room.state.progress = 7; // something to save
       room.saveState();
       const { currentTrack, queue, pendingSuggestions, bannedVideos } = savedState(id);
       assert.deepEqual(
         [currentTrack, ...queue, ...pendingSuggestions, ...bannedVideos].map((entry) => entry.fetched_at),
-        [20, 20, 20, 5, 10].map(daysAgo),
+        [12, 12, 12, 5, 10].map(daysAgo),
       );
     });
   });
@@ -270,32 +270,32 @@ describe('a title', () => {
   ]) {
     describe(`gets no younger by being played, stored by ${where}`, () => {
       it('and the category the table knows stays', async () => {
-        putVideo(1, 27);
-        await play(newRoomId(), song(1, 27));
-        assert.deepEqual(video(1), { title: 'Song 1', category_id: '24', fetched_at: daysAgo(27) });
+        putVideo(1, 12);
+        await play(newRoomId(), song(1, 12));
+        assert.deepEqual(video(1), { title: 'Song 1', category_id: '24', fetched_at: daysAgo(12) });
       });
 
       it('nor does it come back after the clean-up', async () => {
-        putVideo(1, 28.1, { ...NOTHING, category_id: null });
-        await play(newRoomId(), song(1, 28.1)); // still in the memory of a room in use
-        assert.deepEqual(video(1), { title: null, category_id: null, fetched_at: daysAgo(28.1) });
+        putVideo(1, 13.1, { ...NOTHING, category_id: null });
+        await play(newRoomId(), song(1, 13.1)); // still in the memory of a room in use
+        assert.deepEqual(video(1), { title: null, category_id: null, fetched_at: daysAgo(13.1) });
       });
 
       it('or takes the place of a newer one, but the newer one replaces it', async () => {
         const newer = { ...song(1, 3), title: 'Song 1 (Remastered)' };
-        putVideo(1, 20);
+        putVideo(1, 12);
         await play(newRoomId(), newer);
         assert.deepEqual([video(1).title, video(1).fetched_at], [newer.title, daysAgo(3)]);
-        await play(newRoomId(), song(1, 20));
+        await play(newRoomId(), song(1, 12));
         assert.deepEqual([video(1).title, video(1).fetched_at], [newer.title, daysAgo(3)]);
       });
 
       it('where the table has none yet, either', async () => {
         const [dated, without] = where === 'db.js' ? [11, 12] : [13, 14];
-        await play(newRoomId(), song(dated, 27));
+        await play(newRoomId(), song(dated, 12));
         await play(newRoomId(), undated(song(without, 0)));
         assert.deepEqual([video(dated), video(without)], [
-          { title: `Song ${dated}`, category_id: '10', fetched_at: daysAgo(27) },
+          { title: `Song ${dated}`, category_id: '10', fetched_at: daysAgo(12) },
           { title: `Song ${without}`, category_id: '10', fetched_at: 0 }, // gone with the next clean-up
         ]);
         db.runDailyCleanup();
@@ -312,9 +312,9 @@ describe('a title', () => {
       await waitFor(isDone, { what: 'the clean-up' });
     }],
   ]) {
-    it(`goes after 28 days from a report, open or decided, by the clean-up in ${where}`, async () => {
+    it(`goes after 13 days from a report, open or decided, by the clean-up in ${where}`, async () => {
       const moderation = require('../moderation');
-      const room = load(newRoomId(), everywhere([song(1, 28.1), song(2, 27.9), undated(song(3, 0))]));
+      const room = load(newRoomId(), everywhere([song(1, 13.1), song(2, 12.9), undated(song(3, 0))]));
       moderation.init({ rooms: new Map([[room.id, room]]) });
       const file = (reporter) => [1, 2, 3].map((n) => {
         const ws = { ...socket({ id: `guest:${where}-${reporter}`, isGuest: true }), roomId: room.id };
@@ -337,7 +337,7 @@ describe('a title', () => {
     });
   }
 
-  describe('goes after 28 days from the lobby', () => {
+  describe('goes after 13 days from the lobby', () => {
     const { language, duration, ...shown } = told(1);
     const preview = (id) => JSON.parse(db.getRoom(id).lobby_preview);
     // A room with a title from `days` ago in the lobby (null: from before the
@@ -351,27 +351,27 @@ describe('a title', () => {
 
     it('which knows the date, also of the same title given anew', () => {
       const room = load(newRoomId());
-      for (const days of [27, 3]) {
+      for (const days of [12, 3]) {
         room.updateState({ currentTrack: song(1, days) });
         assert.deepEqual(preview(room.id), { ...shown, fetched_at: daysAgo(days) });
       }
     });
 
     it('by the clean-up in db.js', () => {
-      const [recent, before, old, idle] = [inLobby(27.9, 40), inLobby(null, 27.9), inLobby(28.1), inLobby(null, 28.1)];
+      const [recent, before, old, idle] = [inLobby(12.9, 40), inLobby(null, 12.9), inLobby(13.1), inLobby(null, 13.1)];
       db.runDailyCleanup();
       assert.deepEqual([recent, before, old, idle].map((id) => preview(id)?.title), ['Song 1', 'Song 1', undefined, undefined]);
     });
 
     it('by that of the server, which does not show it until then', { timeout: 90_000 }, async () => {
-      const [recent, before, old, idle] = [inLobby(27.9, 40), inLobby(null, 27.9), inLobby(28.1), inLobby(null, 28.1)];
+      const [recent, before, old, idle] = [inLobby(12.9, 40), inLobby(null, 12.9), inLobby(13.1), inLobby(null, 13.1)];
       const server = await startServer({ cwd: dir }); // runs the clean-up in the worker
       let ws;
       try {
         await waitFor(() => [old, idle].every((id) => preview(id) === null), { what: 'the clean-up' });
         assert.deepEqual([recent, before].map((id) => preview(id)?.title), ['Song 1', 'Song 1']);
 
-        const [since, sinceIdle] = [inLobby(28.1), inLobby(null, 28.1)];
+        const [since, sinceIdle] = [inLobby(13.1), inLobby(null, 13.1)];
         ws = await connect(server.port, { ip: '198.51.100.1' });
         const { payload } = await request(ws, { type: 'LIST_ROOMS', payload: { limit: 100 } }, (m) => m.type === 'ROOM_LIST');
         const cards = [recent, before, since, sinceIdle].map((id) => payload.find((room) => room.id === id).currentTrack);

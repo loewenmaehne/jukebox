@@ -23,6 +23,7 @@ const db = require('./db');
 const dbAsync = require('./db-async');
 const gdpr = require('./gdpr');
 const moderation = require('./moderation');
+const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
 const { isObjectionable, publicName } = require('./content-filter');
 const guest = require('./guest');
 const roomPassword = require('./room-password');
@@ -1251,12 +1252,11 @@ wss.on("connection", (ws, req) => {
                         if (!activeIds.has(dbr.id)) {
                             let lobbyPreview = null;
                             if (dbr.lobby_preview) {
-                                const TWENTY_EIGHT_DAYS_S = 28 * 24 * 60 * 60;
                                 try {
                                     // Not shown once its title is too old. One from before it carried
                                     // that date counts from when the room was last in use.
                                     const { fetched_at = dbr.last_active_at, ...preview } = JSON.parse(dbr.lobby_preview);
-                                    if (Date.now() / 1000 - fetched_at <= TWENTY_EIGHT_DAYS_S) lobbyPreview = preview;
+                                    if (Date.now() / 1000 - fetched_at <= MAX_METADATA_AGE_S) lobbyPreview = preview;
                                 } catch (e) { /* ignore */ }
                             }
                             roomList.push({

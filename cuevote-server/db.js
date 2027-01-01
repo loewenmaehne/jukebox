@@ -5,6 +5,7 @@ const fs = require('fs');
 const Database = require('better-sqlite3');
 const logger = require('./logger');
 const {
+  METADATA_DAYS, MAX_METADATA_AGE_S,
   tracksOf, fetchedAt, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState, purgeParticipantsFromState,
   forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS,
 } = require('./cleanup-helpers');
@@ -607,16 +608,16 @@ module.exports = {
   refuseVideo: (id) => {
     db.prepare('UPDATE videos SET checked = 0 WHERE id = ?').run(id);
   },
-  // Those of `ids` that nobody asked YouTube about in the last 28 days with
-  // its rules in mind (migrations/015).
+  // Those of `ids` that nobody asked YouTube about lately (MAX_METADATA_AGE_S)
+  // with its rules in mind (migrations/015).
   uncheckedVideos: (ids) => {
     const checked = db.prepare('SELECT 1 FROM videos WHERE id = ? AND checked = 1').pluck();
     return ids.filter((id) => !checked.get(id));
   },
-  // The first hit for these words, kept for 28 days or fewer: the cleanup goes
-  // by its age. It has a row in the videos table from now on, without a title
-  // until YouTube was asked about it.
-  cacheSearchTerm: (term, videoId, days = 28) => {
+  // The first hit for these words, kept as long as anything from YouTube, or
+  // for fewer days: the cleanup goes by its age. It has a row in the videos
+  // table from now on, without a title until YouTube was asked about it.
+  cacheSearchTerm: (term, videoId, days = METADATA_DAYS) => {
     db.prepare('INSERT OR IGNORE INTO videos (id) VALUES (?)').run(videoId);
     db.prepare(`
       INSERT INTO search_cache (term, video_id, created_at)
@@ -624,7 +625,7 @@ module.exports = {
       ON CONFLICT(term) DO UPDATE SET
         video_id = excluded.video_id,
         created_at = excluded.created_at
-    `).run(term, videoId, (28 - days) * 24 * 60 * 60);
+    `).run(term, videoId, (METADATA_DAYS - days) * 24 * 60 * 60);
   },
   forgetSearchTerm: (term) => {
     db.prepare('DELETE FROM search_cache WHERE term = ?').run(term);
@@ -938,10 +939,10 @@ module.exports = {
 
   // A block's lengths are fixed when it starts, and an entry without an end
   // runs as long as YouTube says the video is (YouTube API TOS); the region
-  // is the country of the host's connection. Both go 28 days after the
-  // start; the block is long over by then.
+  // is the country of the host's connection. Both go MAX_METADATA_AGE_S after
+  // the start; the block is long over by then.
   cleanupPastProgrammes: () => {
-    const threshold = Date.now() - (28 * 24 * 60 * 60 * 1000);
+    const threshold = Date.now() - MAX_METADATA_AGE_S * 1000;
     const result = db.prepare(CLEAR_PAST_PROGRAMME_DATA_SQL).run(threshold);
     if (result.changes > 0) {
       logger.info(`[DB Cleanup] Cleared the lengths and countries of ${result.changes} past programme(s).`);
@@ -959,7 +960,7 @@ module.exports = {
 
   // YouTube API TOS: clear stale metadata but preserve video IDs for Auto-DJ history references
   cleanupStaleVideoMetadata: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare(`
       UPDATE videos
       SET title = NULL, artist = NULL, thumbnail = NULL,
@@ -981,28 +982,28 @@ module.exports = {
   },
 
   cleanupSearchCache: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare('DELETE FROM search_cache WHERE created_at < ?').run(threshold);
     logger.info(`[DB Cleanup] Removed ${result.changes} stale search cache entries.`);
     return result.changes;
   },
 
   cleanupRelatedVideosCache: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare('DELETE FROM related_videos_cache WHERE fetched_at < ?').run(threshold);
     logger.info(`[DB Cleanup] Removed ${result.changes} stale related videos cache entries.`);
     return result.changes;
   },
 
   // YouTube API TOS: lobby_preview embeds cached metadata (title/artist/
-  // thumbnail) for the lobby cards. LIST_ROOMS already stops *showing*
-  // previews of rooms dormant for 28+ days — delete them too, so the cached
-  // data doesn't outlive its display window in rooms that are never reloaded.
+  // thumbnail) for the lobby cards. LIST_ROOMS already stops *showing* those of
+  // rooms dormant for MAX_METADATA_AGE_S — delete them too, so the cached data
+  // doesn't outlive its display window in rooms that are never reloaded.
   // The title may be older than that: a preview tells when it was fetched.
   // A room with a password shows none (Room.hidesTrackInLobby), so one from
   // before that rule goes at once.
   cleanupStaleLobbyPreviews: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare(`
       UPDATE rooms SET lobby_preview = NULL
       WHERE lobby_preview IS NOT NULL

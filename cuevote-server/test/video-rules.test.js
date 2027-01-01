@@ -430,11 +430,11 @@ describe('a video that may not play here', () => {
       }
     });
 
-    it('that goes with the title after 28 days, whichever clean-up takes it', async () => {
+    it('that goes with the title after 13 days, whichever clean-up takes it', async () => {
       const title = raw.prepare('SELECT title FROM videos').pluck();
       for (const store of [db, dbAsync]) {
         lookedAt(1);
-        raw.prepare('UPDATE videos SET fetched_at = unixepoch() - ?').run(29 * 24 * 60 * 60);
+        raw.prepare('UPDATE videos SET fetched_at = unixepoch() - ?').run(13.1 * 24 * 60 * 60);
         store.runDailyCleanup();
         await waitFor(() => title.get() === null, { what: 'the clean-up' });
         assert.equal(checked(1), 0);

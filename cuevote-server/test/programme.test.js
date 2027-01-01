@@ -2560,7 +2560,7 @@ describe('Room with a programme', () => {
     }
   });
 
-  it('clears the lengths and the host\'s country 28 days after the start', async () => {
+  it('clears the lengths and the host\'s country 13 days after the start', async () => {
     const room = makeRoom();
     await save(room, owner(), plan([item('aaaaaaaaaaa')]));
     mock.timers.tick(30 * MIN + 10 * 1000);
@@ -2569,9 +2569,9 @@ describe('Room with a programme', () => {
     assert.ok(db.getRoomProgramme(room.id).lengths_json);
     assert.equal(db.getRoomProgramme(room.id).region, 'nl');
 
-    mock.timers.tick(27 * 24 * 60 * MIN);
+    mock.timers.tick(12 * 24 * 60 * MIN);
     db.cleanupPastProgrammes();
-    assert.ok(db.getRoomProgramme(room.id).lengths_json, 'kept within 28 days');
+    assert.ok(db.getRoomProgramme(room.id).lengths_json, 'kept within 13 days');
     assert.equal(db.getRoomProgramme(room.id).region, 'nl');
     mock.timers.tick(2 * 24 * 60 * MIN);
     db.cleanupPastProgrammes();
@@ -2682,8 +2682,8 @@ describe('Room with a programme', () => {
     }));
     const DAY = 24 * 60 * MIN;
     block('planned-room', Date.now() + 20 * DAY);
-    block('recent-room', Date.now() - 20 * DAY);
-    block('past-room', Date.now() - 29 * DAY);
+    block('recent-room', Date.now() - 27.9 * DAY);
+    block('past-room', Date.now() - 28.1 * DAY);
     const Database = require('better-sqlite3');
     const raw = new Database(path.join(workDir, 'cuevote.db'));
     const eightDaysAgo = Math.floor(Date.now() / 1000) - 8 * 24 * 60 * 60;
@@ -3458,7 +3458,7 @@ describe('Room with a programme', () => {
     }
   });
 
-  it('asks YouTube nothing and fixes no lengths for a block past the 28 days', async () => {
+  it('asks YouTube nothing and fixes no lengths for a block past the 13 days', async () => {
     youtube.oldblock001 = { seconds: 240, title: 'Old block' };
     const room = makeRoom();
     await save(room, owner(), plan([item('oldblock001')]));
@@ -3467,7 +3467,7 @@ describe('Room with a programme', () => {
     room.destroy();
     assert.ok(db.getRoomProgramme(room.id).lengths_json);
 
-    mock.timers.tick(29 * 24 * 60 * MIN);
+    mock.timers.tick(14 * 24 * 60 * MIN);
     db.cleanupPastProgrammes();
     assert.equal(db.getRoomProgramme(room.id).lengths_json, null);
 

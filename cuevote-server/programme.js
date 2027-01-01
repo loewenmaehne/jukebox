@@ -14,6 +14,7 @@
 // comes from videos.list (readCheck) and stays in memory. The one exception is
 // the lengths, which are fixed when the block starts: see migrations/012.
 
+const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
 const { isBlocked, parseDuration, refusalOf } = require('./video-rules');
 const { mayHaveOther } = require('./other-version');
 
@@ -38,8 +39,9 @@ const QUEUE_WINDOW_MS = 10 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 
 // The daily cleanup clears the fixed lengths and the host's country this long
-// after the start (db.cleanupPastProgrammes): such a block is long over.
-const KEEP_MS = 28 * 24 * 60 * 60 * 1000;
+// after the start (db.cleanupPastProgrammes): such a block is long over. A room
+// must not fix them again later than that.
+const KEEP_MS = MAX_METADATA_AGE_S * 1000;
 
 // Upload states of a video that is gone for good.
 const GONE_UPLOADS = new Set(['deleted', 'failed', 'rejected']);

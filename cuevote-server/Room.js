@@ -677,12 +677,11 @@ class Room {
         }
 
         // Clear stale lobby preview for long-dormant rooms (YouTube metadata
-        // in the preview may be > 28 days old). Playback state is preserved
+        // in the preview may be too old to keep). Playback state is preserved
         // so the room resumes exactly where it left off.
-        const TWENTY_EIGHT_DAYS_S = 28 * 24 * 60 * 60;
         if (metadata.last_active_at) {
             const dormantSeconds = Math.floor(Date.now() / 1000) - metadata.last_active_at;
-            if (dormantSeconds > TWENTY_EIGHT_DAYS_S) {
+            if (dormantSeconds > MAX_METADATA_AGE_S) {
                 logger.info(`[Room ${this.id}] Dormant for ${Math.floor(dormantSeconds / 86400)} days. Clearing stale lobby preview.`);
                 try { db.updateLobbyPreview(this.id, null); } catch (e) { /* ignore */ }
             }
@@ -796,15 +795,15 @@ class Room {
         }
 
         // Heal the tracks and bans whose cached title/artist were cleared by the
-        // 28-day TOS cleanup, so this viewer sees real metadata instead of
-        // loading skeletons. No-op (no API call) when nothing is missing.
+        // TOS cleanup, so this viewer sees real metadata instead of loading
+        // skeletons. No-op (no API call) when nothing is missing.
         this.rehydrateVisibleMetadata().catch(err =>
             logger.error(`[Rehydrate] Room ${this.id} failed:`, err));
     }
 
     // Re-fetch metadata for the currently-playing track and for whatever is in
     // the queue, the review list, the library or among the bans and had its
-    // cached title nulled by the 28-day cleanup. Keyed on "title is missing",
+    // cached title nulled by the daily cleanup. Keyed on "title is missing",
     // not age, so it reliably fills gaps and skips work otherwise. Also asks
     // about what nobody looked up under the rules for videos yet (unchecked).
     // Cheap: one batched YouTube call per 50 ids the videos table cannot tell,
@@ -1559,7 +1558,7 @@ class Room {
             }
 
             // 3. Check Video Availability
-            // Skip API validation when no viewers to save quota. Note: the 28-day
+            // Skip API validation when no viewers to save quota. Note: the daily
             // cleanup only NULLs the videos table (rows/IDs persist), so candidates
             // here may carry null title/artist. That's fine — when no one is watching
             // we don't re-fetch, and the next viewer's rehydrateVisibleMetadata() fills
@@ -2123,8 +2122,8 @@ class Room {
         if (!programme) return;
         this.programme = programme;
         this.leaveOutBlocked();
-        // Past the 28 days the block is long over, and its lengths and the
-        // host's country are cleared: nothing to ask YouTube about.
+        // That long after its start the block is long over, and its lengths and
+        // the host's country are cleared: nothing to ask YouTube about.
         if (Date.now() - programme.startsAt >= programmes.KEEP_MS) {
             this.programmeChecked = true;
             this.publishProgramme();
@@ -2216,7 +2215,7 @@ class Room {
     // Asks YouTube about the programme's videos: one videos.list call per 50,
     // one quota unit each. Only videos without a recent answer, or all of them
     // shortly before the start (`fresh`). Titles also go to the videos cache,
-    // which the 28-day cleanup covers. `follows`: a check for an earlier state
+    // which the daily cleanup covers. `follows`: a check for an earlier state
     // of the list has just ended (below).
     async refreshProgrammeChecks({ fresh = false, follows = false } = {}) {
         const programme = this.programme;
@@ -2392,7 +2391,7 @@ class Room {
     }
 
     // Without an answer from YouTube (no key, no answer, no call left): the
-    // videos cache, if YouTube was asked within the last 28 days whether the
+    // videos cache, if YouTube was asked lately (MAX_METADATA_AGE_S) whether the
     // video may play here (video-rules.js) and it knows the length. If YouTube
     // refuses it since, the player's error skips it.
     cachedProgrammeCheck(id) {
@@ -2460,7 +2459,7 @@ class Room {
         // From the start on the lengths are fixed (schedule()), also when no
         // entry has one: a block that could not be checked by then stays
         // over, and a check after a restart does not start it halfway through.
-        // Not past the 28 days, after which the cleanup clears them.
+        // Not once it is so long ago that the cleanup clears them.
         if (!programme.lengths && programme.endedAt == null && now >= programme.startsAt
             && now - programme.startsAt < programmes.KEEP_MS) {
             const held = this.programmeCheckHeld();
@@ -2831,11 +2830,11 @@ class Room {
         // Title and artist come from the server, never from the payload. The
         // client used to supply both the cache key AND the search term, which
         // let anyone write an arbitrary result list under a popular track's id —
-        // platform-wide, for the 30 days the cache lives, and from there into
+        // platform-wide, for as long as the cache lives, and from there into
         // real queues via autoRefill. Resolving against the room's own tracks
         // (falling back to the videos table for one that just rotated out) pins
         // the search to metadata we already hold for that exact id.
-        // Either may be without its title (28-day cleanup, cacheSearchTerm).
+        // Either may be without its title (daily cleanup, cacheSearchTerm).
         const known = [this.findRoomTrack(videoId), db.getVideo(videoId)].find((video) => video && video.title);
         if (!known) {
             ws.send(JSON.stringify({ type: "error", message: "Unknown video." }));
@@ -2848,7 +2847,7 @@ class Room {
             const cached = db.getRelatedVideos(videoId);
             if (cached) {
                 const age = Math.floor(Date.now() / 1000) - cached.fetched_at;
-                if (age < 2592000) {
+                if (age <= MAX_METADATA_AGE_S) {
                     const suggestions = await this.thatMayPlay(videoId, cached.data);
                     if (this.destroyed) return;
                     ws.send(JSON.stringify({ type: "SUGGESTION_RESULT", payload: { sourceVideoId: videoId, suggestions } }));
@@ -3378,7 +3377,8 @@ class Room {
             const other = await this.otherVersionAmong(video, found.items.map(item => item.id.videoId), signal);
             // An answer without any video says nothing about this one. "None" is kept
             // for a week: the sound may come later, or was missing from the answer.
-            if (found.items.length > 0) db.cacheSearchTerm(videoLink(videoId), other ? other.id : videoId, other ? 28 : 7);
+            if (other) db.cacheSearchTerm(videoLink(videoId), other.id);
+            else if (found.items.length > 0) db.cacheSearchTerm(videoLink(videoId), videoId, 7);
             if (!listens()) return null;
             return other ? { videoId: other.id, code: codeOf(video) } : none;
         } catch (err) {
@@ -3517,7 +3517,7 @@ class Room {
             const titleToCheck = track.title.toLowerCase().trim();
 
             // Check Queue + recent History. Skip entries whose title was cleared by
-            // the 28-day metadata cleanup (null) — t.title.toLowerCase() would throw.
+            // the metadata cleanup (null) — t.title.toLowerCase() would throw.
             const queueTitles = this.state.queue.filter(t => t.title);
             const historyToCheck = this.state.history.slice(-cooldown).filter(t => t.title);
 

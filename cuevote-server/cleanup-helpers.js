@@ -12,7 +12,15 @@ const { stillWaits } = require('./review-list');
 // YouTube-derived fields subject to the API's metadata retention limit. App data
 // (id, videoId, score, voters, suggestedBy, timestamps, …) is intentionally kept.
 const YT_METADATA_FIELDS = ['title', 'artist', 'thumbnail', 'duration', 'category_id', 'language'];
-const MAX_METADATA_AGE_S = 28 * 24 * 60 * 60;
+
+// How long anything YouTube or Apple told us is kept, from when they said it,
+// wherever it is: a title, a search, the lengths of a programme. YouTube allows
+// 30 days at most (Developer Policies, III.E.4.d), and the backups count. The
+// clean-up runs once a day, and what it deletes stays in them for up to 15 days
+// more: 13 + 1 + 15 are 29 days. The privacy policy names this period; change
+// both together.
+const METADATA_DAYS = 13;
+const MAX_METADATA_AGE_S = METADATA_DAYS * 24 * 60 * 60;
 
 const TRACK_LISTS = ['queue', 'history', 'pendingSuggestions', 'bannedVideos'];
 
@@ -32,9 +40,10 @@ function fetchedAt(track, savedAt) {
 
 /**
  * A room state without what may not be saved any longer: what YouTube or Apple
- * told about a track (title, artist, thumbnail, …) more than 28 days ago, and
- * the suggestions nobody decided on in time. Video IDs and all application data
- * stay, so that the Auto-DJ and the on-join rehydrate can refill the metadata.
+ * told about a track (title, artist, thumbnail, …) longer ago than
+ * MAX_METADATA_AGE_S, and the suggestions nobody decided on in time. Video IDs
+ * and all application data stay, so that the Auto-DJ and the on-join rehydrate
+ * can refill the metadata.
  * Why another version plays (`versionOf` in Room.js) goes by its own date: the
  * title may be renewed without it.
  */
@@ -222,6 +231,11 @@ function deleteRooms(db, roomIds) {
 // least six months, so that its owner can still object.
 const CLOSED_ROOM_KEEP_S = 184 * 24 * 60 * 60;
 
+// How long a programme that has begun keeps a channel that is empty otherwise.
+// The privacy policy names this period. It is our own: what YouTube told about
+// the programme goes earlier (CLEAR_PAST_PROGRAMME_DATA_SQL).
+const PAST_PROGRAMME_KEEP_S = 28 * 24 * 60 * 60;
+
 /**
  * Deletes empty channels: a week old, and idle for a week. Idle matters,
  * because history rows only appear when a track finishes or is skipped, so a
@@ -229,8 +243,8 @@ const CLOSED_ROOM_KEEP_S = 184 * 24 * 60 * 60;
  * cleared the library) has none. Going by the history alone would delete a
  * channel in use, with its saved state (CASCADE). A channel with a programme
  * is not empty either: its block may be weeks ahead. One that began more than
- * 28 days ago keeps nothing. A closed channel waits longer
- * (CLOSED_ROOM_KEEP_S). Call it in a transaction.
+ * 28 days ago keeps nothing (PAST_PROGRAMME_KEEP_S). A closed channel waits
+ * longer (CLOSED_ROOM_KEEP_S). Call it in a transaction.
  */
 function deleteEmptyRooms(db, nowSeconds) {
   const weekAgo = nowSeconds - 7 * 24 * 60 * 60;
@@ -241,14 +255,14 @@ function deleteEmptyRooms(db, nowSeconds) {
       AND (closed_at IS NULL OR closed_at < ?)
       AND id NOT IN (SELECT DISTINCT room_id FROM room_history)
       AND id NOT IN (SELECT room_id FROM room_programmes WHERE starts_at >= ?)
-  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S, (nowSeconds - MAX_METADATA_AGE_S) * 1000);
+  `).all(weekAgo, weekAgo, nowSeconds - CLOSED_ROOM_KEEP_S, (nowSeconds - PAST_PROGRAMME_KEEP_S) * 1000);
   return deleteRooms(db, empty.map((room) => room.id)).rooms;
 }
 
-// Cleared 28 days after the block began (the parameter is a time in ms):
-// its lengths, which come partly from YouTube (an entry without an end runs
-// as long as the video; YouTube API TOS), and its region, the country of the
-// host's connection, which the check needs only until the block has run.
+// Cleared MAX_METADATA_AGE_S after the block began (the parameter is a time in
+// ms): its lengths, which come partly from YouTube (an entry without an end
+// runs as long as the video; YouTube API TOS), and its region, the country of
+// the host's connection, which the check needs only until the block has run.
 const CLEAR_PAST_PROGRAMME_DATA_SQL = `
   UPDATE room_programmes SET lengths_json = NULL, region = NULL
   WHERE (lengths_json IS NOT NULL OR region IS NOT NULL) AND starts_at < ?
@@ -318,6 +332,7 @@ function purgeModerationData(db, nowSeconds = Math.floor(Date.now() / 1000)) {
 }
 
 module.exports = {
+  METADATA_DAYS,
   MAX_METADATA_AGE_S,
   tracksOf,
   fetchedAt,

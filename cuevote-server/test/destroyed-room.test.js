@@ -263,7 +263,7 @@ const start = {
     const done = room.handleMessage(owner, { type: 'NEXT_TRACK' });
     return { room, done, pending: await question('fetch') };
   },
-  // The 28-day cleanup cleared titles; a join looks them up.
+  // The daily cleanup cleared titles; a join looks them up.
   async missingTitles(count = 1) {
     const room = makeRoom();
     play(room, Array.from({ length: count }, (_, i) => track(i + 1, { title: null })).concat(track(count + 1)));
