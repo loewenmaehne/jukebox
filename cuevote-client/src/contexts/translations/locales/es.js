@@ -218,6 +218,16 @@ export default {
 		"empty": "No se encontraron sugerencias.",
 		"title": "Videos relacionados"
 	},
+	"share": {
+		"sending": "Añadiendo el video...",
+		"queued": "“{title}” ya está en el canal {channel}.",
+		"waiting": "“{title}” espera al anfitrión en el canal {channel}.",
+		"refused": "El canal {channel} no acepta este video.",
+		"offline": "Ahora no se puede conectar con CueVote. Vuelve a compartir el video en un momento.",
+		"noChannel": "Ahora no estás en ningún canal. Abre CueVote y elige uno. El video espera allí.",
+		"waits": "Tu video compartido está esperando. Elige un canal para él.",
+		"discard": "Descartar el video"
+	},
 	"app": {
 		"switching": "Cambiando canales...",
 		"channelNotFound": "El canal no existe",

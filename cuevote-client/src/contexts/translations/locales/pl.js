@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Załaduj podobne filmy",
 		"similarTo": "Podobne do"
 	},
+	"share": {
+		"sending": "Dodawanie filmu...",
+		"queued": "„{title}” jest teraz na kanale {channel}.",
+		"waiting": "„{title}” czeka na gospodarza na kanale {channel}.",
+		"refused": "Kanał {channel} nie przyjmuje tego filmu.",
+		"offline": "Nie można teraz połączyć się z CueVote. Udostępnij film ponownie za chwilę.",
+		"noChannel": "Nie jesteś teraz na żadnym kanale. Otwórz CueVote i wybierz kanał. Film tam czeka.",
+		"waits": "Udostępniony film czeka. Wybierz dla niego kanał.",
+		"discard": "Odrzuć film"
+	},
 	"app": {
 		"noInternet": "Brak połączenia z internetem",
 		"windowTooSmall": "Okno jest za małe",

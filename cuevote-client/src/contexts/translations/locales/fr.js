@@ -218,6 +218,16 @@ export default {
 		"loading": "Recherche de vidéos similaires...",
 		"empty": "Aucune suggestion trouvée."
 	},
+	"share": {
+		"sending": "Ajout de la vidéo...",
+		"queued": "« {title} » est maintenant dans la chaîne {channel}.",
+		"waiting": "« {title} » attend l'hôte dans la chaîne {channel}.",
+		"refused": "La chaîne {channel} n'accepte pas cette vidéo.",
+		"offline": "CueVote est injoignable pour le moment. Partagez de nouveau la vidéo dans un instant.",
+		"noChannel": "Vous n'êtes dans aucune chaîne pour le moment. Ouvrez CueVote et choisissez-en une. La vidéo y attend.",
+		"waits": "Votre vidéo partagée attend. Choisissez une chaîne pour elle.",
+		"discard": "Abandonner la vidéo"
+	},
 	"app": {
 		"switching": "Changement de chaîne...",
 		"channelNotFound": "Chaîne inexistante",

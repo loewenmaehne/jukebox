@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Încarcă videoclipuri similare",
 		"similarTo": "Similar cu"
 	},
+	"share": {
+		"sending": "Se adaugă videoclipul...",
+		"queued": "„{title}” este acum în canalul {channel}.",
+		"waiting": "„{title}” așteaptă gazda în canalul {channel}.",
+		"refused": "Canalul {channel} nu acceptă acest videoclip.",
+		"offline": "CueVote nu poate fi accesat acum. Distribuie din nou videoclipul peste câteva momente.",
+		"noChannel": "Nu ești în niciun canal acum. Deschide CueVote și alege unul. Videoclipul așteaptă acolo.",
+		"waits": "Videoclipul distribuit de tine așteaptă. Alege un canal pentru el.",
+		"discard": "Renunță la videoclip"
+	},
 	"app": {
 		"noInternet": "Fără conexiune la internet",
 		"windowTooSmall": "Fereastra este prea mică",

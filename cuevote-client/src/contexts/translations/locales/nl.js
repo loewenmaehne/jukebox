@@ -218,6 +218,16 @@ export default {
 		"loading": "Zoeken naar vergelijkbare video's...",
 		"empty": "Geen suggesties gevonden."
 	},
+	"share": {
+		"sending": "Video wordt toegevoegd...",
+		"queued": "“{title}” staat nu in het kanaal {channel}.",
+		"waiting": "“{title}” wacht in het kanaal {channel} op de host.",
+		"refused": "Het kanaal {channel} neemt deze video niet aan.",
+		"offline": "CueVote is nu niet bereikbaar. Deel de video straks nog een keer.",
+		"noChannel": "Je bent nu niet in een kanaal. Open CueVote en kies er een. De video wacht daar.",
+		"waits": "Je gedeelde video wacht. Kies er een kanaal voor.",
+		"discard": "Video weggooien"
+	},
 	"app": {
 		"switching": "Kanaal wisselen...",
 		"channelNotFound": "Kanaal bestaat niet",

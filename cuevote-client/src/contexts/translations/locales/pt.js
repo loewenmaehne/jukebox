@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Carregar vídeos similares",
 		"similarTo": "Similar a"
 	},
+	"share": {
+		"sending": "Adicionando o vídeo...",
+		"queued": "“{title}” agora está no canal {channel}.",
+		"waiting": "“{title}” aguarda o anfitrião no canal {channel}.",
+		"refused": "O canal {channel} não aceita este vídeo.",
+		"offline": "Não foi possível acessar o CueVote agora. Compartilhe o vídeo de novo daqui a pouco.",
+		"noChannel": "Você não está em nenhum canal agora. Abra o CueVote e escolha um. O vídeo espera lá.",
+		"waits": "Seu vídeo compartilhado está esperando. Escolha um canal para ele.",
+		"discard": "Descartar o vídeo"
+	},
 	"app": {
 		"noInternet": "Sem conexão com a internet",
 		"windowTooSmall": "Janela demasiado pequena",

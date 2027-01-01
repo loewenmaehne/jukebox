@@ -218,6 +218,16 @@ export default {
 		"loading": "Finding similar videos...",
 		"empty": "No suggestions found."
 	},
+	"share": {
+		"sending": "Adding the video...",
+		"queued": "“{title}” is now in the channel {channel}.",
+		"waiting": "“{title}” is waiting for the host in the channel {channel}.",
+		"refused": "The channel {channel} does not take this video.",
+		"offline": "CueVote cannot be reached right now. Please share the video again in a moment.",
+		"noChannel": "You are not in a channel right now. Open CueVote and choose one. The video is waiting there.",
+		"waits": "Your shared video is waiting. Choose a channel for it.",
+		"discard": "Discard video"
+	},
 	"app": {
 		"switching": "Switching Channels...",
 		"channelNotFound": "Channel does not exist",

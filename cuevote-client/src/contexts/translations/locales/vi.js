@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Tải video tương tự",
 		"similarTo": "Tương tự với"
 	},
+	"share": {
+		"sending": "Đang thêm video...",
+		"queued": "“{title}” hiện đã có trong kênh {channel}.",
+		"waiting": "“{title}” đang chờ người tổ chức trong kênh {channel}.",
+		"refused": "Kênh {channel} không nhận video này.",
+		"offline": "Hiện không kết nối được với CueVote. Hãy chia sẻ lại video sau giây lát.",
+		"noChannel": "Hiện bạn không ở trong kênh nào. Hãy mở CueVote và chọn một kênh. Video đang chờ ở đó.",
+		"waits": "Video bạn chia sẻ đang chờ. Hãy chọn một kênh cho video.",
+		"discard": "Bỏ video"
+	},
 	"app": {
 		"noInternet": "Không có kết nối internet",
 		"windowTooSmall": "Cửa sổ quá nhỏ",

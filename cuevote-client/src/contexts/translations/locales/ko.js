@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "유사 동영상 불러오기",
 		"similarTo": "유사:"
 	},
+	"share": {
+		"sending": "동영상을 추가하는 중...",
+		"queued": "“{title}” 동영상이 {channel} 채널에 추가되었습니다.",
+		"waiting": "“{title}” 동영상이 {channel} 채널에서 주최자의 확인을 기다리고 있습니다.",
+		"refused": "{channel} 채널은 이 동영상을 받지 않습니다.",
+		"offline": "지금은 CueVote에 연결할 수 없습니다. 잠시 후 동영상을 다시 공유하세요.",
+		"noChannel": "지금은 참여 중인 채널이 없습니다. CueVote를 열고 채널을 선택하세요. 동영상이 그곳에서 기다리고 있습니다.",
+		"waits": "공유한 동영상이 기다리고 있습니다. 채널을 선택하세요.",
+		"discard": "동영상 버리기"
+	},
 	"app": {
 		"noInternet": "인터넷에 연결되지 않음",
 		"windowTooSmall": "창이 너무 작습니다",

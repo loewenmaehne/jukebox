@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Načítať podobné videá",
 		"similarTo": "Podobné ako"
 	},
+	"share": {
+		"sending": "Pridáva sa video...",
+		"queued": "„{title}“ je teraz v kanáli {channel}.",
+		"waiting": "„{title}“ čaká v kanáli {channel} na hostiteľa.",
+		"refused": "Kanál {channel} toto video neprijíma.",
+		"offline": "CueVote je teraz nedostupné. O chvíľu video zdieľajte znova.",
+		"noChannel": "Teraz nie ste v žiadnom kanáli. Otvorte CueVote a jeden si vyberte. Video tam čaká.",
+		"waits": "Vaše zdieľané video čaká. Vyberte preň kanál.",
+		"discard": "Zahodiť video"
+	},
 	"app": {
 		"noInternet": "Žiadne pripojenie na internet",
 		"windowTooSmall": "Okno je príliš malé",

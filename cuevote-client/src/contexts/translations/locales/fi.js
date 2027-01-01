@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Lataa samankaltaisia videoita",
 		"similarTo": "Samankaltainen kuin"
 	},
+	"share": {
+		"sending": "Videota lisätään...",
+		"queued": "”{title}” on nyt kanavalla {channel}.",
+		"waiting": "”{title}” odottaa isäntää kanavalla {channel}.",
+		"refused": "Kanava {channel} ei hyväksy tätä videota.",
+		"offline": "CueVoteen ei saada nyt yhteyttä. Jaa video hetken kuluttua uudelleen.",
+		"noChannel": "Et ole nyt millään kanavalla. Avaa CueVote ja valitse kanava. Video odottaa siellä.",
+		"waits": "Jakamasi video odottaa. Valitse sille kanava.",
+		"discard": "Hylkää video"
+	},
 	"app": {
 		"noInternet": "Ei internetyhteyttä",
 		"windowTooSmall": "Ikkuna on liian pieni",

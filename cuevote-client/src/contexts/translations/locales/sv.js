@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Ladda liknande videor",
 		"similarTo": "Liknande"
 	},
+	"share": {
+		"sending": "Videon läggs till...",
+		"queued": "”{title}” finns nu i kanalen {channel}.",
+		"waiting": "”{title}” väntar på värden i kanalen {channel}.",
+		"refused": "Kanalen {channel} tar inte emot den här videon.",
+		"offline": "Det går inte att nå CueVote just nu. Dela videon igen om en stund.",
+		"noChannel": "Du är inte i någon kanal just nu. Öppna CueVote och välj en. Videon väntar där.",
+		"waits": "Din delade video väntar. Välj en kanal för den.",
+		"discard": "Släng videon"
+	},
 	"app": {
 		"noInternet": "Ingen internetanslutning",
 		"windowTooSmall": "Fönstret är för litet",

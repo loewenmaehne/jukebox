@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "I-load ang mga katulad na video",
 		"similarTo": "Katulad ng"
 	},
+	"share": {
+		"sending": "Idinaragdag ang video...",
+		"queued": "Nasa channel na {channel} na ang “{title}”.",
+		"waiting": "Naghihintay sa host ang “{title}” sa channel na {channel}.",
+		"refused": "Hindi tinatanggap ng channel na {channel} ang video na ito.",
+		"offline": "Hindi maabot ang CueVote sa ngayon. Ibahagi ulit ang video mamaya-maya.",
+		"noChannel": "Wala ka sa anumang channel ngayon. Buksan ang CueVote at pumili ng channel. Naghihintay doon ang video.",
+		"waits": "Naghihintay ang ibinahagi mong video. Pumili ng channel para dito.",
+		"discard": "Itapon ang video"
+	},
 	"app": {
 		"noInternet": "Walang Koneksyon sa Internet",
 		"windowTooSmall": "Masyadong maliit ang window",

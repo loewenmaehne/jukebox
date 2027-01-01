@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "載入相似影片",
 		"similarTo": "類似於"
 	},
+	"share": {
+		"sending": "正在新增影片...",
+		"queued": "「{title}」已加入頻道「{channel}」。",
+		"waiting": "「{title}」正在頻道「{channel}」中等待主持人審核。",
+		"refused": "頻道「{channel}」不接受此影片。",
+		"offline": "目前無法連線到 CueVote。請稍後再次分享此影片。",
+		"noChannel": "你目前不在任何頻道中。請開啟 CueVote 並選擇一個頻道，影片會在那裡等待。",
+		"waits": "你分享的影片正在等待。請為它選擇一個頻道。",
+		"discard": "捨棄此影片"
+	},
 	"app": {
 		"noInternet": "無網際網路連線",
 		"windowTooSmall": "視窗太小",

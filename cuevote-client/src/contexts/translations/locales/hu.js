@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Hasonló videók betöltése",
 		"similarTo": "Hasonló:"
 	},
+	"share": {
+		"sending": "Videó hozzáadása...",
+		"queued": "„{title}” bekerült ebbe a csatornába: {channel}.",
+		"waiting": "„{title}” a házigazdára vár ebben a csatornában: {channel}.",
+		"refused": "Ez a csatorna nem fogadja ezt a videót: {channel}.",
+		"offline": "A CueVote most nem érhető el. Kicsit később oszd meg újra a videót.",
+		"noChannel": "Most egyetlen csatornában sem vagy. Nyisd meg a CueVote-ot, és válassz egyet. A videó ott vár.",
+		"waits": "A megosztott videód vár. Válassz hozzá csatornát.",
+		"discard": "Videó elvetése"
+	},
 	"app": {
 		"noInternet": "Nincs internetkapcsolat",
 		"windowTooSmall": "Az ablak túl kicsi",

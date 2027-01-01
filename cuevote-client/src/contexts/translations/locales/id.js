@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Muat video serupa",
 		"similarTo": "Serupa dengan"
 	},
+	"share": {
+		"sending": "Menambahkan video...",
+		"queued": "“{title}” sekarang ada di kanal {channel}.",
+		"waiting": "“{title}” menunggu tuan rumah di kanal {channel}.",
+		"refused": "Kanal {channel} tidak menerima video ini.",
+		"offline": "CueVote sedang tidak bisa dihubungi. Bagikan lagi videonya sebentar lagi.",
+		"noChannel": "Anda sedang tidak berada di kanal mana pun. Buka CueVote dan pilih satu kanal. Videonya menunggu di sana.",
+		"waits": "Video yang Anda bagikan sedang menunggu. Pilih kanal untuk video itu.",
+		"discard": "Buang video"
+	},
 	"app": {
 		"noInternet": "Tidak ada koneksi internet",
 		"windowTooSmall": "Jendela terlalu kecil",

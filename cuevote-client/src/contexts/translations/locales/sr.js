@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "Učitaj slične video snimke",
 		"similarTo": "Slično:"
 	},
+	"share": {
+		"sending": "Dodavanje videa...",
+		"queued": "„{title}“ je sada na kanalu {channel}.",
+		"waiting": "„{title}“ čeka domaćina na kanalu {channel}.",
+		"refused": "Kanal {channel} ne prihvata ovaj video.",
+		"offline": "CueVote trenutno nije dostupan. Uskoro ponovo podelite video.",
+		"noChannel": "Trenutno niste ni na jednom kanalu. Otvorite CueVote i izaberite kanal. Video čeka tamo.",
+		"waits": "Vaš podeljeni video čeka. Izaberite kanal za njega.",
+		"discard": "Odbaci video"
+	},
 	"app": {
 		"noInternet": "Nema internet veze",
 		"windowTooSmall": "Prozor je premali",

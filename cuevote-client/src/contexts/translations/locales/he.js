@@ -211,6 +211,16 @@ export default {
 		"loadSimilar": "טען סרטונים דומים",
 		"similarTo": "דומה ל"
 	},
+	"share": {
+		"sending": "הסרטון מתווסף...",
+		"queued": "“{title}” נמצא עכשיו בערוץ {channel}.",
+		"waiting": "“{title}” ממתין למארח בערוץ {channel}.",
+		"refused": "הערוץ {channel} לא מקבל את הסרטון הזה.",
+		"offline": "אי אפשר להתחבר ל-CueVote כרגע. יש לשתף את הסרטון שוב בעוד רגע.",
+		"noChannel": "אין כרגע ערוץ פתוח. יש לפתוח את CueVote ולבחור ערוץ. הסרטון ממתין שם.",
+		"waits": "הסרטון ששיתפת ממתין. יש לבחור לו ערוץ.",
+		"discard": "ביטול הסרטון"
+	},
 	"app": {
 		"noInternet": "אין חיבור לאינטרנט",
 		"windowTooSmall": "החלון קטן מדי",
