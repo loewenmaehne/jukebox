@@ -115,6 +115,54 @@ button,
     text-align: match-parent;
   }
 
+  /* The lobby's cards (Lobby.jsx): as many columns as the design has (two,
+     three from 768 px, four from 1024 px), and fewer wherever a card would
+     get too narrow for its still. YouTube's Required Minimum Functionality
+     asks that a still which starts a video is at least 120 × 70 px. At 16:9
+     that is 125 px of width, and a card is wider than its still by its
+     padding (--pad, the card's p-3 and sm:p-5) and its border. Padding and
+     gap grow with the text, so this holds at every text size. */
+  .cv-lobby-grid {
+    --cols: 2;
+    --gap: 0.75rem;
+    --pad: 0.75rem;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, max(calc(127px + 2 * var(--pad)), calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px))), 1fr)
+    );
+    container-type: inline-size;
+  }
+
+  @media (min-width: 640px) {
+    .cv-lobby-grid {
+      --gap: 1.25rem;
+      --pad: 1.25rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cv-lobby-grid {
+      --cols: 3;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cv-lobby-grid {
+      --cols: 4;
+    }
+  }
+
+  /* Where two cards do not fit side by side, the tile that creates a channel
+     is a low row as wide as the cards, not a picture of four to three. */
+  @container (max-width: calc(253.9px + 3.75rem)) {
+    .cv-lobby-grid > .cv-lobby-create {
+      aspect-ratio: auto;
+      min-height: 6rem;
+    }
+  }
+
   /* A message (Toast.jsx). In a channel it lies over the header, or, where
      that does not show, over the bar at the lower edge, and is never taller
      than that: YouTube allows nothing over its player, which begins right
