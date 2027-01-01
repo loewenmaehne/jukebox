@@ -154,12 +154,41 @@ struct BridgeRequestTests {
         #expect(request == .share(url: try url("https://cuevote.com/room/a"), title: "Late Night", anchor: CGRect(x: 10, y: 20, width: 30, height: 40)))
     }
 
+    /// The share extension works with what the page leaves here (ShareTicket).
+    @Test("A ticket for the channel comes, and goes when the page has none")
+    func shareChannel() throws {
+        let ticket = String(repeating: "aB3-_", count: 9).prefix(43)
+        let end = (Date.now.timeIntervalSince1970 + 3600) * 1000
+        let message: [String: Any] = ["type": "shareChannel", "ticket": String(ticket), "channel": "Late Night", "expiresAt": end, "texts": ["sending": "…", "nope": "x"]]
+        guard case .shareChannel(let read?, let texts) = try BridgeRequest(body: message) else {
+            Issue.record("No ticket in the request")
+            return
+        }
+        #expect(read.token == ticket)
+        #expect(read.server == AppConfig.baseURL)
+        #expect(texts.byKey == ["sending": "…"])
+
+        #expect(try BridgeRequest(body: ["type": "shareChannel"]) == .shareChannel(nil, texts: ShareTexts()))
+        #expect(try BridgeRequest(body: ["type": "shareChannel", "ticket": NSNull()]) == .shareChannel(nil, texts: ShareTexts()))
+        #expect(try BridgeRequest(body: ["type": "takeShare"]) == .takeShare)
+        // Half a ticket is none, and no word that the channel was left.
+        #expect(throws: BridgeRequest.Refusal.unknown) { try BridgeRequest(body: message.merging(["channel": ""]) { $1 }) }
+        #expect(throws: BridgeRequest.Refusal.unknown) { try BridgeRequest(body: ["type": "shareChannel", "ticket": String(ticket)]) }
+    }
+
+    @Test("The page can read what the app answers to")
+    func features() {
+        #expect(Set(["shareChannel", "takeShare"]).isSubset(of: BridgeRequest.features))
+    }
+
     @Test("Sheets need a tap, the rest does not")
     func activation() {
         #expect(BridgeRequest.googleSignIn(nonce: Self.nonce).needsUserActivation)
         #expect(BridgeRequest.appleSignIn.needsUserActivation)
         #expect(!BridgeRequest.haptic.needsUserActivation)
         #expect(!BridgeRequest.keepAwake(true).needsUserActivation)
+        #expect(!BridgeRequest.shareChannel(nil, texts: ShareTexts()).needsUserActivation)
+        #expect(!BridgeRequest.takeShare.needsUserActivation)
     }
 }
 

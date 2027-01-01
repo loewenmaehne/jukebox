@@ -20,6 +20,7 @@ final class WebViewStore: NSObject, ObservableObject {
 
     let webView: WKWebView
 
+    private let shares: ShareStore
     private let activation = UserActivation()
     private let googleSignIn = GoogleSignInFlow()
     private let appleSignIn = AppleSignInFlow()
@@ -42,9 +43,10 @@ final class WebViewStore: NSObject, ObservableObject {
     private var debugPageStops = Int(ProcessInfo.processInfo.environment["CUEVOTE_DEBUG_STOP_PAGE"] ?? "") ?? 0
     #endif
 
-    override init() {
+    init(shares: ShareStore = ShareStore()) {
         let view = SizeReportingWebView(frame: .zero, configuration: Self.makeConfiguration())
         webView = view
+        self.shares = shares
         super.init()
         view.sizeChanged = { [weak self] in self?.followTextSize() }
 
@@ -164,7 +166,9 @@ final class WebViewStore: NSObject, ObservableObject {
     }
 
     func appBecameActive() {
-        if pageLoaded { reconnect() }
+        guard pageLoaded else { return }
+        reconnect()
+        tellOfSharedLink()
     }
 
     /// The web app's own reconnect: the socket comes back, the channel stays.
@@ -193,6 +197,22 @@ final class WebViewStore: NSObject, ObservableObject {
             guard let self, self.pageLoaded else { return }
             self.recover(self.recovery.pageStayedEmpty())
         }
+    }
+
+    // MARK: Videos from other apps
+
+    /// Tells the page that the share extension has left a link here; the page
+    /// then asks for it (takeShare). One that does not listen yet asks as soon
+    /// as it does.
+    private func tellOfSharedLink() {
+        guard shares.hasLink else { return }
+        webView.evaluateJavaScript("window.cuevoteShareWaits && window.cuevoteShareWaits()", completionHandler: nil)
+    }
+
+    /// For somebody who may not use CueVote: no video from another app
+    /// reaches a channel from now on.
+    func closeChannel() {
+        shares.forgetTicket()
     }
 
     // MARK: Text size
@@ -289,6 +309,14 @@ final class WebViewStore: NSObject, ObservableObject {
             // Only while a channel is open, as the page says.
             UIApplication.shared.isIdleTimerDisabled = on
             return [:]
+        case .shareChannel(let ticket?, let texts):
+            shares.remember(ticket, texts: texts)
+            return [:]
+        case .shareChannel(nil, _):
+            shares.forgetTicket()
+            return [:]
+        case .takeShare:
+            return shares.takeLink().map { ["text": $0] } ?? [:]
         }
     }
 
@@ -590,6 +618,7 @@ extension WebViewStore: WKNavigationDelegate {
         problem = nil
         applyTextZoom()
         checkForEmptyPage()
+        tellOfSharedLink()
         #if DEBUG
         let stop = NSSelectorFromString("_killWebContentProcess")
         if debugPageStops > 0, webView.responds(to: stop) {

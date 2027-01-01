@@ -2,8 +2,8 @@
 
 A native shell around https://cuevote.com: the web app in a `WKWebView`, plus
 what only the app can do (QR scanner, native sign-in with Apple and Google,
-share sheet with the channel's QR code, haptics, screen kept on in a channel,
-universal links).
+share sheet with the channel's QR code, videos shared from other apps, haptics,
+screen kept on in a channel, universal links).
 
 ## Build
 
@@ -18,9 +18,10 @@ Settings that matter for the store live in `project.yml` (bundle ID in
 `CUEVOTE_BUNDLE_ID`, version, team, signing), `CueVote/Info.plist` (no
 background modes, camera text in `*.lproj/InfoPlist.strings`, encryption
 answer, launch screen), `CueVote/CueVote.entitlements` (Sign in with Apple,
-associated domains, Declared Age Range) and `CueVote/PrivacyInfo.xcprivacy`.
-The App ID needs the same three capabilities. The app icon is `AppIcon.svg`,
-rendered with the command in that file.
+associated domains, Declared Age Range, App Group) and
+`CueVote/PrivacyInfo.xcprivacy`. The App ID needs the same four capabilities,
+and the share extension one of its own (see Videos from other apps). The app
+icon is `AppIcon.svg`, rendered with the command in that file.
 
 ## Against a local server
 
@@ -28,6 +29,44 @@ Debug builds load `CUEVOTE_BASE_URL` instead of https://cuevote.com when the
 environment variable is set (Xcode: Scheme > Run > Arguments; simulator:
 `SIMCTL_CHILD_CUEVOTE_BASE_URL=http://localhost:5173 xcrun simctl launch …`).
 That origin then counts as trusted. Release builds ignore it.
+
+## Videos from other apps
+
+In YouTube a person taps Share and chooses CueVote. The video goes into the
+channel they are in, and they stay in YouTube. This is the share extension
+`CueVoteShare`, a small program of its own inside the app, without the page and
+its sign-in. What it has in common with the app is in `Shared`, which is
+compiled into both.
+
+- **Only the link leaves the phone.** `SharedLink` takes the first web address
+  out of what was shared, and `POST /api/share` gets that alone. Without one the
+  panel says so; nothing is sent and nothing is kept.
+- **Ticket**: while the page shows a channel, it leaves a ticket for it with the
+  app, and its sentences in the person's language (`shareChannel`). They are in
+  the user defaults of the App Group (`ShareStore`), the ticket for twelve hours
+  at most.
+- **Without a channel**, or when the server no longer takes the ticket, the link
+  waits there and the panel says to open CueVote. Apple supports no way to do
+  that from a share extension. Once it is open, the app calls
+  `window.cuevoteShareWaits()`, and the page gets the link, once, with
+  `takeShare`.
+- **Once only**: the request is never sent again by itself, because a video
+  could then be in the channel twice. It may take 25 seconds, and goes on when
+  somebody closes the panel.
+- **Where it shows**: for one web link or a text, and for nothing else
+  (`NSExtensionActivationRule` in `CueVoteShare/Info.plist`).
+
+To try it in the simulator, which has no YouTube app: run CueVote, open a
+channel, open a video in Safari
+(`xcrun simctl openurl booted https://youtu.be/dQw4w9WgXcQ`), tap Share and
+choose CueVote. Against a local server the video goes there: the ticket brings
+the address along.
+
+A build for a device or the store needs this in the developer account first:
+
+1. the App Group `group.com.cuevote.app`,
+2. a second App ID, `com.cuevote.app.share`, for the extension,
+3. the App Group switched on in both App IDs.
 
 ## UI tests
 

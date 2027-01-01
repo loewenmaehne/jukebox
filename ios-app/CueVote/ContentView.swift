@@ -134,6 +134,7 @@ struct ContentView: View {
         .onReceive(age.$status) { status in
             // The page loads only once the person may come in.
             if status == .allowed { store.start() }
+            if status == .tooYoung { store.closeChannel() }
         }
         .task { await checkAge() }
     }

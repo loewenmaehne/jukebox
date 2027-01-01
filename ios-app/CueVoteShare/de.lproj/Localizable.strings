@@ -1,0 +1,11 @@
+/* The panel over another app. English is the key and the text. CueVote's page
+   passes its own sentences along, in the language it shows; these say the same
+   on a phone that has none of them yet. {channel} is the name of the channel. */
+"Adding the video…" = "Video wird hinzugefügt…";
+"The video is now in the channel {channel}." = "Das Video ist jetzt im Kanal {channel}.";
+"The video is waiting for the host in the channel {channel}." = "Das Video wartet im Kanal {channel} auf den Host.";
+"The channel {channel} does not take this video." = "Der Kanal {channel} nimmt dieses Video nicht an.";
+"That was too fast. Please wait a moment." = "Das ging zu schnell. Bitte warte einen Moment.";
+"This is not a link to a YouTube video." = "Das ist kein Link zu einem YouTube-Video.";
+"CueVote cannot be reached right now. Please share the video again in a moment." = "CueVote ist gerade nicht erreichbar. Teile das Video gleich noch einmal.";
+"You are not in a channel right now. Open CueVote and choose one. The video is waiting there." = "Du bist gerade in keinem Kanal. Öffne CueVote und wähle einen aus. Das Video wartet dort.";
