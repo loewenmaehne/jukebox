@@ -388,8 +388,11 @@ export default {
 		"programme": "Ohjelmassa isäntä voi toistaa videosta myös vain katkelman. Isäntä päättää, mistä katkelma alkaa ja mihin se päättyy."
 	},
 	"remote": {
-		"lead": "Tämä laite näyttää listan. Video toistetaan isännän näytöllä.",
-		"own": "Näin CueVote toimii, se ei ole YouTuben asettama rajoitus.",
+		"lead": "Tämä laite näyttää listan.",
+		"browser": "Puhelinten ja tablettien selaimet estävät usein videon, joka käynnistyy itsestään. Siksi CueVote toistaa kanavan videon tietokoneilla, televisioissa ja omassa sovelluksessaan.",
+		"browserOwn": "Tämä rajoitus tulee CueVotesta, ei YouTubesta.",
+		"host": "Video toistetaan isännän näytöllä.",
+		"hostOwn": "Tämä tulee CueVotesta ja isännältä, ei YouTubesta.",
 		"watch": "Voit katsoa nykyisen videon YouTubessa: {link}."
 	},
 	"playerNote": {

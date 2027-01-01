@@ -386,8 +386,11 @@ export default {
 		"programme": "Dalam atur cara, hos boleh memainkan sebahagian sahaja daripada sesebuah video. Hos menentukan di mana bahagian itu bermula dan berakhir."
 	},
 	"remote": {
-		"lead": "Peranti ini memaparkan senarai. Video dimainkan pada skrin hos.",
-		"own": "Beginilah CueVote berfungsi, bukan had yang ditetapkan oleh YouTube.",
+		"lead": "Peranti ini memaparkan senarai.",
+		"browser": "Pelayar pada telefon dan tablet sering menyekat video yang bermula sendiri. Oleh itu, CueVote memainkan video saluran pada komputer, pada TV dan dalam apl CueVote.",
+		"browserOwn": "Had ini datang daripada CueVote, bukan daripada YouTube.",
+		"host": "Video dimainkan pada skrin hos.",
+		"hostOwn": "Ini datang daripada CueVote dan hos, bukan daripada YouTube.",
 		"watch": "Anda boleh menonton video semasa di YouTube: {link}."
 	},
 	"playerNote": {

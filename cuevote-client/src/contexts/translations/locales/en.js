@@ -388,8 +388,11 @@ export default {
 		"programme": "In a programme, the host can play only part of a video. The host sets where that part starts and ends."
 	},
 	"remote": {
-		"lead": "This device shows the list. The video plays on the host's screen.",
-		"own": "This is how CueVote works, not a limit set by YouTube.",
+		"lead": "This device shows the list.",
+		"browser": "Browsers on phones and tablets often block a video that starts by itself, so CueVote plays the channel's video on computers, on TVs and in its app.",
+		"browserOwn": "This limit comes from CueVote, not from YouTube.",
+		"host": "The host plays the video on their own screen.",
+		"hostOwn": "This comes from CueVote and the host, not from YouTube.",
 		"watch": "You can watch the current video on YouTube: {link}."
 	},
 	"playerNote": {

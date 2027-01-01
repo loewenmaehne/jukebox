@@ -9,8 +9,8 @@
 //   SyncNote         next to the player: everyone sees the same moment of the
 //                    video, and only the host moves it. The bar under the
 //                    player opens it (SyncNoteButton).
-//   RemoteNote       in a view without a player: the video plays on the
-//                    host's screen
+//   RemoteNote       in a view without a player: this device shows the
+//                    list, and why
 //   HiddenPauseNote  the video paused because its tab was hidden
 //   OutOfViewNote    the next video waits until the player is in view
 // None of them lies over the player, a picture or the list. Each stands in the
@@ -185,26 +185,34 @@ SyncNoteButton.propTypes = {
 };
 
 /**
- * In a view of a YouTube channel that has no player (a phone's or a tablet's
- * browser, a channel that shows its guests only the list): here one votes and
- * suggests, the video plays on the host's screen, that is how CueVote works,
- * and here is the video on YouTube.
+ * In a view of a YouTube channel that has no player: what this device shows,
+ * why, whose doing that is, and the video on YouTube. All of it always stands
+ * there; nothing opens.
+ * `reason`: why this device has no player.
+ *   'browser'  a phone's or a tablet's browser: such browsers often block a
+ *              video that starts by itself, so CueVote plays a channel's
+ *              video on computers, on TVs and in its app
+ *   'host'     (default) the host shows this channel's guests only the list
  * `videoUrl`: the video that plays, on YouTube. Without it the sentence with
  * the link is left out.
- * `expanded`: as for SyncNote.
  */
-export function RemoteNote({ videoUrl, expanded = false, className = '' }) {
+export function RemoteNote({ reason = 'host', videoUrl, className = '' }) {
 	const { t, language } = Language.useLanguage();
+	const gap = sentenceGap(language);
+	const browser = reason === 'browser';
 	return (
-		<Note lead={t('remote.lead')} expanded={expanded} className={className}>
-			<p>{t('remote.own')}{videoUrl && <>{sentenceGap(language)}<Watch text={t('remote.watch')} href={videoUrl} /></>}</p>
+		<Note lead={t('remote.lead')} expanded className={className}>
+			<p>
+				{t(browser ? 'remote.browser' : 'remote.host')}{gap}{t(browser ? 'remote.browserOwn' : 'remote.hostOwn')}
+				{videoUrl && <>{gap}<Watch text={t('remote.watch')} href={videoUrl} /></>}
+			</p>
 		</Note>
 	);
 }
 
 RemoteNote.propTypes = {
+	reason: PropTypes.oneOf(['browser', 'host']),
 	videoUrl: PropTypes.string,
-	expanded: expandedType,
 	className: PropTypes.string,
 };
 

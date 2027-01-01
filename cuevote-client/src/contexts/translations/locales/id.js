@@ -386,8 +386,11 @@ export default {
 		"programme": "Dalam acara, tuan rumah dapat memutar sebagian saja dari sebuah video. Tuan rumah menentukan di mana bagian itu dimulai dan berakhir."
 	},
 	"remote": {
-		"lead": "Perangkat ini menampilkan daftar. Video diputar di layar tuan rumah.",
-		"own": "Begitulah cara kerja CueVote, bukan batasan dari YouTube.",
+		"lead": "Perangkat ini menampilkan daftar.",
+		"browser": "Browser di ponsel dan tablet sering memblokir video yang mulai sendiri. Karena itu, CueVote memutar video kanal di komputer, di TV, dan di aplikasinya.",
+		"browserOwn": "Batasan ini berasal dari CueVote, bukan dari YouTube.",
+		"host": "Video diputar di layar tuan rumah.",
+		"hostOwn": "Ini berasal dari CueVote dan tuan rumah, bukan dari YouTube.",
 		"watch": "Anda dapat menonton video saat ini di YouTube: {link}."
 	},
 	"playerNote": {

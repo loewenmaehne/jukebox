@@ -388,8 +388,11 @@ export default {
 		"programme": "I ett program kan värden också spela upp bara ett klipp ur en video. Värden bestämmer var klippet börjar och slutar."
 	},
 	"remote": {
-		"lead": "Den här enheten visar listan. Videon spelas på värdens skärm.",
-		"own": "Så fungerar CueVote, det är ingen begränsning från YouTube.",
+		"lead": "Den här enheten visar listan.",
+		"browser": "Webbläsare på telefoner och surfplattor blockerar ofta en video som startar av sig själv. Därför spelar CueVote upp kanalens video på datorer, på tv-apparater och i sin app.",
+		"browserOwn": "Den begränsningen kommer från CueVote, inte från YouTube.",
+		"host": "Videon spelas på värdens skärm.",
+		"hostOwn": "Det kommer från CueVote och värden, inte från YouTube.",
 		"watch": "Du kan titta på den aktuella videon på YouTube: {link}."
 	},
 	"playerNote": {

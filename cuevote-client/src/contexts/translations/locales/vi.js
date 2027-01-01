@@ -386,8 +386,11 @@ export default {
 		"programme": "Trong một chương trình, người tổ chức có thể chỉ phát một đoạn của video. Người tổ chức quyết định đoạn đó bắt đầu và kết thúc ở đâu."
 	},
 	"remote": {
-		"lead": "Thiết bị này hiển thị danh sách. Video phát trên màn hình của người tổ chức.",
-		"own": "CueVote hoạt động như vậy, đây không phải giới hạn do YouTube đặt ra.",
+		"lead": "Thiết bị này hiển thị danh sách.",
+		"browser": "Trình duyệt trên điện thoại và máy tính bảng thường chặn video tự phát. Vì vậy, CueVote phát video của kênh trên máy tính, trên TV và trong ứng dụng của mình.",
+		"browserOwn": "Giới hạn này là của CueVote, không phải của YouTube.",
+		"host": "Video phát trên màn hình của người tổ chức.",
+		"hostOwn": "Đây là quy định của CueVote và người tổ chức, không phải của YouTube.",
 		"watch": "Bạn có thể xem video hiện tại trên YouTube: {link}."
 	},
 	"playerNote": {

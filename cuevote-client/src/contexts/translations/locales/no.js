@@ -388,8 +388,11 @@ export default {
 		"programme": "I et program kan verten også spille av bare et utsnitt av en video. Verten bestemmer hvor utsnittet begynner og slutter."
 	},
 	"remote": {
-		"lead": "Denne enheten viser listen. Videoen spilles på skjermen til verten.",
-		"own": "Slik fungerer CueVote, det er ikke en begrensning fra YouTube.",
+		"lead": "Denne enheten viser listen.",
+		"browser": "Nettlesere på telefoner og nettbrett blokkerer ofte en video som starter av seg selv. Derfor spiller CueVote av kanalens video på datamaskiner, på TV-er og i appen sin.",
+		"browserOwn": "Denne begrensningen kommer fra CueVote, ikke fra YouTube.",
+		"host": "Videoen spilles på skjermen til verten.",
+		"hostOwn": "Det kommer fra CueVote og verten, ikke fra YouTube.",
 		"watch": "Du kan se den aktuelle videoen på YouTube: {link}."
 	},
 	"playerNote": {

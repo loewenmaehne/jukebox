@@ -390,8 +390,11 @@ export default {
 		"programme": "En un programa, el anfitrión puede reproducir solo un fragmento de un video. El anfitrión decide dónde empieza y dónde termina ese fragmento."
 	},
 	"remote": {
-		"lead": "Este dispositivo muestra la lista. El video se reproduce en la pantalla del anfitrión.",
-		"own": "Así funciona CueVote; no es un límite impuesto por YouTube.",
+		"lead": "Este dispositivo muestra la lista.",
+		"browser": "Los navegadores de teléfonos y tabletas suelen bloquear un video que empieza solo. Por eso CueVote reproduce el video del canal en computadoras, en televisores y en su app.",
+		"browserOwn": "Este límite viene de CueVote, no de YouTube.",
+		"host": "El video se reproduce en la pantalla del anfitrión.",
+		"hostOwn": "Esto viene de CueVote y del anfitrión, no de YouTube.",
 		"watch": "Puedes ver el video actual en YouTube: {link}."
 	},
 	"playerNote": {

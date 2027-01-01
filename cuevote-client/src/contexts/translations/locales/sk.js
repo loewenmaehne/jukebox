@@ -392,8 +392,11 @@ export default {
 		"programme": "V programe môže hostiteľ prehrať aj len úsek videa. Hostiteľ určuje, kde sa tento úsek začína a končí."
 	},
 	"remote": {
-		"lead": "Toto zariadenie zobrazuje zoznam. Video sa prehráva na obrazovke hostiteľa.",
-		"own": "Takto funguje CueVote, nie je to obmedzenie zo strany YouTube.",
+		"lead": "Toto zariadenie zobrazuje zoznam.",
+		"browser": "Prehliadače v telefónoch a tabletoch často blokujú video, ktoré sa spustí samo. Preto CueVote prehráva video kanála na počítačoch, na televízoroch a vo svojej aplikácii.",
+		"browserOwn": "Toto obmedzenie určuje CueVote, nie YouTube.",
+		"host": "Video sa prehráva na obrazovke hostiteľa.",
+		"hostOwn": "Takto to určuje CueVote a hostiteľ, nie YouTube.",
 		"watch": "Aktuálne video si môžete pustiť na YouTube: {link}."
 	},
 	"playerNote": {

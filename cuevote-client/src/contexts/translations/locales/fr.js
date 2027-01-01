@@ -390,8 +390,11 @@ export default {
 		"programme": "Dans un programme, l'hôte peut ne faire lire qu'un extrait d'une vidéo. L'hôte choisit où cet extrait commence et se termine."
 	},
 	"remote": {
-		"lead": "Cet appareil affiche la liste. La vidéo est lue sur l'écran de l'hôte.",
-		"own": "C'est ainsi que CueVote fonctionne, ce n'est pas une limite fixée par YouTube.",
+		"lead": "Cet appareil affiche la liste.",
+		"browser": "Les navigateurs des téléphones et des tablettes bloquent souvent une vidéo qui démarre toute seule. CueVote lit donc la vidéo de la chaîne sur les ordinateurs, sur les téléviseurs et dans son app.",
+		"browserOwn": "Cette limite vient de CueVote, pas de YouTube.",
+		"host": "La vidéo est lue sur l'écran de l'hôte.",
+		"hostOwn": "Cela vient de CueVote et de l'hôte, pas de YouTube.",
 		"watch": "Vous pouvez regarder la vidéo en cours sur YouTube : {link}."
 	},
 	"playerNote": {

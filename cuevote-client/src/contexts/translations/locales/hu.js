@@ -388,8 +388,11 @@ export default {
 		"programme": "Műsorban a házigazda egy videónak csak egy részletét is lejátszhatja. A házigazda dönti el, hol kezdődik és hol ér véget a részlet."
 	},
 	"remote": {
-		"lead": "Ez az eszköz a listát mutatja. A videó a házigazda képernyőjén megy.",
-		"own": "Így működik a CueVote, ez nem a YouTube korlátozása.",
+		"lead": "Ez az eszköz a listát mutatja.",
+		"browser": "A telefonok és táblagépek böngészői gyakran letiltják a magától induló videót. Ezért a CueVote a csatorna videóját számítógépeken, tévéken és a saját alkalmazásában játssza le.",
+		"browserOwn": "Ez a korlátozás a CueVote-tól ered, nem a YouTube-tól.",
+		"host": "A videó a házigazda képernyőjén megy.",
+		"hostOwn": "Ez a CueVote-tól és a házigazdától ered, nem a YouTube-tól.",
 		"watch": "Az aktuális videót a YouTube-on megnézheted: {link}."
 	},
 	"playerNote": {

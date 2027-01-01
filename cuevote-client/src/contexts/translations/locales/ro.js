@@ -390,8 +390,11 @@ export default {
 		"programme": "Într-un program, gazda poate reda și doar un fragment dintr-un videoclip. Gazda stabilește unde începe și unde se termină fragmentul."
 	},
 	"remote": {
-		"lead": "Acest dispozitiv arată lista. Videoclipul se redă pe ecranul gazdei.",
-		"own": "Așa funcționează CueVote, nu este o limită impusă de YouTube.",
+		"lead": "Acest dispozitiv arată lista.",
+		"browser": "Browserele de pe telefoane și tablete blochează adesea un videoclip care pornește singur. De aceea CueVote redă videoclipul canalului pe computere, pe televizoare și în aplicația sa.",
+		"browserOwn": "Această limită vine de la CueVote, nu de la YouTube.",
+		"host": "Videoclipul se redă pe ecranul gazdei.",
+		"hostOwn": "Asta vine de la CueVote și de la gazdă, nu de la YouTube.",
 		"watch": "Poți viziona videoclipul curent pe YouTube: {link}."
 	},
 	"playerNote": {

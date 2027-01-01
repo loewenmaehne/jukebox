@@ -388,8 +388,11 @@ export default {
 		"programme": "In een programma kan de host ook alleen een deel van een video laten afspelen. De host bepaalt waar dat deel begint en eindigt."
 	},
 	"remote": {
-		"lead": "Dit apparaat toont de lijst. De video speelt op het scherm van de host.",
-		"own": "Zo werkt CueVote, het is geen beperking van YouTube.",
+		"lead": "Dit apparaat toont de lijst.",
+		"browser": "Browsers op telefoons en tablets blokkeren vaak een video die vanzelf start. Daarom speelt CueVote de video van het kanaal af op computers, op tv's en in de eigen app.",
+		"browserOwn": "Deze beperking komt van CueVote, niet van YouTube.",
+		"host": "De video speelt op het scherm van de host.",
+		"hostOwn": "Dat komt door CueVote en de host, niet door YouTube.",
 		"watch": "De huidige video kun je op YouTube bekijken: {link}."
 	},
 	"playerNote": {

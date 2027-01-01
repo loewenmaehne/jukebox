@@ -388,8 +388,11 @@ export default {
 		"programme": "In einem Programm kann der Host auch nur einen Ausschnitt eines Videos abspielen. Der Host legt fest, wo der Ausschnitt beginnt und endet."
 	},
 	"remote": {
-		"lead": "Dieses Gerät zeigt die Liste. Das Video läuft auf dem Bildschirm des Hosts.",
-		"own": "So funktioniert CueVote, das ist keine Beschränkung von YouTube.",
+		"lead": "Dieses Gerät zeigt die Liste.",
+		"browser": "Browser auf Handys und Tablets blockieren oft ein Video, das von selbst startet. Deshalb spielt CueVote das Video des Kanals auf Computern, auf Fernsehern und in seiner App.",
+		"browserOwn": "Diese Grenze setzt CueVote, nicht YouTube.",
+		"host": "Das Video läuft auf dem Bildschirm des Hosts.",
+		"hostOwn": "Das liegt an CueVote und am Host, nicht an YouTube.",
 		"watch": "Das aktuelle Video kannst du auf YouTube ansehen: {link}."
 	},
 	"playerNote": {

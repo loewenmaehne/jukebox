@@ -386,8 +386,11 @@ export default {
 		"programme": "프로그램에서는 주최자가 동영상의 한 구간만 재생할 수도 있습니다. 그 구간이 어디서 시작하고 끝나는지는 주최자가 정합니다."
 	},
 	"remote": {
-		"lead": "이 기기에는 목록이 표시됩니다. 동영상은 주최자의 화면에서 재생됩니다.",
-		"own": "이것은 CueVote의 작동 방식이며 YouTube가 정한 제한이 아닙니다.",
+		"lead": "이 기기에는 목록이 표시됩니다.",
+		"browser": "휴대폰과 태블릿의 브라우저는 저절로 시작되는 동영상을 차단하는 경우가 많습니다. 그래서 CueVote는 채널의 동영상을 컴퓨터, TV, CueVote 앱에서 재생합니다.",
+		"browserOwn": "이 제한은 YouTube가 아닌 CueVote의 방식입니다.",
+		"host": "동영상은 주최자의 화면에서 재생됩니다.",
+		"hostOwn": "이는 YouTube가 아닌 CueVote와 주최자의 방식입니다.",
 		"watch": "현재 동영상은 YouTube에서 시청할 수 있습니다: {link}."
 	},
 	"playerNote": {

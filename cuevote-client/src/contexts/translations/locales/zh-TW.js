@@ -386,8 +386,11 @@ export default {
 		"programme": "在節目單中，主持人也可以只播放影片的一個片段。片段從哪裡開始、到哪裡結束，由主持人決定。"
 	},
 	"remote": {
-		"lead": "此裝置顯示清單。影片在主持人的螢幕上播放。",
-		"own": "這是 CueVote 的運作方式，而非 YouTube 設定的限制。",
+		"lead": "此裝置顯示清單。",
+		"browser": "手機和平板電腦上的瀏覽器常會封鎖自動開始播放的影片，因此 CueVote 會在電腦、電視和自己的應用程式中播放頻道的影片。",
+		"browserOwn": "這項限制來自 CueVote，而非 YouTube。",
+		"host": "影片在主持人的螢幕上播放。",
+		"hostOwn": "這來自 CueVote 和主持人，而非 YouTube。",
 		"watch": "你可以在 YouTube 上觀看目前的影片：{link}。"
 	},
 	"playerNote": {

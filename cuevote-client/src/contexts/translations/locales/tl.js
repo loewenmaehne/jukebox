@@ -388,8 +388,11 @@ export default {
 		"programme": "Sa isang programa, puwedeng bahagi lang ng video ang i-play ng host. Ang host ang nagtatakda kung saan magsisimula at matatapos ang bahaging iyon."
 	},
 	"remote": {
-		"lead": "Ang listahan ang ipinapakita ng device na ito. Tumutugtog ang video sa screen ng host.",
-		"own": "Ganito gumagana ang CueVote, hindi ito limitasyong itinakda ng YouTube.",
+		"lead": "Ang listahan ang ipinapakita ng device na ito.",
+		"browser": "Madalas harangin ng mga browser sa telepono at tablet ang video na kusang nagsisimula. Kaya pinapatugtog ng CueVote ang video ng channel sa mga computer, sa mga TV at sa app nito.",
+		"browserOwn": "Galing sa CueVote ang limitasyong ito, hindi sa YouTube.",
+		"host": "Tumutugtog ang video sa screen ng host.",
+		"hostOwn": "Galing ito sa CueVote at sa host, hindi sa YouTube.",
 		"watch": "Mapapanood mo ang kasalukuyang video sa YouTube: {link}."
 	},
 	"playerNote": {

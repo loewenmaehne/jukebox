@@ -388,8 +388,11 @@ export default {
 		"programme": "I et program kan værten også afspille kun et udsnit af en video. Værten bestemmer, hvor udsnittet begynder og slutter."
 	},
 	"remote": {
-		"lead": "Denne enhed viser listen. Videoen afspilles på værtens skærm.",
-		"own": "Sådan fungerer CueVote, det er ikke en begrænsning fra YouTube.",
+		"lead": "Denne enhed viser listen.",
+		"browser": "Browsere på telefoner og tablets blokerer ofte en video, der starter af sig selv. Derfor afspiller CueVote kanalens video på computere, på tv'er og i sin app.",
+		"browserOwn": "Den begrænsning kommer fra CueVote, ikke fra YouTube.",
+		"host": "Videoen afspilles på værtens skærm.",
+		"hostOwn": "Det kommer fra CueVote og værten, ikke fra YouTube.",
 		"watch": "Du kan se den aktuelle video på YouTube: {link}."
 	},
 	"playerNote": {

@@ -392,8 +392,11 @@ export default {
 		"programme": "W programie gospodarz może też odtworzyć tylko fragment wideo. Gospodarz ustala, gdzie ten fragment się zaczyna i kończy."
 	},
 	"remote": {
-		"lead": "To urządzenie pokazuje listę. Wideo jest odtwarzane na ekranie gospodarza.",
-		"own": "Tak działa CueVote, to nie jest ograniczenie ze strony YouTube.",
+		"lead": "To urządzenie pokazuje listę.",
+		"browser": "Przeglądarki na telefonach i tabletach często blokują wideo, które uruchamia się samo. Dlatego CueVote odtwarza wideo kanału na komputerach, na telewizorach i w swojej aplikacji.",
+		"browserOwn": "To ograniczenie CueVote, a nie YouTube.",
+		"host": "Wideo jest odtwarzane na ekranie gospodarza.",
+		"hostOwn": "To zasady CueVote i gospodarza, a nie YouTube.",
 		"watch": "Bieżące wideo możesz obejrzeć na YouTube: {link}."
 	},
 	"playerNote": {
