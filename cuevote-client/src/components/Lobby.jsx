@@ -16,6 +16,7 @@ import { useSignIn } from '../hooks/useSignIn';
 import { GoogleGIcon } from './GoogleGIcon';
 import { YouTubeLogo } from './YouTubeLogo';
 import { OwnDataNote } from './OwnDataNote';
+import { VideoStill } from './VideoStill';
 import { channelLanguages, getFlagEmoji, hasFlag } from '../constants/channelLanguages';
 import { formatCount } from '../utils/numbers';
 import { Avatar } from './Avatar';
@@ -1154,8 +1155,30 @@ export function Lobby() {
                             // If create button is shown, first room is index 1.
                             // If not, first room is index 0.
                             const actualIndex = showCreateButton ? i + 1 : i;
-                            const hasThumbnail = channel.currentTrack?.thumbnail && hasConsent && !failedThumbnails.has(channel.currentTrack.thumbnail);
+                            // The video that plays: its still as YouTube made it
+                            // (VideoStill.jsx), with its title and its channel on
+                            // YouTube under it. Not without the consent to load from
+                            // YouTube, and not a picture that did not load: such a
+                            // card is plain, as one without a video is.
+                            const playing = channel.currentTrack;
+                            const hasThumbnail = !!playing?.thumbnail && hasConsent && !failedThumbnails.has(playing.thumbnail);
                             const hosted = hostLine(channel.description);
+                            // Report this channel: shown on a touch screen, on hover
+                            // or focus with a mouse. Not on one's own channels.
+                            const reportButton = channelType !== 'my_channels' && !channel.isMine ? (place) => (
+                                <button
+                                    type="button"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        safety.openReport({ kind: 'room', roomId: channel.id, name: channel.name });
+                                    }}
+                                    aria-label={t('safety.reportChannelNamed', { name: channel.name })}
+                                    title={t('safety.reportChannelNamed', { name: channel.name })}
+                                    className={`cv-hit flex items-center justify-center rounded-lg transition-[opacity,background-color,color] duration-150 ease-cv focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 ${place}`}
+                                >
+                                    <Flag size={15} aria-hidden="true" />
+                                </button>
+                            ) : null;
 
                             return (
                                 <div
@@ -1167,57 +1190,56 @@ export function Lobby() {
                                     }}
                                     onMouseEnter={() => pointAt(actualIndex)}
                                     onMouseMove={() => pointAt(actualIndex)}
-                                    className={`group relative flex aspect-[4/3] w-full cursor-pointer flex-col self-stretch scroll-mb-24 scroll-mt-56 rounded-2xl border bg-card text-left transition-[border-color,transform] duration-150 ease-cv active:scale-[0.98] ${isFocused(actualIndex)
+                                    // A card with a still is as high as the still and its
+                                    // words need; the plain cards of its row grow with it.
+                                    className={`group relative flex w-full cursor-pointer flex-col self-stretch scroll-mb-24 scroll-mt-56 rounded-2xl border bg-card text-left transition-[border-color,transform] duration-150 ease-cv active:scale-[0.98] ${hasThumbnail ? "" : "aspect-[4/3]"} ${isFocused(actualIndex)
                                         ? "z-10 border-transparent ring-2 ring-accent"
                                         : "border-line hover:border-ink/25"
                                         }`}
                                 >
-                                    <div className="absolute inset-0 overflow-hidden rounded-[15px]">
-                                        {hasThumbnail ? (
-                                            <>
-                                                <img
-                                                    src={channel.currentTrack.thumbnail}
-                                                    alt=""
-                                                    className="h-full w-full object-cover"
-                                                    onError={() => setFailedThumbnails(prev => new Set(prev).add(channel.currentTrack.thumbnail))}
-                                                />
-                                                {/* The words sit at the bottom: darker there, the picture clearer above. */}
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30 transition-opacity duration-150 group-hover:opacity-90" />
-                                            </>
-                                        ) : null}
-                                        {/* Apple channels never send a thumbnail, so a warm glow
-                                            from the label's corner fills the card instead. */}
-                                        {channel.provider === 'apple' && (
+                                    {/* Apple channels never send a thumbnail, so a warm glow
+                                        from the label's corner fills the card instead. */}
+                                    {channel.provider === 'apple' && (
+                                        <div className="absolute inset-0 overflow-hidden rounded-[15px]">
                                             <div className="absolute inset-0 bg-[radial-gradient(130%_100%_at_0%_0%,rgba(249,115,22,0.22),transparent_60%)]" />
-                                        )}
-                                    </div>
-
-                                    {/* Report this channel: shown on a touch screen, on hover
-                                        or focus with a mouse. Not on one's own channels. */}
-                                    {channelType !== 'my_channels' && !channel.isMine && (
-                                        <button
-                                            type="button"
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                safety.openReport({ kind: 'room', roomId: channel.id, name: channel.name });
-                                            }}
-                                            aria-label={t('safety.reportChannelNamed', { name: channel.name })}
-                                            title={t('safety.reportChannelNamed', { name: channel.name })}
-                                            className="cv-hit absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-lg bg-black/35 text-white/75 backdrop-blur-sm transition-[opacity,background-color,color] duration-150 ease-cv hover:bg-black/55 hover:text-white focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
-                                        >
-                                            <Flag size={15} aria-hidden="true" />
-                                        </button>
+                                        </div>
                                     )}
 
+                                    {/* On a plain card the report button has the corner. */}
+                                    {!hasThumbnail && reportButton?.("absolute right-2 top-2 z-20 h-8 w-8 bg-black/35 text-white/75 backdrop-blur-sm hover:bg-black/55 hover:text-white")}
+
                                     <div className="relative z-10 flex flex-1 flex-col p-3 sm:p-5">
-                                        {/* The source in words, set like the rest of the card: Apple
-                                            allows its badges and icon only as links to Apple Music,
-                                            and the name stays "Apple Music" in every language. The
-                                            line is there in every card: it keeps a long name from
-                                            under the report button. */}
-                                        <span className="min-h-6 flex-none text-xs font-semibold text-orange-400">
-                                            {channel.provider === 'apple' ? 'Apple Music' : ''}
-                                        </span>
+                                        {hasThumbnail ? (
+                                            // The still stands in the card as in a frame, as far
+                                            // from its edge as the words are. Nothing lies on it:
+                                            // no shade, no label, no button.
+                                            <div className="min-w-0 pb-3 sm:pb-4">
+                                                <VideoStill
+                                                    src={playing.thumbnail}
+                                                    className="w-full"
+                                                    onFail={() => setFailedThumbnails(prev => new Set(prev).add(playing.thumbnail))}
+                                                />
+                                                {playing.title && (
+                                                    <p dir="auto" title={playing.title} className="cv-bidi mt-2 line-clamp-2 break-words text-[13px] font-medium leading-[18px] text-ink">
+                                                        {playing.title}
+                                                    </p>
+                                                )}
+                                                {playing.artist && (
+                                                    <p dir="auto" className="cv-bidi truncate text-xs leading-4 text-ink-2">
+                                                        {playing.artist}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            // The source in words, set like the rest of the card: Apple
+                                            // allows its badges and icon only as links to Apple Music,
+                                            // and the name stays "Apple Music" in every language. The
+                                            // line is there in every plain card: it keeps a long name
+                                            // from under the report button.
+                                            <span className="min-h-6 flex-none text-xs font-semibold text-orange-400">
+                                                {channel.provider === 'apple' ? 'Apple Music' : ''}
+                                            </span>
+                                        )}
 
                                         <div className="mt-auto min-w-0">
                                             {/* The whole name, on up to two lines. */}
@@ -1238,6 +1260,9 @@ export function Lobby() {
                                                     <Users size={14} className="text-ink-3" /> <span>{formatCount(channel.listeners, language)} {t('lobby.live')}</span>
                                                 </div>
                                                 <div className="ms-auto flex items-center gap-2">
+                                                    {/* Beside a still the report button stands here, with
+                                                        the card's other small signs. */}
+                                                    {hasThumbnail && reportButton?.("-my-2 h-7 w-7 text-ink-3 hover:bg-raised hover:text-ink")}
                                                     {channel.is_protected && <Lock size={14} className="text-ink-2" />}
                                                     <span className="flex h-4 items-center text-sm leading-none" title={localizedCountries.find(l => l.code === channel.language_flag)?.label || t('lobby.international')}>
                                                         {/* The globe also for a country the lobby has no flag for. */}

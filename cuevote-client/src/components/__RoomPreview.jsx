@@ -136,6 +136,26 @@ function cover(index) {
 		+ '<circle cx="150" cy="150" r="58" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/><circle cx="150" cy="150" r="9" fill="#fff" fill-opacity=".3"/></svg>';
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
+// A video's still, in the two shapes the server sends: YouTube's 320 × 180
+// picture, and (`old`) the 480 × 360 one of a title stored before, which has
+// the same picture between two black bars.
+function still(index, old = false) {
+	const [base, glowA, glowB] = PALETTES[index % PALETTES.length];
+	const [width, height, top] = old ? [480, 360, 45] : [320, 180, 0];
+	const picture = `x="0" y="${top}" width="${width}" height="${height - 2 * top}"`;
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
+		+ `<defs><radialGradient id="a" cx="22%" cy="18%" r="75%"><stop offset="0" stop-color="${glowA}"/><stop offset="1" stop-color="${glowA}" stop-opacity="0"/></radialGradient>`
+		+ `<radialGradient id="b" cx="82%" cy="80%" r="70%"><stop offset="0" stop-color="${glowB}"/><stop offset="1" stop-color="${glowB}" stop-opacity="0"/></radialGradient></defs>`
+		+ `<rect width="${width}" height="${height}" fill="#000"/><rect ${picture} fill="${base}"/><rect ${picture} fill="url(#a)"/><rect ${picture} fill="url(#b)"/></svg>`;
+	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+// An Apple Music title has its cover; a video from YouTube its still, every
+// third one in the old shape. In the worst case every fourth video has none.
+function picture(provider, index) {
+	if (provider === 'apple') return cover(index);
+	if (DATA === 'worst' && index % 4 === 2) return null;
+	return still(index, index % 3 === 1);
+}
 
 const SONGS = DATA === 'worst' ? WORST_SONGS : [
 	['Blinding Lights', 'The Weeknd'], ['Levitating', 'Dua Lipa'], ['Major Tom', 'Peter Schilling'],
@@ -174,7 +194,7 @@ function track(provider, index, extra = {}) {
 		videoId: trackKey(provider, index),
 		title,
 		artist,
-		thumbnail: cover(index),
+		thumbnail: picture(provider, index),
 		duration: 200,
 		score: 0,
 		...SUGGESTERS[index % SUGGESTERS.length],
@@ -209,6 +229,9 @@ function previewProgramme(kind) {
 		status: 'ok',
 		title,
 		artist,
+		// The still's address, which the server has to send with the entry:
+		// the room builds none itself.
+		thumbnail: still(20 + index),
 		duration: ENTRY_SECONDS,
 		length: ENTRY_SECONDS,
 		startsAt: startsAt + index * ENTRY_SECONDS * 1000,
@@ -237,7 +260,7 @@ function programmeEntryTrack(programme) {
 		videoId: item.videoId,
 		title: item.title,
 		artist: item.artist,
-		thumbnail: cover(20 + programme.current),
+		thumbnail: item.thumbnail,
 		start: item.start,
 		end: item.start + item.length,
 		duration: item.length,

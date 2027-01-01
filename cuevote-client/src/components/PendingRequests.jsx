@@ -62,7 +62,7 @@ export const PendingRequestsExports = {
 			<div className="custom-scrollbar max-h-[clamp(6.25rem,18vh,15rem)] min-h-0 overflow-y-auto overscroll-contain">
 				{requests.map((track) => (
 					<Row key={track.id} className="flex items-center gap-3 border-b border-line px-3 py-2 last:border-b-0">
-						<Request track={track} t={t} coverClass="h-10 w-10" onOpen={moreFor(safety, track)} />
+						<Request track={track} t={t} coverClass="h-10 w-10" stillClass="w-12" onOpen={moreFor(safety, track)} />
 						<div className="flex flex-none items-center gap-1">
 							{onPreview && <Action icon={Headphones} label={t('pending.preview')} onClick={() => onPreview(track)} />}
 							<Action icon={Ban} label={t('pending.ban')} tone="danger" onClick={() => onBan(track.id)} />
@@ -123,7 +123,7 @@ export const PendingRequestsExports = {
 						{requests.map((track) => (
 							<Row key={track.id} className="rounded-xl bg-card px-3 py-2.5">
 								<div className="flex items-center gap-3">
-									<Request track={track} t={t} coverClass="h-12 w-12" onOpen={moreFor(safety, track)} />
+									<Request track={track} t={t} coverClass="h-12 w-12" stillClass="w-16 sm:w-20" onOpen={moreFor(safety, track)} />
 									{/* From a tablet up the actions sit in the row. */}
 									<div className="flex flex-none items-center gap-1.5 max-sm:hidden">
 										{onPreview && <Action icon={Headphones} label={t('pending.preview')} onClick={() => onPreview(track)} />}

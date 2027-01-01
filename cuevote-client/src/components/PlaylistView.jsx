@@ -167,9 +167,11 @@ export function PlaylistView({
                 >
                     {/* data-room-list: see Queue. */}
                     <div data-room-list className="max-w-3xl mx-auto space-y-6 py-4 px-3 outline-none sm:px-4">
-                        {/* History */}
+                        {/* History. What was played steps back: the words and the
+                            rows' surface, not the pictures, which stay as YouTube
+                            made them (Track's `dimmed`). */}
                         {history.length > 0 && (
-                            <div className="space-y-1 opacity-60 transition-opacity duration-200 hover:opacity-100">
+                            <div className="group/played space-y-1">
                                 <div className="flex items-baseline gap-2 px-3 pb-1">
                                     <span className="text-[13px] font-medium text-ink-2">{t('playlist.history')}</span>
                                     <span className="text-[13px] tabular-nums text-ink-3">
@@ -186,6 +188,7 @@ export function PlaylistView({
                                         onVote={() => { }}
                                         onToggleExpand={() => handleToggleExpand(`hist-${track.id}-${i}`)}
                                         readOnly={true}
+                                        dimmed
                                         votesEnabled={votesEnabled}
                                         onRecommend={onRecommend}
                                         onAdd={onAdd}
