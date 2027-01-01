@@ -186,6 +186,26 @@ struct GoogleSignInURLTests {
     }
 }
 
+@Suite("Google sign-in")
+@MainActor
+struct GoogleSignInFlowTests {
+    /// Nobody hears of a session that the app ends itself. A sign-in that went
+    /// on waiting would refuse every later one.
+    @Test("A sign-in that the app ends is over at once, and the next one opens", .timeLimit(.minutes(1)))
+    func canceledByTheApp() async throws {
+        let flow = GoogleSignInFlow()
+        let nonce = String(repeating: "a", count: 56)
+        for _ in 1...2 {
+            let signIn = Task { try await flow.signIn(nonce: nonce) }
+            try await Task.sleep(for: .milliseconds(300))
+            await #expect(throws: SignInFailure.busy) { try await flow.signIn(nonce: nonce) }
+            flow.cancel()
+            await #expect(throws: SignInFailure.canceled) { try await signIn.value }
+        }
+        flow.cancel()
+    }
+}
+
 @Suite("Nonce and PKCE")
 struct RandomnessTests {
     @Test("SHA-256 as hex, as the server compares it")
