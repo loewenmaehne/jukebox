@@ -368,6 +368,32 @@ export default {
 	"attribution": {
 		"youtube": "Phát triển với YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Lượt bình chọn, đề xuất và giờ của chương trình là của CueVote, không phải của YouTube.",
+		"votesSuggestions": "Lượt bình chọn và đề xuất là của CueVote, không phải của YouTube.",
+		"suggestionsProgramme": "Đề xuất và giờ của chương trình là của CueVote, không phải của YouTube.",
+		"suggestions": "Đề xuất là của CueVote, không phải của YouTube.",
+		"programme": "Giờ của chương trình là của CueVote, không phải của YouTube.",
+		"bans": "Lệnh cấm là của CueVote, không phải của YouTube.",
+		"devices": "Số thiết bị đang kết nối là của CueVote, không phải của YouTube."
+	},
+	"sync": {
+		"lead": "Mọi người trong kênh này đều xem cùng một thời điểm của video.",
+		"host": "Chỉ người tổ chức mới có thể tua tới hoặc tua lại, bằng thanh riêng của CueVote, và không tua được trong lúc chương trình đang chạy.",
+		"own": "Đây là quy định của CueVote, không phải của YouTube.",
+		"watch": "Bạn có thể tự xem video trên YouTube: {link}.",
+		"programme": "Trong một chương trình, người tổ chức có thể chỉ phát một đoạn của video. Người tổ chức quyết định đoạn đó bắt đầu và kết thúc ở đâu."
+	},
+	"remote": {
+		"lead": "Ở đây bạn bình chọn và đề xuất video. Video phát trên màn hình của người tổ chức.",
+		"own": "CueVote hoạt động như vậy, đây không phải giới hạn do YouTube đặt ra.",
+		"watch": "Bạn có thể xem video hiện tại trên YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video đã tạm dừng khi thẻ này bị ẩn. Hãy để thẻ hiển thị hoặc mở CueVote trong cửa sổ riêng để nghe tiếp.",
+		"outOfView": "Video tiếp theo sẽ bắt đầu khi trình phát hiển thị trên màn hình.",
+		"showPlayer": "Hiện trình phát"
+	},
 	"safety": {
 		"more": "Xem thêm",
 		"moreTitle": "An toàn và trợ giúp",

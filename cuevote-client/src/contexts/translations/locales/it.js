@@ -372,6 +372,32 @@ export default {
 	"attribution": {
 		"youtube": "Sviluppato con YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Voti, suggerimenti e orari del programma provengono da CueVote, non da YouTube.",
+		"votesSuggestions": "Voti e suggerimenti provengono da CueVote, non da YouTube.",
+		"suggestionsProgramme": "Suggerimenti e orari del programma provengono da CueVote, non da YouTube.",
+		"suggestions": "I suggerimenti provengono da CueVote, non da YouTube.",
+		"programme": "Gli orari del programma provengono da CueVote, non da YouTube.",
+		"bans": "I blocchi provengono da CueVote, non da YouTube.",
+		"devices": "Il numero di dispositivi connessi proviene da CueVote, non da YouTube."
+	},
+	"sync": {
+		"lead": "Tutti in questo canale vedono lo stesso momento del video.",
+		"host": "Solo l'host può andare avanti o indietro, con la barra di CueVote, e non durante un programma.",
+		"own": "Dipende da CueVote, non da YouTube.",
+		"watch": "Puoi guardare il video per conto tuo su YouTube: {link}.",
+		"programme": "In un programma l'host può far riprodurre anche solo uno spezzone di un video. L'host decide dove inizia e dove finisce lo spezzone."
+	},
+	"remote": {
+		"lead": "Qui voti e suggerisci video. Il video viene riprodotto sullo schermo dell'host.",
+		"own": "CueVote funziona così, non è un limite imposto da YouTube.",
+		"watch": "Puoi guardare il video attuale su YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Il video è andato in pausa mentre questa scheda era nascosta. Tieni la scheda in vista o apri CueVote in una finestra a parte per continuare ad ascoltare.",
+		"outOfView": "Il prossimo video parte quando il lettore è visibile.",
+		"showPlayer": "Mostra il lettore"
+	},
 	"safety": {
 		"more": "Altro",
 		"moreTitle": "Sicurezza e aiuto",

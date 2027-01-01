@@ -368,6 +368,32 @@ export default {
 	"attribution": {
 		"youtube": "YouTube로 개발됨"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "투표, 신청, 프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"votesSuggestions": "투표와 신청은 YouTube가 아닌 CueVote의 정보입니다.",
+		"suggestionsProgramme": "신청과 프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"suggestions": "신청은 YouTube가 아닌 CueVote의 정보입니다.",
+		"programme": "프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"bans": "차단은 YouTube가 아닌 CueVote의 정보입니다.",
+		"devices": "연결된 기기 수는 YouTube가 아닌 CueVote의 정보입니다."
+	},
+	"sync": {
+		"lead": "이 채널의 모든 사람이 동영상의 같은 순간을 봅니다.",
+		"host": "앞이나 뒤로 이동하는 것은 주최자만 할 수 있으며, CueVote 자체 막대를 사용합니다. 프로그램 중에는 할 수 없습니다.",
+		"own": "이는 YouTube가 아닌 CueVote의 방식입니다.",
+		"watch": "동영상은 YouTube에서 직접 시청할 수 있습니다: {link}.",
+		"programme": "프로그램에서는 주최자가 동영상의 한 구간만 재생할 수도 있습니다. 그 구간이 어디서 시작하고 끝나는지는 주최자가 정합니다."
+	},
+	"remote": {
+		"lead": "여기에서는 투표하고 동영상을 신청합니다. 동영상은 주최자의 화면에서 재생됩니다.",
+		"own": "이것은 CueVote의 작동 방식이며 YouTube가 정한 제한이 아닙니다.",
+		"watch": "현재 동영상은 YouTube에서 시청할 수 있습니다: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "이 탭이 가려진 동안 동영상이 일시 정지되었습니다. 계속 들으려면 탭을 화면에 보이게 두거나 CueVote를 별도의 창에서 열어 주세요.",
+		"outOfView": "다음 동영상은 플레이어가 화면에 보일 때 시작됩니다.",
+		"showPlayer": "플레이어 보기"
+	},
 	"safety": {
 		"more": "더보기",
 		"moreTitle": "안전 및 도움말",

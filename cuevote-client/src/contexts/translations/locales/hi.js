@@ -370,6 +370,32 @@ export default {
 	"attribution": {
 		"youtube": "YouTube के साथ विकसित"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "वोट, सुझाव और कार्यक्रम के समय CueVote के हैं, YouTube के नहीं।",
+		"votesSuggestions": "वोट और सुझाव CueVote के हैं, YouTube के नहीं।",
+		"suggestionsProgramme": "सुझाव और कार्यक्रम के समय CueVote के हैं, YouTube के नहीं।",
+		"suggestions": "सुझाव CueVote के हैं, YouTube के नहीं।",
+		"programme": "कार्यक्रम के समय CueVote के हैं, YouTube के नहीं।",
+		"bans": "प्रतिबंध CueVote के हैं, YouTube के नहीं।",
+		"devices": "जुड़े हुए डिवाइस की संख्या CueVote की है, YouTube की नहीं।"
+	},
+	"sync": {
+		"lead": "इस चैनल में सभी लोग वीडियो का एक ही पल देखते हैं।",
+		"host": "केवल होस्ट CueVote की अपनी पट्टी से आगे या पीछे जा सकता है, और कार्यक्रम के दौरान नहीं।",
+		"own": "यह CueVote की ओर से है, YouTube की ओर से नहीं।",
+		"watch": "आप यह वीडियो YouTube पर खुद देख सकते हैं: {link}।",
+		"programme": "कार्यक्रम में होस्ट किसी वीडियो का केवल एक हिस्सा भी चला सकता है। वह हिस्सा कहाँ शुरू और कहाँ खत्म होगा, यह होस्ट तय करता है।"
+	},
+	"remote": {
+		"lead": "यहाँ आप वोट देते हैं और वीडियो सुझाते हैं। वीडियो होस्ट की स्क्रीन पर चलता है।",
+		"own": "CueVote ऐसे ही काम करता है, यह YouTube की लगाई कोई सीमा नहीं है।",
+		"watch": "मौजूदा वीडियो आप YouTube पर देख सकते हैं: {link}।"
+	},
+	"playerNote": {
+		"hiddenPause": "यह टैब छिपा होने पर वीडियो रुक गया। सुनते रहने के लिए टैब को सामने रखें या CueVote को उसकी अपनी विंडो में खोलें।",
+		"outOfView": "अगला वीडियो तब शुरू होगा जब प्लेयर दिख रहा होगा।",
+		"showPlayer": "प्लेयर दिखाएं"
+	},
 	"safety": {
 		"more": "अधिक",
 		"moreTitle": "सुरक्षा और मदद",

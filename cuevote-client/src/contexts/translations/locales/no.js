@@ -370,6 +370,32 @@ export default {
 	"attribution": {
 		"youtube": "Utviklet med YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Stemmer, forslag og programtider kommer fra CueVote, ikke fra YouTube.",
+		"votesSuggestions": "Stemmer og forslag kommer fra CueVote, ikke fra YouTube.",
+		"suggestionsProgramme": "Forslag og programtider kommer fra CueVote, ikke fra YouTube.",
+		"suggestions": "Forslag kommer fra CueVote, ikke fra YouTube.",
+		"programme": "Programtider kommer fra CueVote, ikke fra YouTube.",
+		"bans": "Bannlysninger kommer fra CueVote, ikke fra YouTube.",
+		"devices": "Antallet tilkoblede enheter kommer fra CueVote, ikke fra YouTube."
+	},
+	"sync": {
+		"lead": "Alle i denne kanalen ser det samme øyeblikket i videoen.",
+		"host": "Bare verten kan spole frem eller tilbake, med CueVotes egen tidslinje og ikke under et program.",
+		"own": "Det kommer fra CueVote, ikke fra YouTube.",
+		"watch": "Du kan se videoen på egen hånd på YouTube: {link}.",
+		"programme": "I et program kan verten også spille av bare et utsnitt av en video. Verten bestemmer hvor utsnittet begynner og slutter."
+	},
+	"remote": {
+		"lead": "Her stemmer du og foreslår videoer. Videoen spilles på skjermen til verten.",
+		"own": "Slik fungerer CueVote, det er ikke en begrensning fra YouTube.",
+		"watch": "Du kan se den aktuelle videoen på YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videoen ble satt på pause mens denne fanen var skjult. Hold fanen synlig, eller åpne CueVote i et eget vindu for å fortsette å lytte.",
+		"outOfView": "Neste video starter når spilleren er synlig.",
+		"showPlayer": "Vis spilleren"
+	},
 	"safety": {
 		"more": "Mer",
 		"moreTitle": "Sikkerhet og hjelp",

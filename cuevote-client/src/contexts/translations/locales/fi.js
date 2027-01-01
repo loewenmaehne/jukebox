@@ -370,6 +370,32 @@ export default {
 	"attribution": {
 		"youtube": "Kehitetty YouTuben kanssa"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Äänet, ehdotukset ja ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"votesSuggestions": "Äänet ja ehdotukset tulevat CueVotesta, eivät YouTubesta.",
+		"suggestionsProgramme": "Ehdotukset ja ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"suggestions": "Ehdotukset tulevat CueVotesta, eivät YouTubesta.",
+		"programme": "Ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"bans": "Estot tulevat CueVotesta, eivät YouTubesta.",
+		"devices": "Yhdistettyjen laitteiden määrä tulee CueVotesta, ei YouTubesta."
+	},
+	"sync": {
+		"lead": "Kaikki tällä kanavalla näkevät saman kohdan videosta.",
+		"host": "Vain isäntä voi kelata eteen- tai taaksepäin CueVoten omalla kelauspalkilla, eikä ohjelman aikana.",
+		"own": "Tämä tulee CueVotesta, ei YouTubesta.",
+		"watch": "Voit katsoa videon itse YouTubessa: {link}.",
+		"programme": "Ohjelmassa isäntä voi toistaa videosta myös vain katkelman. Isäntä päättää, mistä katkelma alkaa ja mihin se päättyy."
+	},
+	"remote": {
+		"lead": "Täällä äänestät ja ehdotat videoita. Video toistetaan isännän näytöllä.",
+		"own": "Näin CueVote toimii, se ei ole YouTuben asettama rajoitus.",
+		"watch": "Voit katsoa nykyisen videon YouTubessa: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video keskeytyi, kun tämä välilehti oli piilossa. Pidä välilehti näkyvissä tai avaa CueVote omaan ikkunaansa, jotta kuuntelu jatkuu.",
+		"outOfView": "Seuraava video alkaa, kun soitin on näkyvissä.",
+		"showPlayer": "Näytä soitin"
+	},
 	"safety": {
 		"more": "Valikko",
 		"moreTitle": "Turvallisuus ja apu",

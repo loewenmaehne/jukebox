@@ -368,6 +368,32 @@ export default {
 	"attribution": {
 		"youtube": "Dibangunkan dengan YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Undian, cadangan dan masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"votesSuggestions": "Undian dan cadangan datang daripada CueVote, bukan daripada YouTube.",
+		"suggestionsProgramme": "Cadangan dan masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"suggestions": "Cadangan datang daripada CueVote, bukan daripada YouTube.",
+		"programme": "Masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"bans": "Larangan datang daripada CueVote, bukan daripada YouTube.",
+		"devices": "Bilangan peranti yang disambungkan datang daripada CueVote, bukan daripada YouTube."
+	},
+	"sync": {
+		"lead": "Semua orang dalam saluran ini menonton detik video yang sama.",
+		"host": "Hanya hos boleh melangkau ke depan atau ke belakang, dengan bar CueVote sendiri, dan bukan semasa atur cara.",
+		"own": "Ini datang daripada CueVote, bukan daripada YouTube.",
+		"watch": "Anda boleh menonton video ini sendiri di YouTube: {link}.",
+		"programme": "Dalam atur cara, hos boleh memainkan sebahagian sahaja daripada sesebuah video. Hos menentukan di mana bahagian itu bermula dan berakhir."
+	},
+	"remote": {
+		"lead": "Di sini anda mengundi dan mencadangkan video. Video dimainkan pada skrin hos.",
+		"own": "Beginilah CueVote berfungsi, bukan had yang ditetapkan oleh YouTube.",
+		"watch": "Anda boleh menonton video semasa di YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video dijeda semasa tab ini tersembunyi. Pastikan tab kelihatan, atau buka CueVote dalam tetingkap sendiri, untuk terus mendengar.",
+		"outOfView": "Video seterusnya bermula apabila pemain kelihatan.",
+		"showPlayer": "Tunjukkan pemain"
+	},
 	"safety": {
 		"more": "Lagi",
 		"moreTitle": "Keselamatan dan bantuan",

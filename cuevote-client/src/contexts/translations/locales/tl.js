@@ -370,6 +370,32 @@ export default {
 	"attribution": {
 		"youtube": "Binuo gamit ang YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Galing sa CueVote ang mga boto, mungkahi at oras ng programa, hindi sa YouTube.",
+		"votesSuggestions": "Galing sa CueVote ang mga boto at mungkahi, hindi sa YouTube.",
+		"suggestionsProgramme": "Galing sa CueVote ang mga mungkahi at oras ng programa, hindi sa YouTube.",
+		"suggestions": "Galing sa CueVote ang mga mungkahi, hindi sa YouTube.",
+		"programme": "Galing sa CueVote ang mga oras ng programa, hindi sa YouTube.",
+		"bans": "Galing sa CueVote ang mga pagbabawal, hindi sa YouTube.",
+		"devices": "Galing sa CueVote ang bilang ng mga nakakonektang device, hindi sa YouTube."
+	},
+	"sync": {
+		"lead": "Iisang sandali ng video ang pinapanood ng lahat sa channel na ito.",
+		"host": "Ang host lang ang makakapag-skip pasulong o pabalik, gamit ang sariling bar ng CueVote, at hindi habang may programa.",
+		"own": "Galing ito sa CueVote, hindi sa YouTube.",
+		"watch": "Mapapanood mo nang mag-isa ang video sa YouTube: {link}.",
+		"programme": "Sa isang programa, puwedeng bahagi lang ng video ang i-play ng host. Ang host ang nagtatakda kung saan magsisimula at matatapos ang bahaging iyon."
+	},
+	"remote": {
+		"lead": "Dito ka bumoboto at nagmumungkahi ng mga video. Tumutugtog ang video sa screen ng host.",
+		"own": "Ganito gumagana ang CueVote, hindi ito limitasyong itinakda ng YouTube.",
+		"watch": "Mapapanood mo ang kasalukuyang video sa YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Na-pause ang video habang nakatago ang tab na ito. Panatilihing nakikita ang tab, o buksan ang CueVote sa sarili nitong window, para tuloy ang pakikinig.",
+		"outOfView": "Magsisimula ang susunod na video kapag nakikita na ang player.",
+		"showPlayer": "Ipakita ang player"
+	},
 	"safety": {
 		"more": "Higit pa",
 		"moreTitle": "Kaligtasan at tulong",

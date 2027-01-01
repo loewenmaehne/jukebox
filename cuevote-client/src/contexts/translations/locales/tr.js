@@ -370,6 +370,32 @@ export default {
 	"attribution": {
 		"youtube": "YouTube ile geliştirildi"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Oylar, öneriler ve program saatleri YouTube'dan değil, CueVote'tan gelir.",
+		"votesSuggestions": "Oylar ve öneriler YouTube'dan değil, CueVote'tan gelir.",
+		"suggestionsProgramme": "Öneriler ve program saatleri YouTube'dan değil, CueVote'tan gelir.",
+		"suggestions": "Öneriler YouTube'dan değil, CueVote'tan gelir.",
+		"programme": "Program saatleri YouTube'dan değil, CueVote'tan gelir.",
+		"bans": "Yasaklar YouTube'dan değil, CueVote'tan gelir.",
+		"devices": "Bağlı cihaz sayısı YouTube'dan değil, CueVote'tan gelir."
+	},
+	"sync": {
+		"lead": "Bu kanaldaki herkes videonun aynı anını izler.",
+		"host": "Yalnızca ev sahibi, CueVote'un kendi çubuğuyla ileri veya geri sarabilir; program sırasında saramaz.",
+		"own": "Bu, YouTube'dan değil, CueVote'tan gelir.",
+		"watch": "Videoyu YouTube'da kendi başınıza izleyebilirsiniz: {link}.",
+		"programme": "Bir programda ev sahibi bir videonun yalnızca bir kesitini de oynatabilir. Kesitin nerede başlayıp nerede biteceğini ev sahibi belirler."
+	},
+	"remote": {
+		"lead": "Burada oy verir ve video önerirsiniz. Video, ev sahibinin ekranında oynar.",
+		"own": "CueVote böyle çalışır; bu, YouTube'un koyduğu bir sınır değildir.",
+		"watch": "Şu anki videoyu YouTube'da izleyebilirsiniz: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Bu sekme gizliyken video duraklatıldı. Dinlemeye devam etmek için sekmeyi görünür tutun veya CueVote'u kendi penceresinde açın.",
+		"outOfView": "Sıradaki video, oynatıcı görünür olduğunda başlar.",
+		"showPlayer": "Oynatıcıyı göster"
+	},
 	"safety": {
 		"more": "Daha fazla",
 		"moreTitle": "Güvenlik ve yardım",

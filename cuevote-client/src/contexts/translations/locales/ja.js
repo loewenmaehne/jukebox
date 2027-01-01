@@ -368,6 +368,32 @@ export default {
 	"attribution": {
 		"youtube": "YouTube と共に開発"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "投票、リクエスト、プログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"votesSuggestions": "投票とリクエストはCueVoteのもので、YouTubeのものではありません。",
+		"suggestionsProgramme": "リクエストとプログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"suggestions": "リクエストはCueVoteのもので、YouTubeのものではありません。",
+		"programme": "プログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"bans": "禁止の設定はCueVoteのもので、YouTubeのものではありません。",
+		"devices": "接続中のデバイス数はCueVoteのもので、YouTubeのものではありません。"
+	},
+	"sync": {
+		"lead": "このチャンネルでは、全員が動画の同じ場面を見ています。",
+		"host": "早送りや巻き戻しができるのは主催者だけで、CueVote独自のバーを使います。プログラム中はできません。",
+		"own": "これはCueVoteによるもので、YouTubeによるものではありません。",
+		"watch": "この動画は、YouTubeで個別に視聴できます：{link}。",
+		"programme": "プログラムでは、主催者が動画の一部の区間だけを再生することもあります。その区間の開始位置と終了位置は主催者が決めます。"
+	},
+	"remote": {
+		"lead": "ここでは投票と動画のリクエストができます。動画は主催者の画面で再生されます。",
+		"own": "これはCueVoteの仕組みであり、YouTubeによる制限ではありません。",
+		"watch": "現在の動画はYouTubeで視聴できます：{link}。"
+	},
+	"playerNote": {
+		"hiddenPause": "このタブが表示されていない間に、動画が一時停止しました。聴き続けるには、タブを表示したままにするか、CueVoteを専用のウィンドウで開いてください。",
+		"outOfView": "次の動画は、プレーヤーが画面に表示されると始まります。",
+		"showPlayer": "プレーヤーを表示"
+	},
 	"safety": {
 		"more": "その他",
 		"moreTitle": "安全とヘルプ",

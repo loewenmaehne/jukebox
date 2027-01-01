@@ -372,6 +372,32 @@ export default {
 	"attribution": {
 		"youtube": "פותח עם YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "ההצבעות, ההצעות וזמני התוכנית מגיעים מ-CueVote, לא מ-YouTube.",
+		"votesSuggestions": "ההצבעות וההצעות מגיעות מ-CueVote, לא מ-YouTube.",
+		"suggestionsProgramme": "ההצעות וזמני התוכנית מגיעים מ-CueVote, לא מ-YouTube.",
+		"suggestions": "ההצעות מגיעות מ-CueVote, לא מ-YouTube.",
+		"programme": "זמני התוכנית מגיעים מ-CueVote, לא מ-YouTube.",
+		"bans": "החסימות מגיעות מ-CueVote, לא מ-YouTube.",
+		"devices": "מספר המכשירים המחוברים מגיע מ-CueVote, לא מ-YouTube."
+	},
+	"sync": {
+		"lead": "כל מי שבערוץ הזה רואה את אותו רגע בסרטון.",
+		"host": "רק המארח יכול לדלג קדימה או אחורה, בפס של CueVote, ולא במהלך תוכנית.",
+		"own": "זה מגיע מ-CueVote, לא מ-YouTube.",
+		"watch": "אפשר לצפות בסרטון לבד ב-YouTube: {link}.",
+		"programme": "בתוכנית המארח יכול להפעיל גם רק קטע מסרטון. המארח קובע היכן הקטע מתחיל והיכן הוא נגמר."
+	},
+	"remote": {
+		"lead": "כאן מצביעים ומציעים סרטונים. הסרטון מתנגן על המסך של המארח.",
+		"own": "כך CueVote פועל, זו לא הגבלה של YouTube.",
+		"watch": "אפשר לצפות בסרטון הנוכחי ב-YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "הסרטון הושהה בזמן שהכרטיסייה הזאת הייתה מוסתרת. השאירו את הכרטיסייה גלויה או פתחו את CueVote בחלון משלו כדי להמשיך להאזין.",
+		"outOfView": "הסרטון הבא יתחיל כשהנגן יהיה גלוי.",
+		"showPlayer": "הצג את הנגן"
+	},
 	"safety": {
 		"more": "עוד",
 		"moreTitle": "בטיחות ועזרה",

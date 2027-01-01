@@ -301,6 +301,16 @@ The following packages offer a choice of licenses. CueVote elects the indicated 
 - `expand-template@2.0.3` — offered as `(MIT OR WTFPL)`, used under **MIT**
 - `rc@1.2.8` — offered as `(BSD-2-Clause OR MIT OR Apache-2.0)`, used under **MIT**
 
+## Third-Party Branding
+
+The frontend shows YouTube's "Developed with YouTube" logo next to content from YouTube. The logo is not open source and is not covered by this project's license.
+
+| File | Source | Fetched | Terms |
+| --- | --- | --- | --- |
+| `cuevote-client/public/developed-with-youtube-sentence-case-light.png` | <https://developers.google.com/static/youtube/images/developed-with-youtube-sentence-case-light.png> | 2027-01-01 | YouTube branding, used under the YouTube API Services Branding Guidelines, not covered by this project's license |
+
+The file is YouTube's own, unchanged (SHA-256 `b0a3ef7015b44b4ecb579248409a6435692d0e01848b8da35e1b6e0462548794`).
+
 ---
 
 ## Copyright Lines and License Texts

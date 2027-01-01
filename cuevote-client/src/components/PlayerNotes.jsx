@@ -1,0 +1,200 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 Julian Zienert
+//
+// What CueVote says at the player about its own way of playing a video from
+// YouTube. Where an app limits what YouTube's player can do, YouTube's
+// Developer Policies (III.C.7) ask for three things: the limit in plain words,
+// that it is the app's and not YouTube's, and a way to the whole thing, which
+// is the link to the video on YouTube. Four notes:
+//   SyncNote         next to the player: everyone sees the same moment of the
+//                    video, and only the host moves it
+//   RemoteNote       in a view without a player: the video plays on the
+//                    host's screen
+//   HiddenPauseNote  the video paused because its tab was hidden
+//   OutOfViewNote    the next video waits until the player is in view
+// None of them lies over the player, a picture or the list. Each stands in the
+// page, and what a note opens stands under it and moves the rest down.
+import React, { useId, useState } from 'react';
+import PropTypes from 'prop-types';
+import { ChevronDown, Eye, EyeOff } from 'lucide-react';
+import { Language } from '../contexts/LanguageContext';
+import { textDirection } from './programmeFormat';
+import { StatusBar, StatusBarButton } from './PlayerStatus';
+
+// Sentences that follow one another in a paragraph: a space between them, and
+// none in Chinese and Japanese, whose full stop brings its own.
+const sentenceGap = (language) => (/^(zh|ja)/.test(language) ? '' : ' ');
+
+// A sentence that ends in the link to the video on YouTube. The link's text
+// is the name "YouTube", in every language.
+function Watch({ text, href }) {
+	const [before, after = ''] = text.split('{link}');
+	return (
+		<>
+			{before}
+			<a
+				href={href}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="cv-hit font-medium text-ink underline decoration-ink-3 underline-offset-2 transition-colors duration-150 ease-cv hover:decoration-ink"
+			>
+				YouTube
+			</a>
+			{after}
+		</>
+	);
+}
+
+Watch.propTypes = {
+	text: PropTypes.string.isRequired,
+	href: PropTypes.string.isRequired,
+};
+
+// The part both quiet notes are made of: a first sentence that is always
+// there, and the rest, which that sentence opens. As quiet as the line about
+// CueVote's own numbers (OwnDataNote), so the two read as one group.
+// `expanded`:
+//   false   (default) the first sentence, with an arrow; it opens the rest
+//   true    all of it, and nothing to open
+//   'wide'  all of it where the note itself is at least 34rem wide, and the
+//           first sentence elsewhere. The note then takes the whole width of
+//           the place it stands in.
+function Note({ lead, expanded = false, className = '', children }) {
+	const { language } = Language.useLanguage();
+	const [open, setOpen] = useState(false);
+	const rest = useId();
+	const all = expanded === true;
+	const fits = expanded === 'wide';
+	return (
+		<div
+			dir={textDirection(language)}
+			className={`text-[13px] leading-5 text-ink-2 ${fits ? 'w-full [container-type:inline-size]' : ''} ${className}`}
+		>
+			{!all && (
+				<button
+					type="button"
+					aria-expanded={open}
+					aria-controls={rest}
+					onClick={() => setOpen((is) => !is)}
+					className={`cv-hit max-w-full rounded text-start transition-colors duration-150 ease-cv hover:text-ink active:text-ink ${fits ? '[@container(min-width:34rem)]:hidden' : ''}`}
+				>
+					{/* The arrow stays with the sentence's last word. */}
+					{lead}{'\u00A0'}
+					<ChevronDown
+						size={14}
+						aria-hidden="true"
+						className={`inline-block align-[-2px] text-ink-3 transition-transform duration-150 ease-cv motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+					/>
+				</button>
+			)}
+			{(all || fits) && <p className={all ? '' : 'hidden [@container(min-width:34rem)]:block'}>{lead}</p>}
+			<div
+				id={rest}
+				className={`mt-1 space-y-1 ${all || open ? '' : (fits ? 'hidden [@container(min-width:34rem)]:block' : 'hidden')}`}
+			>
+				{children}
+			</div>
+		</div>
+	);
+}
+
+const expandedType = PropTypes.oneOfType([PropTypes.bool, PropTypes.oneOf(['wide'])]);
+
+Note.propTypes = {
+	lead: PropTypes.string.isRequired,
+	expanded: expandedType,
+	className: PropTypes.string,
+	children: PropTypes.node,
+};
+
+/**
+ * Next to the player, on every device that shows one: everyone in the channel
+ * sees the same moment of the video, only the host can move it, that is
+ * CueVote's doing, and here is the video on YouTube.
+ * `videoUrl`: the video that plays, on YouTube. Without it the sentence with
+ * the link is left out.
+ * `inProgramme`: a programme runs; the host may play only a part of a video.
+ * `expanded`: false (default) shows the first sentence, which opens the rest;
+ * true shows all of it; 'wide' shows all of it where the note is at least
+ * 34rem wide.
+ */
+export function SyncNote({ videoUrl, inProgramme = false, expanded = false, className = '' }) {
+	const { t, language } = Language.useLanguage();
+	const gap = sentenceGap(language);
+	return (
+		<Note lead={t('sync.lead')} expanded={expanded} className={className}>
+			{/* What the host can do, then whose doing that is: the second
+			    paragraph speaks for all of the first. */}
+			<p>{t('sync.host')}{inProgramme && gap + t('sync.programme')}</p>
+			<p>{t('sync.own')}{videoUrl && <>{gap}<Watch text={t('sync.watch')} href={videoUrl} /></>}</p>
+		</Note>
+	);
+}
+
+SyncNote.propTypes = {
+	videoUrl: PropTypes.string,
+	inProgramme: PropTypes.bool,
+	expanded: expandedType,
+	className: PropTypes.string,
+};
+
+/**
+ * In a view of a YouTube channel that has no player (a phone's or a tablet's
+ * browser, a channel that shows its guests only the list): here one votes and
+ * suggests, the video plays on the host's screen, that is how CueVote works,
+ * and here is the video on YouTube.
+ * `videoUrl`: the video that plays, on YouTube. Without it the sentence with
+ * the link is left out.
+ * `expanded`: as for SyncNote.
+ */
+export function RemoteNote({ videoUrl, expanded = false, className = '' }) {
+	const { t, language } = Language.useLanguage();
+	return (
+		<Note lead={t('remote.lead')} expanded={expanded} className={className}>
+			<p>{t('remote.own')}{videoUrl && <>{sentenceGap(language)}<Watch text={t('remote.watch')} href={videoUrl} /></>}</p>
+		</Note>
+	);
+}
+
+RemoteNote.propTypes = {
+	videoUrl: PropTypes.string,
+	expanded: expandedType,
+	className: PropTypes.string,
+};
+
+/**
+ * The video paused while its tab was hidden: a slim bar in the page, with a
+ * cross. `onClose` takes it away.
+ */
+export function HiddenPauseNote({ onClose }) {
+	const { t, language } = Language.useLanguage();
+	return (
+		<StatusBar icon={EyeOff} onClose={onClose}>
+			<span dir={textDirection(language)}>{t('playerNote.hiddenPause')}</span>
+		</StatusBar>
+	);
+}
+
+HiddenPauseNote.propTypes = {
+	onClose: PropTypes.func,
+};
+
+/**
+ * The player is not in view, and the next video waits for it: a slim bar in
+ * the page with one button. `onShowPlayer` brings the player into view.
+ */
+export function OutOfViewNote({ onShowPlayer }) {
+	const { t, language } = Language.useLanguage();
+	return (
+		<StatusBar
+			icon={Eye}
+			action={<StatusBarButton onClick={onShowPlayer}>{t('playerNote.showPlayer')}</StatusBarButton>}
+		>
+			<span dir={textDirection(language)}>{t('playerNote.outOfView')}</span>
+		</StatusBar>
+	);
+}
+
+OutOfViewNote.propTypes = {
+	onShowPlayer: PropTypes.func,
+};

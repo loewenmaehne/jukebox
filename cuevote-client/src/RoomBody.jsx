@@ -3363,6 +3363,7 @@ function RoomBody() {
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
               edge={CINEMA_EDGE}
+              showYouTubeAttribution={!isAppleRoom}
               docked={isPhoneLayout}
               showVolume={showVolume && playerConsent}
             />

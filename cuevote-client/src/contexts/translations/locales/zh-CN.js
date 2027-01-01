@@ -368,6 +368,32 @@ export default {
 	"attribution": {
 		"youtube": "基于 YouTube 开发"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "投票、点歌和节目单时间来自 CueVote，而非 YouTube。",
+		"votesSuggestions": "投票和点歌来自 CueVote，而非 YouTube。",
+		"suggestionsProgramme": "点歌和节目单时间来自 CueVote，而非 YouTube。",
+		"suggestions": "点歌信息来自 CueVote，而非 YouTube。",
+		"programme": "节目单时间来自 CueVote，而非 YouTube。",
+		"bans": "禁播信息来自 CueVote，而非 YouTube。",
+		"devices": "已连接设备数来自 CueVote，而非 YouTube。"
+	},
+	"sync": {
+		"lead": "此频道里的所有人看到的都是视频的同一时刻。",
+		"host": "只有主持人可以快进或快退，使用的是 CueVote 自己的进度条，节目单播放期间不可以。",
+		"own": "这是 CueVote 的规则，而非 YouTube 的规则。",
+		"watch": "你可以在 YouTube 上自行观看该视频：{link}。",
+		"programme": "在节目单中，主持人也可以只播放视频的一个片段。片段从哪里开始、到哪里结束，由主持人决定。"
+	},
+	"remote": {
+		"lead": "你在这里投票和点歌。视频在主持人的屏幕上播放。",
+		"own": "这是 CueVote 的运作方式，而非 YouTube 设置的限制。",
+		"watch": "你可以在 YouTube 上观看当前视频：{link}。"
+	},
+	"playerNote": {
+		"hiddenPause": "此标签页被隐藏时，视频已暂停。请让标签页保持可见，或在单独的窗口中打开 CueVote，以便继续收听。",
+		"outOfView": "播放器出现在画面中时，下一个视频才会开始。",
+		"showPlayer": "显示播放器"
+	},
 	"safety": {
 		"more": "更多",
 		"moreTitle": "安全与帮助",

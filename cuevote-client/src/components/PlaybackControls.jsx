@@ -8,6 +8,7 @@ import { Language } from '../contexts/LanguageContext';
 import { useLatestRef } from '../hooks/useLatestRef';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { VersionNote } from "./VersionNote";
+import { YouTubeLogo } from "./YouTubeLogo";
 import { VERSION_NOTE_MS, versionReason } from "../utils/otherVersion";
 import { remToPx } from "../utils/remToPx";
 
@@ -56,6 +57,9 @@ export function PlaybackControls({
   // How high the strip is that brings the bar back in cinema mode, in pixels.
   // The video ends above it.
   edge = 0,
+  // A YouTube channel. Cinema mode has no header, so there the bar carries
+  // YouTube's logo, next to the title it names, and the logo leaves with it.
+  showYouTubeAttribution = false,
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [tempVisible, setTempVisible] = useState(false);
@@ -357,6 +361,9 @@ export function PlaybackControls({
           </div>
 
           <div className="flex items-center gap-1 text-ink-2 flex-shrink-0 [@container(max-width:14.99rem)]:ml-auto">
+            {/* In a bar under 44rem it takes a line of its own, below. A low
+                window (a phone on its side) has no height for that line. */}
+            {isCinemaMode && showYouTubeAttribution && <YouTubeLogo className="-my-1.5 [@media(min-height:500px)]:[@container(max-width:43.99rem)]:hidden" />}
             {showVolume && (
               <button
                 onClick={(event) => {
@@ -421,6 +428,8 @@ export function PlaybackControls({
           </div>
         </div>
 
+        {isCinemaMode && showYouTubeAttribution && <YouTubeLogo className="-my-1.5 ms-auto hidden [@media(min-height:500px)]:[@container(max-width:43.99rem)]:block" />}
+
         {/* The reason opens inside the bar, which grows by it: nothing may
             lie over the player. Closed, it takes no room, not even the gap.
             The 4 px around it are for the ring of the focus on its link. */}
@@ -462,4 +471,5 @@ PlaybackControls.propTypes = {
   showVolume: PropTypes.bool,
   stayShown: PropTypes.bool,
   edge: PropTypes.number,
+  showYouTubeAttribution: PropTypes.bool,
 };

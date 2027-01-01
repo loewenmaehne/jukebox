@@ -370,6 +370,32 @@ export default {
 	"attribution": {
 		"youtube": "Developed with YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Votes, suggestions and programme times come from CueVote, not from YouTube.",
+		"votesSuggestions": "Votes and suggestions come from CueVote, not from YouTube.",
+		"suggestionsProgramme": "Suggestions and programme times come from CueVote, not from YouTube.",
+		"suggestions": "Suggestions come from CueVote, not from YouTube.",
+		"programme": "Programme times come from CueVote, not from YouTube.",
+		"bans": "Bans come from CueVote, not from YouTube.",
+		"devices": "The number of connected devices comes from CueVote, not from YouTube."
+	},
+	"sync": {
+		"lead": "Everyone in this channel watches the same moment of the video.",
+		"host": "Only the host can skip ahead or back, with CueVote's own bar, and not during a programme.",
+		"own": "This comes from CueVote, not from YouTube.",
+		"watch": "You can watch the video on your own on YouTube: {link}.",
+		"programme": "In a programme, the host can play only part of a video. The host sets where that part starts and ends."
+	},
+	"remote": {
+		"lead": "Here you vote and suggest. The video plays on the host's screen.",
+		"own": "This is how CueVote works, not a limit set by YouTube.",
+		"watch": "You can watch the current video on YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "The video paused while this tab was hidden. Keep the tab in view, or open CueVote in its own window, to keep listening.",
+		"outOfView": "The next video starts when the player is in view.",
+		"showPlayer": "Show player"
+	},
 	"safety": {
 		"more": "More",
 		"moreTitle": "Safety and help",

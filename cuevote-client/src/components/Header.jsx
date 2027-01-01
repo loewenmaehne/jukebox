@@ -11,7 +11,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Language } from '../contexts/LanguageContext';
 import { deviceDetection } from '../utils/deviceDetection';
 import { DeleteAccountForm } from './DeleteAccountForm';
-import { YouTubeBrandSubtitle } from './YouTubeBrandSubtitle';
+import { YouTubeLogo } from './YouTubeLogo';
 import { SegmentedControl } from './SegmentedControl';
 import { displayName, isSignedIn } from '../utils/participation';
 import { Avatar } from "./Avatar";
@@ -457,13 +457,17 @@ export function Header({
             <Ellipsis size={18} />
           </button>
         )}
-        {showYouTubeAttribution && <YouTubeBrandSubtitle className="flex-shrink-0 whitespace-nowrap" />}
+        {/* YouTube's logo, at the far end of the bar from the wordmark. Its free
+            room reaches into the bar's own, so the bar keeps its height. A
+            window under 1024 px has no room for it beside the buttons: it
+            gets a row of its own there, below. */}
+        {showYouTubeAttribution && <YouTubeLogo className="-my-1.5 max-lg:hidden" />}
       </div>
 
-      {/* Phones (< md): one slim row (leave, wordmark, the channel's name over
-          its music source, share, settings, account) and the room's views as
-          tabs below it. Suggesting lives at the bottom of the screen there,
-          see RoomBody.
+      {/* Phones (< md): one slim row (leave, wordmark, the channel's name, under
+          it "Apple Music" in such a channel, share, settings, account) and
+          the room's views as tabs below it. Suggesting lives at the bottom
+          of the screen there, see RoomBody.
           A narrow row keeps the name and every button on the screen, from
           280 px and at large text sizes (rem, so a larger root font counts
           as a narrower row): under 21.5rem the wordmark makes way for the
@@ -475,9 +479,7 @@ export function Header({
           <div className="flex-none [@container(max-width:21.49rem)]:sr-only">{wordmark}</div>
           <div className="ml-2 min-w-[3rem] flex-1 leading-tight [@container(max-width:21.49rem)]:ml-0.5">
             <p id="room-channel-name" dir="auto" title={channelName} className="cv-bidi truncate text-sm font-semibold text-ink">{channelName}</p>
-            {showYouTubeAttribution
-              ? <YouTubeBrandSubtitle className="max-w-full truncate align-top" />
-              : <span className="block truncate text-[11px] font-semibold leading-4 text-orange-400">Apple Music</span>}
+            {!showYouTubeAttribution && <span className="block truncate text-[11px] font-semibold leading-4 text-orange-400">Apple Music</span>}
           </div>
           <div className="ml-auto flex flex-none items-center gap-1">
             <button
@@ -523,6 +525,13 @@ export function Header({
           />
         </div>
       </div>
+
+      {/* YouTube's logo in a row of its own, at the end of the header, on a
+          phone and in a narrow window: the rows above have no room for it
+          at the size YouTube asks for. Its free room below is the
+          header's own; above, it keeps clear of the light under a phone's
+          tabs. */}
+      {showYouTubeAttribution && <YouTubeLogo className="-mb-1.5 ms-auto mt-1.5 md:-mb-2 md:mt-0 lg:hidden" />}
 
       {
         showExitConfirm && createPortal(

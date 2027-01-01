@@ -374,6 +374,32 @@ export default {
 	"attribution": {
 		"youtube": "Vyvinuto s YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Hlasy, návrhy a časy programu pocházejí z CueVote, ne z YouTube.",
+		"votesSuggestions": "Hlasy a návrhy pocházejí z CueVote, ne z YouTube.",
+		"suggestionsProgramme": "Návrhy a časy programu pocházejí z CueVote, ne z YouTube.",
+		"suggestions": "Návrhy pocházejí z CueVote, ne z YouTube.",
+		"programme": "Časy programu pocházejí z CueVote, ne z YouTube.",
+		"bans": "Zákazy pocházejí z CueVote, ne z YouTube.",
+		"devices": "Počet připojených zařízení pochází z CueVote, ne z YouTube."
+	},
+	"sync": {
+		"lead": "Všichni v tomto kanálu vidí stejný okamžik videa.",
+		"host": "Přetáčet dopředu nebo zpět může jen hostitel, a to lištou CueVote a ne během programu.",
+		"own": "Tak to určuje CueVote, ne YouTube.",
+		"watch": "Video si můžete pustit sami na YouTube: {link}.",
+		"programme": "V programu může hostitel přehrát i jen úsek videa. Hostitel určuje, kde tento úsek začíná a končí."
+	},
+	"remote": {
+		"lead": "Tady hlasujete a navrhujete videa. Video se přehrává na obrazovce hostitele.",
+		"own": "Tak funguje CueVote, není to omezení ze strany YouTube.",
+		"watch": "Aktuální video si můžete pustit na YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video se pozastavilo, když tato karta nebyla vidět. Nechte kartu viditelnou nebo otevřete CueVote ve vlastním okně, abyste mohli poslouchat dál.",
+		"outOfView": "Další video se spustí, až bude přehrávač vidět.",
+		"showPlayer": "Zobrazit přehrávač"
+	},
 	"safety": {
 		"more": "Více",
 		"moreTitle": "Bezpečnost a pomoc",

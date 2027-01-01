@@ -58,6 +58,8 @@ export const WORST_SONGS = [
 	['Intro', 'The xx'],
 	['Intro', 'The xx'],
 	['  Leading   and   trailing   spaces  ', 'dana'],
+	['Sommernachtstraum am Baggersee – das komplette Wohnzimmerkonzert mit allen Zugaben (Live-Mitschnitt in voller Länge)', 'Wohnzimmerkonzerte Niederrhein'],
+	['เพลงรักริมทะเลยามเย็น (มิวสิกวิดีโออย่างเป็นทางการ)', 'ดนตรีริมทะเล'],
 ];
 
 // Who suggested it: a long name, a short one, a guest, emoji first, a name
@@ -77,7 +79,7 @@ export const WORST_SUGGESTERS = [
 export const WORST_SCORES = [1284, 99, 12, 1, 0, 0, -1, -12, 3, 2, 1, 0, 0];
 
 // A picture that fails to load: the fallback has to show.
-const BROKEN_PICTURE = 'data:image/png;base64,AAAA';
+export const BROKEN_PICTURE = 'data:image/png;base64,AAAA';
 export const WORST_USER = { name: 'Christopher Alexander Montgomery III', picture: BROKEN_PICTURE };
 
 // [name, options] for the lobby's channel(): see __LobbyPreview.jsx.
@@ -93,6 +95,12 @@ export const WORST_CHANNELS = [
 	['🦊🔥🎉', { provider: 'apple', listeners: 7, line: 'Hosted by ' }],
 	['Party', { listeners: 5, thumb: 4, flag: 'gb', track: WORST_SONGS[2] }],
 	['Party', { listeners: 5, thumb: 4, flag: 'gb', track: WORST_SONGS[2], line: 'null' }],
+	// A long title and one in Thai under their stills; a track without a
+	// picture and one whose picture does not load: both cards are plain.
+	['Wohnzimmer', { listeners: 8, thumb: 0, flag: 'de', track: WORST_SONGS[13] }],
+	['บ้านริมทะเล', { listeners: 4, thumb: 1, flag: 'th', track: WORST_SONGS[14] }],
+	['Kein Bild', { listeners: 2, thumb: false, flag: 'de', track: WORST_SONGS[13] }],
+	['Bild lädt nicht', { listeners: 2, thumb: BROKEN_PICTURE, flag: 'de', track: WORST_SONGS[14] }],
 	['Đêm Nhạc Trẻ Sài Gòn', { listeners: 12345, thumb: 5, flag: 'vn', isPublic: false, password: true, mine: true }],
 	['  Sam   Lee ', { provider: 'apple', isPublic: false, password: true, flag: 'us' }],
 ];
