@@ -1562,6 +1562,9 @@ function RoomBody() {
         }
         const entry = currentTrackRef.current;
         if (isProgrammeEntry(entry) && loadedEntryRef.current !== entry.id) return;
+        // The title that waits has not been tried: the error is that of the
+        // one before.
+        if (loadedEntryRef.current === OVER) return;
         if ([100, 101, 150, 153].includes(errorCode)) {
           // Refused only when someone tapped on its start button here.
           const tapped = isProgrammeEntry(entry) && !switchedOnRef.current && tappedInPauseRef.current != null;
@@ -1852,6 +1855,7 @@ function RoomBody() {
   const waitForView = useCallback((id) => {
     setWaitingId(id);
     if (loadedEntryRef.current === OVER) return;
+    clearTimeout(givenRef.current?.doubt);
     holdEntry(OVER);
     callPlayer('pauseVideo');
   }, [holdEntry, callPlayer]);
