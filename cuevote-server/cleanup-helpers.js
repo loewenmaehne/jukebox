@@ -400,6 +400,15 @@ function purgeModerationData(db, nowSeconds = Math.floor(Date.now() / 1000)) {
   return { decided, open, deletedTargets, guestBans, banMarkers, blockMarkers, removalMarkers, dismissals, titles };
 }
 
+// How long the proof of a consent is kept (migration 020), a day shorter than
+// the three years the privacy policy names: the cleanup runs once a day.
+const CONSENT_KEEP_DAYS = 3 * 365 - 1;
+
+/** Deletes the proof of consents given too long ago. Returns how many. */
+function purgeConsents(db, nowSeconds = Math.floor(Date.now() / 1000)) {
+  return db.prepare('DELETE FROM consents WHERE given_at < ?').run(nowSeconds - CONSENT_KEEP_DAYS * 24 * 60 * 60).changes;
+}
+
 module.exports = {
   METADATA_DAYS,
   MAX_METADATA_AGE_S,
@@ -422,4 +431,6 @@ module.exports = {
   CLEAR_PAST_PROGRAMME_DATA_SQL,
   purgeModerationData,
   MODERATION_RETENTION_DAYS,
+  purgeConsents,
+  CONSENT_KEEP_DAYS,
 };

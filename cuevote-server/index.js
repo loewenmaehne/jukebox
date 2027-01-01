@@ -549,8 +549,8 @@ wss.on("connection", (ws, req) => {
     clients.add(ws);
 
     // What this server offers beyond the basics, for the page to decide which
-    // sign-in buttons to show.
-    ws.send(JSON.stringify({ type: "FEATURES", payload: { appleSignIn: appleSignIn.enabled } }));
+    // sign-in buttons to show, and whether to tell it about a consent.
+    ws.send(JSON.stringify({ type: "FEATURES", payload: { appleSignIn: appleSignIn.enabled, consentProof: true } }));
 
     // Default Join (Lobby or specific room)
     // REMOVED: Do not auto-join "synthwave". Wait for explicit JOIN_ROOM.
@@ -1408,6 +1408,18 @@ wss.on("connection", (ws, req) => {
                         return;
                     }
                     ws.send(JSON.stringify({ type: "TERMS_ACCEPTED", payload: { version: accepted.version, user: ownAccountView(ws.user) } }));
+                    return;
+                }
+                case "CONSENT": {
+                    // No account, no guest ID: only the random number of the
+                    // consent itself. Without an answer the page sends it
+                    // again with its next connection.
+                    const consentResult = schemas.ConsentPayload.safeParse(parsedMessage.payload);
+                    if (!consentResult.success) return;
+                    const { id, to, version, ended } = consentResult.data;
+                    if (ended) db.endConsent(id);
+                    else if (!db.keepConsent(id, to, version)) return;
+                    ws.send(JSON.stringify({ type: "CONSENT_KEPT", payload: { id } }));
                     return;
                 }
                 case "DEBUG": {

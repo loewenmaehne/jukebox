@@ -7,7 +7,7 @@ const { parentPort } = require('worker_threads');
 const Database = require('better-sqlite3');
 const logger = require('./logger');
 const {
-  MAX_METADATA_AGE_S, cleanRoomStates, storePlayedVideo, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData,
+  MAX_METADATA_AGE_S, cleanRoomStates, storePlayedVideo, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, purgeConsents,
 } = require('./cleanup-helpers');
 
 const db = new Database('cuevote.db');
@@ -82,6 +82,8 @@ const runDailyCleanupTx = db.transaction(() => {
   // Reports, guest bans: same retention as db.js runDailyCleanup.
   const m = purgeModerationData(db, now);
   logger.info(`[DB Worker Cleanup] Moderation retention - decided reports: ${m.decided}, stale open reports: ${m.open}, reports about deleted accounts: ${m.deletedTargets}, guest bans: ${m.guestBans}, expired ban markers: ${m.banMarkers}, expired block markers: ${m.blockMarkers}, expired removal markers: ${m.removalMarkers}, ended dismissal quiet times: ${m.dismissals}, old video titles in reports: ${m.titles}.`);
+
+  logger.info(`[DB Worker Cleanup] Removed ${purgeConsents(db, now)} old proofs of a consent.`);
 });
 
 // Message handler — all operations are fire-and-forget

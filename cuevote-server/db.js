@@ -8,7 +8,7 @@ const {
   METADATA_DAYS, MAX_METADATA_AGE_S,
   tracksOf, fetchedAt, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState, purgeParticipantsFromState,
   videosInState, takeVideosOutOfState,
-  forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS,
+  forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS, purgeConsents,
 } = require('./cleanup-helpers');
 const { keptSettings } = require('./room-settings');
 const { KEY_NAME: REPORT_KEY, pseudonym, addressHash } = require('./pseudonyms');
@@ -185,6 +185,9 @@ function noteLostLibraries(roomIds) {
 const BAN_MARKER_DAYS = 729;
 
 const DAY_S = 24 * 60 * 60;
+
+// So that nobody fills the disk with made-up consents (keepConsent).
+const MAX_CONSENTS_A_DAY = 10000;
 
 // The key that turns a reporter's id into the hash a report keeps (see
 // reporterKey). Stored, not configured: it has to outlive a restart, or a
@@ -1637,6 +1640,28 @@ module.exports = {
     return module.exports.getUser(userId);
   },
 
+  // Proof that a browser allowed YouTube or Apple (migration 020). Returns false
+  // when nothing was kept: too many came today, and the browser tells it again
+  // with its next connection. A limit for all of them together, since everybody
+  // at a party may come from one address.
+  keepConsent: (id, givenTo, textsVersion) => {
+    const added = db.prepare(`
+      INSERT INTO consents (id, given_to, texts_version, given_at)
+      SELECT ?, ?, ?, unixepoch()
+      WHERE (SELECT COUNT(*) FROM consents WHERE given_at > unixepoch() - 86400) < ?
+      ON CONFLICT (id) DO NOTHING
+    `).run(id, givenTo, textsVersion, MAX_CONSENTS_A_DAY).changes;
+    return added > 0 || !!db.prepare('SELECT 1 FROM consents WHERE id = ?').get(id);
+  },
+
+  endConsent: (id) => {
+    db.prepare('UPDATE consents SET withdrawn_at = unixepoch() WHERE id = ? AND withdrawn_at IS NULL').run(id);
+  },
+
+  cleanupConsents: () => {
+    logger.info(`[DB Cleanup] Removed ${purgeConsents(db)} old proofs of a consent.`);
+  },
+
   cleanupModerationData: () => {
     const removed = purgeModerationData(db);
     logger.info(`[DB Cleanup] Moderation retention - decided reports: ${removed.decided}, stale open reports: ${removed.open}, reports about deleted accounts: ${removed.deletedTargets}, guest bans: ${removed.guestBans}, expired ban markers: ${removed.banMarkers}, expired block markers: ${removed.blockMarkers}, expired removal markers: ${removed.removalMarkers}, ended dismissal quiet times: ${removed.dismissals}, old video titles in reports: ${removed.titles}.`);
@@ -1655,6 +1680,7 @@ module.exports = {
       module.exports.cleanupPastProgrammes();
       module.exports.cleanupEmptyRooms();
       module.exports.cleanupModerationData();
+      module.exports.cleanupConsents();
     });
     transaction();
     module.exports.cleanupRoomStates();
