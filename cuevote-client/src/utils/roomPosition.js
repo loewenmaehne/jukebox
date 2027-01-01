@@ -18,6 +18,18 @@ export function roomPositionNow(progressRef, progressAtRef, running) {
 
 // How far from the room a device may play before it jumps there, in seconds.
 export const AWAY_S = 3;
+
+/**
+ * Whether somebody moved the video in the player itself since the last look,
+ * with YouTube's bar or a key: it went back, or on faster than the clock. A
+ * slow device only falls behind.
+ *
+ * @param {{ here: number, at: number }} look where the device was, and when
+ * @param {number} here where it is now, in seconds
+ */
+export const wasMovedHere = (look, here) =>
+	here < look.here - 1 || here - look.here > (Date.now() - look.at) / 1000 + AWAY_S;
+
 // No jump counts as slower than this: a lost connection is no slow device.
 const SLOWEST_S = 10;
 // Slow starts and jumps within this time may have met one gap in the connection.

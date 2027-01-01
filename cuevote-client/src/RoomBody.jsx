@@ -17,7 +17,7 @@ import { ApplePreviewOverlay } from "./components/ApplePreviewOverlay";
 import { StatusBar, StatusBarButton } from "./components/PlayerStatus";
 import { HiddenPauseNote, OutOfViewNote } from "./components/PlayerNotes";
 import { useAppleMusicHost } from "./hooks/useAppleMusicHost";
-import { AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo } from "./utils/roomPosition";
+import { AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo, wasMovedHere } from "./utils/roomPosition";
 import { isKeyboardUp, isTyping } from "./utils/keyboard";
 import { remToPx } from "./utils/remToPx";
 import { buildPlayer, destroyPlayer, heldVideoId, YouTubeState } from "./utils/youtubePlayer";
@@ -1313,6 +1313,11 @@ function RoomBody() {
   // How far this device may be from the room (placeInRoom), and its jumps to
   // where the room is.
   const placeInRoomRef = useRef(NEW_DEVICE);
+  // Where the video was at the last look (followRoom). The first time somebody
+  // moves it in the player itself and it goes back, the note beside the player
+  // opens and says why.
+  const lastLookRef = useRef(null);
+  const [syncCalls, setSyncCalls] = useState(0);
   const jumpTo = useCallback((seconds) => {
     placeInRoomRef.current = sentTo(placeInRoomRef.current, seconds, true);
     playerRef.current?.seekTo?.(seconds, true);
@@ -1931,6 +1936,7 @@ function RoomBody() {
         // One that ended in its place waits for the next. After such a jump it
         // loads again where the block is, now or once the player is in view.
         if (loadRef.current || !wantsPlayRef.current || Math.min(track.end, videoEnd) - livePositionRef.current() <= AWAY_S) return;
+        setSyncCalls(1);
         if (playerVisibleRef.current && !hasFullscreenOverlayRef.current) loadEntryRef.current(track);
         else waitForView(track.id);
         return;
@@ -1948,6 +1954,7 @@ function RoomBody() {
         const room = roomPositionNow(progressRef, progressAtRef, true);
         // With a load on its way, the next video is only not there yet.
         if (loadRef.current || videoEnd - room <= AWAY_S) return;
+        setSyncCalls(1);
         if (playerVisibleRef.current) loadSongRef.current(track);
         else waitForView(track.id);
         return;
@@ -1955,12 +1962,19 @@ function RoomBody() {
       if (state !== YouTubeState.PLAYING && state !== YouTubeState.PAUSED) return;
     }
     const wanted = isEntry ? entrySeekPosition(track, livePositionRef.current()) : roomPositionNow(progressRef, progressAtRef, true);
+    const look = lastLookRef.current;
+    const wasMoved = look?.trackId === track.id && look.at > placeInRoomRef.current.movedAt && wasMovedHere(look, localProgress);
+    lastLookRef.current = { trackId: track.id, here: localProgress, at: Date.now() };
     placeInRoomRef.current = placeInRoom(placeInRoomRef.current, wanted, localProgress, state !== YouTubeState.PLAYING);
     if (!placeInRoomRef.current.jump) return;
+    if (wasMoved) setSyncCalls(1);
     // A video paused here plays on from there later: how far behind it is by
     // then does not tell how long a jump takes.
     if (starts || state === YouTubeState.PLAYING) jumpTo(wanted);
-    else playerRef.current?.seekTo?.(wanted, true);
+    else {
+      lastLookRef.current = null;
+      playerRef.current?.seekTo?.(wanted, true);
+    }
   }, [progressRef, progressAtRef, switchedOnRef, isLocallyPausedRef, playerVisibleRef, entryLoaded, livePositionRef, jumpTo, loadSongRef, loadEntryRef, waitForView, wantsPlayRef, hasFullscreenOverlayRef]);
 
   // A block goes on while its owner pauses the room, and while a page lies
@@ -3433,6 +3447,7 @@ function RoomBody() {
               // note about the shared playback, and says that the next title
               // waits for a player that was scrolled away.
               syncNote={!isAppleRoom && playerConsent}
+              syncCalls={syncCalls}
               inProgramme={!!programmeEntry}
               titleComes={titleComes}
               notice={awaitsView ? <OutOfViewNote onShowPlayer={showPlayer} /> : null}
