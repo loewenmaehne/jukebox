@@ -1378,6 +1378,7 @@ describe('a music video that YouTube shows only on its own site', () => {
       assert.deepEqual([code, otherVersionOf], ['VIDEO_BLOCKED', undefined]);
       // Nor for the version that was found before, by whoever asks for it all the same.
       db.unblockVideo(id(3));
+      assert.equal(db.getSearchTermVideo(link(1)), null, 'that there is none was true only while it was blocked');
       db.cacheSearchTerm(link(1), id(3));
       asked.length = 0;
       assert.equal((await suggest(load(), person(), link(1), true)).code, 'VIDEO_BLOCKED');
