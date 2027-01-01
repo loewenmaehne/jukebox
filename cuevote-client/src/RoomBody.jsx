@@ -1970,9 +1970,13 @@ function RoomBody() {
       cueVideo({ videoId: currentTrack.videoId, startSeconds: Math.floor(entrySeekPosition(currentTrack, livePosition())), endSeconds: currentTrack.end });
       return;
     }
+    // Asked for already, and on its way into the player. For a moment after a
+    // load the player does not say what it holds: a press on Play has loaded
+    // the entry by then, and once is enough.
+    const isOnItsWay = loadedEntryRef.current === currentTrack.id && !onlyShown;
+    if (isOnItsWay && loadRef.current && !loadRef.current.failed) return;
     if (!inView) {
-      // Asked for already, and on its way into the player.
-      if (loadedEntryRef.current === currentTrack.id && !onlyShown) return;
+      if (isOnItsWay) return;
       if (import.meta.env.DEV) console.log("[Programme] The next entry waits until the player is in view:", currentTrack.videoId);
       waitForView(currentTrack.id);
       return;
