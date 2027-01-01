@@ -283,9 +283,9 @@ function blockVideo(key, reason) {
     return { channels, people };
 }
 
-// Whose entry of a video plays, waits or is up for review, and whose programme
-// with it runs or is still to come. They are told when it is blocked. A guest
-// left no address.
+// Whose entry of a video plays, waits or is up for review, whose programme with
+// it runs or is still to come, and whom a report about it names: their entry may
+// have played since. They are told when it is blocked. A guest left no address.
 function accountsWith(key) {
     const people = new Set();
     const look = ({ currentTrack, queue, pendingSuggestions }) => {
@@ -299,6 +299,7 @@ function accountsWith(key) {
         const programme = programmes.programmeFromRow(row);
         if (programme && programmes.storedPhase(programme, Date.now()) !== 'ended') people.add(row.owner_id);
     }
+    for (const id of db.accountsReportedWith(key)) people.add(id);
     return [...people].filter((id) => id !== AUTO_DJ && !isGuestId(id));
 }
 
@@ -457,12 +458,12 @@ function resendState(ws) {
     if (room) room.sendStateTo(ws);
 }
 
-// Every socket of one viewer: a person's tabs and devices hide the same people.
 /** The open pages of one person: in any channel, or in the lobby. */
 function socketsOf(id) {
     return [...ctx.clients].filter((client) => viewerId(client) === id);
 }
 
+// Every socket of one viewer: a person's tabs and devices hide the same people.
 function updateViewerBlocks(id, change) {
     for (const client of socketsOf(id)) {
         const next = new Set(client.blocks || []);
@@ -974,8 +975,8 @@ module.exports = {
     forgetTerms,
     blockAgain,
     guestSignedIn,
-    parseCaps,
     socketsOf,
+    parseCaps,
     needsTerms,
     termsRefusal,
     createNotices,

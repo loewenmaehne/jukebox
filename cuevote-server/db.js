@@ -1154,6 +1154,11 @@ module.exports = {
     return { decided, kept, until };
   },
 
+  // The accounts that a report names as having added a video.
+  accountsReportedWith: (videoId) => db.prepare(
+    'SELECT DISTINCT target_user FROM reports WHERE video_id = ? AND target_user IN (SELECT id FROM users)',
+  ).pluck().all(videoId),
+
   // The pseudonyms of the people with an open report on a target.
   openReporterTags: (targetKey) => db.prepare(
     "SELECT DISTINCT reporter FROM reports WHERE target_key = ? AND status = 'open' ORDER BY reporter",

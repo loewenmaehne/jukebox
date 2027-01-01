@@ -205,7 +205,7 @@ describe('a video that the operator blocked', () => {
     assert.deepEqual([paused.state.currentTrack.videoId, paused.state.isPlaying, paused.state.progress], [videoId(2), false, 0]);
   });
 
-  it('is named with the accounts that lose something by it: what is still to come, and no guest', () => {
+  it('is named with the accounts that lose something by it, or that a report names, and no guest', () => {
     const HOUR = 3600 * 1000;
     const by = (who, more = {}) => track(1, { id: `by-${who}`, suggestedBy: who, ...more });
     const awake = load({ saved: { queue: [track(2), by('before-the-last-save')] } });
@@ -226,9 +226,13 @@ describe('a video that the operator blocked', () => {
       const lengths = startsAt < Date.now() ? JSON.stringify(videos.map(() => 60)) : null; // fixed when it starts
       db.saveRoomProgramme({ room_id: create({ is_public: 0, owner_id: host }), id: host, title: '', starts_at: startsAt, items_json: JSON.stringify(items), lengths_json: lengths, ended_at: endedAt, region: null });
     }
+    // Theirs has played since. The account 'deleted-since' is gone.
+    for (const id of ['in-a-report', 'in-another-report']) db.upsertUser({ id, email: `${id}@example.test`, name: id, picture: '' });
+    const report = raw.prepare("INSERT INTO reports (kind, reason, target_key, video_id, target_user, reporter) VALUES ('track', 'illegal', 'track', ?, ?, ?)");
+    for (const [i, [n, who]] of [[1, 'in-a-report'], [1, 'in-a-report'], [1, GUEST.id], [1, 'deleted-since'], [2, 'in-another-report']].entries()) report.run(videoId(n), who, `reporter-${i}`);
     const { channels, people } = moderation.blockVideo(videoId(1), 'illegal');
     assert.equal(channels, 1);
-    assert.deepEqual(people.sort(), ['planned', 'plays', 'plays-asleep', 'queued', 'queued-asleep', 'runs', 'waits', 'waits-asleep']);
+    assert.deepEqual(people.sort(), ['in-a-report', 'planned', 'plays', 'plays-asleep', 'queued', 'queued-asleep', 'runs', 'waits', 'waits-asleep']);
     assert.deepEqual(moderation.blockVideo(videoId(9), 'illegal'), { channels: 0, people: [] });
   });
 

@@ -10,8 +10,10 @@
 //
 // It asks, because a link holds characters that the shell obeys. The running
 // server does the work (admin.js), with the key from the .env, which appears
-// nowhere. Then it prints the mail to whoever had the video (operator.js). To
-// run it twice does no harm.
+// nowhere. Then it prints the mail to whoever had the video (operator.js), or,
+// with the id on the command line, only the command for it: an AI may have
+// called it, which must not read names and addresses (DEPLOYMENT.md, section
+// 10). To run it twice does no harm.
 
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -131,10 +133,15 @@ async function main(args) {
     `To allow it again: node ${__filename} --undo ${video}`,
   );
   if (people.length === 0) return;
+  say('', `${people.length === 1 ? 'One person' : `${people.length} people`} had it. Write to them why it is gone:`, '');
   const mail = ['video', video, ...people];
+  const command = `cd ${SERVER} && node scripts/operator.js ${mail.join(' ')}`;
+  if (link !== undefined) {
+    say(command);
+    return;
+  }
   const { status, stdout } = spawnSync(process.execPath, [path.join(__dirname, 'operator.js'), ...mail], { cwd: SERVER, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  say('', `${people.length === 1 ? 'One person' : `${people.length} people`} had it in a queue or a programme. Write to them why it is gone:`, '');
-  say(status === 0 ? stdout.trimEnd() : `cd ${SERVER} && node scripts/operator.js ${mail.join(' ')}`);
+  say(status === 0 ? stdout.trimEnd() : command);
 }
 
 main(process.argv.slice(2)).catch((err) => {

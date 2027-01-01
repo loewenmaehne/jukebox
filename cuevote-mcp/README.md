@@ -141,9 +141,9 @@ is gated on the YouTube quota review. Users then add
   next one. `get_live_room` shows the videos of a programme, not its name.
 - `block_video` (`confirm: true`) keeps one video or song out of every channel,
   by its link or id and for one of the reasons of a report. The answer names the
-  accounts that had it in a queue or a programme, by pseudonym, for the mail to
-  them. `unblock_video` allows it again. A copy of it has an id of its own.
-  `ban_video` is the host's ban, for one channel.
+  accounts that had it in a queue, a programme or a report, by pseudonym, for
+  the mail to them. `unblock_video` allows it again. A copy of it has an id of
+  its own. `ban_video` is the host's ban, for one channel.
 - When someone deletes their account, open reports about them stay until you
   decide them, at most 30 days. `gdpr_delete_user` says how many.
 - A ban outlives the deletion of the banned account as a marker: a keyed hash

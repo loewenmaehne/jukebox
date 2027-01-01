@@ -88,7 +88,7 @@ describe("the operator's command to block a video everywhere", () => {
     assert.deepEqual(await videosIn('awake'), ['vid00000001', 'vid00000003']);
     assert.deepEqual(await videosIn('asleep'), ['vid00000001', 'vid00000003'], 'a channel that slept');
 
-    assert.match(stdout, /\n2 people had it in a queue or a programme\. Write to them why it is gone:\n/);
+    assert.match(stdout, /\n2 people had it\. Write to them why it is gone:\n/);
     assert.deepEqual(stdout.match(/Mail address: .*/g).sort(), ['Mail address: dancer@example.test', 'Mail address: singer@example.test']);
     assert.match(stdout, /\nSubject: “.+” on CueVote\n\nWe removed “.+” from CueVote on /);
   });
@@ -105,6 +105,20 @@ describe("the operator's command to block a video everywhere", () => {
     assert.equal((await run([option, id])).stdout, `Allowed again: https://youtu.be/${VIDEO}\n`);
     assert.deepEqual(await blocked(), []);
     assert.equal((await run(['--undo'], { typed: `${LINK}\n` })).stdout, `Link or id of the video: It was not blocked: https://youtu.be/${VIDEO}\n`);
+  });
+
+  it('shows no address when the id came with the call, which an AI can make: only the command that does', async () => {
+    const played = 'vid00000004'; // it is in no queue any more, but a report says whose it was
+    db.insertReport({ kind: 'track', reason: 'spam', target_key: `track:awake:${played}`, room_id: 'awake', video_id: played, target_user: 'g-dancer', reporter: 'somebody' });
+    const { status, stdout, stderr } = await run([played, 'spam']);
+    const command = stdout.trimEnd().split('\n').at(-1);
+    const mail = await new Promise((resolve) => execFile('/bin/sh', ['-c', command], { env: { PATH: `${path.dirname(process.execPath)}:${process.env.PATH}` } }, (_err, out) => resolve(out)));
+    await run(['--undo', played]);
+    assert.deepEqual([status, stderr], [0, '']);
+    assert.match(stdout, /\nOne person had it\. Write to them why it is gone:\n\n.*\n$/);
+    assert.ok(!/@|dancer/.test(stdout), stdout);
+    assert.match(mail, /\nAdded by somebody whom report #\d+ is about\n/);
+    assert.match(mail, /\nMail address: dancer@example\.test\n/);
   });
 
   it('asks again after something else than a link, and after an unknown reason', async () => {

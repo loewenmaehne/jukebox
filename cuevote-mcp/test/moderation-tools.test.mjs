@@ -323,9 +323,9 @@ describe("channel tools", () => {
     assert.equal(calls.length, 0);
     const { text } = await call("block_video", { video: link, reason: "illegal", confirm: true });
     assert.deepEqual([calls[0].method, calls[0].url, calls[0].body], ["POST", "/admin/videos/block", { video: link, reason: "illegal" }]);
-    assert.match(text, /dQw4w9WgXcQ is blocked in every channel, reason: illegal\. It left 2 channel\(s\) in use now\. Accounts that had it in a queue or a programme: 2\. .*node scripts\/operator\.js video dQw4w9WgXcQ P-0a1b2c3d P-55556666 prints the addresses and the mail\./);
+    assert.match(text, /dQw4w9WgXcQ is blocked in every channel, reason: illegal\. It left 2 channel\(s\) in use now\. Accounts that had it in a queue, a programme or a report: 2\. Tell them why: .*node scripts\/operator\.js video dQw4w9WgXcQ P-0a1b2c3d P-55556666 prints the addresses and the mail\./);
     assert.deepEqual([audited().action, audited().video, audited().reason, audited().channels], ["block_video", "dQw4w9WgXcQ", "illegal", 2]);
-    assert.match((await call("block_video", { video: link, reason: "spam", confirm: true })).text, /had it in a queue or a programme: 0\. .*operator\.js video dQw4w9WgXcQ prints/);
+    assert.match((await call("block_video", { video: link, reason: "spam", confirm: true })).text, /in use now\. No account had it in a queue, a programme or a report, so there is nobody to write to\.$/);
     assert.match((await call("block_video", { video: "a song", reason: "illegal", confirm: true })).text, /unknown_video — video is a link/);
 
     assert.match((await call("unblock_video", { video: link })).text, /dQw4w9WgXcQ can play again\./);

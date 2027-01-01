@@ -849,7 +849,10 @@ personal data for whoever can match them. Before you use them, have a contract
 with that provider that covers this (a data processing agreement, which plans
 for private use do not have), and name the provider in section 3 of the privacy
 policy, in both languages. Until then, use the admin API and
-`scripts/operator.js` on the server.
+`scripts/operator.js` on the server. Run that script yourself in any case: it
+prints names and mail addresses. `scripts/block-video.js` prints them only when
+it has asked for the link; with the id in the call, it prints the command that
+shows them.
 
 **A decision about a person or a channel has to reach them.** Once its reports
 are decided, a channel is back in the lobby. To keep one out, there are two
@@ -880,10 +883,10 @@ asks for the link, blocks it and prints the mail to whoever had it (with
 /admin/videos/block` with `{"video": "<link or id>", "reason": "…"}`): nobody
 can suggest it, the Auto-DJ and programmes leave it out, and it leaves every
 queue, also in channels that nobody has open. The answer names the accounts that
-had it in a queue or a programme, by pseudonym, for the mail to them (below).
-`unblock_video` (`POST /admin/videos/unblock` with `{"video": "…"}`) allows it
-again, and `list_blocked_videos` (`GET /admin/videos/blocked`) shows what is
-blocked. A copy has an id of its own and has to be blocked as well.
+had it in a queue, a programme or a report, by pseudonym, for the mail to them
+(below). `unblock_video` (`POST /admin/videos/unblock` with `{"video": "…"}`)
+allows it again, and `list_blocked_videos` (`GET /admin/videos/blocked`) shows
+what is blocked. A copy has an id of its own and has to be blocked as well.
 
 When software keeps a channel out of the lobby, because of reports or a word in
 its name, the app tells the owner by itself. What a person decided, you tell
