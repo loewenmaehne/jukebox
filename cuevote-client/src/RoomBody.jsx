@@ -503,6 +503,9 @@ function RoomBody() {
   const bottomBarHeight = useElementHeight(bottomBar);
   const [headerBar, setHeaderBar] = useState(null);
   const headerHeight = useElementHeight(headerBar);
+  // YouTube's logo in the row of its own that a phone's header has for it.
+  const [logoRow, setLogoRow] = useState(null);
+  const logoRowHeight = useElementHeight(logoRow);
   const [cinemaLine, setCinemaLine] = useState(null);
   const cinemaLineHeight = useElementHeight(cinemaLine);
   const [playerArea, setPlayerArea] = useState(null);
@@ -1162,7 +1165,31 @@ function RoomBody() {
   // and half a rem, as above, and 8.75rem for it), the settings button says how
   // many wait instead.
   const requestsWait = isOwner && pendingSuggestions.length > 0 && ownerPopups && !closedRequests;
-  const requestsFit = isAnyPlaylistView || (requestsWait && windowHeight - headerHeight - (listBeside ? 0 : 200) - bottomBarHeight >= requestsBottom + remToPx(9.25));
+  // YouTube's logo has a row of its own in a phone's header (Header.jsx), LOGO_ROW
+  // high: the size YouTube asks for, with its free room. Where a phone has no
+  // room for that row next to the player, the page is as it is without it:
+  // - The card fits only without the row: the card's title row carries the logo
+  //   while the card is there, if it is wide enough for it, and is 4 px higher.
+  // - The window is too low for the header, the player's 200 px, the bar and
+  //   the suggest field once the row is added, and the field would leave the
+  //   window. No other place has room for the logo there. A window that
+  //   scrolls even without the row keeps it.
+  // The sums take the header without the row, whether it shows or not, and one
+  // pixel more while it shows: rounding can make that of it, and so the answer
+  // does not change with the row.
+  const LOGO_ROW = 48;
+  const rowMayGo = isPhoneLayout && !isAppleRoom && !isAnyPlaylistView;
+  const headerBare = logoRowHeight ? headerHeight - logoRowHeight + 1 : headerHeight;
+  const roomForRequests = (header) => windowHeight - header - (listBeside ? 0 : 200) - bottomBarHeight - requestsBottom - remToPx(9.25);
+  const fitsWithRow = roomForRequests(rowMayGo ? headerBare + LOGO_ROW : headerHeight) >= 0;
+  const fitsWithLogo = rowMayGo && windowWidth >= 215 + remToPx(8.25) && roomForRequests(headerBare) >= 4;
+  const requestsFit = isAnyPlaylistView || (requestsWait && (fitsWithRow || fitsWithLogo));
+  // Not in cinema mode: the video fills the window there. Nor above a keyboard.
+  const requestsShow = requestsWait && requestsFit && !isCinemaMode && !aboveKeyboard;
+  const logoInCard = requestsShow && !isAnyPlaylistView && !fitsWithRow;
+  const barAlone = previewTrack ? previewBarHeight : Math.min(controlsHeight, remToPx(5.375) + 1);
+  const pageBare = headerBare + minVideoHeight + barAlone + bottomBarHeight;
+  const lowForLogo = rowMayGo && !logoInCard && windowHeight >= pageBare && windowHeight < pageBare + LOGO_ROW;
 
   // Updated Handler: We blindly accept what the child tells us, 
   // because the child now respects 'canShowControls' which we pass down.
@@ -2944,6 +2971,8 @@ function RoomBody() {
         <div ref={setHeaderBar} className={`${headerSticks ? "sticky top-0" : "relative"} ${headerSticks && !isAnyPlaylistView ? "animate-in fade-in duration-200 motion-reduce:animate-none" : ""} z-[55] bg-page/95 backdrop-blur-md border-b border-line group-data-[tight]/room:hidden`}>
           <Header
             showYouTubeAttribution={!isAppleRoom}
+            logoRow={!logoInCard && !lowForLogo}
+            logoRowRef={setLogoRow}
             onGoHome={() => navigate("/")}
             onShowSuggest={setShowSuggest}
             user={user}
@@ -3018,8 +3047,7 @@ function RoomBody() {
         </div>
       )}
 
-      {/* Not in cinema mode: the video fills the window there. */}
-      {requestsWait && requestsFit && !isCinemaMode && !aboveKeyboard && (() => {
+      {requestsShow && (() => {
         const PendingRequests = pendingRequestsExports?.PendingRequests;
         return PendingRequests ? (
           <PendingRequests
@@ -3027,6 +3055,7 @@ function RoomBody() {
             bottom={requestsBottom}
             videoTop={isAnyPlaylistView || listBeside ? null : headerHeight}
             column={listBeside ? columnWidth(windowWidth) : null}
+            logo={logoInCard}
             requests={pendingSuggestions}
             onApprove={handleApproveSuggestion}
             onReject={handleRejectSuggestion}

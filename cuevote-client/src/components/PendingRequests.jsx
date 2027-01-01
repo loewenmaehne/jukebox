@@ -26,7 +26,11 @@ export const PendingRequestsExports = {
 	// bottom: how far above the bottom edge the card stands, in pixels: clear of
 	// the playback controls, however high they are. column: how wide the list's
 	// column beside the video is, if there is one; the card stands in it then.
-	PendingRequests({ requests, onApprove, onReject, onBan, onPreview, onClose, cardRef, bottom, videoTop = null, column = null }) {
+	// logo: the title row carries YouTube's logo, for a phone's header that has
+	// no room for it while the card is there. Next to the logo a phone's card
+	// has room for the sign and the number only: the words stay for a screen
+	// reader, and show from 28rem.
+	PendingRequests({ requests, onApprove, onReject, onBan, onPreview, onClose, cardRef, bottom, videoTop = null, column = null, logo = false }) {
 		const { t } = Language.useLanguage();
 		const safety = useSafety();
 		if (!requests || requests.length === 0) return null;
@@ -43,12 +47,14 @@ export const PendingRequestsExports = {
 				...(column && { right: '0.75rem', width: `calc(${column}px - 1.5rem)` }),
 			}}
 		>
-			<div className="flex flex-none items-center justify-between gap-2 border-b border-line py-1.5 pl-3 pr-1.5">
+			<div className={`flex flex-none items-center justify-between gap-2 border-b border-line pl-3 pr-1.5 [container-type:inline-size] ${logo ? "" : "py-1.5"}`}>
 				<h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
 					<Clock size={16} className="flex-none text-accent" aria-hidden="true" />
-					<span className="truncate">{t('pending.pendingReview')}</span>
-					<span className="flex-none font-normal tabular-nums text-ink-3">{requests.length}</span>
+					<span className={`truncate ${logo ? "[@container(max-width:27.99rem)]:sr-only" : ""}`}>{t('pending.pendingReview')}</span>
+					<span className={`flex-none tabular-nums ${logo ? "[@container(min-width:28rem)]:font-normal [@container(min-width:28rem)]:text-ink-3" : "font-normal text-ink-3"}`}>{requests.length}</span>
 				</h3>
+				{/* The logo's free room is the row's: nothing in it comes closer. */}
+				{logo && <YouTubeLogo className="-me-2 ms-auto" />}
 				<button
 					onClick={onClose}
 					title={t('header.close')}
@@ -59,9 +65,13 @@ export const PendingRequestsExports = {
 				</button>
 			</div>
 
-			<div className="custom-scrollbar max-h-[clamp(6.25rem,18vh,15rem)] min-h-0 overflow-y-auto overscroll-contain">
+			{/* A phone's card is as wide as the phone, and as low as the player
+			    lets it be: the sentence about whose the names are stands under
+			    the requests there, inside what scrolls, so that it never takes
+			    the room of a request. The list may be that much higher. */}
+			<div className="custom-scrollbar max-h-[clamp(6.25rem,18vh,15rem)] min-h-0 overflow-y-auto overscroll-contain max-sm:max-h-[clamp(6.25rem,24vh,15rem)]">
 				{requests.map((track) => (
-					<Row key={track.id} className="flex items-center gap-3 border-b border-line px-3 py-2 last:border-b-0">
+					<Row key={track.id} className="flex items-center gap-3 border-b border-line px-3 py-2 last-of-type:border-b-0">
 						<Request track={track} t={t} coverClass="h-10 w-10" stillClass="w-12" onOpen={moreFor(safety, track)} />
 						<div className="flex flex-none items-center gap-1">
 							{onPreview && <Action icon={Headphones} label={t('pending.preview')} onClick={() => onPreview(track)} />}
@@ -71,8 +81,9 @@ export const PendingRequestsExports = {
 						</div>
 					</Row>
 				))}
+				{fromYouTube(requests) && <OwnDataNote className="border-t border-line px-3 py-2 sm:hidden" />}
 			</div>
-			{fromYouTube(requests) && <OwnDataNote className="flex-none border-t border-line px-3 py-2" />}
+			{fromYouTube(requests) && <OwnDataNote className="flex-none border-t border-line px-3 py-2 max-sm:hidden" />}
 		</div>
 		);
 	},

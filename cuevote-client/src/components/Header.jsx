@@ -44,6 +44,13 @@ export function Header({
   onFullscreenOverlay,
   // An Apple Music room plays nothing from YouTube, so it carries no YouTube attribution.
   showYouTubeAttribution = true,
+  // The row of YouTube's logo under a phone's tabs. Off where the room has
+  // no room for it: the logo then stands in what the room opened instead
+  // (the card with the waiting requests), or the window is too low for it.
+  // From a tablet up the logo always stands in the header. `logoRowRef`: the
+  // logo of that row, for the room's sums.
+  logoRow = true,
+  logoRowRef,
   // Phones: the channel's name, and whether this device has a player view
   // besides the playlist and the library.
   channelName,
@@ -531,7 +538,7 @@ export function Header({
           at the size YouTube asks for. Its free room below is the
           header's own; above, it keeps clear of the light under a phone's
           tabs. */}
-      {showYouTubeAttribution && <YouTubeLogo className="-mb-1.5 ms-auto mt-1.5 md:-mb-2 md:mt-0 lg:hidden" />}
+      {showYouTubeAttribution && <YouTubeLogo ref={logoRowRef} className={`-mb-1.5 ms-auto mt-1.5 md:-mb-2 md:mt-0 lg:hidden ${logoRow ? "" : "max-md:hidden"}`} />}
 
       {
         showExitConfirm && createPortal(
@@ -753,6 +760,8 @@ Header.propTypes = {
   ownerBypass: PropTypes.bool,
   playlistViewMode: PropTypes.bool,
   showYouTubeAttribution: PropTypes.bool,
+  logoRow: PropTypes.bool,
+  logoRowRef: PropTypes.func,
   onFullscreenOverlay: PropTypes.func,
   channelName: PropTypes.string,
   hasPlayerView: PropTypes.bool,

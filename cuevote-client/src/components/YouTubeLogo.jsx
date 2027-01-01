@@ -43,11 +43,13 @@ const CLEAR = 0.6 * WORD;
 /**
  * `size`: how tall the word "YouTube" is, in pixels. Never under 20.
  * `className` places the logo; it must not cut, cover or recolor it.
+ * `ref`: the link, for whoever has to know how much room the logo takes.
  */
-export function YouTubeLogo({ size = 20, className = '' }) {
+export function YouTubeLogo({ size = 20, className = '', ref }) {
 	const { t } = Language.useLanguage();
 	return (
 		<a
+			ref={ref}
 			href="https://www.youtube.com/"
 			target="_blank"
 			rel="noopener noreferrer"
@@ -81,4 +83,5 @@ export function YouTubeLogo({ size = 20, className = '' }) {
 YouTubeLogo.propTypes = {
 	size: PropTypes.number,
 	className: PropTypes.string,
+	ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 };
