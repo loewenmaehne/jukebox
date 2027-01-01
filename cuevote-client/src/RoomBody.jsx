@@ -63,26 +63,38 @@ import { useMessageShown } from "./hooks/useMessagePlace";
 // that comes next waits for the player to be in view (see loadedEntryRef).
 const OVER = 'over';
 
-// "Stuck while supposed to be playing" deadline. If the server says playback
-// is on but no PLAYING event has fired for this long, we escalate. Tuned to
-// be longer than any reasonable buffering / first-load on a slow network so
-// healthy-but-slow sessions don't trip it. The detector polls every 2s and
-// self-refreshes the anchor whenever it observes the player IS playing, so
-// during normal playback the anchor stays fresh and the deadline never
-// triggers — it only fires when the player genuinely never reaches PLAYING.
+// YouTube can show an advertisement before a video, and in the middle of it,
+// and its API does not tell. The video only seems to load for a long while, or
+// to play while its time stands still. No app may cut an advertisement short
+// (YouTube API Services Developer Policies, III.I.5), so where that can be the
+// reason, nothing here touches the player or moves on for this long. Most are
+// over much sooner. What lacks a connection is no advertisement
+// (lacksConnection), and neither is a player that reports an error.
+const ADVERTISING_MS = 3 * 60 * 1000;
+// Whoever waits for a video that long reads that it does not start here.
+const LINE_AFTER_MS = 45 * 1000;
+
+// "Stuck while supposed to be playing" deadline, for a device that lacks a
+// connection. If the server says playback is on but no PLAYING event has fired
+// for this long, we escalate. The detector polls every 2s and self-refreshes
+// the anchor whenever it observes the player IS playing, so during normal
+// playback the anchor stays fresh and the deadline never triggers — it only
+// fires when the player genuinely never reaches PLAYING.
 const STUCK_DEADLINE_MS = 15 * 1000;
 
-// A player that loads for this long is started again, and each further try
-// gets a little more: on a slow network a load takes seconds, and begun again
-// too early each time, it would never end. After an outage nothing comes of
-// the old load, so the next try must not wait until the room has moved on.
+// A player that loads for this long without a connection is started again, and
+// each further try gets a little more: on a slow network a load takes seconds,
+// and begun again too early each time, it would never end. After an outage
+// nothing comes of the old load, so the next try must not wait until the room
+// has moved on.
 const STALLED_AFTER_MS = 10 * 1000;
 const STALLED_AGAIN_AFTER_MS = 15 * 1000;
 // A player that failed is started again at once, and then after this long.
 const FAILED_AGAIN_AFTER_MS = 3 * 1000;
 // Past the limit of tries the waits grow: another device may play the song to
 // its end, and until then this one must not ask YouTube every few seconds.
-const patience = (failed, tries, limit) => {
+const patience = (failed, offline, tries, limit) => {
+  if (!failed && !offline) return ADVERTISING_MS;
   if (tries === 0) return failed ? 0 : STALLED_AFTER_MS;
   return (failed ? FAILED_AGAIN_AFTER_MS : STALLED_AGAIN_AFTER_MS) * Math.max(1, tries - limit);
 };
@@ -1285,6 +1297,17 @@ function RoomBody() {
   // it. Null while nothing loads.
   const loadRef = useRef(null);
   const stallRetriesRef = useRef(0); // Tries since the song last played for a few seconds
+  // Whether what has been on its way since then can lack a connection: this
+  // device had none for a moment since, or heard nothing from the server while
+  // somebody looked. To be asked every few seconds.
+  const isConnectedRef = useLatestRef(isConnected);
+  const outageAtRef = useRef(0);
+  const shownSinceRef = useRef(Date.now()); // A page in the background hears late.
+  const lacksConnection = useCallback((since) => {
+    const silent = Date.now() - Math.max(progressAtRef.current, shownSinceRef.current) > NO_NEWS_MS;
+    if (silent || !isConnectedRef.current || !navigator.onLine) outageAtRef.current = Date.now();
+    return outageAtRef.current >= since;
+  }, [progressAtRef, isConnectedRef]);
   // The player answers late, and part of what it says is nobody's doing: a
   // start from before this page's pause, or the pause that a change of video
   // brings. Taken for the viewer's own, it kept a device silent in a room that
@@ -1327,6 +1350,18 @@ function RoomBody() {
   // How far this device may be from the room (placeInRoom), and its jumps to
   // where the room is.
   const placeInRoomRef = useRef(NEW_DEVICE);
+  // The video's time as the player told it in the last seconds: { at, here }[],
+  // since it says that it plays and was last sent anywhere. Where it stands
+  // still, an advertisement can be on in the middle of the video, and a jump to
+  // the room has to wait for its end. `since`: when it stood still first.
+  const clockRef = useRef({ looks: [], since: null });
+  const clockRuns = useCallback(() => {
+    const clock = clockRef.current;
+    const [first, , last] = clock.looks;
+    const runs = !!last && Math.abs(last.here - first.here) > (last.at - first.at) / 2000;
+    clock.since = runs ? null : clock.since ?? Date.now();
+    return runs || Date.now() - clock.since > ADVERTISING_MS;
+  }, []);
   // Where the video was at the last look (followRoom). The first time somebody
   // moves it in the player itself and it goes back, the note beside the player
   // opens and says why.
@@ -1334,6 +1369,8 @@ function RoomBody() {
   const [syncCalls, setSyncCalls] = useState(0);
   const jumpTo = useCallback((seconds) => {
     placeInRoomRef.current = sentTo(placeInRoomRef.current, seconds, true);
+    clockRef.current.looks = [];
+    lastLookRef.current = { trackId: currentTrackRef.current?.id, here: seconds, at: Date.now() };
     playerRef.current?.seekTo?.(seconds, true);
   }, []);
   const pausePlayer = useCallback(() => {
@@ -1400,6 +1437,7 @@ function RoomBody() {
     clearTimeout(givenRef.current?.doubt);
     givenRef.current = { method, video, start, tries, videoId: video.videoId ?? video, answered: false };
     if (method === 'loadVideoById') loadRef.current = { since: Date.now(), failed: false };
+    clockRef.current = { looks: [], since: null };
     // YouTube's player keeps the speed somebody set for a preview.
     const player = playerRef.current;
     if (!previewTrackRef.current && player?.getPlaybackRate?.() !== 1) player?.setPlaybackRate?.(1);
@@ -1998,8 +2036,9 @@ function RoomBody() {
       if (state !== YouTubeState.PLAYING && state !== YouTubeState.PAUSED) return;
     }
     const wanted = isEntry ? entrySeekPosition(track, livePositionRef.current()) : roomPositionNow(progressRef, progressAtRef, true);
+    if (state === YouTubeState.PLAYING && !starts && !clockRuns()) return;
     const look = lastLookRef.current;
-    const wasMoved = look?.trackId === track.id && look.at > placeInRoomRef.current.movedAt && wasMovedHere(look, localProgress);
+    const wasMoved = look?.trackId === track.id && look.at >= placeInRoomRef.current.movedAt && wasMovedHere(look, localProgress);
     lastLookRef.current = { trackId: track.id, here: localProgress, at: Date.now() };
     placeInRoomRef.current = placeInRoom(placeInRoomRef.current, wanted, localProgress, state !== YouTubeState.PLAYING, starts ? AWAY_AT_START_S : AWAY_S);
     if (!placeInRoomRef.current.jump) return;
@@ -2011,7 +2050,7 @@ function RoomBody() {
       lastLookRef.current = null;
       playerRef.current?.seekTo?.(wanted, true);
     }
-  }, [progressRef, progressAtRef, switchedOnRef, isLocallyPausedRef, playerVisibleRef, entryLoaded, livePositionRef, jumpTo, loadSongRef, loadEntryRef, waitForView, wantsPlayRef, hasFullscreenOverlayRef]);
+  }, [progressRef, progressAtRef, switchedOnRef, isLocallyPausedRef, playerVisibleRef, entryLoaded, livePositionRef, jumpTo, loadSongRef, loadEntryRef, waitForView, wantsPlayRef, hasFullscreenOverlayRef, clockRuns]);
 
   // A block goes on while its owner pauses the room, and while a page lies
   // over the player here. As the room plays again the server tells where the
@@ -2098,11 +2137,18 @@ function RoomBody() {
 
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current || !isPlaying || previewTrack) return;
+    let seconds = 0;
     const interval = setInterval(() => {
-      // While a video still starts, a jump would only begin that again.
       const state = playerRef.current?.getPlayerState?.();
+      const { looks } = clockRef.current;
+      if (state === YouTubeState.PLAYING) looks.push({ at: Date.now(), here: playerRef.current.getCurrentTime?.() || 0 });
+      else looks.length = 0;
+      if (looks.length > 3) looks.shift();
+      seconds += 1;
+      if (seconds % 5) return;
+      // While a video still starts, a jump would only begin that again.
       if (state !== YouTubeState.UNSTARTED && state !== YouTubeState.BUFFERING) followRoom();
-    }, 5000);
+    }, 1000);
     return () => clearInterval(interval);
   }, [isPlayerReady, isPlaying, previewTrack, followRoom]);
 
@@ -2168,6 +2214,7 @@ function RoomBody() {
         setHiddenNoteOpen(true);
       }
       if (!loadRef.current?.failed) loadRef.current = null; // It gets the full time again.
+      shownSinceRef.current = Date.now();
       stallRetriesRef.current = 0;
       stuckReportedRef.current = false;
       lastSuccessfulPlayRef.current = Date.now();
@@ -2192,6 +2239,7 @@ function RoomBody() {
       const entry = isProgrammeEntry(currentTrackRef.current) ? currentTrackRef.current : null;
       if (loadedEntryRef.current === OVER) return;
       if (entry && (!switchedOnRef.current || loadedEntryRef.current !== entry.id)) return;
+      const offline = lacksConnection(loadRef.current?.since ?? Date.now());
       const state = playerRef.current?.getPlayerState?.();
       if (state !== YouTubeState.BUFFERING && state !== YouTubeState.UNSTARTED) {
         // Each look that finds the song playing takes one try back.
@@ -2213,7 +2261,7 @@ function RoomBody() {
       }
       loadRef.current ??= { since: Date.now(), failed: false };
       const stallLimit = deviceDetection.isTV() ? 6 : (isOwner ? 4 : 2);
-      if (Date.now() - loadRef.current.since < patience(failed, stallRetriesRef.current, stallLimit)) return;
+      if (Date.now() - loadRef.current.since < patience(failed, offline, stallRetriesRef.current, stallLimit)) return;
       stallRetriesRef.current += 1;
       if (import.meta.env.DEV) {
         console.warn(`[Player] Stall detected (Attempt ${stallRetriesRef.current}). Loading the video again.`);
@@ -2252,7 +2300,7 @@ function RoomBody() {
     }, 2000);
 
     return () => clearInterval(checkInterval);
-  }, [isPlaying, isPlayerReady, isOwner, progressRef, progressAtRef, isPlayingRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef]);
+  }, [isPlaying, isPlayerReady, isOwner, progressRef, progressAtRef, isPlayingRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef, lacksConnection]);
 
   // The notice takes the player's place. Without it, a new player starts where
   // the room is. (In a preview, error 5 is YouTube's own.)
@@ -2275,14 +2323,15 @@ function RoomBody() {
   // last refreshed. lastSuccessfulPlayRef is touched on mount, on
   // onReady, on every PLAYING state-change, on visibility-change-visible,
   // and on server-confirmed-unavailable VIDEO_STATUS messages. So the
-  // window is "no PLAYING since the last reasonable anchor." If that
-  // window exceeds STUCK_DEADLINE_MS while the server says we should
-  // be playing and we're not currently in PLAYING state, we escalate:
-  //   - Owner: send PLAYBACK_ERROR errorCode='stuck_on_load'. The
-  //     server moves on to the next track either way.
-  //   - Guest: show the line about the network. The server can't help when
-  //     only the guest's network is the broken one (Tor private tab,
-  //     restricted Wi-Fi, etc.).
+  // window is "no PLAYING since the last reasonable anchor." While the
+  // server says we should be playing and we're not in PLAYING state:
+  //   - Everyone reads the line about the network after LINE_AFTER_MS. The
+  //     server can't help when only this network is the broken one (Tor
+  //     private tab, restricted Wi-Fi, etc.).
+  //   - The owner's device sends PLAYBACK_ERROR errorCode='stuck_on_load'
+  //     once no advertisement takes that long (ADVERTISING_MS). The server
+  //     moves on to the next track either way.
+  // A device without a connection does both after STUCK_DEADLINE_MS.
   // stuckReportedRef debounces to one report per "stuck episode";
   // PLAYING resets it.
   useEffect(() => {
@@ -2296,8 +2345,7 @@ function RoomBody() {
     // Anchor refresh on activation: every time we transition into "supposed
     // to be playing" (after a pause / settings being open / a preview ending
     // / server-side pause-then-play), reset the anchor so the time the user
-    // spent in the bailed-out state doesn't count toward the deadline. Real
-    // genuinely-stuck cases still fire after STUCK_DEADLINE_MS from now.
+    // spent in the bailed-out state doesn't count toward the deadline.
     lastSuccessfulPlayRef.current = Date.now();
     stuckReportedRef.current = false;
     const interval = setInterval(() => {
@@ -2331,13 +2379,16 @@ function RoomBody() {
         // !isPlaying, isLocallyPaused, hasFullscreenOverlay, previewTrack).
         // What's left for the player to be PAUSED while the server says we
         // should be playing is browser interaction policy — unmuted-autoplay
-        // blocked, an ad break, the OS audio session being preempted, etc.
+        // blocked, the OS audio session being preempted, etc.
         // None of those are IP blocks; firing the overlay would be wrong.
         lastSuccessfulPlayRef.current = Date.now();
         return;
       }
       const noPlayingFor = Date.now() - lastSuccessfulPlayRef.current;
-      if (noPlayingFor < STUCK_DEADLINE_MS) return;
+      const offline = lacksConnection(lastSuccessfulPlayRef.current);
+      if (noPlayingFor < (offline ? STUCK_DEADLINE_MS : LINE_AFTER_MS)) return;
+      if (!isThrottleDismissActive()) setDoesNotStart(true);
+      if (isOwner && !offline && noPlayingFor < ADVERTISING_MS) return;
       if (import.meta.env.DEV) {
         console.warn(`[Player] Stuck — supposed to be playing, no PLAYING for ${Math.round(noPlayingFor / 1000)}s. State=${state}.`);
       }
@@ -2352,12 +2403,10 @@ function RoomBody() {
             errorCode: 'stuck_on_load',
           },
         });
-      } else if (!isThrottleDismissActive()) {
-        setDoesNotStart(true);
       }
     }, 2000);
     return () => clearInterval(interval);
-  }, [hasConsent, currentTrack, isPlayerReady, isPlaying, isLocallyPaused, previewTrack, hasFullscreenOverlay, isOwner, sendMessage, isThrottleDismissActive, switchedOnRef, entryLoaded, isMutedRef, volumeRef]);
+  }, [hasConsent, currentTrack, isPlayerReady, isPlaying, isLocallyPaused, previewTrack, hasFullscreenOverlay, isOwner, sendMessage, isThrottleDismissActive, switchedOnRef, entryLoaded, isMutedRef, volumeRef, lacksConnection]);
 
   // Progress bar update (polls ref to avoid re-renders from progress messages)
   useEffect(() => {
