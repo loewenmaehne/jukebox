@@ -25,7 +25,7 @@ export function getDb(): Database.Database {
 // Mirror the server's defaults (db.js / cleanup constants).
 const _activeDaysEnv = Number(process.env.ACTIVE_CHANNEL_DAYS);
 const ACTIVE_DAYS = Number.isFinite(_activeDaysEnv) && _activeDaysEnv > 0 ? _activeDaysEnv : 60;
-const RETENTION_DAYS = 28;
+export const RETENTION_DAYS = 13; // METADATA_DAYS in the server's cleanup-helpers.js
 const nowS = (): number => Math.floor(Date.now() / 1000);
 
 export type RoomFilter = "active" | "public" | "private" | "all";
