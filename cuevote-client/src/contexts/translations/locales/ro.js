@@ -338,7 +338,8 @@ export default {
 		"modalTitle": "Videoclipuri asemănătoare",
 		"basedOn": "Bazat pe:",
 		"loading": "Se caută videoclipuri similare...",
-		"empty": "Nu au fost găsite sugestii."
+		"empty": "Nu au fost găsite sugestii.",
+		"source": "Dintr-o căutare pe YouTube după artist, în categoria Muzică. CueVote lasă deoparte videoclipurile care nu pot fi redate aici."
 	},
 	"banned": {
 		"title": "Videoclipuri interzise",
@@ -384,14 +385,18 @@ export default {
 	"sync": {
 		"label": "Vizionare împreună",
 		"lead": "Toată lumea din acest canal vede același moment al videoclipului.",
+		"speed": "Toată lumea urmărește la viteză normală.",
 		"host": "Doar gazda poate derula înainte sau înapoi, cu bara CueVote, și nu în timpul unui program.",
 		"own": "Asta vine de la CueVote, nu de la YouTube.",
 		"watch": "Poți viziona videoclipul pe cont propriu pe YouTube: {link}.",
 		"programme": "Într-un program, gazda poate reda și doar un fragment dintr-un videoclip. Gazda stabilește unde începe și unde se termină fragmentul."
 	},
 	"remote": {
-		"lead": "Acest dispozitiv arată lista. Videoclipul se redă pe ecranul gazdei.",
-		"own": "Așa funcționează CueVote, nu este o limită impusă de YouTube.",
+		"lead": "Acest dispozitiv arată lista.",
+		"browser": "Browserele de pe telefoane și tablete blochează adesea un videoclip care pornește singur. De aceea CueVote redă videoclipul canalului pe computere, pe televizoare și în aplicația sa.",
+		"browserOwn": "Această limită vine de la CueVote, nu de la YouTube.",
+		"host": "Videoclipul se redă pe ecranul gazdei.",
+		"hostOwn": "Asta vine de la CueVote și de la gazdă, nu de la YouTube.",
 		"watch": "Poți viziona videoclipul curent pe YouTube: {link}."
 	},
 	"playerNote": {

@@ -340,7 +340,8 @@ export default {
 		"modalTitle": "Powiązane filmy",
 		"basedOn": "Na podstawie:",
 		"loading": "Wyszukiwanie podobnych filmów...",
-		"empty": "Nie znaleziono propozycji."
+		"empty": "Nie znaleziono propozycji.",
+		"source": "Z wyszukiwania wykonawcy w YouTube, w kategorii Muzyka. CueVote pomija filmy, których nie da się tu odtworzyć."
 	},
 	"banned": {
 		"title": "Zablokowane filmy",
@@ -386,14 +387,18 @@ export default {
 	"sync": {
 		"label": "Wspólne oglądanie",
 		"lead": "Wszyscy na tym kanale widzą ten sam moment wideo.",
+		"speed": "Wszyscy oglądają z normalną prędkością.",
 		"host": "Tylko gospodarz może przewijać do przodu lub do tyłu, paskiem CueVote, i nie w trakcie programu.",
 		"own": "To zasady CueVote, a nie YouTube.",
 		"watch": "Możesz obejrzeć to wideo samodzielnie na YouTube: {link}.",
 		"programme": "W programie gospodarz może też odtworzyć tylko fragment wideo. Gospodarz ustala, gdzie ten fragment się zaczyna i kończy."
 	},
 	"remote": {
-		"lead": "To urządzenie pokazuje listę. Wideo jest odtwarzane na ekranie gospodarza.",
-		"own": "Tak działa CueVote, to nie jest ograniczenie ze strony YouTube.",
+		"lead": "To urządzenie pokazuje listę.",
+		"browser": "Przeglądarki na telefonach i tabletach często blokują wideo, które uruchamia się samo. Dlatego CueVote odtwarza wideo kanału na komputerach, na telewizorach i w swojej aplikacji.",
+		"browserOwn": "To ograniczenie CueVote, a nie YouTube.",
+		"host": "Wideo jest odtwarzane na ekranie gospodarza.",
+		"hostOwn": "To zasady CueVote i gospodarza, a nie YouTube.",
 		"watch": "Bieżące wideo możesz obejrzeć na YouTube: {link}."
 	},
 	"playerNote": {

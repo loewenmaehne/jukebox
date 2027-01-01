@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "Liittyvät videot",
 		"basedOn": "Perustuu:",
 		"loading": "Etsitään samankaltaisia videoita...",
-		"empty": "Ehdotuksia ei löytynyt."
+		"empty": "Ehdotuksia ei löytynyt.",
+		"source": "YouTube-hausta artistin nimellä, luokassa Musiikki. CueVote jättää pois videot, joita ei voi toistaa täällä."
 	},
 	"banned": {
 		"title": "Estetyt videot",
@@ -382,14 +383,18 @@ export default {
 	"sync": {
 		"label": "Yhteiskatselu",
 		"lead": "Kaikki tällä kanavalla näkevät saman kohdan videosta.",
+		"speed": "Kaikki katsovat normaalilla nopeudella.",
 		"host": "Vain isäntä voi kelata eteen- tai taaksepäin CueVoten omalla kelauspalkilla, eikä ohjelman aikana.",
 		"own": "Tämä tulee CueVotesta, ei YouTubesta.",
 		"watch": "Voit katsoa videon itse YouTubessa: {link}.",
 		"programme": "Ohjelmassa isäntä voi toistaa videosta myös vain katkelman. Isäntä päättää, mistä katkelma alkaa ja mihin se päättyy."
 	},
 	"remote": {
-		"lead": "Tämä laite näyttää listan. Video toistetaan isännän näytöllä.",
-		"own": "Näin CueVote toimii, se ei ole YouTuben asettama rajoitus.",
+		"lead": "Tämä laite näyttää listan.",
+		"browser": "Puhelinten ja tablettien selaimet estävät usein videon, joka käynnistyy itsestään. Siksi CueVote toistaa kanavan videon tietokoneilla, televisioissa ja omassa sovelluksessaan.",
+		"browserOwn": "Tämä rajoitus tulee CueVotesta, ei YouTubesta.",
+		"host": "Video toistetaan isännän näytöllä.",
+		"hostOwn": "Tämä tulee CueVotesta ja isännältä, ei YouTubesta.",
 		"watch": "Voit katsoa nykyisen videon YouTubessa: {link}."
 	},
 	"playerNote": {

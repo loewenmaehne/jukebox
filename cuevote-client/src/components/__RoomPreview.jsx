@@ -47,6 +47,7 @@
 //   ?list             open the song list (on a computer it starts closed)
 //   ?empty            nothing queued
 //   ?requireLogin     a channel where only signed-in users vote and suggest
+//   ?listOnly         a channel whose host shows guests only the list
 //   ?pending          two suggestions wait for the host's answer (with
 //                     ?role=owner)
 //   ?banned           two videos are banned from the requests (with
@@ -270,7 +271,7 @@ function programmeEntryTrack(programme) {
 
 // queue[0] mirrors currentTrack, as in a live room. While an entry of a block
 // plays, it is the current track and the whole queue waits.
-function initialRoom(provider, { owner, empty, waiting, requireLogin, pending }) {
+function initialRoom(provider, { owner, empty, waiting, requireLogin, pending, listOnly }) {
 	const now = Date.now();
 	// How many titles were played, and the scores of the upcoming ones, per
 	// ?data: one of each, a long evening's worth, or the demo's handful.
@@ -305,7 +306,7 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending })
 		suggestionsEnabled: true,
 		votesEnabled: true,
 		allowPrelisten: true,
-		playlistViewMode: false,
+		playlistViewMode: !!listOnly,
 		suggestionMode: 'auto',
 		pendingSuggestions: pending ? [track(provider, 12, { ...versionOf('age') }), track(provider, 13)] : [],
 		ownerPopups: true,
@@ -460,7 +461,7 @@ export default function RoomPreview() {
 	const stuck = PARAMS.has('stuck');
 	const lang = PARAMS.get('lang');
 
-	const [room, setRoom] = useState(() => initialRoom(provider, { owner: isOwner, empty: PARAMS.has('empty') || DATA === 'empty', waiting: PARAMS.has('waiting'), requireLogin: PARAMS.has('requireLogin'), pending: PARAMS.has('pending') }));
+	const [room, setRoom] = useState(() => initialRoom(provider, { owner: isOwner, empty: PARAMS.has('empty') || DATA === 'empty', waiting: PARAMS.has('waiting'), requireLogin: PARAMS.has('requireLogin'), pending: PARAMS.has('pending'), listOnly: PARAMS.has('listOnly') }));
 	const [lastMessage, setLastMessage] = useState(null);
 	const [lastError, setLastError] = useState( // { message, code, at }
 		CONNECTION === 'password' ? { message: 'Password required', code: 'PASSWORD_REQUIRED', at: Date.now() } : null,

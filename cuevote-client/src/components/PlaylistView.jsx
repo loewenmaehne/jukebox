@@ -13,6 +13,7 @@ import { LegalLinks } from "./LegalLinks";
 import { OwnDataNote } from "./OwnDataNote";
 import { RemoteNote } from "./PlayerNotes";
 import { isAppleKey } from "../utils/trackKeys";
+import { deviceDetection } from "../utils/deviceDetection";
 
 export function PlaylistView({
     history,
@@ -256,16 +257,16 @@ export function PlaylistView({
                         {/* Two quiet lines right under the title that plays, which
                             is what the list shows when it opens; its first row can
                             be fifty titles further up.
-                            Without a player on this device: here one votes and
-                            suggests, and the video plays on the host's screen. On
-                            a phone that is one sentence that opens the rest; a
-                            wide list has the room to show all of it.
+                            Without a player on this device the list says so, and
+                            why: a phone's or a tablet's browser gets none from
+                            CueVote, and elsewhere the host shows guests only the
+                            list.
                             And the votes, who suggested a title and the times of a
                             programme stand here next to titles and pictures from
                             YouTube: the list says that they are CueVote's. */}
                         {(saysRemote || (fromYouTube && hasRows)) && (
                             <div className="space-y-2 px-3">
-                                {saysRemote && <RemoteNote videoUrl={watchUrl} expanded="wide" />}
+                                {saysRemote && <RemoteNote reason={deviceDetection.isMobileWebBrowser() ? 'browser' : 'host'} videoUrl={watchUrl} />}
                                 {fromYouTube && hasRows && <OwnDataNote votes={votesEnabled} programme={!!block} />}
                             </div>
                         )}

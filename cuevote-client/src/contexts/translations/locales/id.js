@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "Video terkait",
 		"basedOn": "Berdasarkan:",
 		"loading": "Mencari video serupa...",
-		"empty": "Tidak ada saran ditemukan."
+		"empty": "Tidak ada saran ditemukan.",
+		"source": "Dari pencarian YouTube untuk artis ini, dalam kategori Musik. CueVote tidak menampilkan video yang tidak dapat diputar di sini."
 	},
 	"banned": {
 		"title": "Video diblokir",
@@ -380,14 +381,18 @@ export default {
 	"sync": {
 		"label": "Menonton bersama",
 		"lead": "Semua orang di kanal ini menonton momen video yang sama.",
+		"speed": "Semua orang menonton dengan kecepatan normal.",
 		"host": "Hanya tuan rumah yang dapat maju atau mundur, dengan bilah milik CueVote, dan tidak selama acara berlangsung.",
 		"own": "Ini berasal dari CueVote, bukan dari YouTube.",
 		"watch": "Anda dapat menonton video ini sendiri di YouTube: {link}.",
 		"programme": "Dalam acara, tuan rumah dapat memutar sebagian saja dari sebuah video. Tuan rumah menentukan di mana bagian itu dimulai dan berakhir."
 	},
 	"remote": {
-		"lead": "Perangkat ini menampilkan daftar. Video diputar di layar tuan rumah.",
-		"own": "Begitulah cara kerja CueVote, bukan batasan dari YouTube.",
+		"lead": "Perangkat ini menampilkan daftar.",
+		"browser": "Browser di ponsel dan tablet sering memblokir video yang mulai sendiri. Karena itu, CueVote memutar video kanal di komputer, di TV, dan di aplikasinya.",
+		"browserOwn": "Batasan ini berasal dari CueVote, bukan dari YouTube.",
+		"host": "Video diputar di layar tuan rumah.",
+		"hostOwn": "Ini berasal dari CueVote dan tuan rumah, bukan dari YouTube.",
 		"watch": "Anda dapat menonton video saat ini di YouTube: {link}."
 	},
 	"playerNote": {

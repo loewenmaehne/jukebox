@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "Video liên quan",
 		"basedOn": "Dựa trên:",
 		"loading": "Đang tìm video tương tự...",
-		"empty": "Không tìm thấy gợi ý."
+		"empty": "Không tìm thấy gợi ý.",
+		"source": "Từ kết quả tìm kiếm nghệ sĩ trên YouTube, trong danh mục Âm nhạc. CueVote bỏ qua những video không phát được ở đây."
 	},
 	"banned": {
 		"title": "Video bị cấm",
@@ -380,14 +381,18 @@ export default {
 	"sync": {
 		"label": "Xem cùng nhau",
 		"lead": "Mọi người trong kênh này đều xem cùng một thời điểm của video.",
+		"speed": "Mọi người đều xem ở tốc độ bình thường.",
 		"host": "Chỉ người tổ chức mới có thể tua tới hoặc tua lại, bằng thanh riêng của CueVote, và không tua được trong lúc chương trình đang chạy.",
 		"own": "Đây là quy định của CueVote, không phải của YouTube.",
 		"watch": "Bạn có thể tự xem video trên YouTube: {link}.",
 		"programme": "Trong một chương trình, người tổ chức có thể chỉ phát một đoạn của video. Người tổ chức quyết định đoạn đó bắt đầu và kết thúc ở đâu."
 	},
 	"remote": {
-		"lead": "Thiết bị này hiển thị danh sách. Video phát trên màn hình của người tổ chức.",
-		"own": "CueVote hoạt động như vậy, đây không phải giới hạn do YouTube đặt ra.",
+		"lead": "Thiết bị này hiển thị danh sách.",
+		"browser": "Trình duyệt trên điện thoại và máy tính bảng thường chặn video tự phát. Vì vậy, CueVote phát video của kênh trên máy tính, trên TV và trong ứng dụng của mình.",
+		"browserOwn": "Giới hạn này là của CueVote, không phải của YouTube.",
+		"host": "Video phát trên màn hình của người tổ chức.",
+		"hostOwn": "Đây là quy định của CueVote và người tổ chức, không phải của YouTube.",
 		"watch": "Bạn có thể xem video hiện tại trên YouTube: {link}."
 	},
 	"playerNote": {

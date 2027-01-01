@@ -338,7 +338,8 @@ export default {
 		"modalTitle": "Povezani videi",
 		"basedOn": "Na temelju:",
 		"loading": "Tražim slične videe...",
-		"empty": "Nisu pronađeni prijedlozi."
+		"empty": "Nisu pronađeni prijedlozi.",
+		"source": "Iz pretraživanja izvođača na YouTubeu, u kategoriji Glazba. CueVote izostavlja videe koji se ovdje ne mogu reproducirati."
 	},
 	"banned": {
 		"title": "Zabranjeni videi",
@@ -384,14 +385,18 @@ export default {
 	"sync": {
 		"label": "Zajedničko gledanje",
 		"lead": "Svi u ovom kanalu gledaju isti trenutak videa.",
+		"speed": "Svi gledaju normalnom brzinom.",
 		"host": "Samo domaćin može premotavati naprijed ili natrag, trakom CueVotea, i ne tijekom programa.",
 		"own": "To dolazi iz CueVotea, a ne s YouTubea.",
 		"watch": "Video možete sami pogledati na YouTubeu: {link}.",
 		"programme": "U programu domaćin može pustiti i samo isječak videa. Domaćin određuje gdje isječak počinje i gdje završava."
 	},
 	"remote": {
-		"lead": "Ovaj uređaj prikazuje popis. Video se reproducira na zaslonu domaćina.",
-		"own": "Tako radi CueVote, to nije ograničenje YouTubea.",
+		"lead": "Ovaj uređaj prikazuje popis.",
+		"browser": "Preglednici na telefonima i tabletima često blokiraju video koji se pokrene sam. Zato CueVote reproducira video kanala na računalima, na televizorima i u svojoj aplikaciji.",
+		"browserOwn": "To ograničenje dolazi iz CueVotea, a ne s YouTubea.",
+		"host": "Video se reproducira na zaslonu domaćina.",
+		"hostOwn": "To dolazi iz CueVotea i od domaćina, a ne s YouTubea.",
 		"watch": "Trenutačni video možete pogledati na YouTubeu: {link}."
 	},
 	"playerNote": {

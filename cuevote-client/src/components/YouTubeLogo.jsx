@@ -17,7 +17,8 @@
 // - It stands on one solid color (the page's), whatever shines through the
 //   bar it is in.
 // - It is at least 20 px tall. The word "YouTube" alone is 20 px here, which
-//   makes the whole logo 23.5 px: the safe reading of that rule.
+//   makes the whole logo 23.5 px: the safe reading of that rule. Only where
+//   its row is narrower than that (`fit`) the whole logo is 20 px tall.
 // - Nothing comes close to it. The free room around it is part of this
 //   component, so a neighbor cannot take it.
 // - It is never the most prominent thing on a page, and never stands with the
@@ -42,10 +43,16 @@ const CLEAR = 0.6 * WORD;
 
 /**
  * `size`: how tall the word "YouTube" is, in pixels. Never under 20.
+ * `fit`: the logo stands in a row that may be narrower than it is (a page at
+ * 200 % zoom). It is as wide as that row then, and never smaller than
+ * YouTube's minimum, the whole logo 20 px tall (163 px wide). The row is the
+ * nearest container (container-type: inline-size); the sizes are the
+ * stylesheet's (.cv-logo-fit). Its free room at the sides is then for the
+ * place to give, as the page's own margin.
  * `className` places the logo; it must not cut, cover or recolor it.
  * `ref`: the link, for whoever has to know how much room the logo takes.
  */
-export function YouTubeLogo({ size = 20, className = '', ref }) {
+export function YouTubeLogo({ size = 20, fit = false, className = '', ref }) {
 	const { t } = Language.useLanguage();
 	return (
 		<a
@@ -56,9 +63,9 @@ export function YouTubeLogo({ size = 20, className = '', ref }) {
 			aria-label={t('attribution.youtube')}
 			// The page's color lies right behind the logo; its free room shows
 			// what it stands in, so its box has no edge of its own.
-			className={`relative block flex-none select-none overflow-hidden bg-page bg-clip-content ${className}`}
+			className={`relative block flex-none select-none overflow-hidden bg-page bg-clip-content ${fit ? 'cv-logo-fit' : ''} ${className}`}
 			style={{
-				fontSize: `${Math.max(20, size)}px`,
+				...(!fit && { fontSize: `${Math.max(20, size)}px` }),
 				width: em(MARK.width + 2 * CLEAR),
 				height: em(MARK.height + 2 * CLEAR),
 				padding: em(CLEAR),
@@ -82,6 +89,7 @@ export function YouTubeLogo({ size = 20, className = '', ref }) {
 
 YouTubeLogo.propTypes = {
 	size: PropTypes.number,
+	fit: PropTypes.bool,
 	className: PropTypes.string,
 	ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 };

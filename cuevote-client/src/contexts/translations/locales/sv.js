@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "Relaterade videor",
 		"basedOn": "Baserat på:",
 		"loading": "Söker liknande videor...",
-		"empty": "Inga förslag hittades."
+		"empty": "Inga förslag hittades.",
+		"source": "Från en YouTube-sökning på artisten, i kategorin Musik. CueVote utelämnar videor som inte kan spelas upp här."
 	},
 	"banned": {
 		"title": "Bannade videor",
@@ -382,14 +383,18 @@ export default {
 	"sync": {
 		"label": "Titta tillsammans",
 		"lead": "Alla i den här kanalen ser samma ögonblick i videon.",
+		"speed": "Alla tittar i normal hastighet.",
 		"host": "Bara värden kan spola framåt eller bakåt, med CueVotes egen tidslinje och inte under ett program.",
 		"own": "Det kommer från CueVote, inte från YouTube.",
 		"watch": "Du kan titta på videon på egen hand på YouTube: {link}.",
 		"programme": "I ett program kan värden också spela upp bara ett klipp ur en video. Värden bestämmer var klippet börjar och slutar."
 	},
 	"remote": {
-		"lead": "Den här enheten visar listan. Videon spelas på värdens skärm.",
-		"own": "Så fungerar CueVote, det är ingen begränsning från YouTube.",
+		"lead": "Den här enheten visar listan.",
+		"browser": "Webbläsare på telefoner och surfplattor blockerar ofta en video som startar av sig själv. Därför spelar CueVote upp kanalens video på datorer, på tv-apparater och i sin app.",
+		"browserOwn": "Den begränsningen kommer från CueVote, inte från YouTube.",
+		"host": "Videon spelas på värdens skärm.",
+		"hostOwn": "Det kommer från CueVote och värden, inte från YouTube.",
 		"watch": "Du kan titta på den aktuella videon på YouTube: {link}."
 	},
 	"playerNote": {

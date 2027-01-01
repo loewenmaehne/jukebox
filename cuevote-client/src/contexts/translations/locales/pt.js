@@ -338,7 +338,8 @@ export default {
 		"modalTitle": "Vídeos relacionados",
 		"basedOn": "Baseado em:",
 		"loading": "Buscando vídeos similares...",
-		"empty": "Nenhuma sugestão encontrada."
+		"empty": "Nenhuma sugestão encontrada.",
+		"source": "De uma busca no YouTube pelo artista, na categoria Música. O CueVote deixa de fora os vídeos que não podem tocar aqui."
 	},
 	"banned": {
 		"title": "Vídeos banidos",
@@ -384,14 +385,18 @@ export default {
 	"sync": {
 		"label": "Assistir juntos",
 		"lead": "Todos neste canal veem o mesmo momento do vídeo.",
+		"speed": "Todos assistem em velocidade normal.",
 		"host": "Só o anfitrião pode avançar ou voltar, com a barra do CueVote, e não durante um programa.",
 		"own": "Isso vem do CueVote, não do YouTube.",
 		"watch": "Você pode assistir ao vídeo por conta própria no YouTube: {link}.",
 		"programme": "Em um programa, o anfitrião pode reproduzir só um trecho de um vídeo. O anfitrião define onde esse trecho começa e termina."
 	},
 	"remote": {
-		"lead": "Este dispositivo mostra a lista. O vídeo toca na tela do anfitrião.",
-		"own": "É assim que o CueVote funciona, não é um limite imposto pelo YouTube.",
+		"lead": "Este dispositivo mostra a lista.",
+		"browser": "Os navegadores de celulares e tablets costumam bloquear um vídeo que começa sozinho. Por isso, o CueVote toca o vídeo do canal em computadores, em TVs e no seu app.",
+		"browserOwn": "Esse limite vem do CueVote, não do YouTube.",
+		"host": "O vídeo toca na tela do anfitrião.",
+		"hostOwn": "Isso vem do CueVote e do anfitrião, não do YouTube.",
 		"watch": "Você pode assistir ao vídeo atual no YouTube: {link}."
 	},
 	"playerNote": {

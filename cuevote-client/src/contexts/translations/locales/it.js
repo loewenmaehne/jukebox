@@ -338,7 +338,8 @@ export default {
 		"modalTitle": "Video correlati",
 		"basedOn": "Basato su:",
 		"loading": "Ricerca di video simili...",
-		"empty": "Nessun suggerimento trovato."
+		"empty": "Nessun suggerimento trovato.",
+		"source": "Da una ricerca su YouTube dell'artista, nella categoria Musica. CueVote esclude i video che qui non si possono riprodurre."
 	},
 	"banned": {
 		"title": "Video bloccati",
@@ -384,14 +385,18 @@ export default {
 	"sync": {
 		"label": "Guardare insieme",
 		"lead": "Tutti in questo canale vedono lo stesso momento del video.",
+		"speed": "Tutti guardano a velocità normale.",
 		"host": "Solo l'host può andare avanti o indietro, con la barra di CueVote, e non durante un programma.",
 		"own": "Dipende da CueVote, non da YouTube.",
 		"watch": "Puoi guardare il video per conto tuo su YouTube: {link}.",
 		"programme": "In un programma l'host può far riprodurre anche solo uno spezzone di un video. L'host decide dove inizia e dove finisce lo spezzone."
 	},
 	"remote": {
-		"lead": "Questo dispositivo mostra la lista. Il video viene riprodotto sullo schermo dell'host.",
-		"own": "CueVote funziona così, non è un limite imposto da YouTube.",
+		"lead": "Questo dispositivo mostra la lista.",
+		"browser": "I browser di telefoni e tablet bloccano spesso un video che parte da solo. Per questo CueVote riproduce il video del canale su computer, su TV e nella sua app.",
+		"browserOwn": "Questo limite dipende da CueVote, non da YouTube.",
+		"host": "Il video viene riprodotto sullo schermo dell'host.",
+		"hostOwn": "Dipende da CueVote e dall'host, non da YouTube.",
 		"watch": "Puoi guardare il video attuale su YouTube: {link}."
 	},
 	"playerNote": {

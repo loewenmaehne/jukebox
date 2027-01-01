@@ -340,7 +340,8 @@ export default {
 		"modalTitle": "Související videa",
 		"basedOn": "Na základě:",
 		"loading": "Hledání podobných videí...",
-		"empty": "Nebyly nalezeny žádné návrhy."
+		"empty": "Nebyly nalezeny žádné návrhy.",
+		"source": "Z vyhledávání interpreta na YouTube, v kategorii Hudba. CueVote vynechává videa, která se tu nedají přehrát."
 	},
 	"banned": {
 		"title": "Zakázaná videa",
@@ -386,14 +387,18 @@ export default {
 	"sync": {
 		"label": "Společné sledování",
 		"lead": "Všichni v tomto kanálu vidí stejný okamžik videa.",
+		"speed": "Všichni sledují normální rychlostí.",
 		"host": "Přetáčet dopředu nebo zpět může jen hostitel, a to lištou CueVote a ne během programu.",
 		"own": "Tak to určuje CueVote, ne YouTube.",
 		"watch": "Video si můžete pustit sami na YouTube: {link}.",
 		"programme": "V programu může hostitel přehrát i jen úsek videa. Hostitel určuje, kde tento úsek začíná a končí."
 	},
 	"remote": {
-		"lead": "Toto zařízení zobrazuje seznam. Video se přehrává na obrazovce hostitele.",
-		"own": "Tak funguje CueVote, není to omezení ze strany YouTube.",
+		"lead": "Toto zařízení zobrazuje seznam.",
+		"browser": "Prohlížeče v telefonech a tabletech často blokují video, které se spustí samo. Proto CueVote přehrává video kanálu na počítačích, na televizích a ve své aplikaci.",
+		"browserOwn": "Toto omezení určuje CueVote, ne YouTube.",
+		"host": "Video se přehrává na obrazovce hostitele.",
+		"hostOwn": "Tak to určuje CueVote a hostitel, ne YouTube.",
 		"watch": "Aktuální video si můžete pustit na YouTube: {link}."
 	},
 	"playerNote": {

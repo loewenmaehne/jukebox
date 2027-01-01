@@ -517,6 +517,8 @@ export function PlaybackControls({
                 title={t('playlist.upNext')}
                 aria-label={t('playlist.upNext')}
                 aria-expanded={!isQueueMinimized}
+                // The bar has more than one button that opens something.
+                data-room-list-button=""
               >
                 <ListMusic size={18} />
                 {upcomingCount > 0 && (

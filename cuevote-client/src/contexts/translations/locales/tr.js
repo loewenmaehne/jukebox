@@ -336,7 +336,8 @@ export default {
 		"modalTitle": "İlgili videolar",
 		"basedOn": "Şuna dayanarak:",
 		"loading": "Benzer videolar aranıyor...",
-		"empty": "Öneri bulunamadı."
+		"empty": "Öneri bulunamadı.",
+		"source": "Sanatçı için yapılan bir YouTube aramasından, Müzik kategorisinde. CueVote burada oynatılamayan videoları göstermez."
 	},
 	"banned": {
 		"title": "Yasaklı videolar",
@@ -382,14 +383,18 @@ export default {
 	"sync": {
 		"label": "Birlikte izleme",
 		"lead": "Bu kanaldaki herkes videonun aynı anını izler.",
+		"speed": "Herkes normal hızda izler.",
 		"host": "Yalnızca ev sahibi, CueVote'un kendi çubuğuyla ileri veya geri sarabilir; program sırasında saramaz.",
 		"own": "Bu, YouTube'dan değil, CueVote'tan gelir.",
 		"watch": "Videoyu YouTube'da kendi başınıza izleyebilirsiniz: {link}.",
 		"programme": "Bir programda ev sahibi bir videonun yalnızca bir kesitini de oynatabilir. Kesitin nerede başlayıp nerede biteceğini ev sahibi belirler."
 	},
 	"remote": {
-		"lead": "Bu cihaz listeyi gösterir. Video, ev sahibinin ekranında oynar.",
-		"own": "CueVote böyle çalışır; bu, YouTube'un koyduğu bir sınır değildir.",
+		"lead": "Bu cihaz listeyi gösterir.",
+		"browser": "Telefon ve tabletlerdeki tarayıcılar, kendiliğinden başlayan videoyu çoğu zaman engeller. Bu yüzden CueVote kanalın videosunu bilgisayarlarda, TV'lerde ve kendi uygulamasında oynatır.",
+		"browserOwn": "Bu sınırlama YouTube'dan değil, CueVote'tan gelir.",
+		"host": "Video, ev sahibinin ekranında oynar.",
+		"hostOwn": "Bu, YouTube'dan değil, CueVote'tan ve ev sahibinden gelir.",
 		"watch": "Şu anki videoyu YouTube'da izleyebilirsiniz: {link}."
 	},
 	"playerNote": {

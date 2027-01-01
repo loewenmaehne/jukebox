@@ -249,6 +249,7 @@ export function Lobby() {
     // looks, and nothing is ringed before anyone has pointed at anything.
     const [keyboardFocus, setKeyboardFocus] = useState(() => deviceDetection.isTV());
     const [columns, setColumns] = useState(4);
+    const [grid, setGrid] = useState(null);
     const isScrolling = useRef(false);
     // Default to 4 for lg screens
     const [searchQuery, setSearchQuery] = useState("");
@@ -361,18 +362,28 @@ export function Lobby() {
     }, [state, passwordRoomId, showPasswordModal, navigate]);
 
 
-    // Handle column resize
+    // How many columns the cards stand in, for the arrow keys. The stylesheet
+    // decides it (.cv-lobby-grid): as many as the design has, and fewer where
+    // a card would get too narrow for its still. So the grid itself is asked;
+    // before it is there, the design's number for this window stands in.
     useEffect(() => {
         const updateColumns = () => {
-            if (window.innerWidth >= 1024) setColumns(4);
+            const tracks = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter((track) => parseFloat(track) > 0).length : 0;
+            if (tracks) setColumns(tracks);
+            else if (window.innerWidth >= 1024) setColumns(4);
             else if (window.innerWidth >= 768) setColumns(3);
             else setColumns(2);
         };
 
         updateColumns();
         window.addEventListener('resize', updateColumns);
-        return () => window.removeEventListener('resize', updateColumns);
-    }, []);
+        const watch = grid && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateColumns) : null;
+        watch?.observe(grid);
+        return () => {
+            window.removeEventListener('resize', updateColumns);
+            watch?.disconnect();
+        };
+    }, [grid]);
 
     // Filter rooms based on search and language flag
     const filteredRooms = useMemo(() => {
@@ -1089,7 +1100,13 @@ export function Lobby() {
                         push the windows out of it. YouTube's logo stands at the end
                         of their row, right above the channels and away from the
                         wordmark; on a phone it takes the next row. It ends where
-                        the channels end: its free room on that side is the page's. */}
+                        the channels end: its free room on that side is the page's.
+                        That next row is what the logo fits into: on a window
+                        narrower than the logo (a phone at 200 % zoom) it is as
+                        wide as the channels, down to the smallest YouTube
+                        allows, and its free room on both sides is the page's.
+                        What still has no room sticks out at the start, where it
+                        makes no page wider. */}
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <div className="flex w-full flex-wrap gap-1 rounded-xl border border-line bg-card p-1 sm:w-fit">
                         <button onClick={() => setChannelType('public')} className={tabClass(channelType === 'public', -2)}>
@@ -1104,7 +1121,9 @@ export function Lobby() {
                             </button>
                         )}
                     </div>
-                    <YouTubeLogo className="-me-3 -my-1 ms-auto" />
+                    <div className="flex justify-end max-sm:w-full max-sm:[container-type:inline-size] sm:ms-auto">
+                        <YouTubeLogo fit className="-my-1 me-[-0.6em]" />
+                    </div>
                     </div>
                 </div>
 
@@ -1120,7 +1139,7 @@ export function Lobby() {
                         to titles and pictures from YouTube: the list says first
                         that this number is CueVote's. */}
                     {visibleRooms.length > 0 && <OwnDataNote about="devices" className="mb-3" />}
-                    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                    <div ref={setGrid} className="cv-lobby-grid">
                         {/* Create Room Button - Only on First Page */}
                         {showCreateButton && (
                             <button
@@ -1131,7 +1150,7 @@ export function Lobby() {
                                 }}
                                 onMouseEnter={() => pointAt(0)}
                                 onMouseMove={() => pointAt(0)}
-                                className={`group order-first relative flex aspect-[4/3] w-full flex-col self-stretch items-center justify-center gap-3 scroll-mb-24 scroll-mt-56 rounded-2xl border border-accent bg-card px-2 py-2 sm:gap-4 sm:p-5 transition-[background-color,box-shadow,transform] duration-150 ease-cv active:scale-[0.98] ${isFocused(0) ? "ring-4 ring-accent" : "ring-2 ring-accent/50"} ${isSignedIn(user) ? "cursor-pointer hover:bg-raised" : "cursor-not-allowed"}`}
+                                className={`cv-lobby-create group order-first relative flex aspect-[4/3] w-full flex-col self-stretch items-center justify-center gap-3 scroll-mb-24 scroll-mt-56 rounded-2xl border border-accent bg-card px-2 py-2 sm:gap-4 sm:p-5 transition-[background-color,box-shadow,transform] duration-150 ease-cv active:scale-[0.98] ${isFocused(0) ? "ring-4 ring-accent" : "ring-2 ring-accent/50"} ${isSignedIn(user) ? "cursor-pointer hover:bg-raised" : "cursor-not-allowed"}`}
                                 title={createLabel}
                             >
                                 {/* The lobby's one lit tile: an orange outline, the icon in

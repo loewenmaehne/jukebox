@@ -213,7 +213,8 @@ export default {
 		"modalTitle": "Related Videos",
 		"basedOn": "Based on:",
 		"loading": "Finding similar videos...",
-		"empty": "No suggestions found."
+		"empty": "No suggestions found.",
+		"source": "From a YouTube search for the artist, in the category Music. CueVote leaves out videos that cannot play here."
 	},
 	"app": {
 		"switching": "Switching Channels...",
@@ -382,14 +383,18 @@ export default {
 	"sync": {
 		"label": "Watching together",
 		"lead": "Everyone in this channel watches the same moment of the video.",
+		"speed": "Everyone watches at normal speed.",
 		"host": "Only the host can skip ahead or back, with CueVote's own bar, and not during a programme.",
 		"own": "This comes from CueVote, not from YouTube.",
 		"watch": "You can watch the video on your own on YouTube: {link}.",
 		"programme": "In a programme, the host can play only part of a video. The host sets where that part starts and ends."
 	},
 	"remote": {
-		"lead": "This device shows the list. The video plays on the host's screen.",
-		"own": "This is how CueVote works, not a limit set by YouTube.",
+		"lead": "This device shows the list.",
+		"browser": "Browsers on phones and tablets often block a video that starts by itself, so CueVote plays the channel's video on computers, on TVs and in its app.",
+		"browserOwn": "This limit comes from CueVote, not from YouTube.",
+		"host": "The host plays the video on their own screen.",
+		"hostOwn": "This comes from CueVote and the host, not from YouTube.",
 		"watch": "You can watch the current video on YouTube: {link}."
 	},
 	"playerNote": {

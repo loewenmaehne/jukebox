@@ -334,7 +334,8 @@ export default {
 		"modalTitle": "相關影片",
 		"basedOn": "基於:",
 		"loading": "正在尋找相似影片...",
-		"empty": "未找到推薦。"
+		"empty": "未找到推薦。",
+		"source": "來自 YouTube 上對該藝人的搜尋，類別為「音樂」。CueVote 會略過無法在此播放的影片。"
 	},
 	"banned": {
 		"title": "已封鎖影片",
@@ -380,14 +381,18 @@ export default {
 	"sync": {
 		"label": "一起觀看",
 		"lead": "此頻道裡的所有人看到的都是影片的同一時刻。",
+		"speed": "所有人都以正常速度觀看。",
 		"host": "只有主持人可以快轉或倒轉，使用的是 CueVote 自己的進度列，節目單播放期間不可以。",
 		"own": "這是 CueVote 的規則，而非 YouTube 的規則。",
 		"watch": "你可以在 YouTube 上自行觀看這部影片：{link}。",
 		"programme": "在節目單中，主持人也可以只播放影片的一個片段。片段從哪裡開始、到哪裡結束，由主持人決定。"
 	},
 	"remote": {
-		"lead": "此裝置顯示清單。影片在主持人的螢幕上播放。",
-		"own": "這是 CueVote 的運作方式，而非 YouTube 設定的限制。",
+		"lead": "此裝置顯示清單。",
+		"browser": "手機和平板電腦上的瀏覽器常會封鎖自動開始播放的影片，因此 CueVote 會在電腦、電視和自己的應用程式中播放頻道的影片。",
+		"browserOwn": "這項限制來自 CueVote，而非 YouTube。",
+		"host": "影片在主持人的螢幕上播放。",
+		"hostOwn": "這來自 CueVote 和主持人，而非 YouTube。",
 		"watch": "你可以在 YouTube 上觀看目前的影片：{link}。"
 	},
 	"playerNote": {

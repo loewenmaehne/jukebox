@@ -213,7 +213,8 @@ export default {
 		"modalTitle": "Gerelateerde video's",
 		"basedOn": "Gebaseerd op:",
 		"loading": "Zoeken naar vergelijkbare video's...",
-		"empty": "Geen suggesties gevonden."
+		"empty": "Geen suggesties gevonden.",
+		"source": "Uit een YouTube-zoekopdracht naar de artiest, in de categorie Muziek. CueVote laat video's weg die hier niet kunnen worden afgespeeld."
 	},
 	"app": {
 		"switching": "Kanaal wisselen...",
@@ -382,14 +383,18 @@ export default {
 	"sync": {
 		"label": "Samen kijken",
 		"lead": "Iedereen in dit kanaal ziet hetzelfde moment van de video.",
+		"speed": "Iedereen kijkt op normale snelheid.",
 		"host": "Alleen de host kan vooruit- of terugspoelen, met de balk van CueVote en niet tijdens een programma.",
 		"own": "Dat komt door CueVote, niet door YouTube.",
 		"watch": "Op YouTube kun je de video zelf bekijken: {link}.",
 		"programme": "In een programma kan de host ook alleen een deel van een video laten afspelen. De host bepaalt waar dat deel begint en eindigt."
 	},
 	"remote": {
-		"lead": "Dit apparaat toont de lijst. De video speelt op het scherm van de host.",
-		"own": "Zo werkt CueVote, het is geen beperking van YouTube.",
+		"lead": "Dit apparaat toont de lijst.",
+		"browser": "Browsers op telefoons en tablets blokkeren vaak een video die vanzelf start. Daarom speelt CueVote de video van het kanaal af op computers, op tv's en in de eigen app.",
+		"browserOwn": "Deze beperking komt van CueVote, niet van YouTube.",
+		"host": "De video speelt op het scherm van de host.",
+		"hostOwn": "Dat komt door CueVote en de host, niet door YouTube.",
 		"watch": "De huidige video kun je op YouTube bekijken: {link}."
 	},
 	"playerNote": {
