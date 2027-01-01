@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",
 		"errorNotFound": "Ez a videó nem érhető el.",
-		"errorRestricted": "Ez a videó nem érhető el az országodban.",
+		"errorRestricted": "Ez a videó itt nem játszható le. A YouTube vagy a videó tulajdonosa nem engedélyezi ebben a lejátszóban.",
 		"errorIPBlocked": "A YouTube korlátozza a lejátszást ezen a hálózaton.",
-		"ipBlockTitle": "Nem lehet lejátszani ezen a hálózaton",
-		"ipBlockMessage": "A YouTube korlátozza a videólejátszást az aktuális hálózaton. Próbálj átváltani mobiladatra vagy másik Wi-Fi kapcsolatra.",
-		"ipBlockYouTubeStatus": "youtube.com — Lejátszás korlátozva",
-		"ipBlockRetry": "Újratöltés",
-		"ipBlockDismiss": "Bezárás"
+		"ipBlockMessage": "A videó nem indul el ezen az eszközön vagy ezen a hálózaton. Töltsd újra az oldalt, vagy próbáld mobiladattal vagy másik Wi-Fi hálózattal.",
+		"ipBlockRetry": "Újratöltés"
 	},
 	"cookie": {
 		"title": "Betöltöd a YouTube-ot?",
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Következő",
 		"queueEmpty": "A sor üres",
 		"errorNotFound": "A videó nem található",
-		"errorRestricted": "Nem elérhető az országodban",
 		"skippedRestricted": "'{title}' kihagyva (Nem elérhető)",
-		"skippedIPBlocked": "'{title}' kihagyva — A YouTube korlátozza ezt a hálózatot",
 		"backToNow": "Vissza a jelenbe",
 		"addVideos": "Adj hozzá videókat a kezdéshez",
 		"channelSuffix": "Csatorna"

@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",
 		"errorNotFound": "Deze video is niet beschikbaar.",
-		"errorRestricted": "Deze video is niet beschikbaar in jouw land.",
+		"errorRestricted": "Deze video kan hier niet worden afgespeeld. YouTube of de eigenaar van de video staat dat in deze speler niet toe.",
 		"errorIPBlocked": "YouTube beperkt het afspelen op dit netwerk.",
-		"ipBlockTitle": "Kan niet afspelen op dit netwerk",
-		"ipBlockMessage": "YouTube beperkt het afspelen van video's op je huidige netwerk. Probeer over te schakelen naar mobiele data of een andere Wi-Fi-verbinding.",
-		"ipBlockYouTubeStatus": "youtube.com — Afspelen beperkt",
-		"ipBlockRetry": "Herladen",
-		"ipBlockDismiss": "Sluiten"
+		"ipBlockMessage": "De video start niet op dit apparaat of netwerk. Laad de pagina opnieuw of probeer mobiele data of een ander wifi-netwerk.",
+		"ipBlockRetry": "Herladen"
 	},
 	"cookie": {
 		"title": "YouTube laden?",
@@ -309,9 +306,7 @@ export default {
 		"upNext": "Volgende",
 		"queueEmpty": "Wachtrij leeg",
 		"errorNotFound": "Video niet gevonden",
-		"errorRestricted": "Video niet beschikbaar in jouw land",
 		"skippedRestricted": "'{title}' overgeslagen (Niet beschikbaar)",
-		"skippedIPBlocked": "'{title}' overgeslagen — YouTube beperkt dit netwerk",
 		"backToNow": "Terug naar nu",
 		"addVideos": "Voeg video's toe om af te spelen"
 	},

@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",
 		"errorNotFound": "Acest videoclip nu este disponibil.",
-		"errorRestricted": "Acest videoclip nu este disponibil în țara ta.",
+		"errorRestricted": "Acest videoclip nu poate fi redat aici. YouTube sau proprietarul videoclipului nu permite acest lucru în acest player.",
 		"errorIPBlocked": "YouTube restricționează redarea pe această rețea.",
-		"ipBlockTitle": "Nu se poate reda pe această rețea",
-		"ipBlockMessage": "YouTube restricționează redarea video pe rețeaua ta actuală. Încearcă să treci la date mobile sau la o altă conexiune Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Redare restricționată",
-		"ipBlockRetry": "Reîncarcă",
-		"ipBlockDismiss": "Închide"
+		"ipBlockMessage": "Videoclipul nu pornește pe acest dispozitiv sau în această rețea. Reîncarcă pagina sau încearcă cu date mobile ori cu altă rețea Wi-Fi.",
+		"ipBlockRetry": "Reîncarcă"
 	},
 	"cookie": {
 		"title": "Încărcăm YouTube?",
@@ -303,9 +300,7 @@ export default {
 		"upNext": "Urmează",
 		"queueEmpty": "Coadă goală",
 		"errorNotFound": "Videoclipul nu a fost găsit",
-		"errorRestricted": "Indisponibil în țara ta",
 		"skippedRestricted": "'{title}' sărit (indisponibil)",
-		"skippedIPBlocked": "'{title}' sărit — YouTube restricționează această rețea",
 		"backToNow": "Înapoi la acum",
 		"addVideos": "Adaugă videoclipuri pentru a începe",
 		"channelSuffix": "Canal"

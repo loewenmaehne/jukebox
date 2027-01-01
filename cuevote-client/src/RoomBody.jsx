@@ -4,7 +4,7 @@ import React, { useState, useCallback, useEffect, useLayoutEffect, useRef, useMe
 import { keepScreenAwake, tapHaptic } from "./utils/nativeBridge";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { deviceDetection } from './utils/deviceDetection';
-import { Volume2, VolumeX, ArrowLeft, Flag, Lock, X, Maximize2, WifiOff, RefreshCw, AlertTriangle, CircleAlert, CirclePause, Monitor } from "lucide-react";
+import { Volume2, VolumeX, ArrowLeft, Flag, Lock, X, Maximize2, WifiOff, AlertTriangle, CircleAlert, CirclePause, Monitor } from "lucide-react";
 import { Consent } from './contexts/ConsentContext';
 import { ConsentContext } from './contexts/ConsentContextValue.js';
 import { Language } from './contexts/LanguageContext';
@@ -1005,7 +1005,7 @@ function RoomBody() {
   const lastSuccessfulPlayRef = useRef(Date.now());
   const stuckReportedRef = useRef(false);
   const handledVideoStatusRef = useRef(null);
-  const [ipBlockDetected, setIpBlockDetected] = useState(null); // What could not play: a 'song' or an 'entry'.
+  const [doesNotStart, setDoesNotStart] = useState(false); // No video starts here: the line about the network.
   const [roomNotFound, setRoomNotFound] = useState(false);
   const [removedFromRoom, setRemovedFromRoom] = useState(false);
   const [roomClosed, setRoomClosed] = useState(false);
@@ -1635,7 +1635,7 @@ function RoomBody() {
               // "playback restricted" screen while the video is playing. Real
               // blocks re-fire from the stuck-deadline detector below the
               // moment playback breaks again.
-              setIpBlockDetected(null);
+              setDoesNotStart(false);
               setPlaybackError(null);
 
               // Never report a preview's duration: the server writes the
@@ -2171,7 +2171,7 @@ function RoomBody() {
   // be playing and we're not currently in PLAYING state, we escalate:
   //   - Owner: send PLAYBACK_ERROR errorCode='stuck_on_load'. The
   //     server moves on to the next track either way.
-  //   - Guest: fire the overlay locally. The server can't help when
+  //   - Guest: show the line about the network. The server can't help when
   //     only the guest's network is the broken one (Tor private tab,
   //     restricted Wi-Fi, etc.).
   // stuckReportedRef debounces to one report per "stuck episode";
@@ -2245,7 +2245,7 @@ function RoomBody() {
           },
         });
       } else if (!isThrottleDismissActive()) {
-        setIpBlockDetected(isProgrammeEntry(entry) ? 'entry' : 'song');
+        setDoesNotStart(true);
       }
     }, 2000);
     return () => clearInterval(interval);
@@ -2840,14 +2840,15 @@ function RoomBody() {
     </StatusBar>
   ) : null;
 
-  // YouTube plays nothing on this network. In a block that is a line as well:
-  // its next entry starts by script, so nothing may lie over the player then.
-  const networkBar = ipBlockDetected && programmeEntry && !throttleDismissed && !connectionBar ? (
+  // No video starts here. The page does not know why, and says so in a line
+  // beside the player: nothing may lie over it, and the video may still come.
+  const networkBar = doesNotStart && !throttleDismissed && !connectionBar ? (
     <StatusBar
       icon={WifiOff}
-      action={<StatusBarButton onClick={() => window.location.reload()}>{t('player.ipBlockRetry', 'Reload')}</StatusBarButton>}
+      action={<StatusBarButton onClick={() => window.location.reload()}>{t('player.ipBlockRetry')}</StatusBarButton>}
+      onClose={() => { dismissThrottle(); setDoesNotStart(false); }}
     >
-      {t('player.ipBlockTitle', 'Unable to play on this network')}
+      {t('player.ipBlockMessage')}
     </StatusBar>
   ) : null;
 
@@ -2890,43 +2891,6 @@ function RoomBody() {
         ? { position: 'fixed', left: 0, right: 0, top: 'var(--vv-top, 0px)', height: 'var(--vv-height, 100dvh)', paddingBottom: isAnyPlaylistView ? 0 : `${previewBarHeight}px` }
         : (isCinemaMode || isAnyPlaylistView ? undefined : { paddingBottom: isQueueMinimized || isBeside ? `${belowVideo}px` : `max(8rem, ${belowVideo}px)` })}
     >
-      {ipBlockDetected === 'song' && !programmeEntry && !throttleDismissed && (
-        <div className="fixed inset-0 z-[100] bg-[#050505] text-white flex items-center justify-center p-6 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-red-900/20 via-[#050505] to-[#050505] pointer-events-none" />
-          <div className="relative z-10 w-full flex flex-col items-center justify-center text-center max-w-md animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-6">
-              <WifiOff size={32} className="text-red-400" />
-            </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-3 tracking-tight">
-              {t('player.ipBlockTitle', 'Unable to play on this network')}
-            </h2>
-            <p className="text-neutral-400 font-medium mb-4 leading-relaxed text-balance">
-              {t('player.ipBlockMessage', "YouTube is restricting video playback on your current network. Try switching to mobile data or a different Wi-Fi network.")}
-            </p>
-            <div className="flex items-center justify-center gap-2 text-sm text-neutral-500 mb-8 bg-neutral-900/80 border border-neutral-800 rounded-lg px-4 py-2">
-              <span className="inline-block w-2 h-2 rounded-full bg-red-500 shrink-0" />
-              <span>{t('player.ipBlockYouTubeStatus', 'youtube.com — Playback restricted')}</span>
-            </div>
-            <div className="flex gap-3 w-full">
-              <button
-                autoFocus
-                onClick={() => window.location.reload()}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-bold text-lg active:scale-[0.97] transition-[background-color,transform] duration-150 ease-cv focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 focus:ring-offset-[#050505]"
-              >
-                <RefreshCw size={18} />
-                {t('player.ipBlockRetry', 'Reload')}
-              </button>
-              <button
-                onClick={() => { dismissThrottle(); setIpBlockDetected(null); }}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium active:scale-[0.97] transition-[background-color,transform] duration-150 ease-cv focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 focus:ring-offset-[#050505]"
-              >
-                {t('player.ipBlockDismiss', 'Dismiss')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* The room is there, the connection is not: one line under the header.
           Without a header (cinema mode) it lies at the top edge, and the video
           makes room for it, as for the one about the network. The programme

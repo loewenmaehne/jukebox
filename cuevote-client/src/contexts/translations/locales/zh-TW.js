@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "播放此影片時發生錯誤。",
 		"errorNotFound": "此影片無法使用。",
-		"errorRestricted": "此影片在你所在的國家/地區無法使用。",
+		"errorRestricted": "此影片無法在這裡播放。YouTube 或影片擁有者不允許在此播放器中播放。",
 		"errorIPBlocked": "YouTube 正在限制此網路上的播放。",
-		"ipBlockTitle": "無法在此網路上播放",
-		"ipBlockMessage": "YouTube 正在限制你目前網路上的影片播放。請嘗試切換到行動數據或其他 Wi-Fi 連線。",
-		"ipBlockYouTubeStatus": "youtube.com — 播放受限",
-		"ipBlockRetry": "重新載入",
-		"ipBlockDismiss": "關閉"
+		"ipBlockMessage": "影片無法在此裝置或網路上開始播放。請重新載入頁面，或改用行動數據或其他 Wi-Fi 網路。",
+		"ipBlockRetry": "重新載入"
 	},
 	"cookie": {
 		"title": "要載入 YouTube 嗎？",
@@ -300,9 +297,7 @@ export default {
 		"upNext": "即將播放",
 		"queueEmpty": "佇列為空",
 		"errorNotFound": "找不到影片",
-		"errorRestricted": "影片在你所在地區不可用",
 		"skippedRestricted": "已跳過'{title}'（不可用）",
-		"skippedIPBlocked": "已跳過'{title}' — YouTube 正在限制此網路",
 		"backToNow": "回到目前",
 		"addVideos": "新增影片以開始播放"
 	},

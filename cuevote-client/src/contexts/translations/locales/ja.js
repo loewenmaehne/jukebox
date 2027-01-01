@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "この動画の再生中にエラーが発生しました。",
 		"errorNotFound": "この動画は再生できません。",
-		"errorRestricted": "この動画はお住まいの国では視聴できません。",
+		"errorRestricted": "この動画はここでは再生できません。YouTubeまたは動画の所有者が、このプレーヤーでの再生を許可していません。",
 		"errorIPBlocked": "YouTubeがこのネットワークで再生を制限しています。",
-		"ipBlockTitle": "このネットワークでは再生できません",
-		"ipBlockMessage": "YouTubeが現在のネットワークでの動画再生を制限しています。モバイルデータや別のWi-Fi接続に切り替えてみてください。",
-		"ipBlockYouTubeStatus": "youtube.com — 再生が制限されています",
-		"ipBlockRetry": "再読み込み",
-		"ipBlockDismiss": "閉じる"
+		"ipBlockMessage": "この端末またはネットワークでは動画が始まりません。ページを再読み込みするか、モバイルデータや別のWi-Fiネットワークをお試しください。",
+		"ipBlockRetry": "再読み込み"
 	},
 	"cookie": {
 		"title": "YouTube を読み込みますか？",
@@ -300,9 +297,7 @@ export default {
 		"upNext": "次に再生",
 		"queueEmpty": "キューは空です",
 		"errorNotFound": "動画が見つかりません",
-		"errorRestricted": "お住まいの国では視聴できません",
 		"skippedRestricted": "'{title}'をスキップしました（利用不可）",
-		"skippedIPBlocked": "'{title}'をスキップ — YouTubeがこのネットワークを制限中",
 		"backToNow": "現在へ戻る",
 		"addVideos": "動画を追加して再生を開始"
 	},

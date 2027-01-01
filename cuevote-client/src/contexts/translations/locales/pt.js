@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Ocorreu um erro ao reproduzir este vídeo.",
 		"errorNotFound": "Este vídeo não está disponível.",
-		"errorRestricted": "Este vídeo não está disponível no seu país.",
+		"errorRestricted": "Este vídeo não pode ser reproduzido aqui. O YouTube ou o proprietário do vídeo não permite isso neste player.",
 		"errorIPBlocked": "O YouTube está limitando a reprodução nesta rede.",
-		"ipBlockTitle": "Não é possível reproduzir nesta rede",
-		"ipBlockMessage": "O YouTube está restringindo a reprodução de vídeo na sua rede atual. Tente mudar para dados móveis ou outra conexão Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Reprodução restrita",
-		"ipBlockRetry": "Recarregar",
-		"ipBlockDismiss": "Fechar"
+		"ipBlockMessage": "O vídeo não inicia neste dispositivo ou nesta rede. Recarregue a página ou tente com dados móveis ou outra rede Wi-Fi.",
+		"ipBlockRetry": "Recarregar"
 	},
 	"cookie": {
 		"title": "Carregar o YouTube?",
@@ -303,9 +300,7 @@ export default {
 		"upNext": "A seguir",
 		"queueEmpty": "Fila vazia",
 		"errorNotFound": "Vídeo não encontrado",
-		"errorRestricted": "Vídeo indisponível no seu país",
 		"skippedRestricted": "'{title}' ignorado (indisponível)",
-		"skippedIPBlocked": "'{title}' ignorado — YouTube limitando esta rede",
 		"backToNow": "Voltar ao atual",
 		"addVideos": "Adicione vídeos para começar",
 		"channelSuffix": "Canal"

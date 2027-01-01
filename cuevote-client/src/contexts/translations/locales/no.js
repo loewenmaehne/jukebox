@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Det oppstod en feil under avspilling av denne videoen.",
 		"errorNotFound": "Denne videoen er ikke tilgjengelig.",
-		"errorRestricted": "Denne videoen er ikke tilgjengelig i landet ditt.",
+		"errorRestricted": "Denne videoen kan ikke spilles av her. YouTube eller eieren av videoen tillater det ikke i denne spilleren.",
 		"errorIPBlocked": "YouTube begrenser avspilling i dette nettverket.",
-		"ipBlockTitle": "Kan ikke spille av på dette nettverket",
-		"ipBlockMessage": "YouTube begrenser videoavspilling på ditt nåværende nettverk. Prøv å bytte til mobildata eller en annen Wi-Fi-tilkobling.",
-		"ipBlockYouTubeStatus": "youtube.com — Avspilling begrenset",
-		"ipBlockRetry": "Last inn på nytt",
-		"ipBlockDismiss": "Lukk"
+		"ipBlockMessage": "Videoen starter ikke på denne enheten eller dette nettverket. Last inn siden på nytt, eller prøv mobildata eller et annet Wi-Fi-nettverk.",
+		"ipBlockRetry": "Last inn på nytt"
 	},
 	"cookie": {
 		"title": "Laste inn YouTube?",
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Neste",
 		"queueEmpty": "Køen er tom",
 		"errorNotFound": "Video ikke funnet",
-		"errorRestricted": "Ikke tilgjengelig i landet ditt",
 		"skippedRestricted": "'{title}' hoppet over (Ikke tilgjengelig)",
-		"skippedIPBlocked": "'{title}' hoppet over — YouTube begrenser dette nettverket",
 		"backToNow": "Tilbake til nå",
 		"addVideos": "Legg til videoer for å starte",
 		"channelSuffix": "Kanal"

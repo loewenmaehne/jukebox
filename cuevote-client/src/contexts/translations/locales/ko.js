@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "이 동영상을 재생하는 중 오류가 발생했습니다.",
 		"errorNotFound": "이 동영상은 사용할 수 없습니다.",
-		"errorRestricted": "이 동영상은 해당 국가에서 사용할 수 없습니다.",
+		"errorRestricted": "이 동영상은 여기에서 재생할 수 없습니다. YouTube 또는 동영상 소유자가 이 플레이어에서의 재생을 허용하지 않습니다.",
 		"errorIPBlocked": "YouTube가 이 네트워크에서 재생을 제한하고 있습니다.",
-		"ipBlockTitle": "이 네트워크에서 재생할 수 없습니다",
-		"ipBlockMessage": "YouTube가 현재 네트워크에서 동영상 재생을 제한하고 있습니다. 모바일 데이터 또는 다른 Wi-Fi 연결로 전환해 보세요.",
-		"ipBlockYouTubeStatus": "youtube.com — 재생 제한됨",
-		"ipBlockRetry": "새로고침",
-		"ipBlockDismiss": "닫기"
+		"ipBlockMessage": "이 기기 또는 네트워크에서 동영상이 시작되지 않습니다. 페이지를 새로고침하거나 모바일 데이터 또는 다른 Wi-Fi 네트워크를 사용해 보세요.",
+		"ipBlockRetry": "새로고침"
 	},
 	"cookie": {
 		"title": "YouTube를 불러오시겠습니까?",
@@ -300,9 +297,7 @@ export default {
 		"upNext": "다음 동영상",
 		"queueEmpty": "대기열 비었음",
 		"errorNotFound": "동영상을 찾을 수 없음",
-		"errorRestricted": "해당 국가에서 사용 불가",
 		"skippedRestricted": "'{title}' 건너뜀 (사용 불가)",
-		"skippedIPBlocked": "'{title}' 건너뜀 — YouTube가 이 네트워크를 제한 중",
 		"backToNow": "현재로 이동",
 		"addVideos": "동영상을 추가하여 재생 시작"
 	},

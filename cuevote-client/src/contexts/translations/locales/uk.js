@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Під час відтворення цього відео сталася помилка.",
 		"errorNotFound": "Це відео недоступне.",
-		"errorRestricted": "Це відео недоступне у вашій країні.",
+		"errorRestricted": "Це відео не можна відтворити тут. YouTube або власник відео не дозволяє цього в цьому програвачі.",
 		"errorIPBlocked": "YouTube обмежує відтворення у цій мережі.",
-		"ipBlockTitle": "Неможливо відтворити в цій мережі",
-		"ipBlockMessage": "YouTube обмежує відтворення відео у вашій поточній мережі. Спробуйте переключитися на мобільні дані або інше Wi-Fi-з'єднання.",
-		"ipBlockYouTubeStatus": "youtube.com — Відтворення обмежено",
-		"ipBlockRetry": "Перезавантажити",
-		"ipBlockDismiss": "Закрити"
+		"ipBlockMessage": "Відео не запускається на цьому пристрої або в цій мережі. Перезавантажте сторінку або спробуйте мобільний інтернет чи іншу мережу Wi-Fi.",
+		"ipBlockRetry": "Перезавантажити"
 	},
 	"cookie": {
 		"title": "Завантажити YouTube?",
@@ -306,9 +303,7 @@ export default {
 		"upNext": "Далі",
 		"queueEmpty": "Черга порожня",
 		"errorNotFound": "Відео не знайдено",
-		"errorRestricted": "Недоступно у вашій країні",
 		"skippedRestricted": "'{title}' пропущено (недоступно)",
-		"skippedIPBlocked": "'{title}' пропущено — YouTube обмежує цю мережу",
 		"backToNow": "Повернутися до поточного",
 		"addVideos": "Додайте відео, щоб почати"
 	},

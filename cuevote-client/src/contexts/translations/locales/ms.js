@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
-		"errorRestricted": "Video ini tidak tersedia di negara anda.",
+		"errorRestricted": "Video ini tidak boleh dimainkan di sini. YouTube atau pemilik video tidak membenarkannya dalam pemain ini.",
 		"errorIPBlocked": "YouTube mengehadkan main balik di rangkaian ini.",
-		"ipBlockTitle": "Tidak dapat memainkan di rangkaian ini",
-		"ipBlockMessage": "YouTube mengehadkan main balik video di rangkaian semasa anda. Cuba tukar ke data mudah alih atau sambungan Wi-Fi lain.",
-		"ipBlockYouTubeStatus": "youtube.com — Main balik dihadkan",
-		"ipBlockRetry": "Muat semula",
-		"ipBlockDismiss": "Tutup"
+		"ipBlockMessage": "Video tidak bermula pada peranti atau rangkaian ini. Muat semula halaman, atau cuba data mudah alih atau rangkaian Wi-Fi lain.",
+		"ipBlockRetry": "Muat semula"
 	},
 	"cookie": {
 		"title": "Muatkan YouTube?",
@@ -299,9 +296,7 @@ export default {
 		"upNext": "Seterusnya",
 		"queueEmpty": "Barisan kosong",
 		"errorNotFound": "Video tidak dijumpai",
-		"errorRestricted": "Tidak tersedia di negara anda",
 		"skippedRestricted": "'{title}' dilangkau (Tidak tersedia)",
-		"skippedIPBlocked": "'{title}' dilangkau — YouTube mengehadkan rangkaian ini",
 		"backToNow": "Kembali ke Sekarang",
 		"addVideos": "Tambah video untuk mulakan main balik",
 		"channelSuffix": "Saluran"

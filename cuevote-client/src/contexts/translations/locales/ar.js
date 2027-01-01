@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "حدث خطأ أثناء تشغيل هذا الفيديو.",
 		"errorNotFound": "هذا الفيديو غير متاح.",
-		"errorRestricted": "هذا الفيديو غير متاح في بلدك.",
+		"errorRestricted": "لا يمكن تشغيل هذا الفيديو هنا. لا يسمح YouTube أو مالك الفيديو بذلك في هذا المشغّل.",
 		"errorIPBlocked": "يقوم YouTube بتقييد التشغيل على هذه الشبكة.",
-		"ipBlockTitle": "تعذر التشغيل على هذه الشبكة",
-		"ipBlockMessage": "يقوم YouTube بتقييد تشغيل الفيديو على شبكتك الحالية. حاول التبديل إلى بيانات الهاتف المحمول أو اتصال Wi-Fi مختلف.",
-		"ipBlockYouTubeStatus": "youtube.com — التشغيل مقيد",
-		"ipBlockRetry": "إعادة تحميل",
-		"ipBlockDismiss": "إغلاق"
+		"ipBlockMessage": "لا يبدأ الفيديو على هذا الجهاز أو هذه الشبكة. أعد تحميل الصفحة، أو جرّب بيانات الهاتف المحمول أو شبكة Wi-Fi أخرى.",
+		"ipBlockRetry": "إعادة تحميل"
 	},
 	"cookie": {
 		"title": "تحميل YouTube؟",
@@ -309,9 +306,7 @@ export default {
 		"upNext": "التالي",
 		"queueEmpty": "قائمة الانتظار فارغة",
 		"errorNotFound": "الفيديو غير موجود",
-		"errorRestricted": "غير متاح في بلدك",
 		"skippedRestricted": "تخطي '{title}' (غير متاح)",
-		"skippedIPBlocked": "تخطي '{title}' — YouTube يقيد هذه الشبكة",
 		"backToNow": "العودة إلى الآن",
 		"addVideos": "أضف مقاطع فيديو للبدء",
 		"channelSuffix": "قناة"

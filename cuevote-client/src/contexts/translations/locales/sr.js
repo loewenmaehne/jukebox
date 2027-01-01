@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Došlo je do greške pri reprodukovanju ovog videa.",
 		"errorNotFound": "Ovaj video nije dostupan.",
-		"errorRestricted": "Ovaj video nije dostupan u vašoj zemlji.",
+		"errorRestricted": "Ovaj video ovde ne može da se reprodukuje. YouTube ili vlasnik videa to ne dozvoljava u ovom plejeru.",
 		"errorIPBlocked": "YouTube ograničava reprodukciju na ovoj mreži.",
-		"ipBlockTitle": "Nije moguće reprodukovati na ovoj mreži",
-		"ipBlockMessage": "YouTube ograničava reprodukciju videa na vašoj trenutnoj mreži. Pokušajte da se prebacite na mobilne podatke ili drugu Wi-Fi vezu.",
-		"ipBlockYouTubeStatus": "youtube.com — Reprodukcija ograničena",
-		"ipBlockRetry": "Ponovo učitaj",
-		"ipBlockDismiss": "Zatvori"
+		"ipBlockMessage": "Video se ne pokreće na ovom uređaju ili u ovoj mreži. Ponovo učitajte stranicu ili pokušajte sa mobilnim podacima ili drugom Wi-Fi mrežom.",
+		"ipBlockRetry": "Ponovo učitaj"
 	},
 	"cookie": {
 		"title": "Učitati YouTube?",
@@ -303,9 +300,7 @@ export default {
 		"upNext": "Sledeće",
 		"queueEmpty": "Red je prazan",
 		"errorNotFound": "Video nije pronađen",
-		"errorRestricted": "Nedostupno u vašoj zemlji",
 		"skippedRestricted": "'{title}' preskočeno (nedostupno)",
-		"skippedIPBlocked": "'{title}' preskočeno — YouTube ograničava ovu mrežu",
 		"backToNow": "Nazad na trenutno",
 		"addVideos": "Dodaj video za početak",
 		"channelSuffix": "Kanal"

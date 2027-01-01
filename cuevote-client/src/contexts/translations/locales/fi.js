@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",
 		"errorNotFound": "Tämä video ei ole saatavilla.",
-		"errorRestricted": "Tämä video ei ole saatavilla maassasi.",
+		"errorRestricted": "Tätä videota ei voi toistaa täällä. YouTube tai videon omistaja ei salli sitä tässä soittimessa.",
 		"errorIPBlocked": "YouTube rajoittaa toistoa tässä verkossa.",
-		"ipBlockTitle": "Ei voi toistaa tässä verkossa",
-		"ipBlockMessage": "YouTube rajoittaa videon toistoa nykyisessä verkossasi. Kokeile vaihtaa mobiilidataan tai toiseen Wi-Fi-yhteyteen.",
-		"ipBlockYouTubeStatus": "youtube.com — Toisto rajoitettu",
-		"ipBlockRetry": "Lataa uudelleen",
-		"ipBlockDismiss": "Sulje"
+		"ipBlockMessage": "Video ei käynnisty tällä laitteella tai tässä verkossa. Lataa sivu uudelleen tai kokeile mobiilidataa tai toista Wi-Fi-verkkoa.",
+		"ipBlockRetry": "Lataa uudelleen"
 	},
 	"cookie": {
 		"title": "Ladataanko YouTube?",
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Seuraava",
 		"queueEmpty": "Jono tyhjä",
 		"errorNotFound": "Videota ei löydy",
-		"errorRestricted": "Ei saatavilla maassasi",
 		"skippedRestricted": "'{title}' ohitettu (Ei saatavilla)",
-		"skippedIPBlocked": "'{title}' ohitettu — YouTube rajoittaa tätä verkkoa",
 		"backToNow": "Takaisin nykyiseen",
 		"addVideos": "Lisää videoita aloittaaksesi",
 		"channelSuffix": "Kanava"

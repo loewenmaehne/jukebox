@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
-		"errorRestricted": "Video ini tidak tersedia di negara Anda.",
+		"errorRestricted": "Video ini tidak dapat diputar di sini. YouTube atau pemilik video tidak mengizinkannya di pemutar ini.",
 		"errorIPBlocked": "YouTube membatasi pemutaran di jaringan ini.",
-		"ipBlockTitle": "Tidak dapat memutar di jaringan ini",
-		"ipBlockMessage": "YouTube membatasi pemutaran video di jaringan Anda saat ini. Coba beralih ke data seluler atau koneksi Wi-Fi yang berbeda.",
-		"ipBlockYouTubeStatus": "youtube.com — Pemutaran dibatasi",
-		"ipBlockRetry": "Muat ulang",
-		"ipBlockDismiss": "Tutup"
+		"ipBlockMessage": "Video tidak mulai diputar di perangkat atau jaringan ini. Muat ulang halaman, atau coba data seluler atau jaringan Wi-Fi lain.",
+		"ipBlockRetry": "Muat ulang"
 	},
 	"cookie": {
 		"title": "Muat YouTube?",
@@ -300,9 +297,7 @@ export default {
 		"upNext": "Berikutnya",
 		"queueEmpty": "Antrean kosong",
 		"errorNotFound": "Video tidak ditemukan",
-		"errorRestricted": "Tidak tersedia di negara Anda",
 		"skippedRestricted": "'{title}' dilewati (Tidak tersedia)",
-		"skippedIPBlocked": "'{title}' dilewati — YouTube membatasi jaringan ini",
 		"backToNow": "Kembali ke Sekarang",
 		"addVideos": "Tambahkan video untuk mulai memutar"
 	},

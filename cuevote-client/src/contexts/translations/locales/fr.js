@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Une erreur est survenue lors de la lecture.",
 		"errorNotFound": "Cette vidéo n'est pas disponible.",
-		"errorRestricted": "Cette vidéo n'est pas disponible dans votre pays.",
+		"errorRestricted": "Cette vidéo ne peut pas être lue ici. YouTube ou le propriétaire de la vidéo ne l'autorise pas dans ce lecteur.",
 		"errorIPBlocked": "YouTube limite la lecture sur ce réseau.",
-		"ipBlockTitle": "Impossible de lire sur ce réseau",
-		"ipBlockMessage": "YouTube restreint la lecture vidéo sur votre réseau actuel. Essayez de passer aux données mobiles ou à une autre connexion Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Lecture restreinte",
-		"ipBlockRetry": "Recharger",
-		"ipBlockDismiss": "Fermer"
+		"ipBlockMessage": "La vidéo ne démarre pas sur cet appareil ou ce réseau. Rechargez la page, ou essayez les données mobiles ou un autre réseau Wi-Fi.",
+		"ipBlockRetry": "Recharger"
 	},
 	"cookie": {
 		"title": "Charger YouTube ?",
@@ -311,9 +308,7 @@ export default {
 		"upNext": "À suivre",
 		"queueEmpty": "File d'attente vide",
 		"errorNotFound": "Vidéo introuvable",
-		"errorRestricted": "Vidéo indisponible dans votre pays",
 		"skippedRestricted": "'{title}' passé (indisponible)",
-		"skippedIPBlocked": "'{title}' passé — YouTube limite ce réseau",
 		"backToNow": "Retour au direct",
 		"addVideos": "Ajoutez des vidéos pour commencer"
 	},

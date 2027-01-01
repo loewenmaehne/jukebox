@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",
 		"errorNotFound": "Bu video kullanılamıyor.",
-		"errorRestricted": "Bu video ülkenizde kullanılamıyor.",
+		"errorRestricted": "Bu video burada oynatılamıyor. YouTube veya videonun sahibi bu oynatıcıda buna izin vermiyor.",
 		"errorIPBlocked": "YouTube bu ağda oynatmayı kısıtlıyor.",
-		"ipBlockTitle": "Bu ağda oynatılamıyor",
-		"ipBlockMessage": "YouTube mevcut ağınızda video oynatmayı kısıtlıyor. Mobil veriye veya farklı bir Wi-Fi bağlantısına geçmeyi deneyin.",
-		"ipBlockYouTubeStatus": "youtube.com — Oynatma kısıtlandı",
-		"ipBlockRetry": "Yenile",
-		"ipBlockDismiss": "Kapat"
+		"ipBlockMessage": "Video bu cihazda veya bu ağda başlamıyor. Sayfayı yenileyin ya da mobil veriyi veya başka bir Wi-Fi ağını deneyin.",
+		"ipBlockRetry": "Yenile"
 	},
 	"cookie": {
 		"title": "YouTube yüklensin mi?",
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Sıradaki",
 		"queueEmpty": "Kuyruk boş",
 		"errorNotFound": "Video bulunamadı",
-		"errorRestricted": "Ülkenizde mevcut değil",
 		"skippedRestricted": "'{title}' atlandı (Mevcut değil)",
-		"skippedIPBlocked": "'{title}' atlandı — YouTube bu ağı kısıtlıyor",
 		"backToNow": "Şimdiye Dön",
 		"addVideos": "Başlamak için video ekle",
 		"channelSuffix": "Kanal"

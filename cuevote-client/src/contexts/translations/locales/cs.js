@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Při přehrávání tohoto videa došlo k chybě.",
 		"errorNotFound": "Toto video není dostupné.",
-		"errorRestricted": "Toto video není dostupné ve vaší zemi.",
+		"errorRestricted": "Toto video zde nelze přehrát. YouTube nebo vlastník videa to v tomto přehrávači nepovoluje.",
 		"errorIPBlocked": "YouTube omezuje přehrávání v této síti.",
-		"ipBlockTitle": "Nelze přehrát v této síti",
-		"ipBlockMessage": "YouTube omezuje přehrávání videa ve vaší aktuální síti. Zkuste přepnout na mobilní data nebo jiné Wi-Fi připojení.",
-		"ipBlockYouTubeStatus": "youtube.com — Přehrávání omezeno",
-		"ipBlockRetry": "Znovu načíst",
-		"ipBlockDismiss": "Zavřít"
+		"ipBlockMessage": "Video se na tomto zařízení nebo v této síti nespustí. Načtěte stránku znovu nebo zkuste mobilní data či jinou síť Wi-Fi.",
+		"ipBlockRetry": "Znovu načíst"
 	},
 	"cookie": {
 		"title": "Načíst YouTube?",
@@ -305,9 +302,7 @@ export default {
 		"upNext": "Další",
 		"queueEmpty": "Fronta je prázdná",
 		"errorNotFound": "Video nenalezeno",
-		"errorRestricted": "Nedostupné ve vaší zemi",
 		"skippedRestricted": "'{title}' přeskočeno (nedostupné)",
-		"skippedIPBlocked": "'{title}' přeskočeno — YouTube omezuje tuto síť",
 		"backToNow": "Zpět na aktuální",
 		"addVideos": "Přidejte videa pro zahájení",
 		"channelSuffix": "Kanál"

@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Wystąpił błąd podczas odtwarzania tego wideo.",
 		"errorNotFound": "To wideo jest niedostępne.",
-		"errorRestricted": "To wideo jest niedostępne w Twoim kraju.",
+		"errorRestricted": "Tego wideo nie można tutaj odtworzyć. YouTube lub właściciel wideo nie zezwala na to w tym odtwarzaczu.",
 		"errorIPBlocked": "YouTube ogranicza odtwarzanie w tej sieci.",
-		"ipBlockTitle": "Nie można odtwarzać w tej sieci",
-		"ipBlockMessage": "YouTube ogranicza odtwarzanie wideo w Twojej obecnej sieci. Spróbuj przełączyć się na dane mobilne lub inne połączenie Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Odtwarzanie ograniczone",
-		"ipBlockRetry": "Przeładuj",
-		"ipBlockDismiss": "Zamknij"
+		"ipBlockMessage": "Wideo nie uruchamia się na tym urządzeniu lub w tej sieci. Przeładuj stronę albo spróbuj użyć danych mobilnych lub innej sieci Wi-Fi.",
+		"ipBlockRetry": "Przeładuj"
 	},
 	"cookie": {
 		"title": "Załadować YouTube?",
@@ -306,9 +303,7 @@ export default {
 		"upNext": "Następne",
 		"queueEmpty": "Kolejka pusta",
 		"errorNotFound": "Nie znaleziono wideo",
-		"errorRestricted": "Niedostępne w Twoim kraju",
 		"skippedRestricted": "Pominięto '{title}' (niedostępne)",
-		"skippedIPBlocked": "Pominięto '{title}' — YouTube ogranicza tę sieć",
 		"backToNow": "Wróć do teraz",
 		"addVideos": "Dodaj wideo, aby rozpocząć"
 	},

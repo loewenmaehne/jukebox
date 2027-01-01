@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "An error occurred while playing this video.",
 		"errorNotFound": "This video is unavailable.",
-		"errorRestricted": "This video is not available in your country.",
+		"errorRestricted": "This video can't be played here. YouTube or the owner of the video does not allow it in this player.",
 		"errorIPBlocked": "YouTube is limiting playback on this network.",
-		"ipBlockTitle": "Unable to play on this network",
-		"ipBlockMessage": "YouTube is restricting video playback on your current network. Try switching to mobile data or a different Wi-Fi connection.",
-		"ipBlockYouTubeStatus": "youtube.com — Playback restricted",
-		"ipBlockRetry": "Reload",
-		"ipBlockDismiss": "Dismiss"
+		"ipBlockMessage": "The video does not start on this device or network. Reload the page, or try mobile data or another Wi-Fi network.",
+		"ipBlockRetry": "Reload"
 	},
 	"cookie": {
 		"title": "Load YouTube?",
@@ -316,9 +313,7 @@ export default {
 		"upNext": "Up next",
 		"queueEmpty": "Queue empty",
 		"errorNotFound": "Video not found",
-		"errorRestricted": "Video not available in your country",
 		"skippedRestricted": "Skipped '{title}' (Unavailable)",
-		"skippedIPBlocked": "Skipped '{title}' — YouTube is limiting this network",
 		"backToNow": "Back to Now",
 		"addVideos": "Add videos to start playback"
 	},

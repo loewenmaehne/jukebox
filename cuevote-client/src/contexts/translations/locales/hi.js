@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "इस वीडियो को चलाते समय एक त्रुटि हुई।",
 		"errorNotFound": "यह वीडियो उपलब्ध नहीं है।",
-		"errorRestricted": "यह वीडियो आपके देश में उपलब्ध नहीं है।",
+		"errorRestricted": "यह वीडियो यहाँ नहीं चलाया जा सकता। YouTube या वीडियो के मालिक इस प्लेयर में इसकी अनुमति नहीं देते।",
 		"errorIPBlocked": "YouTube इस नेटवर्क पर प्लेबैक सीमित कर रहा है।",
-		"ipBlockTitle": "इस नेटवर्क पर चलाने में असमर्थ",
-		"ipBlockMessage": "YouTube आपके वर्तमान नेटवर्क पर वीडियो प्लेबैक को प्रतिबंधित कर रहा है। मोबाइल डेटा या किसी अन्य Wi-Fi कनेक्शन पर स्विच करके देखें।",
-		"ipBlockYouTubeStatus": "youtube.com — प्लेबैक प्रतिबंधित",
-		"ipBlockRetry": "रीलोड",
-		"ipBlockDismiss": "खारिज करें"
+		"ipBlockMessage": "वीडियो इस डिवाइस या नेटवर्क पर शुरू नहीं हो रहा है। पेज को रीलोड करें, या मोबाइल डेटा या किसी दूसरे Wi-Fi नेटवर्क से कोशिश करें।",
+		"ipBlockRetry": "रीलोड"
 	},
 	"cookie": {
 		"title": "YouTube लोड करें?",
@@ -302,9 +299,7 @@ export default {
 		"upNext": "अगला",
 		"queueEmpty": "कतार खाली",
 		"errorNotFound": "वीडियो नहीं मिला",
-		"errorRestricted": "आपके देश में उपलब्ध नहीं",
 		"skippedRestricted": "'{title}' छोड़ा (अनुपलब्ध)",
-		"skippedIPBlocked": "'{title}' छोड़ा — YouTube इस नेटवर्क को सीमित कर रहा है",
 		"backToNow": "अभी पर वापस जाएँ",
 		"addVideos": "प्लेबैक शुरू करने के लिए वीडियो जोड़ें"
 	},

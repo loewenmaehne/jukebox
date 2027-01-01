@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",
 		"errorNotFound": "Hindi available ang video na ito.",
-		"errorRestricted": "Hindi available ang video na ito sa iyong bansa.",
+		"errorRestricted": "Hindi ma-play ang video na ito rito. Hindi ito pinapayagan ng YouTube o ng may-ari ng video sa player na ito.",
 		"errorIPBlocked": "Nililimitahan ng YouTube ang pag-play sa network na ito.",
-		"ipBlockTitle": "Hindi makapag-play sa network na ito",
-		"ipBlockMessage": "Nililimitahan ng YouTube ang pag-play ng video sa kasalukuyang network mo. Subukang lumipat sa mobile data o ibang koneksyon ng Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Limitado ang pag-play",
-		"ipBlockRetry": "I-reload",
-		"ipBlockDismiss": "I-dismiss"
+		"ipBlockMessage": "Hindi nagsisimula ang video sa device o network na ito. I-reload ang page, o subukan ang mobile data o ibang Wi-Fi network.",
+		"ipBlockRetry": "I-reload"
 	},
 	"cookie": {
 		"title": "I-load ang YouTube?",
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Susunod",
 		"queueEmpty": "Walang laman ang pila",
 		"errorNotFound": "Hindi nahanap ang video",
-		"errorRestricted": "Hindi available sa iyong bansa",
 		"skippedRestricted": "'{title}' nilaktawan (Hindi available)",
-		"skippedIPBlocked": "'{title}' nilaktawan — Nililimitahan ng YouTube ang network na ito",
 		"backToNow": "Bumalik sa Ngayon",
 		"channelSuffix": "Channel",
 		"addVideos": "Magdagdag ng mga video upang magsimula"

@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Възникна грешка при възпроизвеждането на това видео.",
 		"errorNotFound": "Това видео не е достъпно.",
-		"errorRestricted": "Това видео не е достъпно във вашата страна.",
+		"errorRestricted": "Това видео не може да се пусне тук. YouTube или собственикът на видеото не го позволява в този плейър.",
 		"errorIPBlocked": "YouTube ограничава възпроизвеждането в тази мрежа.",
-		"ipBlockTitle": "Не може да се възпроизведе в тази мрежа",
-		"ipBlockMessage": "YouTube ограничава възпроизвеждането на видео в текущата ви мрежа. Опитайте да превключите на мобилни данни или друга Wi-Fi връзка.",
-		"ipBlockYouTubeStatus": "youtube.com — Възпроизвеждането е ограничено",
-		"ipBlockRetry": "Презареди",
-		"ipBlockDismiss": "Затвори"
+		"ipBlockMessage": "Видеото не тръгва на това устройство или в тази мрежа. Презаредете страницата или опитайте с мобилни данни или друга Wi-Fi мрежа.",
+		"ipBlockRetry": "Презареди"
 	},
 	"cookie": {
 		"title": "Да заредим ли YouTube?",
@@ -301,9 +298,7 @@ export default {
 		"upNext": "Следващо",
 		"queueEmpty": "Опашката е празна",
 		"errorNotFound": "Видеото не е намерено",
-		"errorRestricted": "Недостъпно във вашата страна",
 		"skippedRestricted": "'{title}' прескочено (недостъпно)",
-		"skippedIPBlocked": "'{title}' прескочено — YouTube ограничава тази мрежа",
 		"backToNow": "Обратно към момента",
 		"addVideos": "Добавете видео за начало",
 		"channelSuffix": "Канал"

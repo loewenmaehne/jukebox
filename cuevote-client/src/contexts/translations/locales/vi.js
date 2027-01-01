@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",
 		"errorNotFound": "Video này không khả dụng.",
-		"errorRestricted": "Video này không khả dụng ở quốc gia của bạn.",
+		"errorRestricted": "Không thể phát video này ở đây. YouTube hoặc chủ sở hữu video không cho phép phát trong trình phát này.",
 		"errorIPBlocked": "YouTube đang giới hạn phát lại trên mạng này.",
-		"ipBlockTitle": "Không thể phát trên mạng này",
-		"ipBlockMessage": "YouTube đang hạn chế phát video trên mạng hiện tại của bạn. Hãy thử chuyển sang dữ liệu di động hoặc kết nối Wi-Fi khác.",
-		"ipBlockYouTubeStatus": "youtube.com — Phát lại bị hạn chế",
-		"ipBlockRetry": "Tải lại",
-		"ipBlockDismiss": "Đóng"
+		"ipBlockMessage": "Video không bắt đầu phát trên thiết bị hoặc mạng này. Hãy tải lại trang, hoặc thử dữ liệu di động hay mạng Wi-Fi khác.",
+		"ipBlockRetry": "Tải lại"
 	},
 	"cookie": {
 		"title": "Tải YouTube?",
@@ -300,9 +297,7 @@ export default {
 		"upNext": "Tiếp theo",
 		"queueEmpty": "Hàng đợi trống",
 		"errorNotFound": "Không tìm thấy video",
-		"errorRestricted": "Không khả dụng ở quốc gia của bạn",
 		"skippedRestricted": "Đã bỏ qua '{title}' (Không khả dụng)",
-		"skippedIPBlocked": "Đã bỏ qua '{title}' — YouTube giới hạn mạng này",
 		"backToNow": "Về hiện tại",
 		"addVideos": "Thêm video để bắt đầu phát"
 	},

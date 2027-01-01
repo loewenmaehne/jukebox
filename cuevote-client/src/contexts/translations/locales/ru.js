@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "При воспроизведении этого видео произошла ошибка.",
 		"errorNotFound": "Это видео недоступно.",
-		"errorRestricted": "Это видео недоступно в вашей стране.",
+		"errorRestricted": "Это видео нельзя воспроизвести здесь. YouTube или владелец видео не разрешает это в данном плеере.",
 		"errorIPBlocked": "YouTube ограничивает воспроизведение в этой сети.",
-		"ipBlockTitle": "Невозможно воспроизвести в этой сети",
-		"ipBlockMessage": "YouTube ограничивает воспроизведение видео в вашей текущей сети. Попробуйте переключиться на мобильные данные или другое Wi-Fi-соединение.",
-		"ipBlockYouTubeStatus": "youtube.com — Воспроизведение ограничено",
-		"ipBlockRetry": "Перезагрузить",
-		"ipBlockDismiss": "Закрыть"
+		"ipBlockMessage": "Видео не запускается на этом устройстве или в этой сети. Перезагрузите страницу либо попробуйте мобильный интернет или другую сеть Wi-Fi.",
+		"ipBlockRetry": "Перезагрузить"
 	},
 	"cookie": {
 		"title": "Загрузить YouTube?",
@@ -305,9 +302,7 @@ export default {
 		"upNext": "Далее",
 		"queueEmpty": "Очередь пуста",
 		"errorNotFound": "Видео не найдено",
-		"errorRestricted": "Недоступно в вашей стране",
 		"skippedRestricted": "'{title}' пропущено (недоступно)",
-		"skippedIPBlocked": "'{title}' пропущено — YouTube ограничивает эту сеть",
 		"backToNow": "Вернуться к текущему",
 		"addVideos": "Добавьте видео, чтобы начать",
 		"channelSuffix": "Канал"

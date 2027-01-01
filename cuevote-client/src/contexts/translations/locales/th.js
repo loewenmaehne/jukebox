@@ -111,13 +111,10 @@ export default {
 	"player": {
 		"errorGeneric": "เกิดข้อผิดพลาดขณะเล่นวิดีโอนี้",
 		"errorNotFound": "วิดีโอนี้ไม่พร้อมใช้งาน",
-		"errorRestricted": "วิดีโอนี้ไม่พร้อมใช้งานในประเทศของคุณ",
+		"errorRestricted": "ไม่สามารถเล่นวิดีโอนี้ที่นี่ได้ YouTube หรือเจ้าของวิดีโอไม่อนุญาตให้เล่นในเครื่องเล่นนี้",
 		"errorIPBlocked": "YouTube กำลังจำกัดการเล่นบนเครือข่ายนี้",
-		"ipBlockTitle": "ไม่สามารถเล่นบนเครือข่ายนี้ได้",
-		"ipBlockMessage": "YouTube กำลังจำกัดการเล่นวิดีโอบนเครือข่ายปัจจุบันของคุณ ลองเปลี่ยนไปใช้ข้อมูลมือถือหรือการเชื่อมต่อ Wi-Fi อื่น",
-		"ipBlockYouTubeStatus": "youtube.com — การเล่นถูกจำกัด",
-		"ipBlockRetry": "โหลดใหม่",
-		"ipBlockDismiss": "ปิด"
+		"ipBlockMessage": "วิดีโอไม่เริ่มเล่นบนอุปกรณ์หรือเครือข่ายนี้ โหลดหน้านี้ใหม่ หรือลองใช้ข้อมูลมือถือหรือเครือข่าย Wi-Fi อื่น",
+		"ipBlockRetry": "โหลดใหม่"
 	},
 	"cookie": {
 		"title": "โหลด YouTube หรือไม่?",
@@ -300,9 +297,7 @@ export default {
 		"upNext": "ถัดไป",
 		"queueEmpty": "คิวว่าง",
 		"errorNotFound": "ไม่พบวิดีโอ",
-		"errorRestricted": "ไม่พร้อมใช้งานในประเทศของคุณ",
 		"skippedRestricted": "ข้ามแล้ว '{title}' (ไม่พร้อมใช้งาน)",
-		"skippedIPBlocked": "ข้ามแล้ว '{title}' — YouTube กำลังจำกัดเครือข่ายนี้",
 		"backToNow": "กลับไปปัจจุบัน",
 		"addVideos": "เพิ่มวิดีโอเพื่อเริ่มเล่น"
 	},
