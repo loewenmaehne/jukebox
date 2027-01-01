@@ -65,11 +65,11 @@ export const PendingRequestsExports = {
 				</button>
 			</div>
 
-			{/* A phone's card is as wide as the phone, and as low as the player
-			    lets it be: the sentence about whose the names are stands under
-			    the requests there, inside what scrolls, so that it never takes
-			    the room of a request. The list may be that much higher. */}
-			<div className="custom-scrollbar max-h-[clamp(6.25rem,18vh,15rem)] min-h-0 overflow-y-auto overscroll-contain max-sm:max-h-[clamp(6.25rem,24vh,15rem)]">
+			{/* The card is as low as the player lets it be, and shows only where
+			    one request is whole (RoomBody.jsx). So the sentence about whose
+			    the names are stands under the requests, inside what scrolls: it
+			    never takes the room of a request. */}
+			<div className="custom-scrollbar max-h-[clamp(6.25rem,24vh,15rem)] min-h-0 overflow-y-auto overscroll-contain">
 				{requests.map((track) => (
 					<Row key={track.id} className="flex items-center gap-3 border-b border-line px-3 py-2 last-of-type:border-b-0">
 						<Request track={track} t={t} coverClass="h-10 w-10" stillClass="w-12" onOpen={moreFor(safety, track)} />
@@ -81,9 +81,8 @@ export const PendingRequestsExports = {
 						</div>
 					</Row>
 				))}
-				{fromYouTube(requests) && <OwnDataNote className="border-t border-line px-3 py-2 sm:hidden" />}
+				{fromYouTube(requests) && <OwnDataNote className="border-t border-line px-3 py-2" />}
 			</div>
-			{fromYouTube(requests) && <OwnDataNote className="flex-none border-t border-line px-3 py-2 max-sm:hidden" />}
 		</div>
 		);
 	},
