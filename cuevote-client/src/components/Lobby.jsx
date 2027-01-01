@@ -1100,7 +1100,13 @@ export function Lobby() {
                         push the windows out of it. YouTube's logo stands at the end
                         of their row, right above the channels and away from the
                         wordmark; on a phone it takes the next row. It ends where
-                        the channels end: its free room on that side is the page's. */}
+                        the channels end: its free room on that side is the page's.
+                        That next row is what the logo fits into: on a window
+                        narrower than the logo (a phone at 200 % zoom) it is as
+                        wide as the channels, down to the smallest YouTube
+                        allows, and its free room on both sides is the page's.
+                        What still has no room sticks out at the start, where it
+                        makes no page wider. */}
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <div className="flex w-full flex-wrap gap-1 rounded-xl border border-line bg-card p-1 sm:w-fit">
                         <button onClick={() => setChannelType('public')} className={tabClass(channelType === 'public', -2)}>
@@ -1115,7 +1121,9 @@ export function Lobby() {
                             </button>
                         )}
                     </div>
-                    <YouTubeLogo className="-me-3 -my-1 ms-auto" />
+                    <div className="flex justify-end max-sm:w-full max-sm:[container-type:inline-size] sm:ms-auto">
+                        <YouTubeLogo fit className="-my-1 me-[-0.6em]" />
+                    </div>
                     </div>
                 </div>
 
