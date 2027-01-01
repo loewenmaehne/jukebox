@@ -15,6 +15,7 @@ import { AppleMusicHostPlayer } from "./components/AppleMusicHostPlayer";
 import { AppleContentNotice } from "./components/AppleContentNotice";
 import { ApplePreviewOverlay } from "./components/ApplePreviewOverlay";
 import { StatusBar, StatusBarButton } from "./components/PlayerStatus";
+import { HiddenPauseNote } from "./components/PlayerNotes";
 import { useAppleMusicHost } from "./hooks/useAppleMusicHost";
 import { AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo } from "./utils/roomPosition";
 import { isKeyboardUp, isTyping } from "./utils/keyboard";
@@ -104,6 +105,11 @@ const AFTERMATH_MS = 100;
 // An iPhone that leaves the app stops the video up to this long before the
 // page hears that it is hidden.
 const LEAVING_MS = 1000;
+
+// Whoever comes back to a hidden tab after this time reads why the channel was
+// silent there, and the line goes by itself after the second one.
+const HIDDEN_NOTE_MS = 1000;
+const HIDDEN_NOTE_STAYS_MS = 30 * 1000;
 
 // In cinema mode the playback controls slide out after a moment. What brings
 // them back is this strip at the window's lower edge, in pixels: the video
@@ -2045,6 +2051,18 @@ function RoomBody() {
     callPlayer('playVideo');
   }, [isPlayingRef, livePosition, jumpTo, callPlayer]);
 
+  // Whoever listened from another tab finds the channel silent there, and
+  // reads here why, once per visit, after more than a glance at another tab.
+  // Not in the apps: there everybody expects it.
+  const [hiddenNoteOpen, setHiddenNoteOpen] = useState(false);
+  const closeHiddenNote = useCallback(() => setHiddenNoteOpen(false), []);
+  const heardAtRef = useRef(0); // When the page was hidden while the video was heard; -1 once the note was shown.
+  useEffect(() => {
+    if (!hiddenNoteOpen || !pageVisible) return undefined;
+    const timer = setTimeout(closeHiddenNote, HIDDEN_NOTE_STAYS_MS);
+    return () => clearTimeout(timer);
+  }, [hiddenNoteOpen, pageVisible, closeHiddenNote]);
+
   // The page is left: a hidden tab, a minimized window, an app in the
   // background. The effects above stop the player with it and start it again
   // where the room is once the page is back, and until then nothing that did
@@ -2052,6 +2070,8 @@ function RoomBody() {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
+        const heard = !deviceDetection.isNativeApp() && !isMutedRef.current && playerRef.current?.getPlayerState?.() === YouTubeState.PLAYING;
+        if (heardAtRef.current >= 0) heardAtRef.current = heard ? Date.now() : 0;
         // A phone stops the video itself when its app is left: a pause of a
         // moment ago was the phone's, not the viewer's.
         const { plays, at, roomPlayed } = viewerDidRef.current;
@@ -2061,6 +2081,10 @@ function RoomBody() {
         return;
       }
       setIsAway(false);
+      if (heardAtRef.current > 0 && Date.now() - heardAtRef.current > HIDDEN_NOTE_MS) {
+        heardAtRef.current = -1;
+        setHiddenNoteOpen(true);
+      }
       if (!loadRef.current?.failed) loadRef.current = null; // It gets the full time again.
       stallRetriesRef.current = 0;
       stuckReportedRef.current = false;
@@ -2069,7 +2093,7 @@ function RoomBody() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     setIsAway(document.hidden); // It can have changed since the first look.
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [forgetViewerDid, viewerPlays]);
+  }, [forgetViewerDid, viewerPlays, isMutedRef]);
 
   // Infinite Load Guard (Stall Detection)
   useEffect(() => {
@@ -2862,7 +2886,10 @@ function RoomBody() {
     </StatusBar>
   ) : null;
 
-  const cinemaBar = isCinemaMode ? connectionBar || networkBar : null;
+  // The video stopped with its tab. Once per visit, and it goes by itself.
+  const hiddenBar = hiddenNoteOpen && !connectionBar && !networkBar ? <HiddenPauseNote onClose={closeHiddenNote} /> : null;
+
+  const cinemaBar = isCinemaMode ? connectionBar || networkBar || hiddenBar : null;
 
   // The suggest form: opened under the header, or docked at the bottom of a phone.
   const suggestForm = (docked) => (
@@ -2971,6 +2998,7 @@ function RoomBody() {
           />
           {connectionBar}
           {networkBar}
+          {hiddenBar}
           {signInBar}
           {isOwner && lobbyNotice && closedNotice !== JSON.stringify(lobbyNotice) && (
             <StatusBar action={<StatusBarButton onClick={() => setClosedNotice(JSON.stringify(lobbyNotice))}>{t('header.close')}</StatusBarButton>}>
@@ -3163,6 +3191,8 @@ function RoomBody() {
               programme={programme}
               block={block}
               onEditProgramme={editProgramme}
+              provider={isAppleRoom ? "apple" : "youtube"}
+              showsPlayer={!isVenueMode}
             />
             </div>
             {showAppFooter && <AppPromoFooter />}
@@ -3263,6 +3293,7 @@ function RoomBody() {
             block={block}
             onEditProgramme={editProgramme}
             layout={isPhoneLayout ? "phone" : isBeside ? "beside" : "below"}
+            provider={isAppleRoom ? "apple" : "youtube"}
           />
         </div>
       )}
