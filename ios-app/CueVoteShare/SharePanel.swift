@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// How the panel looks: a strip at the lower edge of the screen, dark like
-/// CueVote itself whatever the phone's appearance. What it says and when it
-/// closes is decided elsewhere, see SharePanelState and ShareViewController.
+/// How the panel looks: one sentence on CueVote's own dark, whatever the
+/// phone's appearance. The sheet behind it is the system's, as high as the
+/// screen and light; an extension can make it neither smaller nor clear, so the
+/// panel fills it. What it says and when it closes is decided elsewhere, see
+/// SharePanelState and ShareViewController.
 struct SharePanel: View {
     let state: SharePanelState
     let close: () -> Void
@@ -12,31 +14,15 @@ struct SharePanel: View {
     private static let secondary = Color.white.opacity(0.6)
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // All around the panel. VoiceOver has a gesture of its own to
-            // close it (ShareViewController).
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture(perform: close)
-                .accessibilityHidden(true)
-            // At the largest text sizes a sentence can be higher than the
-            // screen; it scrolls then.
-            ViewThatFits(in: .vertical) {
-                content
-                ScrollView { content }
-            }
-            // From edge to edge on an iPhone that is held upright: the widest
-            // has 440 points. Centred where there is more room.
-            .frame(maxWidth: 440)
-            .background {
-                let strip = UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous)
-                strip
-                    .fill(Self.background)
-                    // What is behind it can be just as dark.
-                    .overlay { strip.strokeBorder(.white.opacity(0.07)) }
-                    .ignoresSafeArea(edges: .bottom)
-            }
+        // At the largest text sizes a sentence can be higher than the screen;
+        // it scrolls then.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Self.background, ignoresSafeAreaEdges: .all)
+        .contentShape(Rectangle())
         .gesture(DragGesture().onEnded { drag in
             if drag.predictedEndTranslation.height > 80 { close() }
         })
@@ -44,29 +30,36 @@ struct SharePanel: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(spacing: 0) {
             Text(verbatim: "CueVote")
-                .bold()
+                .font(.headline)
                 .foregroundStyle(Self.orange)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Spacer(minLength: 32)
+            VStack(spacing: 20) {
                 symbol
-                    .font(.title3)
+                    .font(.system(.largeTitle, weight: .light))
+                    .imageScale(.large)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(spacing: 6) {
                     Text(state.sentence)
+                        .font(.title3)
                     if let detail = state.detail {
                         Text(detail)
                             .font(.subheadline)
                             .foregroundStyle(Self.secondary)
                     }
                 }
+                .multilineTextAlignment(.center)
             }
             .accessibilityElement(children: .combine)
-            if state.kind.stays { button }
+            Spacer(minLength: 32)
+            // Its place stays free without it: the sentence does not move when
+            // the answer arrives.
+            if state.kind.stays { button } else { button.hidden() }
         }
         .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(EdgeInsets(top: 20, leading: 20, bottom: 16, trailing: 20))
+        .frame(maxWidth: 440)
+        .padding(EdgeInsets(top: 24, leading: 24, bottom: 16, trailing: 24))
     }
 
     @ViewBuilder private var symbol: some View {
@@ -75,7 +68,7 @@ struct SharePanel: View {
             // As large as the symbols that follow, and on the same line.
             Image(systemName: "circle")
                 .hidden()
-                .overlay { ProgressView().tint(Self.orange) }
+                .overlay { ProgressView().controlSize(.large).tint(Self.orange) }
         case .done: Image(systemName: "checkmark.circle").foregroundStyle(Self.orange)
         case .failed: Image(systemName: "exclamationmark.circle").foregroundStyle(Self.secondary)
         case .kept: Image(systemName: "info.circle").foregroundStyle(Self.secondary)
@@ -93,6 +86,5 @@ struct SharePanel: View {
                 .background(Self.orange, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
-        .padding(.top, 4)
     }
 }
