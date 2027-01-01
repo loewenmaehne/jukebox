@@ -1,7 +1,7 @@
 {
   "name": "cuevote-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "The WebSocket server behind cuevote.com",
   "main": "index.js",
   "scripts": {
     "test": "node --test --test-concurrency=1 --test-timeout=60000 --test-force-exit test/*.test.js",
@@ -10,8 +10,8 @@
     "lint": "eslint ."
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Julian Zienert",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "commonjs",
   "engines": {
     "node": ">=18.0.0"

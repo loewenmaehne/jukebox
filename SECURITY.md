@@ -18,7 +18,7 @@ When reporting, please include:
 
 ## What to Expect
 
-CueVote is maintained by a small team. We do our best to respond promptly:
+CueVote is maintained by one person. This is what to expect:
 
 - **Acknowledgement:** within 7 days
 - **Initial assessment:** within 14 days
