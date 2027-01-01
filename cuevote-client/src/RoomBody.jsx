@@ -797,10 +797,19 @@ function RoomBody() {
   // misreported as a stall.
   const hasEverPlayedRef = useRef(false);
 
-  // Suggestion state (must be declared before effects that use it)
-  const [manualSuggestions, setManualSuggestions] = useState([]);
-  const [activeSuggestionId, setActiveSuggestionId] = useState(null);
-  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
+  // Similar videos to one title of this room: { trackId, videoId } of the row
+  // that asked, and `videos` once the answer is there.
+  const [similar, setSimilar] = useState(null);
+  // Read as it arrives, not from lastMessage: the next message can take its
+  // place there, and the last list would show again under the next title.
+  useEffect(() => subscribe(({ type, payload }) => {
+    if (type === "SUGGESTION_RESULT") setSimilar((asked) => (asked?.videoId === payload.sourceVideoId ? { ...asked, videos: payload.suggestions } : asked));
+    // Refused, such as once the day's searches are used up: the toast says why.
+    else if (type === "error") setSimilar((asked) => (asked?.videos ? asked : null));
+  }), [subscribe]);
+  const fetchingSimilar = !!similar && !similar.videos;
+  // No answer comes over a line that has gone down.
+  if (fetchingSimilar && !isConnected) setSimilar(null);
   const THROTTLE_DISMISS_KEY = 'cuevote_throttle_dismissed_until';
   const isThrottleDismissActive = useCallback(() => {
     try {
@@ -946,15 +955,6 @@ function RoomBody() {
     }
   }, [lastMessage, isOwner, currentTrack, t]);
 
-  // Handle manual suggestion results from server
-  useEffect(() => {
-    if (!lastMessage || lastMessage.type !== "SUGGESTION_RESULT") return;
-    if (!activeSuggestionId) return; // Ignore if no suggestion panel is open
-
-    const suggestions = lastMessage.payload?.suggestions || [];
-    setManualSuggestions(suggestions);
-    setIsFetchingSuggestions(false);
-  }, [lastMessage, activeSuggestionId]);
   const [showPendingPage, setShowPendingPage] = useState(false);
   // The requests that waited when the owner closed the popup with them. It
   // stays closed on this device until another one comes in.
@@ -2482,17 +2482,20 @@ function RoomBody() {
 
   const handleFetchSuggestions = useCallback((track) => {
     // Toggle if clicking same track
-    if (activeSuggestionId === track.id) {
-      setActiveSuggestionId(null);
+    if (similar?.trackId === track.id) {
+      setSimilar(null);
+      return;
+    }
+    // The server enforces this too: a search is scarce, so it takes an account.
+    if (!isSignedIn(user)) {
+      setToast({ message: t(user ? 'errors.accountRequired' : 'errors.sessionNotReady'), type: 'error' });
       return;
     }
 
     if (import.meta.env.DEV) {
       console.log("[App] handleFetchSuggestions triggered for:", track.title);
     }
-    setActiveSuggestionId(track.id);
-    setManualSuggestions([]); // Clear previous
-    setIsFetchingSuggestions(true);
+    setSimilar({ trackId: track.id, videoId: track.videoId });
 
     sendMessage({
       type: "FETCH_SUGGESTIONS",
@@ -2501,7 +2504,7 @@ function RoomBody() {
       // and the search term.
       payload: { videoId: track.videoId }
     });
-  }, [activeSuggestionId, sendMessage]);
+  }, [similar, user, sendMessage, t]);
 
 
 
@@ -2812,9 +2815,6 @@ function RoomBody() {
       isAppleRoom={isAppleRoom}
       docked={docked}
       currentTrack={currentTrack}
-      onRecommend={isAppleRoom ? undefined : handleFetchSuggestions}
-      suggestions={manualSuggestions}
-      isFetchingSuggestions={isFetchingSuggestions}
       queueVideoIds={queueVideoIds}
     />
   );
@@ -3117,9 +3117,9 @@ function RoomBody() {
               onRecommend={isAppleRoom ? undefined : handleFetchSuggestions} // Passed handler
               onAdd={addToQueue}
               // Suggestions Props
-              activeSuggestionId={activeSuggestionId}
-              suggestions={manualSuggestions}
-              isFetchingSuggestions={isFetchingSuggestions}
+              activeSuggestionId={similar?.trackId}
+              suggestions={similar?.videos}
+              isFetchingSuggestions={fetchingSimilar}
               queueVideoIds={queueVideoIds}
               disableFloatingUI={!!previewTrack || programmeOpen}
               onLibraryDelete={isOwner ? handleRemoveFromLibrary : undefined}
@@ -3219,9 +3219,9 @@ function RoomBody() {
             onDelete={isOwner ? handleDeleteSong : null}
             onRecommend={isAppleRoom ? undefined : handleFetchSuggestions}
             onAdd={addToQueue}
-            activeSuggestionId={activeSuggestionId}
-            suggestions={manualSuggestions}
-            isFetchingSuggestions={isFetchingSuggestions}
+            activeSuggestionId={similar?.trackId}
+            suggestions={similar?.videos}
+            isFetchingSuggestions={fetchingSimilar}
             queueVideoIds={queueVideoIds}
             programme={programme}
             block={block}
