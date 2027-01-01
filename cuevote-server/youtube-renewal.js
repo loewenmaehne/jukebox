@@ -70,7 +70,7 @@ function createYouTubeRenewal({ apiKey, rooms, quota, pauseMs = PAUSE_MS }) {
 
     // YouTube's items for these videos, by id. Throws without an answer.
     async function askAbout(ids) {
-        quota.noteLookup();
+        quota.startLookup();
         const params = new URLSearchParams({ id: ids.join(','), part: 'snippet,status,contentDetails', key: apiKey });
         const response = await fetch(`https://www.googleapis.com/youtube/v3/videos?${params}`, {
             headers: { 'Referer': process.env.URL || 'https://cuevote.com' },

@@ -73,7 +73,8 @@ ACTIVE_CHANNEL_DAYS=60
 # Time. Searches have a pot of their own (default 100 calls a day); every other
 # call shares the daily units (default 10000, a metadata lookup costs 1).
 # Searches stop when their pot is spent; links and playback checks keep
-# working. Set these only if Google granted the project more.
+# working until the daily units are spent as well. Set these only if Google
+# granted the project more.
 # YOUTUBE_SEARCH_DAILY_CALLS=100
 # YOUTUBE_DAILY_UNITS=10000
 #

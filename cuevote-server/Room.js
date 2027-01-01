@@ -1872,8 +1872,8 @@ class Room {
             // A room destroyed meanwhile asks no more and caches nothing.
             if (this.destroyed) return unchecked();
             const chunk = videoIds.slice(i, i + chunkSize);
-            youtubeQuota.noteLookup();
             try {
+                youtubeQuota.startLookup();
                 const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${chunk.join(',')}&part=status,snippet,contentDetails&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, { signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS) });
 
@@ -2461,7 +2461,7 @@ class Room {
             const askedAt = Date.now();
             try {
                 const url = `https://www.googleapis.com/youtube/v3/videos?id=${chunk.join(',')}&part=snippet,status,contentDetails&key=${this.apiKey}`;
-                youtubeQuota.noteLookup();
+                youtubeQuota.startLookup();
                 const response = await fetch(url, {
                     headers: { 'Referer': process.env.URL || 'https://cuevote.com' },
                     signal: AbortSignal.timeout(PROGRAMME_CHECK_TIMEOUT_MS),
@@ -3288,11 +3288,11 @@ class Room {
             };
 
         } else if (this.apiKey) {
-            youtubeQuota.noteLookup();
             // Words that were just searched for are kept, unless the first hit may
             // not play here and nobody has looked at the others.
             let isLeftOpen = false;
             try {
+                youtubeQuota.startLookup();
                 const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=contentDetails,snippet,status&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, {
                     headers: {
@@ -3420,7 +3420,7 @@ class Room {
 
     // What YouTube says about these videos: items of videos.list, in this order.
     async askAboutVideos(videoIds, signal) {
-        youtubeQuota.noteLookup();
+        youtubeQuota.startLookup();
         const { items, error } = await askYouTube(this.apiKey, 'videos', { id: videoIds.join(','), part: 'contentDetails,snippet,status' }, signal);
         if (!items) throw new Error(error?.message || 'no items');
         return items.sort((a, b) => videoIds.indexOf(a.id) - videoIds.indexOf(b.id));
@@ -4154,8 +4154,8 @@ class Room {
             // parts of it in a row): it has a turn, and a check, of its own.
             if (this.videoStatusChecksInFlight.has(turn)) return;
             this.videoStatusChecksInFlight.add(turn);
-            youtubeQuota.noteLookup();
             try {
+                youtubeQuota.startLookup();
                 const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=status,contentDetails&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, { signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS) });
                 const data = await response.json();

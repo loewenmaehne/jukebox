@@ -19,6 +19,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const { createYouTubeQuota } = require('../youtube-quota');
 
 // Each room has its own people, so a limit per person (such as #132 sets for
 // searches) never carries over from one test to the next.
@@ -169,11 +170,13 @@ const replies = (messages) => messages.filter((m) => m.type === 'error' || m.typ
 // which settles once the room is through. `check` tests what the room did
 // without an answer: the same whether YouTube cannot be reached, never
 // answers, or never sends the body. What the room plays and says after it is
-// compared with a room that could not reach YouTube (standing).
+// compared with a room that could not reach YouTube (standing). `looksUp`: it
+// asks with videos.list, which has a number of units a day.
 const WAYS = [
   {
     name: 'the Auto-DJ and the title lookup (checkVideoAvailability)',
     outcome: 'counts the videos as unchecked',
+    looksUp: true,
     start(room) {
       return { done: room.checkVideoAvailability([track(1).videoId, track(2).videoId]) };
     },
@@ -214,6 +217,7 @@ const WAYS = [
   {
     name: 'a suggestion by link (SUGGEST_SONG, details)',
     outcome: 'tells the suggester the video could not be verified',
+    looksUp: true,
     start(room) {
       const joined = joinAndPlay(room);
       const message = { type: 'SUGGEST_SONG', payload: { query: 'https://www.youtube.com/watch?v=linkvideo01' }, msgId: 'link-1' };
@@ -230,6 +234,7 @@ const WAYS = [
   {
     name: 'a video the player refused (PLAYBACK_ERROR)',
     outcome: 'counts the check as failed',
+    looksUp: true,
     start(room) {
       const joined = joinAndPlay(room);
       const message = { type: 'PLAYBACK_ERROR', payload: { videoId: track(1).videoId, errorCode: 150 } };
@@ -308,6 +313,7 @@ describe('a request to YouTube without an answer', () => {
     requests = [];
     limits = [];
     globalThis.fetch = realFetch;
+    Room.setYouTubeQuota(null);
   });
 
   after(() => {
@@ -326,6 +332,20 @@ describe('a request to YouTube without an answer', () => {
         const run = way.start(room);
         const result = await within(run.done, 'the room still waits');
         way.check({ ...run, result, room });
+      });
+
+      // YouTube's terms allow no attempt to go beyond a quota.
+      if (way.looksUp) it(`the lookups of the day are spent: asks nothing and ${way.outcome}`, TIME_LIMIT, async () => {
+        const spent = createYouTubeQuota({ dailyUnits: 1 });
+        spent.startLookup();
+        Room.setYouTubeQuota(spent);
+        globalThis.fetch = silent;
+        const room = makeRoom();
+        const run = way.start(room);
+        const result = await within(run.done, 'the room waits for YouTube');
+        assertLimited(0);
+        way.check({ ...run, result, room });
+        assert.equal(spent.usedToday().units, 1);
       });
 
       for (const [hang, fetch] of HANGS) {

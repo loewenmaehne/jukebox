@@ -57,24 +57,29 @@ describe('YouTube quota', () => {
     assert.equal(quota.usedToday().searches, 100);
   });
 
-  it('counts lookups apart from searches, and never refuses them', () => {
+  it('counts lookups apart from searches, and lets none out once the day\'s units are spent', () => {
+    const now = clock();
     const limits = [];
-    const quota = createYouTubeQuota({ searchCalls: 2, dailyUnits: 3, now: clock(), onLimit: (kind, used) => limits.push([kind, used]) });
-    for (let i = 0; i < 5; i++) quota.noteLookup();
-    assert.deepEqual(quota.usedToday(), { searches: 0, units: 5, searchesOut: false });
+    const quota = createYouTubeQuota({ searchCalls: 2, dailyUnits: 3, now, onLimit: (kind, used) => limits.push([kind, used]) });
+    for (let i = 0; i < 3; i++) quota.startLookup();
+    for (let i = 0; i < 2; i++) assert.throws(() => quota.startLookup(), { quotaIsOut: true });
+    assert.deepEqual(quota.usedToday(), { searches: 0, units: 3, searchesOut: false }, 'what does not go out is not counted');
     assert.deepEqual(limits, [['units', 3]], 'reaching the day\'s units is told once');
     assert.equal(quota.startSearch('guest:a').ok, true, 'lookups take nothing from the searches');
     assert.equal(quota.startSearch('guest:b').ok, true);
     assert.equal(quota.startSearch('guest:c').reason, 'paused');
+    now.advance(DAY_MS);
+    quota.startLookup();
+    assert.equal(quota.usedToday().units, 1, 'a new day');
   });
 
   it('says how many lookups are left for what can wait, and keeps a share of the day free', () => {
     const now = clock();
     const quota = createYouTubeQuota({ dailyUnits: 10, now });
     assert.deepEqual([quota.lookupsLeft(), quota.lookupsLeft(1 / 5)], [10, 8]);
-    for (let i = 0; i < 7; i++) quota.noteLookup();
+    for (let i = 0; i < 7; i++) quota.startLookup();
     assert.deepEqual([quota.lookupsLeft(), quota.lookupsLeft(1 / 5)], [3, 1]);
-    for (let i = 0; i < 5; i++) quota.noteLookup(); // never refused
+    for (let i = 0; i < 3; i++) quota.startLookup();
     assert.deepEqual([quota.lookupsLeft(), quota.lookupsLeft(1 / 5)], [0, 0]);
     now.advance(DAY_MS);
     assert.equal(quota.lookupsLeft(1 / 5), 8, 'a new day');
@@ -96,7 +101,7 @@ describe('YouTube quota', () => {
     const quota = createYouTubeQuota({ searchCalls: 9, now, onLimit: (kind, used) => limits.push([kind, used]) });
     for (let i = 0; i < 12; i++) quota.startSearch(`guest:${i}`);
     quota.searchesRanOut();
-    quota.noteLookup();
+    quota.startLookup();
     assert.deepEqual(limits, [['searches', 9]], 'told once, not per refused search');
 
     now.set(Date.parse('2026-12-20T08:00:00Z'));
@@ -113,7 +118,7 @@ describe('YouTube quota', () => {
     const quota = createYouTubeQuota({ now, load: () => today, save: (s) => saved.push(s) });
     assert.deepEqual(quota.usedToday(), { searches: 100, units: 40, searchesOut: false });
     assert.equal(quota.startSearch('guest:a').reason, 'paused');
-    quota.noteLookup();
+    quota.startLookup();
     assert.deepEqual(saved, [{ day: '2026-12-20', searches: 100, units: 41, searchesOut: false }]);
 
     const spent = createYouTubeQuota({ now, load: () => ({ day: '2026-12-20', searches: 3, units: 0, searchesOut: true }) });
@@ -127,7 +132,7 @@ describe('YouTube quota', () => {
   it('keeps counting when the count cannot be saved', () => {
     const quota = createYouTubeQuota({ now: clock(), save: () => { throw new Error('disk full'); } });
     assert.deepEqual(quota.startSearch('guest:a'), { ok: true });
-    quota.noteLookup();
+    quota.startLookup();
     assert.deepEqual(quota.usedToday(), { searches: 1, units: 1, searchesOut: false });
   });
 });
