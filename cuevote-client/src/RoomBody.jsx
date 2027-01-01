@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import React, { useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo, useSyncExternalStore } from "react";
-import { isIOSApp, keepScreenAwake, tapHaptic } from "./utils/nativeBridge";
+import { keepScreenAwake, tapHaptic } from "./utils/nativeBridge";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { deviceDetection } from './utils/deviceDetection';
 import { Volume2, VolumeX, ArrowLeft, Flag, Lock, X, Maximize2, WifiOff, RefreshCw, AlertTriangle, CircleAlert, CirclePause, Monitor } from "lucide-react";
@@ -19,6 +19,7 @@ import { useAppleMusicHost } from "./hooks/useAppleMusicHost";
 import { AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo } from "./utils/roomPosition";
 import { isKeyboardUp, isTyping } from "./utils/keyboard";
 import { remToPx } from "./utils/remToPx";
+import { buildPlayer, destroyPlayer, heldVideoId, YouTubeState } from "./utils/youtubePlayer";
 import { entrySeekPosition, isProgrammeEntry, programmeBlock, programmeErrorKey } from "./utils/programme";
 import { programmeMoment, textDirection } from "./components/programmeFormat";
 import { useQueueWindow } from "./hooks/useQueueWindow";
@@ -54,21 +55,6 @@ import { useElementHeight } from "./hooks/useElementHeight";
 import { useMessageShown } from "./hooks/useMessagePlace";
 
 
-// Where the player's frame comes from. In the iOS app that is YouTube's
-// privacy-enhanced mode: ads are not personalized there, and what somebody
-// watches is not used for personalized ads elsewhere. For those the app would
-// have to ask first (App Store Review Guideline 5.1.2, App Tracking
-// Transparency). The consent card says so too (ConsentParts).
-const PLAYER_HOST = isIOSApp() ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
-
-const YouTubeState = {
-  UNSTARTED: -1,
-  ENDED: 0,
-  PLAYING: 1,
-  PAUSED: 2,
-  BUFFERING: 3,
-  CUED: 5,
-};
 
 // What the player holds once its video is over for the room, while the entry
 // that comes next waits for the player to be in view (see loadedEntryRef).
@@ -1210,6 +1196,7 @@ function RoomBody() {
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const volumeRef = useLatestRef(volume);
   const isMutedRef = useLatestRef(isMuted);
+  const languageRef = useLatestRef(language);
   const isPlayingRef = useLatestRef(isPlaying); // Latest server state, for event handlers bound once
   const isLocallyPausedRef = useLatestRef(isLocallyPaused);
   const isOwnerRef = useLatestRef(isOwner);
@@ -1221,7 +1208,7 @@ function RoomBody() {
   const loadedEntryRef = useRef(null);
   const entryLoaded = useCallback((track) => !!track
     && loadedEntryRef.current === track.id
-    && playerRef.current?.getVideoData?.()?.video_id === track.videoId, []);
+    && heldVideoId(playerRef.current) === track.videoId, []);
   // How far that entry has come here: only 'shown', still, as in a paused room;
   // 'asked' to start; or 'played'. One that never played starts by script, also
   // when it was stopped while it loaded and the room plays again.
@@ -1360,7 +1347,7 @@ function RoomBody() {
     const track = currentTrackRef.current;
     if (previewTrackRef.current) return false;
     if (isProgrammeEntry(track)) return entryLoaded(track);
-    const videoId = playerRef.current?.getVideoData?.()?.video_id;
+    const videoId = heldVideoId(playerRef.current);
     return !videoId || videoId === track?.videoId;
   }, [entryLoaded]);
 
@@ -1448,28 +1435,6 @@ function RoomBody() {
     setIsPreviewPaused(false);
   }, [previewTrack]);
 
-  useEffect(() => {
-    if (isPlayerReady && playerRef.current) {
-      try {
-        if (captionsEnabled && currentTrack?.language) {
-          if (import.meta.env.DEV) {
-            console.log("[Player] Setting Caption Language:", currentTrack.language);
-          }
-          playerRef.current.setOption && playerRef.current.setOption('captions', 'track', { languageCode: currentTrack.language });
-        } else {
-          // Explicitly clear captions if disabled
-          if (import.meta.env.DEV) {
-            console.log("[Player] Clearing Captions (Disabled)");
-          }
-          playerRef.current.setOption && playerRef.current.setOption('captions', 'track', {});
-        }
-      } catch (e) {
-        console.error("Failed to set/clear caption language", e);
-      }
-    }
-  }, [currentTrack, isPlayerReady, captionsEnabled]);
-
-
   // YouTube API Loading
   const loadYouTubeAPI = useCallback(() => {
     return new Promise((resolve, reject) => {
@@ -1502,8 +1467,8 @@ function RoomBody() {
     setPlayerFailed(false);
     loadYouTubeAPI().then((YT) => {
       if (initId !== playerInitIdRef.current) return;
-      if (playerRef.current && typeof playerRef.current.destroy === 'function') {
-        try { playerRef.current.destroy(); } catch { /* already gone */ }
+      if (playerRef.current) {
+        destroyPlayer(playerRef.current);
         playerRef.current = null;
       }
       forgetVideo();
@@ -1569,8 +1534,7 @@ function RoomBody() {
           loadRef.current = { since: Date.now(), failed: true };
         }
       };
-      playerRef.current = new YT.Player(container, {
-        host: PLAYER_HOST,
+      playerRef.current = buildPlayer(YT, container, {
         playerVars: {
           autoplay: 0,
           // Hide YouTube's native chrome (scrubber, volume, mute, "more videos").
@@ -1584,9 +1548,13 @@ function RoomBody() {
           playsinline: 1,
           origin: window.location.origin,
           widget_referrer: window.location.origin,
-          cc_load_policy: captionsEnabled ? 1 : 0,
+          // The host can have captions shown for everyone from the start, in
+          // the song's language where YouTube has them in it. Otherwise it is
+          // as each viewer has it at YouTube, and the player's own button
+          // turns them on and off.
+          cc_load_policy: captionsEnabled ? 1 : undefined,
           cc_lang_pref: currentTrackRef.current?.language,
-          hl: currentTrackRef.current?.language
+          hl: languageRef.current === 'sr' ? 'sr-Latn' : languageRef.current
         },
         events: {
           onReady: (event) => {
@@ -1610,7 +1578,7 @@ function RoomBody() {
             const state = event.data;
             forgetViewerDid();
             const given = givenRef.current;
-            const itsVideo = !!given && event.target.getVideoData?.()?.video_id === given.videoId;
+            const itsVideo = !!given && heldVideoId(event.target) === given.videoId;
             if (itsVideo) given.answered = true;
             if ([YouTubeState.BUFFERING, YouTubeState.PLAYING, YouTubeState.CUED].includes(state)) clearTimeout(given?.doubt);
             if (state !== YouTubeState.UNSTARTED && state !== YouTubeState.BUFFERING) loadRef.current = null;
@@ -1722,7 +1690,7 @@ function RoomBody() {
             // the player often names the new video already (measured,
             // 23.12.2026). So it counts only if that one does not load on.
             const given = givenRef.current;
-            const named = event.target.getVideoData?.()?.video_id;
+            const named = heldVideoId(event.target);
             if (given && named && named !== given.videoId) return;
             clearTimeout(given?.doubt);
             if (!given || given.answered) videoFailed(event.data);
@@ -1742,7 +1710,7 @@ function RoomBody() {
       probe.onerror = () => { probe.remove(); failed(); };
       document.head.appendChild(probe);
     }, failed);
-  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap]);
+  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap]);
 
   const [playerNumber, setPlayerNumber] = useState(1); // A new number builds a new player.
   const [awaitsPlayer, setAwaitsPlayer] = useState(false); // One is being built, or is there.
@@ -1757,14 +1725,8 @@ function RoomBody() {
     } else {
       playerInitIdRef.current++;
       setAwaitsPlayer(false);
-      if (playerRef.current && typeof playerRef.current.destroy === 'function') {
-        try {
-          playerRef.current.destroy();
-        } catch (e) {
-          if (import.meta.env.DEV) {
-            console.error("Player cleanup error", e);
-          }
-        }
+      if (playerRef.current) {
+        destroyPlayer(playerRef.current);
         playerRef.current = null;
         forgetVideo();
         forgetViewerDid();

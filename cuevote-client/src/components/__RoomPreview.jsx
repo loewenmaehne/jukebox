@@ -396,7 +396,7 @@ function fakeYouTube(progressRef) {
 			this.state = state;
 			setTimeout(() => this.events.onStateChange?.({ data: state, target: this }), 0);
 		}
-		getVideoData() { return { video_id: this.videoId }; }
+		getVideoUrl() { return this.videoId ? `https://www.youtube.com/watch?v=${this.videoId}` : 'https://www.youtube.com/watch'; }
 		loadVideoById(videoId) { this.videoId = videoId; this.setState(1); }
 		playVideo() { if (this.videoId && this.state !== 1) this.setState(1); }
 		pauseVideo() { if (this.videoId && this.state !== 2) this.setState(2); }
@@ -405,10 +405,11 @@ function fakeYouTube(progressRef) {
 		getDuration() { return 200; }
 		getCurrentTime() { return progressRef.current; }
 		getPlayerState() { return this.state; }
-		setVolume() {}
-		mute() {}
-		unMute() {}
-		setOption() {}
+		setVolume(volume) { this.volume = volume; }
+		getVolume() { return this.volume ?? 100; }
+		mute() { this.muted = true; }
+		unMute() { this.muted = false; }
+		isMuted() { return !!this.muted; }
 		destroy() {}
 	}
 	return { Player };
