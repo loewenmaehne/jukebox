@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Birlikte izleme",
 		"lead": "Bu kanaldaki herkes videonun aynı anını izler.",
+		"speed": "Herkes normal hızda izler.",
 		"host": "Yalnızca ev sahibi, CueVote'un kendi çubuğuyla ileri veya geri sarabilir; program sırasında saramaz.",
 		"own": "Bu, YouTube'dan değil, CueVote'tan gelir.",
 		"watch": "Videoyu YouTube'da kendi başınıza izleyebilirsiniz: {link}.",

@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Sabay-sabay na panonood",
 		"lead": "Iisang sandali ng video ang pinapanood ng lahat sa channel na ito.",
+		"speed": "Sa normal na bilis nanonood ang lahat.",
 		"host": "Ang host lang ang makakapag-skip pasulong o pabalik, gamit ang sariling bar ng CueVote, at hindi habang may programa.",
 		"own": "Galing ito sa CueVote, hindi sa YouTube.",
 		"watch": "Mapapanood mo nang mag-isa ang video sa YouTube: {link}.",

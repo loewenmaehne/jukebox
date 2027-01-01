@@ -387,6 +387,7 @@ export default {
 	"sync": {
 		"label": "Wspólne oglądanie",
 		"lead": "Wszyscy na tym kanale widzą ten sam moment wideo.",
+		"speed": "Wszyscy oglądają z normalną prędkością.",
 		"host": "Tylko gospodarz może przewijać do przodu lub do tyłu, paskiem CueVote, i nie w trakcie programu.",
 		"own": "To zasady CueVote, a nie YouTube.",
 		"watch": "Możesz obejrzeć to wideo samodzielnie na YouTube: {link}.",

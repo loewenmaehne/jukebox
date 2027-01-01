@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Közös nézés",
 		"lead": "Ezen a csatornán mindenki a videó ugyanazon pillanatát látja.",
+		"speed": "Mindenki normál sebességgel nézi.",
 		"host": "Csak a házigazda tekerhet előre vagy vissza, a CueVote saját sávjával, és műsor közben nem.",
 		"own": "Ez a CueVote-tól ered, nem a YouTube-tól.",
 		"watch": "A videót a YouTube-on egyedül is megnézheted: {link}.",

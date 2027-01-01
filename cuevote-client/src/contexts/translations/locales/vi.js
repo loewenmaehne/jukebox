@@ -381,6 +381,7 @@ export default {
 	"sync": {
 		"label": "Xem cùng nhau",
 		"lead": "Mọi người trong kênh này đều xem cùng một thời điểm của video.",
+		"speed": "Mọi người đều xem ở tốc độ bình thường.",
 		"host": "Chỉ người tổ chức mới có thể tua tới hoặc tua lại, bằng thanh riêng của CueVote, và không tua được trong lúc chương trình đang chạy.",
 		"own": "Đây là quy định của CueVote, không phải của YouTube.",
 		"watch": "Bạn có thể tự xem video trên YouTube: {link}.",

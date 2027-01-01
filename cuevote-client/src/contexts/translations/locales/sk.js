@@ -387,6 +387,7 @@ export default {
 	"sync": {
 		"label": "Spoločné sledovanie",
 		"lead": "Všetci v tomto kanáli vidia rovnaký okamih videa.",
+		"speed": "Všetci sledujú normálnou rýchlosťou.",
 		"host": "Pretáčať dopredu alebo dozadu môže iba hostiteľ, a to lištou CueVote a nie počas programu.",
 		"own": "Takto to určuje CueVote, nie YouTube.",
 		"watch": "Video si môžete pustiť sami na YouTube: {link}.",

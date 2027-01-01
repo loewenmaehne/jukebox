@@ -381,6 +381,7 @@ export default {
 	"sync": {
 		"label": "一起觀看",
 		"lead": "此頻道裡的所有人看到的都是影片的同一時刻。",
+		"speed": "所有人都以正常速度觀看。",
 		"host": "只有主持人可以快轉或倒轉，使用的是 CueVote 自己的進度列，節目單播放期間不可以。",
 		"own": "這是 CueVote 的規則，而非 YouTube 的規則。",
 		"watch": "你可以在 YouTube 上自行觀看這部影片：{link}。",

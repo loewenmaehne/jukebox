@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Samen kijken",
 		"lead": "Iedereen in dit kanaal ziet hetzelfde moment van de video.",
+		"speed": "Iedereen kijkt op normale snelheid.",
 		"host": "Alleen de host kan vooruit- of terugspoelen, met de balk van CueVote en niet tijdens een programma.",
 		"own": "Dat komt door CueVote, niet door YouTube.",
 		"watch": "Op YouTube kun je de video zelf bekijken: {link}.",

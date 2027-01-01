@@ -385,6 +385,7 @@ export default {
 	"sync": {
 		"label": "Ver juntos",
 		"lead": "Todos en este canal ven el mismo momento del video.",
+		"speed": "Todos ven el video a velocidad normal.",
 		"host": "Solo el anfitrión puede adelantar o retroceder, con la barra de CueVote, y no durante un programa.",
 		"own": "Esto viene de CueVote, no de YouTube.",
 		"watch": "Puedes ver el video por tu cuenta en YouTube: {link}.",

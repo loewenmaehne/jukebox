@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Watching together",
 		"lead": "Everyone in this channel watches the same moment of the video.",
+		"speed": "Everyone watches at normal speed.",
 		"host": "Only the host can skip ahead or back, with CueVote's own bar, and not during a programme.",
 		"own": "This comes from CueVote, not from YouTube.",
 		"watch": "You can watch the video on your own on YouTube: {link}.",

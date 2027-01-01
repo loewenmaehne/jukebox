@@ -385,6 +385,7 @@ export default {
 	"sync": {
 		"label": "Vizionare împreună",
 		"lead": "Toată lumea din acest canal vede același moment al videoclipului.",
+		"speed": "Toată lumea urmărește la viteză normală.",
 		"host": "Doar gazda poate derula înainte sau înapoi, cu bara CueVote, și nu în timpul unui program.",
 		"own": "Asta vine de la CueVote, nu de la YouTube.",
 		"watch": "Poți viziona videoclipul pe cont propriu pe YouTube: {link}.",

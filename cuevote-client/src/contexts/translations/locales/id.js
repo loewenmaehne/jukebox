@@ -381,6 +381,7 @@ export default {
 	"sync": {
 		"label": "Menonton bersama",
 		"lead": "Semua orang di kanal ini menonton momen video yang sama.",
+		"speed": "Semua orang menonton dengan kecepatan normal.",
 		"host": "Hanya tuan rumah yang dapat maju atau mundur, dengan bilah milik CueVote, dan tidak selama acara berlangsung.",
 		"own": "Ini berasal dari CueVote, bukan dari YouTube.",
 		"watch": "Anda dapat menonton video ini sendiri di YouTube: {link}.",

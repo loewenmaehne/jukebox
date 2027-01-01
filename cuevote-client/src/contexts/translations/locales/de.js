@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Gemeinsam schauen",
 		"lead": "Alle in diesem Kanal sehen dieselbe Stelle des Videos.",
+		"speed": "Alle schauen in normaler Geschwindigkeit.",
 		"host": "Nur der Host kann vor- oder zurückspringen, mit der Leiste von CueVote und nicht während eines Programms.",
 		"own": "Das liegt an CueVote, nicht an YouTube.",
 		"watch": "Auf YouTube kannst du das Video für dich ansehen: {link}.",

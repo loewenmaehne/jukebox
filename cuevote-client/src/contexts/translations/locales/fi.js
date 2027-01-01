@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Yhteiskatselu",
 		"lead": "Kaikki tällä kanavalla näkevät saman kohdan videosta.",
+		"speed": "Kaikki katsovat normaalilla nopeudella.",
 		"host": "Vain isäntä voi kelata eteen- tai taaksepäin CueVoten omalla kelauspalkilla, eikä ohjelman aikana.",
 		"own": "Tämä tulee CueVotesta, ei YouTubesta.",
 		"watch": "Voit katsoa videon itse YouTubessa: {link}.",

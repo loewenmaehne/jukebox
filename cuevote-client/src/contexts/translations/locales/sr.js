@@ -385,6 +385,7 @@ export default {
 	"sync": {
 		"label": "Zajedničko gledanje",
 		"lead": "Svi u ovom kanalu gledaju isti trenutak videa.",
+		"speed": "Svi gledaju normalnom brzinom.",
 		"host": "Samo domaćin može da premotava unapred ili unazad, trakom CueVote-a, i ne tokom programa.",
 		"own": "To dolazi iz CueVote-a, a ne sa YouTube-a.",
 		"watch": "Video možete sami da pogledate na YouTube-u: {link}.",

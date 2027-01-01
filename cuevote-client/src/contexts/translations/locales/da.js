@@ -383,6 +383,7 @@ export default {
 	"sync": {
 		"label": "Se sammen",
 		"lead": "Alle i denne kanal ser det samme øjeblik i videoen.",
+		"speed": "Alle ser med normal hastighed.",
 		"host": "Kun værten kan spole frem eller tilbage, med CueVotes egen tidslinje og ikke under et program.",
 		"own": "Det kommer fra CueVote, ikke fra YouTube.",
 		"watch": "Du kan se videoen for dig selv på YouTube: {link}.",

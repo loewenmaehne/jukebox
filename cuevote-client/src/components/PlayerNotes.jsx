@@ -7,8 +7,8 @@
 // that it is the app's and not YouTube's, and a way to the whole thing, which
 // is the link to the video on YouTube. Four notes:
 //   SyncNote         next to the player: everyone sees the same moment of the
-//                    video, and only the host moves it. The bar under the
-//                    player opens it (SyncNoteButton).
+//                    video at normal speed, and only the host moves it. The
+//                    bar under the player opens it (SyncNoteButton).
 //   RemoteNote       in a view without a player: this device shows the
 //                    list, and why
 //   HiddenPauseNote  the video paused because its tab was hidden
@@ -116,8 +116,8 @@ Note.propTypes = {
 
 /**
  * Next to the player, on every device that shows one: everyone in the channel
- * sees the same moment of the video, only the host can move it, that is
- * CueVote's doing, and here is the video on YouTube.
+ * sees the same moment of the video, at normal speed, only the host can move
+ * it, that is CueVote's doing, and here is the video on YouTube.
  * `videoUrl`: the video that plays, on YouTube. Without it the sentence with
  * the link is left out.
  * `inProgramme`: a programme runs; the host may play only a part of a video.
@@ -132,9 +132,10 @@ export function SyncNote({ videoUrl, inProgramme = false, expanded = false, link
 	const gap = sentenceGap(language);
 	return (
 		<Note lead={t('sync.lead')} expanded={expanded} className={className}>
-			{/* What the host can do, then whose doing that is: the second
-			    paragraph speaks for all of the first. */}
-			<p>{t('sync.host')}{inProgramme && gap + t('sync.programme')}</p>
+			{/* What holds for everyone, then what the host can do, then whose
+			    doing all of that is: the second paragraph speaks for the first
+			    sentence and all of the first paragraph. */}
+			<p>{t('sync.speed')}{gap}{t('sync.host')}{inProgramme && gap + t('sync.programme')}</p>
 			<p>{t('sync.own')}{videoUrl && <>{gap}<Watch text={t('sync.watch')} href={videoUrl} linked={linked} /></>}</p>
 		</Note>
 	);
