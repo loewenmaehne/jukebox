@@ -836,10 +836,9 @@ class Room {
     // later joins find nothing missing and return immediately. A current track
     // that waits for the answer (waitsForCheck) begins with it.
     async rehydrateVisibleMetadata() {
-        if (this.isRehydrating) return;
-        // YouTube gave no answer about the current track a moment ago. What
-        // else there is to ask waits with it, until tickWaiting asks again.
-        if (this.waitsForCheck() && Date.now() < (this.askAgainAt.get(this.state.currentTrack.videoId) || 0)) return;
+        // What else there is to ask waits with the current track, until
+        // tickWaiting asks again.
+        if (this.isRehydrating || this.waitsWithoutAnswer()) return;
 
         const ids = [];
         const seen = new Set();
@@ -963,6 +962,11 @@ class Room {
             this.isRehydrating = false;
         }
         if (later.length > 0) await this.rehydrateVisibleMetadata();
+        // If nothing else in the queue may play without an answer either, the
+        // Auto-DJ adds a song that may: tickWaiting lets it go first.
+        if (this.destroyed || !this.state.autoRefill || !this.waitsWithoutAnswer()) return;
+        const unchecked = this.uncheckedAmong(this.state.queue);
+        if (this.state.queue.every((track) => unchecked.has(track.videoId))) await this.populateQueueFromHistory({ checkedOnly: true });
     }
 
     // ---- A current track that nobody has looked at yet (video-rules.js) ----
@@ -974,6 +978,12 @@ class Room {
     waitsForCheck() {
         const { currentTrack } = this.state;
         return !!this.apiKey && !!currentTrack && !currentTrack.programmeId && this.unchecked.has(currentTrack.videoId);
+    }
+
+    // Whether it waits although YouTube was asked about it a moment ago: there
+    // was no answer. In a minute it is asked again (UNANSWERED_ASK_AGAIN_MS).
+    waitsWithoutAnswer() {
+        return this.waitsForCheck() && Date.now() < (this.askAgainAt.get(this.state.currentTrack.videoId) || 0);
     }
 
     // The state as everybody is told of it: while the current track waits,
@@ -1018,8 +1028,7 @@ class Room {
     // Once a second while the current track waits (tick). Its clock stands
     // still until the videos table knows it, whoever asked YouTube. When that
     // gave no answer, the next one the table knows goes first, and this one
-    // after it. With none the room waits, and asks again in a minute
-    // (UNANSWERED_ASK_AGAIN_MS).
+    // after it. With none the room waits, and asks again in a minute.
     tickWaiting() {
         this.setTrackPosition(this.state.progress || 0);
         const { startedAt, ...waiting } = this.state.currentTrack;
@@ -1030,7 +1039,7 @@ class Room {
             return;
         }
         if (!this.hasViewers()) return;
-        if (Date.now() >= (this.askAgainAt.get(waiting.videoId) || 0)) {
+        if (!this.waitsWithoutAnswer()) {
             this.rehydrateVisibleMetadata().catch((err) => logger.error({ err }, `[Room ${this.id}] Asking about the current track failed`));
             return;
         }
@@ -1552,7 +1561,9 @@ class Room {
         }
     }
 
-    async populateQueueFromHistory() {
+    // checkedOnly: one song that may play without asking YouTube, for a room
+    // that gets no answer from it (rehydrateVisibleMetadata).
+    async populateQueueFromHistory({ checkedOnly = false } = {}) {
         if (this.state.isRefilling) {
             logger.info(`[AutoRefill] Already refilling, skip.`);
             return;
@@ -1593,14 +1604,15 @@ class Room {
 
             // User: "Fill the playlist with half of its queue size."
             const targetFillSize = Math.floor((maxQueueSize > 0 ? maxQueueSize : 50) / 2); // Default to 25 if unlimited
-            let needed = targetFillSize;
+            const needed = checkedOnly ? 1 : targetFillSize;
 
             // 2. Filter Candidates (Repetition, Duration)
 
             // Deduplicate history for the candidate pool to avoid frequency bias
             const uniqueHistoryMap = new Map();
             history.forEach(track => uniqueHistoryMap.set(track.videoId, track));
-            const uniqueHistory = Array.from(uniqueHistoryMap.values());
+            const unchecked = checkedOnly ? this.uncheckedAmong(history) : new Set();
+            const uniqueHistory = Array.from(uniqueHistoryMap.values()).filter((track) => !unchecked.has(track.videoId));
 
             // Check if we have enough unique history?
             // If unique history is small, we might just re-add same songs?
@@ -1699,7 +1711,7 @@ class Room {
             // either: the Auto-DJ would ask about the same few songs all day
             // (see handlePlaybackError).
             const hostFailing = this.failedTrackStreak >= REQUEUE_FROM_STREAK;
-            const validVideos = ((this.hasViewers() && !hostFailing) || this.metadata.provider === 'apple')
+            const validVideos = (!checkedOnly && this.hasViewers() && !hostFailing) || this.metadata.provider === 'apple'
                 ? await this.checkVideoAvailability(videoIdsToCheck)
                 : new Map(videoIdsToCheck.map(id => [id, null]));
             if (this.destroyed) return;
