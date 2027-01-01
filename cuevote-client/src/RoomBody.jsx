@@ -1521,6 +1521,7 @@ function RoomBody() {
   }, [hasConsent]);
 
   // Player Initialization
+  const pressPlayRef = useRef(null); // What the Play button does (handlePlayPause).
   const [playerFailed, setPlayerFailed] = useState(false); // Counts until one is ready.
   const initializePlayer = useCallback((container) => {
     if (!hasConsent) return;
@@ -1641,9 +1642,14 @@ function RoomBody() {
             if (state !== YouTubeState.UNSTARTED && state !== YouTubeState.BUFFERING) loadRef.current = null;
             else loadRef.current ??= { since: Date.now(), failed: false };
             // A video that is over for the room stays still, also when its
-            // start comes late or someone clicks on it. Its pause is nobody's.
+            // start comes late. Its pause is nobody's. A start long after the
+            // page's last call is somebody's press on YouTube's own button: it
+            // counts as one on Play, and the title that waits comes.
             if (loadedEntryRef.current === OVER) {
-              if (state === YouTubeState.PLAYING) callPlayer('pauseVideo');
+              if (state !== YouTubeState.PLAYING) return;
+              const pressed = Date.now() - calledAtRef.current > ANSWER_MS && !document.hidden && !hasFullscreenOverlayRef.current;
+              callPlayer('pauseVideo');
+              if (pressed) pressPlayRef.current?.();
               return;
             }
             // While the player cues a video it drops a Play or a load, and a
@@ -2460,6 +2466,7 @@ function RoomBody() {
       }
     }
   };
+  useEffect(() => { pressPlayRef.current = handlePlayPause; });
 
 
 
