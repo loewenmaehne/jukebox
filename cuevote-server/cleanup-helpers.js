@@ -35,12 +35,16 @@ function fetchedAt(track, savedAt) {
  * told about a track (title, artist, thumbnail, …) more than 28 days ago, and
  * the suggestions nobody decided on in time. Video IDs and all application data
  * stay, so that the Auto-DJ and the on-join rehydrate can refill the metadata.
+ * Why another version plays (`versionOf` in Room.js) goes by its own date: the
+ * title may be renewed without it.
  */
 function cleanState(state, savedAt) {
+  const isOld = (seconds) => Date.now() / 1000 - seconds > MAX_METADATA_AGE_S;
   const clean = (track) => {
-    if (!track || Date.now() / 1000 - fetchedAt(track, savedAt) <= MAX_METADATA_AGE_S) return track;
+    if (!track) return track;
     const kept = { ...track };
-    for (const field of YT_METADATA_FIELDS) if (kept[field] != null) kept[field] = null;
+    if (isOld(fetchedAt(track, savedAt))) for (const field of YT_METADATA_FIELDS) if (kept[field] != null) kept[field] = null;
+    if (kept.versionOf && isOld(kept.versionOf.fetched_at ?? 0)) delete kept.versionOf;
     return kept;
   };
   const cleaned = { ...state, currentTrack: clean(state.currentTrack) };

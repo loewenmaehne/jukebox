@@ -14,7 +14,7 @@
 // comes from videos.list (readCheck) and stays in memory. The one exception is
 // the lengths, which are fixed when the block starts: see migrations/012.
 
-const { isBlocked, refusalOf } = require('./video-rules');
+const { isBlocked, parseDuration, refusalOf } = require('./video-rules');
 const { mayHaveOther } = require('./other-version');
 
 const LIMITS = Object.freeze({
@@ -52,15 +52,6 @@ function entryTrackId(programmeId, index, videoId) {
     return `p:${programmeId}:${index}:${videoId}`;
 }
 
-/** Seconds in a YouTube duration (P1DT2H3M4S). 0 for anything else. */
-function parseDuration(iso) {
-    const match = typeof iso === 'string'
-        && iso.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
-    if (!match) return 0;
-    const part = (i) => parseInt(match[i] || '0', 10);
-    return part(1) * 86400 + part(2) * 3600 + part(3) * 60 + part(4);
-}
-
 function regionBlocked(restriction, region) {
     if (!restriction || !region) return false;
     const code = String(region).toUpperCase();
@@ -95,6 +86,7 @@ function readCheck(item, region) {
         duration,
         title: snippet.title || null,
         artist: snippet.channelTitle || null,
+        channelId: snippet.channelId || null,
         thumbnail: (thumbnails.high || thumbnails.default || {}).url || null,
         language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
         ...(mayHaveOther({ ...item, snippet }, reason) && { mayHaveOther: true }),
@@ -364,7 +356,6 @@ module.exports = {
     PLAYABLE,
     KEEP_MS,
     entryTrackId,
-    parseDuration,
     readCheck,
     missingCheck,
     blockedCheck,

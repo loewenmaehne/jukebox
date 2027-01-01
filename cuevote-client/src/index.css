@@ -158,8 +158,10 @@ button,
   }
 
   /* A window too low for the header, the player's 200 px and this bar with an
-     answer in it: the bar scrolls with the room, not over the video. */
-  @media (max-height: calc(200px + 18.5rem)) {
+     answer in it: the bar scrolls with the room, not over the video. Its
+     tallest answer is a request that waits, with the sentence on another
+     version under it. */
+  @media (max-height: calc(200px + 19rem)) {
     .cv-suggest-bar.sticky {
       position: relative;
     }

@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import React, { useId, useState, useEffect, useRef, useLayoutEffect } from "react";
 import PropTypes from "prop-types";
 import { Pause, Play, Volume2, VolumeX, Maximize2, Minimize2, ChevronUp, ChevronDown, ListMusic } from "lucide-react";
 import { deviceDetection } from '../utils/deviceDetection';
 import { Language } from '../contexts/LanguageContext';
+import { useLatestRef } from '../hooks/useLatestRef';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { VersionNote } from "./VersionNote";
+import { VERSION_NOTE_MS, versionReason } from "../utils/otherVersion";
+import { remToPx } from "../utils/remToPx";
+
+// How long the bar shows by itself in cinema mode, when the title changes or
+// somebody has touched it.
+const SHOWN_MS = 3000;
 
 export function PlaybackControls({
   isPlaying,
@@ -23,6 +32,12 @@ export function PlaybackControls({
   isOwner = false,
   onSeek,
   onHeightChange,
+  // How high the bar may get, in pixels, or it would lie over the video.
+  room = Infinity,
+  // How far below the window's edge it ends, in pixels: 0 but for a low window
+  // whose suggest field is open. `isGone`: all of it is out of the window.
+  lower = 0,
+  isGone = false,
   canShowControls = true,
   isQueueMinimized = true,
   onQueueToggle,
@@ -43,16 +58,50 @@ export function PlaybackControls({
   const progressBarRef = useRef(null);
   const overlayRef = useRef(null);
   const isHoveredRef = useRef(false);
-  const { t } = Language.useLanguage();
+  const { t, language } = Language.useLanguage();
+  // The title plays in another version than its music video. The bar says so
+  // itself: in the room's player view the title that plays has no row.
+  const versionOf = currentTrack?.versionOf;
+  // The id of the title whose reason is open, so the next title starts closed.
+  const [noteFor, setNoteFor] = useState(null);
+  const noteOpen = !!versionOf && noteFor === currentTrack.id;
+  const noteId = useId();
+  const noteRef = useRef(null);
+  const footerRef = useRef(null);
+  // The reason takes room. Where the bar would get higher by it than `room`
+  // (a low window, very large text), it says so in two words behind the
+  // channel instead, and is as high as for any title. The window, the text
+  // and the language decide that, so the bar is measured with the reason,
+  // before anything is painted: once for every such place. In cinema mode a
+  // phone on its side always says it in two words: the video keeps its size.
+  // A TV's window is 540 px high or more.
+  const isLowWindow = useMediaQuery('(max-height: 499px)');
+  const place = [currentTrack?.id, isCinemaMode, room, window.innerWidth, language, remToPx(1)].join();
+  const [tightPlace, setTightPlace] = useState(null);
+  const saysItShort = !!versionOf && (tightPlace === place || (isCinemaMode && (isLowWindow || !versionReason(versionOf, t))));
+  // In cinema mode nobody taps (a TV), so there the bar gives the reason in
+  // full. Elsewhere a tap on the two words opens it.
+  const saysWhy = !!versionOf && isCinemaMode && !saysItShort;
+  const opensWhy = !!versionOf && !isCinemaMode && !saysItShort;
+  useLayoutEffect(() => {
+    if (!saysWhy && !opensWhy) return;
+    const closed = noteRef.current ? noteRef.current.scrollHeight - noteRef.current.clientHeight : 0;
+    if (footerRef.current.offsetHeight + closed > room) setTightPlace(place);
+  }, [saysWhy, opensWhy, place, room]);
+  const saysWhyRef = useLatestRef(saysWhy);
 
-  // Function to show controls temporarily (e.g. on video start or mouse leave)
+  // Function to show controls temporarily (e.g. on video start or mouse leave).
+  // Longer where the bar gives the reason for another version: two sentences
+  // to read from a distance.
   const activateTemporaryVisibility = () => {
     if (isHoveredRef.current) return; // Don't hide if hovered (checked via Ref for sync access)
     setTempVisible(true);
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+    const hide = () => setTempVisible(false);
     hideTimeoutRef.current = setTimeout(() => {
-      setTempVisible(false);
-    }, 3000);
+      if (saysWhyRef.current) hideTimeoutRef.current = setTimeout(hide, VERSION_NOTE_MS - SHOWN_MS);
+      else hide();
+    }, SHOWN_MS);
   };
 
   // Show temporarily when track changes
@@ -156,9 +205,6 @@ export function PlaybackControls({
     setDragPercent(null);
   };
 
-
-  const footerRef = useRef(null);
-
   // Measure Footer Height for App Layout
   useLayoutEffect(() => {
     if (!footerRef.current) return;
@@ -177,7 +223,9 @@ export function PlaybackControls({
     observer.observe(footerRef.current);
 
     return () => observer.disconnect();
-  }, [onHeightChange, shouldShow]); // Re-run if visibility changes to ensure 0 or full height is reported
+    // Again when the bar shows or hides, and before it is painted without the
+    // reason: the room would take it for as high as before for a moment.
+  }, [onHeightChange, shouldShow, saysItShort]);
 
   return (
     <>
@@ -194,6 +242,8 @@ export function PlaybackControls({
       )}
       <footer
         ref={footerRef}
+        inert={isGone}
+        style={lower ? { bottom: `${-lower}px` } : undefined}
         className={`w-full bg-page/95 backdrop-blur-md border-t border-line px-4 pt-3 flex flex-col gap-3 select-none md:px-6 [container-type:inline-size] ${docked
           ? 'relative flex-none pb-3 group-data-[tight]/room:hidden'
           : `fixed bottom-0 left-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-[70] transition-transform duration-300 ease-cv ${shouldShow ? 'translate-y-0' : 'translate-y-full'}`}`}
@@ -252,11 +302,43 @@ export function PlaybackControls({
                   ? (currentTrack.title || t('playlist.nowPlaying'))
                   : t('playlist.queueEmpty')}
               </h3>
-              <p dir="auto" className="cv-bidi truncate text-[13px] leading-5 text-ink-2">
-                {currentTrack
-                  ? [currentTrack.artist, activeChannel].filter(Boolean).join(' · ')
-                  : t('playlist.addVideos')}
-              </p>
+              {/* Another version, and no room for the reason: two words after
+                  the channel. Long names leave them their place, or nobody
+                  would know. The bar is as high as that of any title. */}
+              <div className={saysItShort ? "flex" : undefined}>
+                <p dir="auto" className="cv-bidi min-w-0 truncate text-[13px] leading-5 text-ink-2">
+                  {currentTrack
+                    ? [currentTrack.artist, activeChannel].filter(Boolean).join(' · ')
+                    : t('playlist.addVideos')}
+                </p>
+                {saysItShort && (
+                  <span className="max-w-[50%] flex-none overflow-hidden text-ellipsis whitespace-pre text-[13px] leading-5 text-ink-3">
+                    <span aria-hidden="true">{' · '}</span>{t('track.otherVersion')}
+                  </span>
+                )}
+              </div>
+              {/* Another version: said under the title and the channel, which
+                  stay as they are. In cinema mode the reason stands here in
+                  full; outside cinema mode a tap opens it below. */}
+              {saysWhy && <VersionNote versionOf={versionOf} linked={false} />}
+              {opensWhy && (
+                <button
+                  type="button"
+                  aria-expanded={noteOpen}
+                  aria-controls={noteId}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setNoteFor(noteOpen ? null : currentTrack.id);
+                  }}
+                  className="cv-hit flex max-w-full items-center gap-1 rounded-md text-left text-[12px] leading-[20px] text-ink-3 transition-colors duration-150 hover:text-ink-2"
+                >
+                  {/* Where large controls leave less room than the two words
+                      need, they take a line each. Never a line for a letter:
+                      the bar would fill the window. */}
+                  <span className="min-w-0 overflow-hidden">{t('track.otherVersion')}</span>
+                  <ChevronDown size={14} aria-hidden="true" className={`flex-none transition-transform duration-200 ease-cv motion-reduce:transition-none ${noteOpen ? "rotate-180" : ""}`} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -324,6 +406,17 @@ export function PlaybackControls({
             )}
           </div>
         </div>
+
+        {/* The reason opens inside the bar, which grows by it: nothing may
+            lie over the player. Closed, it takes no room, not even the gap.
+            The 4 px around it are for the ring of the focus on its link. */}
+        {opensWhy && (
+          <div id={noteId} className={`-mx-1 -mt-3 grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${noteOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+            <div ref={noteRef} className="min-h-0 overflow-hidden px-1" inert={!noteOpen}>
+              <VersionNote versionOf={versionOf} className={`pb-1 pt-3 ${onPlayPause ? "md:ml-14" : ""}`} />
+            </div>
+          </div>
+        )}
       </footer>
     </>
   );
@@ -345,6 +438,9 @@ PlaybackControls.propTypes = {
   isOwner: PropTypes.bool,
   onSeek: PropTypes.func,
   onHeightChange: PropTypes.func,
+  room: PropTypes.number,
+  lower: PropTypes.number,
+  isGone: PropTypes.bool,
   isQueueMinimized: PropTypes.bool,
   onQueueToggle: PropTypes.func,
   upcomingCount: PropTypes.number,

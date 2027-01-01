@@ -7,6 +7,7 @@ import { Language } from '../contexts/LanguageContext';
 import { useLatestRef } from '../hooks/useLatestRef';
 import { isAnnouncement, serverText } from '../utils/participation';
 import { Spinner } from './Spinner';
+import { VERSION_NOTE_MS, versionReason } from '../utils/otherVersion';
 
 // The room forgets an error after this time (WebSocketProvider.jsx). So does
 // this form where an offer waits behind it.
@@ -27,6 +28,10 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   // until the next entry, and no other error takes it away.
   const [offer, setOffer] = useState(null);
   const [infoMessage, setInfoMessage] = useState("");
+  // Words that meant a music video YouTube shows only on its own site: the
+  // server added another version, { videoId, code }. The answer says so, or
+  // a still cover would show up in the list with no word about it.
+  const [versionOf, setVersionOf] = useState(null);
   const [isSubmittingSuggestion, setIsSubmittingSuggestion] = useState(false);
   const isSubmittingRef = useLatestRef(isSubmittingSuggestion);
   const inputRef = useRef(null);
@@ -36,17 +41,41 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   // The end of "Added". It comes without the form as well: until then the room
   // holds back its own notices.
   const doneTimer = useRef(0);
+  // The end of the sentence about another version, which stays longer.
+  const noteTimer = useRef(0);
+  // Somebody went into the field, or an error came, while the sentence stands:
+  // then the form stays open when the sentence goes.
+  const staysOpen = useRef(false);
+  // Whoever pressed "Look for another version" knows the reason already.
+  const askedForVersion = useRef(false);
   const { t } = Language.useLanguage();
 
+  const stopNote = useCallback(() => {
+    clearTimeout(noteTimer.current);
+    noteTimer.current = 0;
+  }, []);
 
   // What stands under the field is about the last entry.
   const clearAnswer = useCallback(() => {
     clearTimeout(doneTimer.current);
+    stopNote();
     setSubmissionSuccess(false);
     setSuggestionError("");
     setAnswerError("");
     setInfoMessage("");
-  }, []);
+    setVersionOf(null);
+  }, [stopNote]);
+
+  // Only the sentence kept the form open. Without its header (cinema mode)
+  // both go now: the room holds back its own notices while the form is open.
+  useEffect(() => () => {
+    if (!noteTimer.current) return;
+    stopNote();
+    onShowSuggest(false);
+  }, [stopNote, onShowSuggest]);
+
+  // A field that never lost its focus hears of the click alone.
+  const keepOpen = () => { staysOpen.current = true; };
 
   const handleInputChange = (e) => {
     setSongSuggestion(e.target.value);
@@ -84,6 +113,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
     }
 
     clearAnswer();
+    askedForVersion.current = !!options?.otherVersion;
     setIsSubmittingSuggestion(true);
 
     // Delegate everything to server (Validation, Search, Metadata). The room
@@ -156,6 +186,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
     }
 
     if (serverError) {
+      staysOpen.current = true;
       setSubmissionSuccess(false);
       setIsSubmittingSuggestion(false); // Stop spinning/disabled
     }
@@ -164,19 +195,34 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
       // "Submitted" waits for the host's approval and says so. "Added" shows
       // as the green check alone.
       clearTimeout(doneTimer.current);
+      stopNote();
+      staysOpen.current = false;
+      const version = !askedForVersion.current && versionReason(serverMessage.versionOf, t) ? serverMessage.versionOf : null;
+      setVersionOf(version);
       setInfoMessage(serverMessage.type === "info" ? serverText(serverMessage, t) : "");
       setSubmissionSuccess(true);
       setSongSuggestion("");
       setOffer(null);
       setIsSubmittingSuggestion(false);
 
+      // The button is itself again after a moment. With a sentence to read,
+      // the words under the field stay, and the form stays open for them.
       doneTimer.current = setTimeout(() => {
         setSubmissionSuccess(false);
+        if (version) return;
         setInfoMessage("");
         onShowSuggest(false); // Auto-minimize fast
       }, 1500);
+      if (version) {
+        noteTimer.current = setTimeout(() => {
+          noteTimer.current = 0;
+          setInfoMessage("");
+          setVersionOf(null);
+          if (!docked && !staysOpen.current) onShowSuggest(false);
+        }, VERSION_NOTE_MS);
+      }
     }
-  }, [serverError, serverMessage, onShowSuggest, isSubmittingRef, t]);
+  }, [serverError, serverMessage, onShowSuggest, isSubmittingRef, stopNote, docked, t]);
 
   // Docked, the bar never opens or closes. "Open" then means: an entry is on
   // its way or its answer is showing, and the room holds back its own notices
@@ -202,8 +248,13 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
   const activeError = isOffered ? offer.text : error;
   // A plain "added" shows in the button alone: a line of text here would push
   // the docked bar up for a moment. Errors and "waits for approval" say
-  // something the button cannot, so they keep their line.
-  const answer = activeError || (docked && infoMessage);
+  // something the button cannot, so they keep their line. So does the reason
+  // another version was added: not an error, so not in red.
+  // Beside it "waits for approval" keeps its line on a computer too, whose
+  // button says that for a moment only.
+  const note = versionOf && !activeError ? versionReason(versionOf, t) : "";
+  const waits = !activeError && (docked || note) ? infoMessage : "";
+  const answer = activeError || waits || note;
   // In a low window the docked bar scrolls with the room (index.css): then
   // what stands under the field comes into sight by itself.
   useEffect(() => {
@@ -233,6 +284,8 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
           data-suggest-input=""
           value={songSuggestion}
           onChange={handleInputChange}
+          onFocus={keepOpen}
+          onClick={keepOpen}
           onKeyDown={handleKeyPress}
           enterKeyHint={docked ? "send" : undefined}
           aria-label={docked ? t('header.suggest') : undefined}
@@ -285,9 +338,17 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
       {/* In the page before its first sentence comes, or a screen reader would
           not notice that one. */}
       <div role="status">
-        {answer ? (
+        {/* "Added" shows in the button alone. A screen reader hears it here,
+            and before the sentence about another version, which does not
+            say that the title was added. */}
+        {submissionSuccess && !activeError && !waits && (
+          <span className="sr-only">{infoMessage || t('suggest.added')}</span>
+        )}
+        {answer && (
           <div ref={answerRef} className={`keep-open flex flex-wrap items-center gap-x-3 gap-y-1.5 ${docked ? "scroll-mb-2 px-3 pt-1.5" : "pt-2"}`}>
             <p dir="auto" className={`keep-open cv-bidi min-w-0 text-sm ${activeError ? "text-red-400" : "text-ink"}`}>{answer}</p>
+            {/* Under "waits for approval", not behind it. */}
+            {note && waits && <p dir="auto" className="keep-open cv-bidi min-w-0 basis-full text-sm text-ink">{note}</p>}
             {/* A way out, not the form's main action: grey, and lower than the
                 field. It stands beside the sentence where both fit in one row,
                 and under it where they do not. It keeps its place and the
@@ -309,8 +370,6 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
               </button>
             )}
           </div>
-        ) : submissionSuccess && (
-          <span className="sr-only">{infoMessage || t('suggest.added')}</span>
         )}
       </div>
 

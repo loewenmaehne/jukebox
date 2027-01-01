@@ -6,7 +6,7 @@ The Software bundles or links to the open-source components listed below, each g
 
 This file is generated from `npx license-checker --production`, the installed packages and the Android app's `build.gradle` by [`scripts/build-notices.mjs`](scripts/build-notices.mjs). Do not edit by hand — re-run the script after dependency changes.
 
-_Last generated: 2026-12-29_
+_Last generated: 2027-01-01_
 
 ---
 
@@ -17,30 +17,32 @@ _Last generated: 2026-12-29_
 | Package | Version | License | Author | Source |
 | --- | --- | --- | --- | --- |
 | @react-oauth/google | 0.12.2 | MIT | Mo'men Sherif | [source](https://github.com/MomenSherif/react-oauth) |
-| dompurify | 3.4.12 | Apache-2.0 | Dr.-Ing. Mario Heiderich, Cure53 | [source](https://github.com/cure53/DOMPurify) |
+| dompurify | 3.4.17 | Apache-2.0 | Dr.-Ing. Mario Heiderich, Cure53 | [source](https://github.com/cure53/DOMPurify) |
 | jwt-decode | 4.0.0 | MIT | Jose F. Romaniello | [source](https://github.com/auth0/jwt-decode) |
 | lucide-react | 0.545.0 | ISC | Eric Fennis | [source](https://github.com/lucide-icons/lucide) |
 | prop-types | 15.8.1 | MIT | — | [source](https://github.com/facebook/prop-types) |
 | qrcode.react | 4.2.0 | ISC | Paul O’Shannessy | [source](https://github.com/zpao/qrcode.react) |
 | react | 19.2.0 | MIT | — | [source](https://github.com/facebook/react) |
 | react-dom | 19.2.0 | MIT | — | [source](https://github.com/facebook/react) |
-| react-router-dom | 7.18.2 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
+| react-router-dom | 7.18.7 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
 
-### Transitive dependencies (9)
+### Transitive dependencies (11)
 
 <details><summary>Show transitive packages</summary>
 
 | Package | Version | License | Author | Source |
 | --- | --- | --- | --- | --- |
+| @types/react | 19.2.2 | MIT | — | [source](https://github.com/DefinitelyTyped/DefinitelyTyped) |
 | @types/trusted-types | 2.0.7 | MIT | — | [source](https://github.com/DefinitelyTyped/DefinitelyTyped) |
 | cookie | 1.1.1 | MIT | Roman Shtylman | [source](https://github.com/jshttp/cookie) |
+| csstype | 3.1.3 | MIT | Fredrik Nicol | [source](https://github.com/frenic/csstype) |
 | js-tokens | 4.0.0 | MIT | Simon Lydell | [source](https://github.com/lydell/js-tokens) |
 | loose-envify | 1.4.0 | MIT | Andres Suarez | [source](https://github.com/zertosh/loose-envify) |
 | object-assign | 4.1.1 | MIT | Sindre Sorhus | [source](https://github.com/sindresorhus/object-assign) |
 | react-is | 16.13.1 | MIT | — | [source](https://github.com/facebook/react) |
-| react-router | 7.18.2 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
+| react-router | 7.18.7 | MIT | Remix Software | [source](https://github.com/remix-run/react-router) |
 | scheduler | 0.27.0 | MIT | — | [source](https://github.com/facebook/react) |
-| set-cookie-parser | 2.7.2 | MIT | Nathan Friedly | [source](https://github.com/nfriedly/set-cookie-parser) |
+| set-cookie-parser | 2.7.3 | MIT | Nathan Friedly | [source](https://github.com/nfriedly/set-cookie-parser) |
 
 </details>
 
@@ -58,8 +60,8 @@ _Last generated: 2026-12-29_
 | jose | 6.3.1 | MIT | Filip Skokan | [source](https://github.com/panva/jose) |
 | pino | 10.3.1 | MIT | Matteo Collina | [source](https://github.com/pinojs/pino) |
 | transliteration | 2.6.1 | MIT | — | [source](https://github.com/yf-hk/transliteration) |
-| ws | 8.21.0 | MIT | Einar Otto Stangvik | [source](https://github.com/websockets/ws) |
-| zod | 4.3.6 | MIT | Colin McDonnell | [source](https://github.com/colinhacks/zod) |
+| ws | 8.23.4 | MIT | Einar Otto Stangvik | [source](https://github.com/websockets/ws) |
+| zod | 4.6.6 | MIT | Colin McDonnell | [source](https://github.com/colinhacks/zod) |
 
 ### Transitive dependencies (49)
 
@@ -132,7 +134,7 @@ _Last generated: 2026-12-29_
 | dotenv | 17.4.2 | BSD-2-Clause | — | [source](https://github.com/motdotla/dotenv) |
 | express | 5.2.1 | MIT | TJ Holowaychuk | [source](https://github.com/expressjs/express) |
 | ws | 8.21.0 | MIT | Einar Otto Stangvik | [source](https://github.com/websockets/ws) |
-| zod | 3.25.76 | MIT | Colin McDonnell | [source](https://github.com/colinhacks/zod) |
+| zod | 4.6.7 | MIT | Colin McDonnell | [source](https://github.com/colinhacks/zod) |
 
 ### Transitive dependencies (124)
 
@@ -295,7 +297,7 @@ These come on top of the web app, which the Android app shows. The text of the A
 
 The following packages offer a choice of licenses. CueVote elects the indicated license:
 
-- `dompurify@3.4.12` — offered as `(MPL-2.0 OR Apache-2.0)`, used under **Apache-2.0**
+- `dompurify@3.4.17` — offered as `(MPL-2.0 OR Apache-2.0)`, used under **Apache-2.0**
 - `expand-template@2.0.3` — offered as `(MIT OR WTFPL)`, used under **MIT**
 - `rc@1.2.8` — offered as `(BSD-2-Clause OR MIT OR Apache-2.0)`, used under **MIT**
 
@@ -305,10 +307,10 @@ The following packages offer a choice of licenses. CueVote elects the indicated 
 
 From the license file that each package ships: its copyright lines, and once for all packages that share it, the text.
 
-### Apache-2.0: dompurify 3.4.12
+### Apache-2.0: dompurify 3.4.17
 
 ~~~text
-dompurify 3.4.12: no copyright line of its own, by Dr.-Ing. Mario Heiderich, Cure53
+dompurify 3.4.17: no copyright line of its own, by Dr.-Ing. Mario Heiderich, Cure53
 ~~~
 
 <details><summary>License text</summary>
@@ -1217,8 +1219,8 @@ prop-types 15.8.1: Copyright (c) 2013-present, Facebook, Inc.
 react 19.2.0: Copyright (c) Meta Platforms, Inc. and affiliates.
 react-dom 19.2.0: Copyright (c) Meta Platforms, Inc. and affiliates.
 react-is 16.13.1: Copyright (c) Facebook, Inc. and its affiliates.
-react-router 7.18.2: Copyright (c) React Training LLC 2015-2019 / Copyright (c) Remix Software Inc. 2020-2021 / Copyright (c) Shopify Inc. 2022-2023
-react-router-dom 7.18.2: Copyright (c) React Training LLC 2015-2019 / Copyright (c) Remix Software Inc. 2020-2021 / Copyright (c) Shopify Inc. 2022-2023
+react-router 7.18.7: Copyright (c) React Training LLC 2015-2019 / Copyright (c) Remix Software Inc. 2020-2021 / Copyright (c) Shopify Inc. 2022-2023
+react-router-dom 7.18.7: Copyright (c) React Training LLC 2015-2019 / Copyright (c) Remix Software Inc. 2020-2021 / Copyright (c) Shopify Inc. 2022-2023
 scheduler 0.27.0: Copyright (c) Meta Platforms, Inc. and affiliates.
 @pinojs/redact 0.4.0: Copyright (c) 2025 pinojs contributors
 decompress-response 6.0.0: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
@@ -1230,7 +1232,7 @@ pino-abstract-transport 3.0.0: Copyright (c) 2021 pino
 process-warning 5.0.0: Copyright (c) Fastify
 sonic-boom 4.2.1: Copyright (c) 2017 Matteo Collina
 thread-stream 4.0.0: Copyright (c) 2021 Matteo Collina
-zod 4.3.6: Copyright (c) 2025 Colin McDonnell
+zod 4.6.6: Copyright (c) 2025 Colin McDonnell
 @hono/node-server 2.1.8: Copyright (c) 2022 - present, Yusuke Wada and Hono contributors
 @modelcontextprotocol/sdk 1.32.2: Copyright (c) 2024 Anthropic, PBC
 ajv-formats 3.0.1: Copyright (c) 2020 Evgeny Poberezkin
@@ -1263,7 +1265,7 @@ side-channel-list 1.0.1: Copyright (c) 2024 Jordan Harband
 side-channel-map 1.0.1: Copyright (c) 2024 Jordan Harband
 side-channel-weakmap 1.0.2: Copyright (c) 2019 Jordan Harband
 toidentifier 1.0.1: Copyright (c) 2016 Douglas Christopher Wilson <doug@somethingdoug.com>
-zod 3.25.76: Copyright (c) 2025 Colin McDonnell
+zod 4.6.7: Copyright (c) 2025 Colin McDonnell
 ~~~
 
 <details><summary>License text</summary>
@@ -1299,7 +1301,7 @@ js-tokens 4.0.0: Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell
 jwt-decode 4.0.0: Copyright (c) 2015 Auth0, Inc. <support@auth0.com> (http://auth0.com)
 loose-envify 1.4.0: Copyright (c) 2015 Andres Suarez <zertosh@gmail.com>
 object-assign 4.1.1: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
-set-cookie-parser 2.7.2: Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/)
+set-cookie-parser 2.7.3: Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/)
 atomic-sleep 1.0.0: Copyright (c) 2020 David Mark Clements
 base64-js 1.5.1: Copyright (c) 2014 Jameson Little
 better-sqlite3 12.6.2: Copyright (c) 2017 Joshua Wise
@@ -1429,17 +1431,19 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 </details>
 
-### MIT: @react-oauth/google 0.12.2 and 7 more
+### MIT: @react-oauth/google 0.12.2 and 9 more
 
 ~~~text
 @react-oauth/google 0.12.2: Copyright (c) Mo'men Sherif
+csstype 3.1.3: Copyright (c) 2017-2018 Fredrik Nicol
 pino-std-serializers 7.1.0: Copyright Mateo Collina, David Mark Clements, James Sumners
-ws 8.21.0: Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> / Copyright (c) 2013 Arnout Kazemier and contributors / Copyright (c) 2016 Luigi Pinca and contributors
+ws 8.23.4: Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> / Copyright (c) 2013 Arnout Kazemier and contributors / Copyright (c) 2016 Luigi Pinca and contributors
 function-bind 1.1.2: Copyright (c) 2013 Raynos.
 iconv-lite 0.7.3: Copyright (c) 2011 Alexander Shtuchkin
 ip-address 10.7.6: Copyright (C) 2011 by Beau Gunderson
 ipaddr.js 1.9.1: Copyright (C) 2011-2017 whitequark <whitequark@whitequark.org>
 is-promise 4.0.0: Copyright (c) 2014 Forbes Lindesay
+ws 8.21.0: Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> / Copyright (c) 2013 Arnout Kazemier and contributors / Copyright (c) 2016 Luigi Pinca and contributors
 ~~~
 
 <details><summary>License text</summary>
@@ -1450,6 +1454,39 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+~~~
+
+</details>
+
+### MIT: @types/react 19.2.2 and 1 more
+
+~~~text
+@types/react 19.2.2: Copyright (c) Microsoft Corporation.
+@types/trusted-types 2.0.7: Copyright (c) Microsoft Corporation.
+~~~
+
+<details><summary>License text</summary>
+
+~~~text
+MIT License
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
 ~~~
 
 </details>
@@ -1577,38 +1614,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 """
-~~~
-
-</details>
-
-### MIT: @types/trusted-types 2.0.7
-
-~~~text
-@types/trusted-types 2.0.7: Copyright (c) Microsoft Corporation.
-~~~
-
-<details><summary>License text</summary>
-
-~~~text
-MIT License
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
 ~~~
 
 </details>

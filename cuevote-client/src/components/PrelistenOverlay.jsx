@@ -6,7 +6,9 @@ import { Player } from './Player';
 import PlayerErrorBoundary from './PlayerErrorBoundary';
 import { Spinner } from './Spinner';
 
-export function PrelistenOverlay({ hasConsent, playbackError, playerContainerRef, playerNumber, t, isCinemaMode }) {
+// `above` and `below`: how high the header and the preview's bar are. Both lie
+// over this window, and nothing may lie over YouTube's player.
+export function PrelistenOverlay({ hasConsent, playbackError, playerContainerRef, playerNumber, t, isCinemaMode, above = 0, below = 0 }) {
 	const containerRef = useRef(null);
 	const [isTooSmall, setIsTooSmall] = useState(false);
 	const [CookieBlockedPlaceholderComponent, setCookieBlockedPlaceholder] = useState(null);
@@ -37,13 +39,22 @@ export function PrelistenOverlay({ hasConsent, playbackError, playerContainerRef
 	// Back to Radio bar is smaller in landscape/mobile usually, but let's be safe. 
 	// pb-24 (96px) is safe for standard, pb-20 (80px) for tight landscape.
 	const paddingBottom = isCinemaMode ? 'pb-20' : 'pb-24';
+	// That is the room for a header and a bar of their usual height. An open
+	// suggest field with its answer, or large text, makes them higher: then the
+	// player ends half a rem before them, or where they begin, in a window too
+	// low for more than its 200 px.
+	const roomFor = (edge, usual) => `calc(${edge}px + clamp(0px, (100dvh - ${above + below + 200}px) / 2, max(0.5rem, ${usual} - ${edge}px)))`;
 
 	return (
-		<div className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center ${paddingTop} ${paddingBottom} px-4 animate-fadeIn`}>
+		<div
+			className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center ${paddingTop} ${paddingBottom} px-4 animate-fadeIn`}
+			style={{ paddingTop: roomFor(above, isCinemaMode ? '1rem' : '5rem'), paddingBottom: roomFor(below, isCinemaMode ? '5rem' : '6rem') }}
+		>
 			<div
 				ref={containerRef}
-				// Square corners: round ones would cut off the player's own.
-				className="relative aspect-video max-h-full min-h-[200px] w-full max-w-5xl bg-black shadow-2xl ring-1 ring-line"
+				// Square corners: round ones would cut off the player's own. In the
+				// middle, and right under the header where not even 200 px fit.
+				className="relative my-auto aspect-video max-h-full min-h-[200px] w-full max-w-5xl bg-black shadow-2xl ring-1 ring-line"
 			>
 				{isTooSmall ? (
 					<div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black p-4 text-center animate-fadeIn">

@@ -447,9 +447,12 @@ function ProgrammeEditor({ programme, onSave, onFindOther, onItsWay, replaced, u
 	};
 	// The focus went with the button or with the sentence in its place: it goes
 	// on in the same place of the row, or in the first field of the new video.
+	// In a closed row no field takes it, and the row's own button does.
 	useEffect(() => {
 		if (document.activeElement !== document.body) return;
-		pressedRow.current?.querySelector('[data-offer], input')?.focus({ preventScroll: true });
+		const next = ['[data-offer]', 'input:not([inert] *)', '[aria-expanded]']
+			.map(target => pressedRow.current?.querySelector(target)).find(Boolean);
+		next?.focus({ preventScroll: true });
 	}, [otherVersions]);
 
 	// Links wait in the field, and the block has no room for them.

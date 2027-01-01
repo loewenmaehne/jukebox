@@ -8,6 +8,7 @@ const os = require('os');
 const Database = require('better-sqlite3');
 
 const programmes = require('../programme');
+const { parseDuration } = require('../video-rules');
 
 const MIN = 60 * 1000;
 const T0 = Date.UTC(2026, 11, 5, 19, 0, 0); // Saturday 5 December 2026, 20:00 in Amsterdam
@@ -38,12 +39,12 @@ const okCheck = (seconds, extra = {}) => ({ status: 'ok', duration: seconds, tit
 describe('programme.js', () => {
   describe('parseDuration', () => {
     it('reads YouTube durations, days included', () => {
-      assert.equal(programmes.parseDuration('PT4M5S'), 245);
-      assert.equal(programmes.parseDuration('PT1H'), 3600);
-      assert.equal(programmes.parseDuration('P1DT2S'), 86402);
-      assert.equal(programmes.parseDuration('P0D'), 0);
-      assert.equal(programmes.parseDuration('nonsense'), 0);
-      assert.equal(programmes.parseDuration(undefined), 0);
+      assert.equal(parseDuration('PT4M5S'), 245);
+      assert.equal(parseDuration('PT1H'), 3600);
+      assert.equal(parseDuration('P1DT2S'), 86402);
+      assert.equal(parseDuration('P0D'), 0);
+      assert.equal(parseDuration('nonsense'), 0);
+      assert.equal(parseDuration(undefined), 0);
     });
   });
 

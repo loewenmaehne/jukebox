@@ -63,6 +63,15 @@
 //                     minutes), soon (that time comes at the next full
 //                     minute), open (it has come), upcoming (later today)
 //   ?long             some texts at twice their length (see __previewData.js)
+//   ?version          some titles play in another version than their music
+//                     video, which YouTube shows only on its own site: the one
+//                     that plays (an age limit), two that wait, one that was
+//                     played and the first of ?pending. Without it, too, the
+//                     suggest field answers by its entry: words with "age" or
+//                     "embed" in them add the other version and say so (with
+//                     "wait" as well: it waits for the host), a link with one
+//                     of them is refused with the offer to look for one (with
+//                     "none" as well: there is none).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RoomBody from '../RoomBody';
 import { JoinWelcome } from './JoinWelcome';
@@ -134,6 +143,13 @@ const SUGGESTERS = DATA === 'worst' ? WORST_SUGGESTERS : [
 	{ suggestedByUsername: 'Mia' }, { suggestedByIsGuest: true, suggestedByGuestTag: 'K7QF' }, { suggestedByUsername: 'Lukas' },
 	{ suggestedByIsGuest: true, suggestedByGuestTag: 'P2MX' }, { suggestedByUsername: 'Alex' },
 ];
+
+// What the server writes on a title that stands in for a music video, by the
+// reason YouTube does not show that video here.
+const VERSION_OF = {
+	age: { videoId: 'previewMV01', code: 'AGE_RESTRICTED' },
+	embed: { videoId: 'previewMV02', code: 'NOT_EMBEDDABLE' },
+};
 
 // Track keys as the server writes them: an 11-character YouTube id, or
 // am:song:<id> in an Apple Music channel.
@@ -228,12 +244,14 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending })
 		worst: WORST_SCORES,
 		many: Array.from({ length: 300 }, (_, i) => Math.max(0, 40 - Math.floor(i / 3))),
 	}[DATA] || [6, 4, 3, 2, 1, 0, 0];
-	const history = empty ? [] : Array.from({ length: played }, (_, i) => track(provider, i, { id: `played-${i}`, playedAt: now - (played * 4 - i * 4) * 60000 }));
+	// ?version: which titles are another version. Apple Music has none.
+	const versionOf = (kind) => (PARAMS.has('version') && provider !== 'apple' ? { versionOf: VERSION_OF[kind] } : null);
+	const history = empty ? [] : Array.from({ length: played }, (_, i) => track(provider, i, { id: `played-${i}`, playedAt: now - (played * 4 - i * 4) * 60000, ...(i === 1 ? versionOf('embed') : null) }));
 	const programme = PARAMS.get('programme') ? previewProgramme(PARAMS.get('programme')) : null;
 	const entryPlays = programme?.phase === 'running';
 	const queue = empty ? [] : [
-		...(entryPlays ? [] : [track(provider, 3)]),
-		...scores.map((score, i) => track(provider, 4 + i, { score, myVote: i === 1 ? 'up' : undefined })),
+		...(entryPlays ? [] : [track(provider, 3, { ...versionOf('age') })]),
+		...scores.map((score, i) => track(provider, 4 + i, { score, myVote: i === 1 ? 'up' : undefined, ...versionOf({ 1: 'embed', 3: 'age' }[i]) })),
 	];
 	return {
 		roomId: ROOM_ID,
@@ -253,7 +271,7 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending })
 		allowPrelisten: true,
 		playlistViewMode: false,
 		suggestionMode: 'auto',
-		pendingSuggestions: pending ? [track(provider, 12), track(provider, 13)] : [],
+		pendingSuggestions: pending ? [track(provider, 12, { ...versionOf('age') }), track(provider, 13)] : [],
 		ownerPopups: true,
 		// ?banned: two videos the host has shut out of the requests.
 		bannedVideos: PARAMS.has('banned') ? [
@@ -446,11 +464,15 @@ export default function RoomPreview() {
 						setLastMessage({ type: 'error', code: 'APPLE_MUSIC_ROOM', message });
 						return;
 					}
-					// Its answers to a music video with an age limit, whose
-					// link has "age" in it: another version, or with "none"
-					// in it as well, that there is none.
-					const refusal = !/age/i.test(payload.query) ? null
-						: !payload.otherVersion ? { code: 'AGE_RESTRICTED', message: 'Age-restricted videos are not allowed.', otherVersionOf: payload.query }
+					// Its answers to a music video that YouTube shows only on
+					// its own site, with "age" (an age limit) or "embed" in
+					// the entry. A link to it is refused with the offer of
+					// another version, and with "none" in it as well, there
+					// is none. Words get the other version right away.
+					const isLink = /^https?:/.test(payload.query);
+					const kind = provider === 'apple' ? null : /age/i.test(payload.query) ? 'age' : /embed/i.test(payload.query) ? 'embed' : null;
+					const refusal = !kind || !isLink ? null
+						: !payload.otherVersion ? { code: VERSION_OF[kind].code, message: kind === 'age' ? 'Age-restricted videos are not allowed.' : 'This video playback is restricted by the owner (Not Embeddable).', otherVersionOf: payload.query }
 							: /none/i.test(payload.query) ? { code: 'NO_OTHER_VERSION', message: 'No other version was found that plays here.' } : null;
 					if (refusal) {
 						setLastError({ message: refusal.message, code: refusal.code, at: Date.now() });
@@ -459,20 +481,28 @@ export default function RoomPreview() {
 					}
 					added.current += 1;
 					const index = 11 + added.current;
-					const isLink = /^https?:/.test(payload.query);
+					const version = kind ? { versionOf: VERSION_OF[kind] } : null;
 					const entry = track(provider, index, {
 						id: `added-${added.current}`,
 						...(isLink ? {} : { title: payload.query, artist: 'CueVote Preview' }),
 						suggestedByUsername: isOwner ? OWNER.name : undefined,
 						suggestedByIsGuest: !isOwner,
 						suggestedByGuestTag: isOwner ? undefined : GUEST.guestTag,
+						...version,
 					});
+					// With "wait" in the words: a channel whose host looks at
+					// every suggestion first.
+					if (!isLink && /wait/i.test(payload.query)) {
+						setRoom(current => ({ ...current, pendingSuggestions: [...current.pendingSuggestions, entry] }));
+						setLastMessage({ type: 'info', message: 'Submitted', ...version });
+						return;
+					}
 					setRoom(current => {
 						const queue = [...current.queue, entry];
 						// An entry of a block keeps playing; the title waits for it.
 						return { ...current, queue, currentTrack: current.currentTrack?.programmeId ? current.currentTrack : queue[0], isPlaying: true };
 					});
-					setLastMessage({ type: 'success', message: 'Added' });
+					setLastMessage({ type: 'success', message: 'Added', ...version });
 				}, 400);
 				break;
 			case 'DELETE_SONG':

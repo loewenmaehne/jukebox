@@ -16,9 +16,10 @@ const moreFor = (safety, track) => (safety && !track.mine ? () => safety.openEnt
 export const PendingRequestsExports = {
 	// cardRef and videoTop: the video above keeps clear of this card (RoomBody.jsx)
 	// and is never lower than 200 px. videoTop: where the video begins, in pixels.
-	// column: how wide the list's column beside the video is, if there is one; the
-	// card stands in it then.
-	PendingRequests({ requests, onApprove, onReject, onBan, onPreview, onClose, cardRef, videoTop = null, column = null }) {
+	// bottom: how far above the bottom edge the card stands, in pixels: clear of
+	// the playback controls, however high they are. column: how wide the list's
+	// column beside the video is, if there is one; the card stands in it then.
+	PendingRequests({ requests, onApprove, onReject, onBan, onPreview, onClose, cardRef, bottom, videoTop = null, column = null }) {
 		const { t } = Language.useLanguage();
 		const safety = useSafety();
 		if (!requests || requests.length === 0) return null;
@@ -26,11 +27,12 @@ export const PendingRequestsExports = {
 		<div
 			ref={cardRef}
 			data-requests=""
-			className="fixed bottom-24 left-3 right-3 z-30 flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-2xl shadow-black/60 animate-in fade-in slide-in-from-bottom-2 duration-200 sm:left-auto sm:right-6 sm:w-[450px]"
+			className="fixed left-3 right-3 z-30 flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-2xl shadow-black/60 animate-in fade-in slide-in-from-bottom-2 duration-200 sm:left-auto sm:right-6 sm:w-[450px]"
 			// Clear of the room's bar at the bottom of a phone.
 			style={{
+				bottom: `${bottom}px`,
 				marginBottom: 'var(--bottom-bar-h, 0px)',
-				maxHeight: videoTop === null ? undefined : `calc(100dvh - 6.5rem - var(--bottom-bar-h, 0px) - ${videoTop + 200}px)`,
+				maxHeight: videoTop === null ? undefined : `calc(100dvh - ${bottom}px - 0.5rem - var(--bottom-bar-h, 0px) - ${videoTop + 200}px)`,
 				...(column && { right: '0.75rem', width: `calc(${column}px - 1.5rem)` }),
 			}}
 		>
