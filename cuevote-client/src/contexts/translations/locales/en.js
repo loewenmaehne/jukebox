@@ -595,7 +595,7 @@ export default {
 		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"agreeBySigningIn": "By signing in, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for content and programmes, how to report something or block someone, and what we store for that.",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for content and programmes, how to report something or block someone, what we store for that, more about ads and data at YouTube, and additions for the USA, Canada and Brazil.",
 		"policy": "Privacy Policy",
 		"autoplay": "Videos in the queue start by themselves."
 	}

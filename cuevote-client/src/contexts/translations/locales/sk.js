@@ -605,7 +605,7 @@ export default {
 		"agreeByAccepting": "Prijatím potvrdzujete, že máte aspoň 16 rokov, a súhlasíte s našimi {terms} a s našimi {policy}.",
 		"agreeBySigningIn": "Prihlásením potvrdzujete, že máte aspoň 16 rokov, a súhlasíte s našimi {terms} a s našimi {policy}.",
 		"terms": "podmienkami používania",
-		"changed": "Dňa {date} sme zmenili svoje podmienky používania a zásady ochrany osobných údajov. Novinky: pravidlá pre obsah a programy, ako niečo nahlásiť alebo niekoho zablokovať a čo kvôli tomu ukladáme.",
+		"changed": "Dňa {date} sme zmenili svoje podmienky používania a zásady ochrany osobných údajov. Novinky: pravidlá pre obsah a programy, ako niečo nahlásiť alebo niekoho zablokovať, čo kvôli tomu ukladáme, viac o reklame a údajoch na YouTube a doplnenia pre USA, Kanadu a Brazíliu.",
 		"policy": "zásadami ochrany osobných údajov",
 		"autoplay": "Videá vo fronte sa spúšťajú samy."
 	}

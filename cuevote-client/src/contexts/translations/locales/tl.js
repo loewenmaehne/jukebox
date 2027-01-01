@@ -595,7 +595,7 @@ export default {
 		"agreeByAccepting": "Sa pagtanggap, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"agreeBySigningIn": "Sa pag-sign in, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"terms": "Mga Tuntunin ng Serbisyo",
-		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mga panuntunan sa content at sa mga programa, kung paano mag-report ng isang bagay o mag-block ng isang tao, at kung ano ang iniimbak namin para rito.",
+		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mga panuntunan sa content at sa mga programa, kung paano mag-report ng isang bagay o mag-block ng isang tao, kung ano ang iniimbak namin para rito, higit pa tungkol sa mga ad at data sa YouTube, at mga dagdag para sa Estados Unidos, Canada, at Brazil.",
 		"policy": "Patakaran sa Privacy",
 		"autoplay": "Kusang nagsisimula ang mga video sa pila."
 	}

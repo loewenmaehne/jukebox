@@ -590,7 +590,7 @@ export default {
 		"agreeByAccepting": "Khi chấp nhận, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
 		"agreeBySigningIn": "Khi đăng nhập, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
 		"terms": "Điều khoản dịch vụ",
-		"changed": "Chúng tôi đã thay đổi Điều khoản dịch vụ và Chính sách bảo mật của mình vào ngày {date}. Điểm mới: quy tắc về nội dung và chương trình, cách báo cáo một nội dung hoặc chặn một người, và những gì chúng tôi lưu trữ cho việc đó.",
+		"changed": "Chúng tôi đã thay đổi Điều khoản dịch vụ và Chính sách bảo mật của mình vào ngày {date}. Điểm mới: quy tắc về nội dung và chương trình, cách báo cáo một nội dung hoặc chặn một người, những gì chúng tôi lưu trữ cho việc đó, thông tin thêm về quảng cáo và dữ liệu tại YouTube, và phần bổ sung cho Hoa Kỳ, Canada và Brazil.",
 		"policy": "Chính sách bảo mật",
 		"autoplay": "Các video trong hàng đợi tự động bắt đầu phát."
 	}

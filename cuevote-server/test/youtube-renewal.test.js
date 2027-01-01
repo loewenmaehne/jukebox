@@ -223,7 +223,7 @@ describe('the daily renewal of the stored videos', () => {
       plays(...songs);
       let now = Date.parse('2026-11-20T12:00:00Z');
       const quota = createYouTubeQuota({ dailyUnits: 10, now: () => now });
-      for (let i = 0; i < 6; i++) quota.noteLookup(); // by people
+      for (let i = 0; i < 6; i++) quota.startLookup(); // by people
       const first = await run({ quota });
       assert.deepEqual([first.due, first.renewed, quota.usedToday().units], [150, 100, 8]);
       assert.equal((await run({ quota })).questions, 0);

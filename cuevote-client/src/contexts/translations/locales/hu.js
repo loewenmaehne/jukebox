@@ -595,7 +595,7 @@ export default {
 		"agreeByAccepting": "Az „Elfogadom” gombbal megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
 		"agreeBySigningIn": "A bejelentkezéssel megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
 		"terms": "Felhasználási feltételeit",
-		"changed": "{date} napján módosítottuk a Felhasználási feltételeinket és az Adatvédelmi irányelveinket. Újdonságok: a tartalomra és a műsorokra vonatkozó szabályok, hogyan jelenthetsz valamit vagy tilthatsz le valakit, és mit tárolunk ezzel kapcsolatban.",
+		"changed": "{date} napján módosítottuk a Felhasználási feltételeinket és az Adatvédelmi irányelveinket. Újdonságok: a tartalomra és a műsorokra vonatkozó szabályok, hogyan jelenthetsz valamit vagy tilthatsz le valakit, mit tárolunk ezzel kapcsolatban, bővebb tájékoztatás a YouTube hirdetéseiről és a YouTube-nál tárolt adatokról, valamint kiegészítések az Egyesült Államokra, Kanadára és Brazíliára vonatkozóan.",
 		"policy": "Adatvédelmi irányelveit",
 		"autoplay": "A sorban lévő videók maguktól elindulnak."
 	}
