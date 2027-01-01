@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Søk land...",
 		"listedNote": "Alle kan se denne kanalen i lobbyen.",
 		"showHost": "Vis også navnet mitt («{line}»)",
-		"deleteAccountYouTube": "Dette sletter ikke data som YouTube eller Google har om deg. Dem sletter du på YouTube eller i Google-kontoen din."
+		"deleteAccountYouTube": "Dette sletter ikke data som YouTube eller Google har om deg. Dem sletter du på YouTube eller i Google-kontoen din.",
+		"privacyPolicy": "Personvernregler"
 	},
 	"player": {
 		"errorGeneric": "Det oppstod en feil under avspilling av denne videoen.",

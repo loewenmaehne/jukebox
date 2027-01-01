@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Търсене на държави...",
 		"listedNote": "Всички виждат този канал в лобито.",
 		"showHost": "Показвай и името ми („{line}“)",
-		"deleteAccountYouTube": "Това не изтрива данните, които YouTube или Google има за вас. Тях изтривате в YouTube или в профила си в Google."
+		"deleteAccountYouTube": "Това не изтрива данните, които YouTube или Google има за вас. Тях изтривате в YouTube или в профила си в Google.",
+		"privacyPolicy": "Политика за поверителност"
 	},
 	"player": {
 		"errorGeneric": "Възникна грешка при възпроизвеждането на това видео.",

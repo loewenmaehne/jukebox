@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Cari negara...",
 		"listedNote": "Semua orang dapat melihat kanal ini di lobi.",
 		"showHost": "Tampilkan juga nama saya (“{line}”)",
-		"deleteAccountYouTube": "Ini tidak menghapus data yang dimiliki YouTube atau Google tentang Anda. Data itu Anda hapus di YouTube atau di Akun Google Anda."
+		"deleteAccountYouTube": "Ini tidak menghapus data yang dimiliki YouTube atau Google tentang Anda. Data itu Anda hapus di YouTube atau di Akun Google Anda.",
+		"privacyPolicy": "Kebijakan Privasi"
 	},
 	"player": {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",

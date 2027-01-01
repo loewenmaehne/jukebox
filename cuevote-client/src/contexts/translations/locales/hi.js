@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "देश खोजें...",
 		"listedNote": "लॉबी में यह चैनल सभी को दिखता है।",
 		"showHost": "मेरा नाम भी दिखाएं (“{line}”)",
-		"deleteAccountYouTube": "इससे YouTube या Google के पास मौजूद आपका डेटा नहीं हटता। उसे आप YouTube पर या अपने Google खाते में हटा सकते हैं।"
+		"deleteAccountYouTube": "इससे YouTube या Google के पास मौजूद आपका डेटा नहीं हटता। उसे आप YouTube पर या अपने Google खाते में हटा सकते हैं।",
+		"privacyPolicy": "गोपनीयता नीति"
 	},
 	"player": {
 		"errorGeneric": "इस वीडियो को चलाते समय एक त्रुटि हुई।",

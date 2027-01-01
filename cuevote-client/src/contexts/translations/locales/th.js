@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "ค้นหาประเทศ...",
 		"listedNote": "ทุกคนเห็นช่องนี้ในล็อบบี้",
 		"showHost": "แสดงชื่อของฉันด้วย (“{line}”)",
-		"deleteAccountYouTube": "การดำเนินการนี้จะไม่ลบข้อมูลที่ YouTube หรือ Google มีเกี่ยวกับคุณ คุณลบข้อมูลนั้นได้บน YouTube หรือในบัญชี Google ของคุณ"
+		"deleteAccountYouTube": "การดำเนินการนี้จะไม่ลบข้อมูลที่ YouTube หรือ Google มีเกี่ยวกับคุณ คุณลบข้อมูลนั้นได้บน YouTube หรือในบัญชี Google ของคุณ",
+		"privacyPolicy": "นโยบายความเป็นส่วนตัว"
 	},
 	"player": {
 		"errorGeneric": "เกิดข้อผิดพลาดขณะเล่นวิดีโอนี้",

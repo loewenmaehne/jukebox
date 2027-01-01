@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "국가 검색...",
 		"listedNote": "이 채널은 로비에서 모두에게 보입니다.",
 		"showHost": "내 이름도 표시(“{line}”)",
-		"deleteAccountYouTube": "이 작업으로 YouTube나 Google이 보유한 데이터는 삭제되지 않습니다. 해당 데이터는 YouTube 또는 Google 계정에서 삭제할 수 있습니다."
+		"deleteAccountYouTube": "이 작업으로 YouTube나 Google이 보유한 데이터는 삭제되지 않습니다. 해당 데이터는 YouTube 또는 Google 계정에서 삭제할 수 있습니다.",
+		"privacyPolicy": "개인정보 처리방침"
 	},
 	"player": {
 		"errorGeneric": "이 동영상을 재생하는 중 오류가 발생했습니다.",

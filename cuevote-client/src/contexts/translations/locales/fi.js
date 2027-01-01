@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Hae maita...",
 		"listedNote": "Kaikki näkevät tämän kanavan aulassa.",
 		"showHost": "Näytä myös nimeni (”{line}”)",
-		"deleteAccountYouTube": "Tämä ei poista tietoja, joita YouTubella tai Googlella on sinusta. Ne poistat YouTubessa tai Google-tililläsi."
+		"deleteAccountYouTube": "Tämä ei poista tietoja, joita YouTubella tai Googlella on sinusta. Ne poistat YouTubessa tai Google-tililläsi.",
+		"privacyPolicy": "Tietosuojakäytäntö"
 	},
 	"player": {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",

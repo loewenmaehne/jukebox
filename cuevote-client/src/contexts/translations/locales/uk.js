@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Пошук країн...",
 		"listedNote": "Усі бачать цей канал у лобі.",
 		"showHost": "Показувати також моє ім'я («{line}»)",
-		"deleteAccountYouTube": "Це не видаляє дані, які має про вас YouTube або Google. Їх можна видалити на YouTube або в обліковому записі Google."
+		"deleteAccountYouTube": "Це не видаляє дані, які має про вас YouTube або Google. Їх можна видалити на YouTube або в обліковому записі Google.",
+		"privacyPolicy": "Політика конфіденційності"
 	},
 	"player": {
 		"errorGeneric": "Під час відтворення цього відео сталася помилка.",

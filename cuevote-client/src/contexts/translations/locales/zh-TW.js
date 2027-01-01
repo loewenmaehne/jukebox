@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "搜尋國家...",
 		"listedNote": "所有人都能在大廳看到此頻道。",
 		"showHost": "同時顯示我的名字（「{line}」）",
-		"deleteAccountYouTube": "這不會刪除 YouTube 或 Google 保存的關於你的資料。你可以在 YouTube 或你的 Google 帳戶中刪除這些資料。"
+		"deleteAccountYouTube": "這不會刪除 YouTube 或 Google 保存的關於你的資料。你可以在 YouTube 或你的 Google 帳戶中刪除這些資料。",
+		"privacyPolicy": "隱私政策"
 	},
 	"player": {
 		"errorGeneric": "播放此影片時發生錯誤。",

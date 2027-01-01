@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Pretraži zemlje...",
 		"listedNote": "Svi vide ovaj kanal u predvorju.",
 		"showHost": "Prikaži i moje ime („{line}”)",
-		"deleteAccountYouTube": "Time se ne brišu podaci koje YouTube ili Google ima o vama. Njih brišete na YouTubeu ili na svom Google računu."
+		"deleteAccountYouTube": "Time se ne brišu podaci koje YouTube ili Google ima o vama. Njih brišete na YouTubeu ili na svom Google računu.",
+		"privacyPolicy": "Pravila privatnosti"
 	},
 	"player": {
 		"errorGeneric": "Došlo je do pogreške pri reproduciranju ovog videa.",

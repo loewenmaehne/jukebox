@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "国を検索...",
 		"listedNote": "このチャンネルはロビーで全員に表示されます。",
 		"showHost": "自分の名前も表示する（「{line}」）",
-		"deleteAccountYouTube": "この操作では、YouTubeやGoogleが保有しているあなたのデータは削除されません。それらはYouTubeまたはGoogleアカウントで削除できます。"
+		"deleteAccountYouTube": "この操作では、YouTubeやGoogleが保有しているあなたのデータは削除されません。それらはYouTubeまたはGoogleアカウントで削除できます。",
+		"privacyPolicy": "プライバシーポリシー"
 	},
 	"player": {
 		"errorGeneric": "この動画の再生中にエラーが発生しました。",

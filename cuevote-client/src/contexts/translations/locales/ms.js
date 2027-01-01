@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Cari negara...",
 		"listedNote": "Semua orang boleh melihat saluran ini di lobi.",
 		"showHost": "Tunjukkan nama saya juga (“{line}”)",
-		"deleteAccountYouTube": "Ini tidak memadam data yang disimpan oleh YouTube atau Google tentang anda. Anda memadamnya di YouTube atau dalam Akaun Google anda."
+		"deleteAccountYouTube": "Ini tidak memadam data yang disimpan oleh YouTube atau Google tentang anda. Anda memadamnya di YouTube atau dalam Akaun Google anda.",
+		"privacyPolicy": "Dasar Privasi"
 	},
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",

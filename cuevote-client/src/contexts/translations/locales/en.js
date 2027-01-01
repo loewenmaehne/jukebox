@@ -107,7 +107,8 @@ export default {
 		"international": "International",
 		"listedNote": "Everyone sees this channel in the lobby.",
 		"showHost": "Also show my name (“{line}”)",
-		"deleteAccountYouTube": "This does not delete data that YouTube or Google holds about you. You delete that on YouTube or in your Google Account."
+		"deleteAccountYouTube": "This does not delete data that YouTube or Google holds about you. You delete that on YouTube or in your Google Account.",
+		"privacyPolicy": "Privacy Policy"
 	},
 	"player": {
 		"errorGeneric": "An error occurred while playing this video.",

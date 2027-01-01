@@ -107,7 +107,8 @@ export default {
 		"searchCountries": "Ülke ara...",
 		"listedNote": "Bu kanalı lobide herkes görür.",
 		"showHost": "Adımı da göster (“{line}”)",
-		"deleteAccountYouTube": "Bu, YouTube veya Google'ın sizinle ilgili tuttuğu verileri silmez. Onları YouTube'da veya Google Hesabınızda silersiniz."
+		"deleteAccountYouTube": "Bu, YouTube veya Google'ın sizinle ilgili tuttuğu verileri silmez. Onları YouTube'da veya Google Hesabınızda silersiniz.",
+		"privacyPolicy": "Gizlilik Politikası"
 	},
 	"player": {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",
