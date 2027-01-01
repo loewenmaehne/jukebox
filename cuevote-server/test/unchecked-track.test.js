@@ -289,32 +289,60 @@ describe('a current track that nobody has asked YouTube about', () => {
     describe('comes after a song of the library that it was asked about before, if the Auto-DJ is on', () => {
       const MORE = { queue: tracks(1, 2), currentTrack: track(1), progress: 30 };
 
-      it('one after the other, by the rules of the Auto-DJ, without another question', async (t) => {
+      it('by the rules of the Auto-DJ, the one played longest ago first, without another question', async (t) => {
         isDown = true;
-        lookedAt(11, 12, 13, 14);
-        const room = load(t, { saved: { ...MORE, bannedVideos: tracks(12) }, library: [10, 11, 12, 13, 14], autoRefill: true });
+        lookedAt(11, 12, 13, 14, 15, 16);
+        const room = load(t, { saved: { ...MORE, bannedVideos: tracks(12) }, library: [10, 11, 12, 13, 14, 15, 16], autoRefill: true });
+        for (const song of room.state.history) song.playedAt = Date.now() - number(song) * MINUTE;
         room.state.maxDuration = 300;
         room.state.history.find((song) => number(song) === 13).duration = 301;
         room.ipBlockedVideos.set(videoId(14), { lastFailedAt: Date.now() });
         const ws = join(room);
-        await seconds(t, 2);
-        assert.deepEqual([told(ws), numbers(page(ws).queue), plays(ws)[1]], [[null, 11], [11, 1, 2], true]);
+        await seconds(t, 3);
+        assert.deepEqual([told(ws), numbers(page(ws).queue), plays(ws)[1]], [[null, 16], [16, 1, 2], true]);
         assert.deepEqual([asked.length, room.state.queue[0].suggestedByUsername], [1, 'Channel Mix']);
 
         // Still no answer when it is over.
-        await seconds(t, 205);
-        assert.deepEqual([told(ws), numbers(page(ws).queue), asked.length], [[null, 11, null, 11], [11, 1, 2], 2]);
+        for (const next of [15, 11, 16]) {
+          await seconds(t, 205);
+          assert.deepEqual([number(page(ws).currentTrack), numbers(page(ws).queue)], [next, [next, 1, 2]]);
+        }
+        assert.equal(asked.length, 4);
         isDown = false;
         await seconds(t, 205);
         assert.deepEqual([told(ws).at(-1), numbers(page(ws).queue)], [1, [1, 2]]);
       });
 
-      it('not after one that it was not asked about either', async (t) => {
+      it('at once, also when YouTube was asked a moment ago', async (t) => {
+        isDown = true;
+        lookedAt(11);
+        const room = load(t, { saved: MORE, library: [11], autoRefill: true });
+        const ws = join(room);
+        await seconds(t, 4);
+        const ends = {
+          'the host skips it': () => room.handleNextTrack(),
+          'the titles are looked up again shortly before its end': async () => {
+            await seconds(t, 190);
+            await room.rehydrateVisibleMetadata();
+            for (let i = 0; i < 30 && !room.waitsForCheck(); i++) await seconds(t, 1);
+          },
+        };
+        for (const [what, end] of Object.entries(ends)) {
+          await end();
+          assert.ok(room.waitsWithoutAnswer(), what);
+          const before = asked.length;
+          await seconds(t, 3);
+          assert.deepEqual([number(page(ws).currentTrack), asked.length], [11, before], what);
+        }
+      });
+
+      it('not after one that it was not asked about either, which it looks for once a minute', async (t) => {
         isDown = true;
         const room = load(t, { saved: MORE, library: [10, 11], autoRefill: true });
+        const looks = t.mock.method(room, 'populateQueueFromHistory');
         const ws = join(room);
         await seconds(t, 3 * MINUTE - 5);
-        assert.deepEqual([told(ws), numbers(page(ws).queue), asked.length], [[null], [1, 2], 3]);
+        assert.deepEqual([told(ws), numbers(page(ws).queue), asked.length, looks.mock.callCount()], [[null], [1, 2], 3, 3]);
       });
 
       it('one at a time, and none when the queue has one', async (t) => {
@@ -323,7 +351,7 @@ describe('a current track that nobody has asked YouTube about', () => {
           lookedAt(...looked);
           const room = load(t, { saved: MORE, library: [10, 11], autoRefill: true });
           join(room);
-          await seconds(t, 2);
+          await seconds(t, 3);
           assert.deepEqual([room.waitsForCheck(), room.state.queue.length], [false, 2 + added]);
           t.mock.timers.reset();
         }
