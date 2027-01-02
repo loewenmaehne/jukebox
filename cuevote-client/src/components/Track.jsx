@@ -57,13 +57,15 @@ const confirmButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto py-
 // is in the queue, Block after the block) hands the focus to the first button
 // left in its row, else to the row's opener: a row that has closed takes no
 // focus inside. Called before the button leaves, so it still has the focus.
+// The list stays where it is: the button may leave minutes after the press
+// (a song that waits for approval), while the person reads elsewhere.
 function handOnFocus(button, buttonsRef, rowRef) {
   if (!button || document.activeElement !== button) return;
   setTimeout(() => {
     if (document.activeElement && document.activeElement !== document.body) return;
     const buttons = buttonsRef.current;
     const rest = buttons?.closest("[inert]") ? null : buttons?.querySelector("button");
-    (rest || rowRef.current?.querySelector("[data-track-opener]"))?.focus();
+    (rest || rowRef.current?.querySelector("[data-track-opener]"))?.focus({ preventScroll: true });
   }, 0);
 }
 
