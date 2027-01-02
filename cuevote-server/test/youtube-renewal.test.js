@@ -274,7 +274,7 @@ describe('the daily renewal of the stored videos', () => {
 
   describe('a video that may not play here any more', () => {
     for (const [why, item] of Object.entries(MAY_NOT_PLAY)) {
-      it(`leaves the libraries and the saved channels: ${why}`, async () => {
+      it(`leaves the libraries, the searches and the saved channels: ${why}`, async () => {
         db.cacheSearchTerm('a song', videoId(1));
         const id = sleeping({ library: [1, 2], currentTrack: track(3), queue: [3, 1, 2].map((n) => track(n)), pendingSuggestions: [track(1)], knownVideos: videoIds(1, 2), bannedVideos: [track(1)] });
         store(1);
@@ -286,7 +286,7 @@ describe('the daily renewal of the stored videos', () => {
         assert.deepEqual([library(id), idsOf(state.queue), state.pendingSuggestions, state.knownVideos], [videoIds(2), videoIds(3, 2), [], videoIds(2)]);
         assert.deepEqual(idsOf(state.bannedVideos), videoIds(1), 'a ban stays');
         assert.equal(row(1).checked, 0, 'and whoever suggests it next asks YouTube');
-        assert.equal(db.getSearchTermVideo('a song'), videoId(1), 'the same words cost no other search');
+        assert.equal(db.getSearchTermVideo('a song'), null, 'the same words look for another one');
       });
     }
   });

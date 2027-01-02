@@ -13,7 +13,7 @@
 // three more that show whether the answer is a sound one (youtube-witnesses.js).
 //
 // - One that may play gets its new title, and is as young as on its first day.
-// - One that may not leaves the libraries and the saved channels.
+// - One that may not leaves the libraries, the searches and the saved channels.
 // - One that is missing from a sound answer is asked about once more. Missing
 //   again, it is gone, and leaves everything.
 //

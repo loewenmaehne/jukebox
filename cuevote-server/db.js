@@ -741,8 +741,8 @@ module.exports = {
   unavailableVideos: (ids) => db.prepare(`
     SELECT id FROM videos WHERE unavailable_since IS NOT NULL AND id IN (SELECT value FROM json_each(?))
   `).pluck().all(JSON.stringify(ids)),
-  // Videos leave the libraries and the saved channels: the `gone` ones, which
-  // leave the searches and the videos table as well, and the `refused` ones,
+  // Videos leave the libraries, the searches and the saved channels: the
+  // `gone` ones, which leave the videos table as well, and the `refused` ones,
   // which may not play here any more (refuseVideo). Not the saved states of the
   // channels in `loadedRoomIds`: what these have in memory counts, and they get
   // the same news (Room.takeRenewal). The lobby forgets a video as the last
@@ -755,11 +755,9 @@ module.exports = {
       const fromSearches = db.prepare('DELETE FROM search_cache WHERE video_id = ?');
       const fromVideos = db.prepare('DELETE FROM videos WHERE id = ?');
       noteLostLibraries(new Set([...leaving].flatMap((id) => fromLibraries.all(id))));
+      for (const id of leaving) fromSearches.run(id);
       for (const id of refused) module.exports.refuseVideo(id);
-      for (const id of gone) {
-        fromSearches.run(id);
-        fromVideos.run(id);
-      }
+      for (const id of gone) fromVideos.run(id);
       const state = db.prepare('SELECT state_json FROM room_state WHERE room_id = ?').pluck();
       const update = db.prepare('UPDATE room_state SET state_json = ? WHERE room_id = ?');
       for (const roomId of db.prepare('SELECT room_id FROM room_state').pluck().all()) {
