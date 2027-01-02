@@ -6,6 +6,11 @@ import { Language } from '../contexts/LanguageContext';
 import { VideoStill } from './VideoStill';
 import { RequestAction as Action } from './RequestParts';
 
+// A second press on the same plus counts for nothing in this time. By then the
+// video is in the queue and its plus is gone, or the server has turned it away
+// (a guest's second song within a few seconds) and the plus works again.
+const ANSWER_MS = 2000;
+
 // Videos related to a title: a strip of stills with their titles. A still
 // from YouTube stays as it is (VideoStill.jsx): nothing lies on it, and a
 // video that is added keeps its picture in full color. So what can be done
@@ -16,20 +21,16 @@ import { RequestAction as Action } from './RequestParts';
 export function Suggestions({ suggestions, onAdd, onPreview, queueVideoIds }) {
 	const { t } = Language.useLanguage();
 
-	// Local state to track added videos to prevent duplicates/spam
-	const [addedIds, setAddedIds] = React.useState(new Set());
+	// When each video was sent to the server, by its id.
+	const sentAt = React.useRef({});
 
 	if (!suggestions || suggestions.length === 0) return null;
 
 	const handleAdd = (e, videoId) => {
 		e.stopPropagation();
-		if (!onAdd || addedIds.has(videoId)) return;
-
-		const success = onAdd(videoId);
-		// If handler returns explicit false, do not mark as added
-		if (success !== false) {
-			setAddedIds(prev => new Set(prev).add(videoId));
-		}
+		if (!onAdd || Date.now() - sentAt.current[videoId] < ANSWER_MS) return;
+		// False: nothing was sent, as before the rules are accepted.
+		if (onAdd(videoId) !== false) sentAt.current[videoId] = Date.now();
 	};
 
 	return (
