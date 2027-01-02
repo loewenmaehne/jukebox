@@ -77,9 +77,11 @@ describe('the proof of a consent', () => {
   it('is stored once, however often a browser tells it', async () => {
     const given = consent({ to: 'apple' });
     await tell(await open(), given);
-    raw.prepare('UPDATE consents SET given_at = ? WHERE id = ?').run(1000, given.id);
+    // Young enough for the clean-up after the server's start, which comes at any moment.
+    const first = unixNow() - DAY_S;
+    raw.prepare('UPDATE consents SET given_at = ? WHERE id = ?').run(first, given.id);
     await tell(await open(), consent({ id: given.id, version: '2026-06-01' }));
-    assert.deepEqual({ ...row(given.id) }, { id: given.id, given_to: 'apple', texts_version: VERSION, given_at: 1000, withdrawn_at: null });
+    assert.deepEqual({ ...row(given.id) }, { id: given.id, given_to: 'apple', texts_version: VERSION, given_at: first, withdrawn_at: null });
   });
 
   it('notes the withdrawal once', async () => {
