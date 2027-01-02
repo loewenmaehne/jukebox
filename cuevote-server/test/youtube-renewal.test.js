@@ -604,6 +604,27 @@ describe('the daily renewal of the stored videos', () => {
       assert.deepEqual([gone, waiting, library(id), db.unavailableVideos(videoIds(1, 2, 3))], [0, 1, videoIds(1, 2, 3), videoIds(1)]);
     });
 
+    it('nor when the database cannot note it, and the Auto-DJ leaves out nothing when it cannot tell', async () => {
+      answerChannels();
+      plays(2);
+      store(1);
+      missedYesterday(1);
+      const { noteUnavailable, unavailableVideos } = db;
+      const fails = () => { throw new Error('disk I/O error'); };
+      try {
+        const room = load(sleeping({ library: [1, 2] }));
+        db.noteUnavailable = fails;
+        await room.rehydrateVisibleMetadata();
+        assert.deepEqual([asked.length, idsOf(room.state.history).sort(), library(room.id)], [1, videoIds(1, 2), videoIds(1, 2)]);
+        db.unavailableVideos = fails;
+        room.clients.clear();
+        await room.populateQueueFromHistory();
+        assert.deepEqual(idsOf(room.state.queue).sort(), videoIds(1, 2));
+      } finally {
+        Object.assign(db, { noteUnavailable, unavailableVideos });
+      }
+    });
+
     it('but not for what the operator blocks while a channel asks: the stored library keeps it, for when it is allowed again', async () => {
       answerChannels();
       const answering = globalThis.fetch;
