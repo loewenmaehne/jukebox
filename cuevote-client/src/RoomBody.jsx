@@ -1362,17 +1362,20 @@ function RoomBody() {
     clock.since = runs ? null : clock.since ?? Date.now();
     return runs || Date.now() - clock.since > ADVERTISING_MS;
   }, []);
-  // Where the video was at the last look (followRoom). The first time somebody
-  // moves it in the player itself and it goes back, the note beside the player
-  // opens and says why.
+  // Where the video was at the last look (followRoom), or where the page sent it
+  // since. The first time somebody moves it in the player itself and it goes
+  // back, the note beside the player opens and says why.
   const lastLookRef = useRef(null);
   const [syncCalls, setSyncCalls] = useState(0);
-  const jumpTo = useCallback((seconds) => {
-    placeInRoomRef.current = sentTo(placeInRoomRef.current, seconds, true);
-    clockRef.current.looks = [];
-    lastLookRef.current = { trackId: currentTrackRef.current?.id, here: seconds, at: Date.now() };
-    playerRef.current?.seekTo?.(seconds, true);
+  const noteSentTo = useCallback((track, seconds, jumped) => {
+    placeInRoomRef.current = sentTo(placeInRoomRef.current, seconds, jumped);
+    lastLookRef.current = { trackId: track?.id, here: seconds, at: Date.now() };
   }, []);
+  const jumpTo = useCallback((seconds) => {
+    noteSentTo(currentTrackRef.current, seconds, true);
+    clockRef.current.looks = [];
+    playerRef.current?.seekTo?.(seconds, true);
+  }, [noteSentTo]);
   const pausePlayer = useCallback(() => {
     // What stood still is behind for that, not for a slow jump.
     placeInRoomRef.current = { ...placeInRoomRef.current, from: null };
@@ -1906,12 +1909,12 @@ function RoomBody() {
     const startTime = isPreview ? 0 : roomTime;
     loadedEntryRef.current = null;
     setWaitingId(null);
-    placeInRoomRef.current = sentTo(placeInRoomRef.current, startTime, false);
+    noteSentTo(track, startTime, false);
     stallRetriesRef.current = 0; // A new song starts with all its tries.
     loadVideo(track.videoId, startTime);
     // In a paused room it shows, and stands still.
     if (!wantsPlayRef.current) pausePlayer();
-  }, [progressRef, progressAtRef, isPlayingRef, wantsPlayRef, loadVideo, pausePlayer]);
+  }, [progressRef, progressAtRef, isPlayingRef, wantsPlayRef, loadVideo, pausePlayer, noteSentTo]);
   const loadSongRef = useLatestRef(loadSong);
 
   // What played here is over for the room, and does not play on without it.
@@ -1983,9 +1986,9 @@ function RoomBody() {
     entryStageRef.current = 'asked';
     setWaitingId(null);
     const startSeconds = entrySeekPosition(track, livePosition());
-    placeInRoomRef.current = sentTo(placeInRoomRef.current, startSeconds, false);
+    noteSentTo(track, startSeconds, false);
     loadVideo({ videoId: track.videoId, startSeconds, endSeconds: track.end });
-  }, [livePosition, loadVideo, holdEntry, askedNow]);
+  }, [livePosition, loadVideo, holdEntry, askedNow, noteSentTo]);
   const loadEntryRef = useLatestRef(loadEntry);
 
   // Takes the player to where the room is, if it is too far away from it. The
@@ -2295,12 +2298,12 @@ function RoomBody() {
       const here = playerRef.current.getCurrentTime?.() || progressRef.current;
       const room = roomPositionNow(progressRef, progressAtRef, true);
       const start = isPlayingRef.current && Math.abs(here - room) > AWAY_S ? room : here;
-      placeInRoomRef.current = sentTo(placeInRoomRef.current, start, false);
+      noteSentTo(currentTrackRef.current, start, false);
       loadVideo(currentTrackRef.current?.videoId, start);
     }, 2000);
 
     return () => clearInterval(checkInterval);
-  }, [isPlaying, isPlayerReady, isOwner, progressRef, progressAtRef, isPlayingRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef, lacksConnection]);
+  }, [isPlaying, isPlayerReady, isOwner, progressRef, progressAtRef, isPlayingRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef, lacksConnection, noteSentTo]);
 
   // The notice takes the player's place. Without it, a new player starts where
   // the room is. (In a preview, error 5 is YouTube's own.)
