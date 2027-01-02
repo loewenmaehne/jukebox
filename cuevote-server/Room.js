@@ -1510,6 +1510,7 @@ class Room {
         this._lastLobbyPreviewKey = newKey;
         try {
             db.updateLobbyPreview(this.id, track ? {
+                videoId: track.videoId,
                 thumbnail: track.thumbnail,
                 title: track.title,
                 artist: track.artist,

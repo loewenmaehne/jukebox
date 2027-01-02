@@ -518,7 +518,7 @@ describe('a title', () => {
       const room = load(newRoomId());
       for (const days of [12, 3]) {
         room.updateState({ currentTrack: song(1, days) });
-        assert.deepEqual(preview(room.id), { ...shown, fetched_at: daysAgo(days) });
+        assert.deepEqual(preview(room.id), { ...shown, videoId: videoId(1), fetched_at: daysAgo(days) });
       }
     });
 
