@@ -1471,14 +1471,14 @@ describe('moderation', () => {
       later('renewed-hide', 21 * 24);
 
       // One who took it out before, one who reported it since then, and one more.
-      assert.deepEqual([report('renewed-1'), hidden()], [{ ok: true, duplicate: false, reviewed: false }, false], 'the open ones from before do not count');
+      assert.deepEqual([report('renewed-1', 'spam', 'it is back'), hidden()], [{ ok: true, duplicate: false, reviewed: false }, false], 'the open ones from before do not count');
       assert.deepEqual([report('renewed-1').duplicate, report('renewed-4').duplicate, hidden()], [true, false, false], 'each counts once');
       assert.equal(report('renewed-6', 'hateful').duplicate, false);
-      assert.deepEqual([hidden(), moderation.lobbyNotice(db.getRoom('renewed-hide')).reasons], [true, ['illegal', 'hateful', 'spam']]);
+      assert.deepEqual([hidden(), moderation.lobbyNotice(db.getRoom('renewed-hide')).reasons], [true, ['hateful', 'spam']], 'its owner reads what the three say now');
 
       const stored = db.listReports({ status: 'open', limit: 200 }).filter((r) => r.target_key === 'room:renewed-hide');
       assert.equal(stored.length, 6, 'there is one open report per person');
-      assert.deepEqual(stored.slice(-3).map(({ reason, note }) => [reason, note]), [['spam', null], ['illegal', 'what I saw'], ['hateful', null]], 'these three are the newest');
+      assert.deepEqual(stored.slice(-3).map(({ reason, note }) => [reason, note]), [['spam', 'it is back'], ['spam', null], ['hateful', null]], 'these three are the newest, and say what they said now');
     });
 
     it('does not count two from before with a new one after the 30 days', () => {
