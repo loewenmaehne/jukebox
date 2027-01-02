@@ -19,6 +19,7 @@ const KEPT_SETTINGS = Object.freeze({
     smartQueue: isBoolean,
     ownerPopups: isBoolean,
     playlistViewMode: isBoolean,
+    listBesideVideo: isBoolean,
     maxQueueSize: isNumber,
     suggestionMode: (value) => value === 'auto' || value === 'manual',
     duplicateCooldown: isNumber,
