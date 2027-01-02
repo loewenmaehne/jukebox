@@ -1512,7 +1512,9 @@ function RoomBody() {
   // The video the player was last given, how, and how often the page may still
   // ask for it again (onStateChange). `answered` once the player has said
   // anything about it: an error that comes before is mostly the one before's
-  // (onError); `doubt` is the wait for what the player does next.
+  // (onError); `doubt` is the wait for what the player does next. `startedAt`:
+  // since when an advertisement can come with it. Where it stands here cued, or
+  // the browser lets nothing start by script, somebody has to tap on it first.
   const givenRef = useRef(null);
   const endWaitForAd = useCallback(() => {
     if (!afterAdRef.current) return;
@@ -1527,7 +1529,10 @@ function RoomBody() {
   const wentOnRef = useRef(null);
   const giveVideo = useCallback((method, video, start, tries = 2) => {
     clearTimeout(givenRef.current?.doubt);
-    givenRef.current = { method, video, start, tries, videoId: video.videoId ?? video, at: Date.now(), answered: false };
+    givenRef.current = {
+      method, video, start, tries, videoId: video.videoId ?? video, answered: false,
+      isPreview: !!previewTrackRef.current, startedAt: method === 'loadVideoById' ? Date.now() : null,
+    };
     wentOnRef.current = { id: currentTrackRef.current?.id ?? null, byItself: false };
     endWaitForAd();
     if (method === 'loadVideoById') loadRef.current = { since: Date.now(), failed: false };
@@ -1607,9 +1612,9 @@ function RoomBody() {
   // with an advertisement, that can still be on here, and it is not cut short
   // for it (ADVERTISING_MS): the next title waits for its end, and loads where
   // the room is by then. Without a next title, the player stops only then. A
-  // skip counts at once, and so does a pause or a press on Play here: somebody
-  // has chosen to leave the video. Once the wait for a title is over, it stays
-  // over.
+  // skip counts at once, and so does a pause here or the end of a preview:
+  // somebody has chosen to leave the video. Once the wait for a title is over,
+  // it stays over.
   const waitsForAdvertisement = useCallback((track) => {
     const id = track?.id ?? null;
     const since = afterAdRef.current?.since ?? Date.now();
@@ -1620,10 +1625,10 @@ function RoomBody() {
     }
     const given = givenRef.current;
     const state = playerRef.current?.getPlayerState?.();
-    const isOnItsWay = (state === YouTubeState.UNSTARTED || state === YouTubeState.BUFFERING) && Date.now() - given?.at < ADVERTISING_MS;
+    const isOnItsWay = (state === YouTubeState.UNSTARTED || state === YouTubeState.BUFFERING) && Date.now() - given?.startedAt < ADVERTISING_MS;
     const waits = wentOnRef.current.byItself
-      && (isPlayingRef.current || !track) && !isLocallyPausedRef.current && !askedNow()
-      && given?.method === 'loadVideoById' && !given.blocked && loadedEntryRef.current !== OVER && !loadRef.current?.failed
+      && (isPlayingRef.current || !track) && !isLocallyPausedRef.current
+      && !!given?.startedAt && !given.isPreview && loadedEntryRef.current !== OVER && !loadRef.current?.failed
       && (isOnItsWay || state === YouTubeState.PLAYING) && mayAdvertise() && Date.now() - since < ADVERTISING_MS
       && !lacksConnection(loadRef.current?.since ?? Date.now());
     if (!waits) {
@@ -1634,7 +1639,7 @@ function RoomBody() {
       setAfterAd({ waits: true });
     }
     return waits;
-  }, [isPlayingRef, isLocallyPausedRef, askedNow, mayAdvertise, lacksConnection]);
+  }, [isPlayingRef, isLocallyPausedRef, mayAdvertise, lacksConnection]);
 
   // Not for a block nobody switched on here: the Play button of the player
   // bar does that.
@@ -1836,7 +1841,10 @@ function RoomBody() {
             forgetViewerDid();
             const given = givenRef.current;
             const itsVideo = !!given && heldVideoId(event.target) === given.videoId;
-            if (itsVideo) given.answered = true;
+            if (itsVideo) {
+              given.answered = true;
+              if (state === YouTubeState.BUFFERING || state === YouTubeState.PLAYING) given.startedAt ??= Date.now();
+            }
             if ([YouTubeState.BUFFERING, YouTubeState.PLAYING, YouTubeState.CUED].includes(state)) clearTimeout(given?.doubt);
             if (state === YouTubeState.PAUSED) stopClock(YouTubeState.PLAYING); // Until now it played.
             if (state !== YouTubeState.UNSTARTED && state !== YouTubeState.BUFFERING) loadRef.current = null;
@@ -1948,9 +1956,9 @@ function RoomBody() {
             }, comes ? ANSWER_MS : Math.max(ANSWER_MS - (Date.now() - calledAtRef.current), AFTERMATH_MS));
           },
           // The browser lets nothing start here by script: no advertisement is
-          // on, whatever the player says.
+          // on, whatever the player says, until somebody taps on the video.
           onAutoplayBlocked: () => {
-            if (givenRef.current) givenRef.current.blocked = true;
+            if (givenRef.current) givenRef.current.startedAt = null;
           },
           // YouTube's own menu sets the speed, and keeps it for the titles that
           // follow. Everyone here watches the same moment: at another speed a
