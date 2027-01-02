@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { isCovered } from '../utils/arrowFocus';
 
 // Nobody reads a question and answers it in less than this.
-const MOMENT_MS = 800;
+export const MOMENT_MS = 800;
 
 const isIn = (rect, { clientX, clientY }) => clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
 

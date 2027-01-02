@@ -16,6 +16,7 @@ import { formatCount } from "../utils/numbers";
 import { isAppleKey } from "../utils/trackKeys";
 import { useSafety } from "../hooks/useSafety";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
+import { MOMENT_MS } from "../hooks/useTooSoon";
 import { TextWithName } from "./TextWithName";
 import { textDirection } from "./programmeFormat";
 
@@ -56,30 +57,32 @@ const confirmButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto py-
 // is in the queue, Block after the block) hands the focus to the first button
 // left in its row, else to the row's opener: a row that has closed takes no
 // focus inside. Called before the button leaves, so it still has the focus.
+// The list stays where it is: the button may leave minutes after the press
+// (a song that waits for approval), while the person reads elsewhere.
 function handOnFocus(button, buttonsRef, rowRef) {
   if (!button || document.activeElement !== button) return;
   setTimeout(() => {
     if (document.activeElement && document.activeElement !== document.body) return;
     const buttons = buttonsRef.current;
     const rest = buttons?.closest("[inert]") ? null : buttons?.querySelector("button");
-    (rest || rowRef.current?.querySelector("[data-track-opener]"))?.focus();
+    (rest || rowRef.current?.querySelector("[data-track-opener]"))?.focus({ preventScroll: true });
   }, 0);
 }
 
 // A double press counts once. Its first press can change what lies under the
 // finger: a question opens or closes, a button leaves, the next row moves up.
-// For half a second a second press on that spot reaches nothing, in this row
-// or around it. A press by keyboard has no place, and no detail.
+// For a moment a second press on that spot reaches nothing, in this row or
+// around it. A press by keyboard has no place, and no detail.
 function dropSecondPress(first) {
   if (first.detail === 0) return;
   const drop = (next) => {
-    if (next.detail === 0 || next.timeStamp - first.timeStamp > 500) return;
+    if (next.detail === 0 || next.timeStamp - first.timeStamp > MOMENT_MS) return;
     if (Math.hypot(next.clientX - first.clientX, next.clientY - first.clientY) > 24) return;
     next.preventDefault();
     next.stopPropagation();
   };
   window.addEventListener("click", drop, true);
-  setTimeout(() => window.removeEventListener("click", drop, true), 1000);
+  setTimeout(() => window.removeEventListener("click", drop, true), MOMENT_MS + 500);
 }
 
 // One row of a list: the cover, the title over the artist, who suggested it,
@@ -176,8 +179,8 @@ export function Track({
   const actionRowRef = useRef(null);
   const safetyRowRef = useRef(null);
   const addRef = useCallback((el) => () => handOnFocus(el, actionRowRef, rowRef), []);
-  // In the narrow row the confirmation takes a line below Delete, which can
-  // lie past the edge of the list: it comes into sight.
+  // The confirmation can take a line below Delete, past the edge of the list:
+  // it comes into sight.
   const confirmDeleteRef = useCallback((el) => {
     el.scrollIntoView({ block: "nearest" });
     return () => handOnFocus(el, actionRowRef, rowRef);
