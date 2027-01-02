@@ -408,6 +408,21 @@ than the share targets; `403` or a challenge page: Cloudflare blocks the
 request, and must let it through without a challenge, as the apps are no
 browsers).
 
+### TikToks in a channel
+
+A YouTube channel whose host allows it takes TikToks as well. TikTok needs no
+key and no account. Its app shares short links, and the server asks TikTok
+where such a link leads: it needs to reach `vm.tiktok.com`, `vt.tiktok.com` and
+`www.tiktok.com` by HTTPS. It reads only the address in the answer, and keeps
+only the video's id and its account's name. Check from the server:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://vm.tiktok.com/x/
+```
+
+It prints a number such as `302` or `404` (`000`: TikTok is out of reach. Then
+short links are refused with "TikTok did not answer", full links go on working).
+
 ### Connections for large events
 
 Debian's `/etc/nginx/nginx.conf` allows 768 connections per worker process (`worker_connections` in `events {}`), and `worker_processes auto` starts one worker per CPU core. Every guest in a room holds two connections: the guest to nginx, and nginx to the server. The default therefore ends at about 380 guests per core at most, for all rooms together, and a venue with 500 guests in one Wi-Fi needs more. Raise the limit once:

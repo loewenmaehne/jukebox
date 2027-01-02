@@ -58,6 +58,9 @@ const CreateRoomPayload = z.object({
   captionsEnabled: z.boolean().optional(),
   languageFlag: z.string().max(50).optional(),
   provider: z.enum(['youtube', 'apple']).optional(),
+  // Whether a YouTube channel takes TikToks too. Pages from before they came do
+  // not send it, and could not show one.
+  allowTikTok: z.boolean().optional(),
 });
 
 const ListRoomsPayload = z.object({
@@ -95,6 +98,7 @@ const UpdateSettingsPayload = z.object({
   maxQueueSize: z.number().int().min(0).max(1000).optional(),
   smartQueue: z.boolean().optional(),
   playlistViewMode: z.boolean().optional(),
+  allowTikTok: z.boolean().optional(),
   suggestionMode: z.enum(['auto', 'manual']).optional(),
   ownerPopups: z.boolean().optional(),
   duplicateCooldown: z.number().int().min(0).max(1000).optional(),
@@ -131,11 +135,17 @@ const DurationSeconds = z.number().finite().positive().max(86400);
 const UpdateDurationPayload = z.union([
   DurationSeconds,
   // audible: the reporting player is not muted, so the room hears it.
-  z.object({ duration: DurationSeconds, trackId: z.string().min(1).max(100), audible: z.boolean().optional() }),
+  // position: where a TikTok player is, in seconds.
+  z.object({
+    duration: DurationSeconds,
+    trackId: z.string().min(1).max(100),
+    audible: z.boolean().optional(),
+    position: z.number().finite().min(0).max(86400).optional(),
+  }),
 ]);
 
-// The host's player reports why the current track failed: a YouTube IFrame
-// error number, or a MusicKit error code in Apple rooms.
+// A player reports why the current track failed: a YouTube IFrame error number,
+// a MusicKit error code in Apple rooms, or an error number of TikTok's player.
 const PlaybackErrorPayload = z.object({
   videoId: z.string().min(1).max(50),
   errorCode: z.union([z.number().int(), z.string().max(60)]).optional(),

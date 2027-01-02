@@ -7,17 +7,21 @@
 //   dQw4w9WgXcQ            YouTube video (a bare id, as it always was)
 //   am:video:1258705880    Apple Music music video
 //   am:song:1440899467     Apple Music song
+//   tt:video:76969445581   TikTok video (its id has 19 digits)
 //
 // Bare ids stay YouTube, so no stored data changes. Apple keys name their
 // catalog type because the catalog API and MusicKit's queue need to know
 // whether an id is a music video or a song. A colon never occurs in a YouTube
-// id, so the two kinds of key cannot collide.
+// id, so the kinds of key cannot collide.
 
+// What a channel plays from. TikTok is none of them: a YouTube channel takes
+// its videos as well, if the owner lets it.
 const PROVIDERS = Object.freeze(['youtube', 'apple']);
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 const APPLE_KEY = /^am:(video|song):([0-9]{1,20})$/;
 const APPLE_ID = /^[0-9]{1,20}$/;
+const TIKTOK_KEY = /^tt:video:([0-9]{15,20})$/;
 
 // Key segment <-> MusicKit/catalog kind.
 const KIND_BY_SEGMENT = Object.freeze({ video: 'musicVideo', song: 'song' });
@@ -28,13 +32,16 @@ const CATALOG_TYPE_BY_KIND = Object.freeze({ musicVideo: 'music-videos', song: '
 
 /**
  * @returns {{provider: 'youtube', id: string} |
- *           {provider: 'apple', kind: 'musicVideo'|'song', id: string} | null}
+ *           {provider: 'apple', kind: 'musicVideo'|'song', id: string} |
+ *           {provider: 'tiktok', id: string} | null}
  */
 function parseTrackKey(key) {
     if (typeof key !== 'string') return null;
     if (YOUTUBE_ID.test(key)) return { provider: 'youtube', id: key };
     const match = APPLE_KEY.exec(key);
     if (match) return { provider: 'apple', kind: KIND_BY_SEGMENT[match[1]], id: match[2] };
+    const tikTok = TIKTOK_KEY.exec(key);
+    if (tikTok) return { provider: 'tiktok', id: tikTok[1] };
     return null;
 }
 
@@ -44,6 +51,16 @@ function appleTrackKey(kind, id) {
     if (!segment) throw new Error(`Unknown Apple Music kind: ${kind}`);
     if (!APPLE_ID.test(catalogId)) throw new Error(`Not an Apple Music catalog id: ${catalogId}`);
     return `am:${segment}:${catalogId}`;
+}
+
+function tikTokKey(id) {
+    const key = `tt:video:${id}`;
+    if (!TIKTOK_KEY.test(key)) throw new Error(`Not a TikTok video id: ${id}`);
+    return key;
+}
+
+function isTikTokKey(key) {
+    return typeof key === 'string' && TIKTOK_KEY.test(key);
 }
 
 function providerOfKey(key) {
@@ -60,6 +77,8 @@ module.exports = {
     CATALOG_TYPE_BY_KIND,
     parseTrackKey,
     appleTrackKey,
+    tikTokKey,
+    isTikTokKey,
     providerOfKey,
     isProvider,
 };

@@ -8,6 +8,8 @@ const {
   CATALOG_TYPE_BY_KIND,
   parseTrackKey,
   appleTrackKey,
+  tikTokKey,
+  isTikTokKey,
   providerOfKey,
   isProvider,
 } = require('../track-keys');
@@ -20,6 +22,15 @@ describe('track keys', () => {
   it('reads Apple Music music videos and songs', () => {
     assert.deepEqual(parseTrackKey('am:video:1258705880'), { provider: 'apple', kind: 'musicVideo', id: '1258705880' });
     assert.deepEqual(parseTrackKey('am:song:1440899467'), { provider: 'apple', kind: 'song', id: '1440899467' });
+  });
+
+  it('reads TikTok videos', () => {
+    const key = tikTokKey('7725553944243522846');
+    assert.equal(key, 'tt:video:7725553944243522846');
+    assert.deepEqual(parseTrackKey(key), { provider: 'tiktok', id: '7725553944243522846' });
+    assert.ok(isTikTokKey(key));
+    for (const other of ['dQw4w9WgXcQ', 'am:video:1258705880', 'tt:video:', 'tt:video:12', 'tt:photo:7725553944243522846', null]) assert.ok(!isTikTokKey(other), other);
+    for (const id of ['', '12', 'abc', '7725553944243522846/../x']) assert.throws(() => tikTokKey(id), /Not a TikTok video id/);
   });
 
   it('rejects everything else', () => {

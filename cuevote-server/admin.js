@@ -18,8 +18,10 @@ const dbAsync = require('./db-async');
 const { eraseAccount } = require('./gdpr');
 const moderation = require('./moderation');
 const programmes = require('./programme');
-const { appleTrackKey, parseTrackKey } = require('./track-keys');
+const { appleTrackKey, parseTrackKey, tikTokKey } = require('./track-keys');
 const { parseAppleMusicLink } = require('./apple-catalog');
+const { tikTokPostIn, tikTokShortLinkIn } = require('./links');
+const tikTok = require('./tiktok');
 
 function sendJson(res, code, obj) {
     const body = JSON.stringify(obj);
@@ -210,20 +212,23 @@ function storedProgramme(roomId) {
 }
 
 // The track key of the video or song that the operator means: a link to it on
-// YouTube or Apple Music, as a notice has it, or the key itself.
-function keyNamed(text) {
+// YouTube, TikTok or Apple Music, as a notice has it, or the key itself.
+async function keyNamed(text) {
     const given = typeof text === 'string' ? text.trim() : '';
     if (parseTrackKey(given)) return given;
     const link = parseAppleMusicLink(given);
     if (link) return appleTrackKey(link.kind, link.id);
+    const shortLink = tikTokShortLinkIn(given);
+    const post = tikTokPostIn(given) || (shortLink && await tikTok.postBehind(shortLink).catch(() => null));
+    if (post) return tikTokKey(post.id);
     const video = /(?:youtube(?:-nocookie)?\.com\/(?:(?:shorts|embed|live|v)\/|[^\s]*[?&]v=)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(given);
     return video ? video[1] : null;
 }
 
 // POST /admin/videos/block {video, reason} and /admin/videos/unblock {video}.
-function decideVideo(action, body) {
-    const key = keyNamed(body.video);
-    if (!key) return { status: 400, json: { error: 'unknown_video', message: 'video is a link to a video on YouTube, or to a song or music video on Apple Music, or its id' } };
+async function decideVideo(action, body) {
+    const key = await keyNamed(body.video);
+    if (!key) return { status: 400, json: { error: 'unknown_video', message: 'video is a link to a video on YouTube or TikTok, or to a song or music video on Apple Music, or its id' } };
     if (action === 'unblock') return { status: 200, json: { ok: true, action, video: key, lifted: moderation.unblockVideo(key) } };
     if (!moderation.REPORT_REASONS.includes(body.reason)) {
         return { status: 400, json: { error: 'unknown_reason', message: `reason is one of: ${moderation.REPORT_REASONS.join(', ')}` } };
@@ -508,7 +513,7 @@ async function handle(req, res, { rooms, clients, appleSignIn }, secrets) {
         return sendJson(res, 200, { videos: db.listBlockedVideos() });
     }
     if (parts[1] === 'videos' && parts.length === 3 && (parts[2] === 'block' || parts[2] === 'unblock') && M === 'POST') {
-        const { status, json } = decideVideo(parts[2], await readBody(req));
+        const { status, json } = await decideVideo(parts[2], await readBody(req));
         return sendJson(res, status, json);
     }
 

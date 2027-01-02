@@ -1100,7 +1100,7 @@ wss.on("connection", (ws, req) => {
                         ws.send(JSON.stringify({ type: "error", message: "Invalid room data. Name is required (max 100 chars)." }));
                         return;
                     }
-                    const { name, showHost, color, isPrivate, password, captionsEnabled, languageFlag, provider } = createResult.data;
+                    const { name, showHost, color, isPrivate, password, captionsEnabled, languageFlag, provider, allowTikTok } = createResult.data;
                     // The name is shown in the lobby: a word on the list is
                     // refused, so its author can pick another.
                     if (isObjectionable(name)) {
@@ -1162,7 +1162,9 @@ wss.on("connection", (ws, req) => {
 
                             db.createRoom(roomData);
                             try {
-                                rooms.set(id, new Room(id, name, YOUTUBE_API_KEY, roomData));
+                                const room = new Room(id, name, YOUTUBE_API_KEY, roomData);
+                                rooms.set(id, room);
+                                if (allowTikTok && roomData.provider === 'youtube') room.handleUpdateSettings({ allowTikTok });
                             } catch (err) {
                                 // The room is there all the same: it wakes with its first join.
                                 logger.error({ err, roomId: id }, '[Create Room] Starting the new room failed');

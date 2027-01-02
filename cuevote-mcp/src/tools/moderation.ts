@@ -504,7 +504,7 @@ export function registerModerationTools(server: McpServer): void {
   );
 
   const videoInput = z.string().min(1).max(500).describe(
-    "The link to the video or song on YouTube or Apple Music, as a notice has it, or its id as get_report and get_live_room show it.",
+    "The link to the video or song on YouTube, TikTok or Apple Music, as a notice has it, or its id as get_report and get_live_room show it.",
   );
 
   server.registerTool(

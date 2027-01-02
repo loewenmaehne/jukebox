@@ -23,6 +23,7 @@ const KEPT_SETTINGS = Object.freeze({
     suggestionMode: (value) => value === 'auto' || value === 'manual',
     duplicateCooldown: isNumber,
     autoApproveKnown: isBoolean,
+    allowTikTok: isBoolean,
 });
 
 /** The kept settings among `values`; one of the wrong type is left out. */

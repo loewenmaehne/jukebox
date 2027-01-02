@@ -21,6 +21,9 @@ const BUDGETS = Object.freeze({
     // service has a pot of 100 searches a day (youtube-quota.js), which caps
     // the total for everybody.
     youtubeSearchPerIdentity: Object.freeze({ capacity: 3, windowMs: 12 * 1000 }),
+    // Short TikTok links, per identity: TikTok is asked what each stands for
+    // (tiktok.js). 10 at once, then one every 6 s. Full links cost nothing.
+    tikTokLinkPerIdentity: Object.freeze({ capacity: 10, windowMs: 60 * 1000 }),
     // Reports, per reporter (an account or a guest id): someone reporting a few
     // entries of one bad queue in a row. A guest id costs nothing, so this
     // slows a person, not a script. What many reporters together can do is

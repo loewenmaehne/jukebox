@@ -41,7 +41,7 @@ const ban = (n, bannedAt = Date.now()) => ({
 // Every setting an owner can change, away from its default.
 const CHANGED = {
   suggestionsEnabled: false, musicOnly: true, maxDuration: 300, allowPrelisten: false, ownerBypass: false,
-  ownerQueueBypass: true, votesEnabled: false, smartQueue: false, ownerPopups: false, playlistViewMode: true,
+  ownerQueueBypass: true, votesEnabled: false, smartQueue: false, ownerPopups: false, playlistViewMode: true, allowTikTok: true,
   maxQueueSize: 20, suggestionMode: 'manual', duplicateCooldown: 3, autoApproveKnown: false,
   autoRefill: false, captionsEnabled: true, requireLogin: true,
 };
@@ -239,7 +239,7 @@ describe('what a room keeps', () => {
       const { queue, pendingSuggestions, ...saved } = JSON.parse(savedJson(room.id));
       assert.deepEqual([queue, pendingSuggestions], [[suggestion(1)], [waiting(4)]], save);
       assert.deepEqual(Object.keys(saved).sort(), [
-        'allowPrelisten', 'autoApproveKnown', 'bannedVideos', 'currentTrack', 'duplicateCooldown', 'isPlaying', 'knownVideos',
+        'allowPrelisten', 'allowTikTok', 'autoApproveKnown', 'bannedVideos', 'currentTrack', 'duplicateCooldown', 'isPlaying', 'knownVideos',
         'maxDuration', 'maxQueueSize', 'musicOnly', 'nextTrackWaits', 'ownerBypass', 'ownerPopups', 'ownerQueueBypass',
         'playlistViewMode', 'progress', 'smartQueue', 'suggestionMode', 'suggestionsEnabled', 'votesEnabled',
       ], save);

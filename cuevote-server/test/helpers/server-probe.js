@@ -14,6 +14,9 @@
 // 'videos'. A search for "x" finds one video, whose id is made from "x". With
 // CUEVOTE_TEST_YOUTUBE_SEARCH_POT set, searches past that many in this process
 // are answered with quotaExceeded, as YouTube does once its pot is spent.
+//
+// A made-up TikTok answers short links: "https://vm.tiktok.com/V7725553944243522846/"
+// stands for that video of @somebody, and every other one for no post.
 
 const fs = require('node:fs');
 const net = require('node:net');
@@ -89,6 +92,10 @@ globalThis.fetch = async (url, options) => {
   if (youtubeLog && String(url).startsWith('https://www.googleapis.com/youtube/v3/')) {
     const reply = fakeYouTube(String(url));
     if (reply) return reply;
+  }
+  if (/^https:\/\/v[mt]\.tiktok\.com\//.test(String(url))) {
+    const id = /\/V(\d+)/.exec(String(url))?.[1];
+    return new Response(null, { status: 302, headers: { location: id ? `https://www.tiktok.com/@somebody/video/${id}?_r=1` : 'https://www.tiktok.com/?_r=1' } });
   }
   throw new Error(`No network in tests: ${url}`);
 };

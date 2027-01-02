@@ -16,7 +16,7 @@ const EVERYBODY = [
   'programme', 'programmeAvailable', 'instance',
   // How the owner has set it up
   'suggestionsEnabled', 'suggestionMode', 'autoApproveKnown', 'musicOnly', 'maxDuration', 'maxQueueSize', 'duplicateCooldown',
-  'smartQueue', 'autoRefill', 'votesEnabled', 'requireLogin', 'allowPrelisten', 'playlistViewMode', 'captionsEnabled',
+  'smartQueue', 'autoRefill', 'votesEnabled', 'requireLogin', 'allowPrelisten', 'playlistViewMode', 'captionsEnabled', 'allowTikTok',
   'ownerBypass', 'ownerQueueBypass', 'ownerPopups',
 ];
 
