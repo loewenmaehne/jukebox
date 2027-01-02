@@ -17,6 +17,7 @@ import { GoogleGIcon } from './GoogleGIcon';
 import { YouTubeLogo } from './YouTubeLogo';
 import { OwnDataNote } from './OwnDataNote';
 import { VideoStill } from './VideoStill';
+import { TikTokFrame } from './TikTokTile';
 import { channelLanguages, getFlagEmoji, hasFlag } from '../constants/channelLanguages';
 import { formatCount } from '../utils/numbers';
 import { Avatar } from './Avatar';
@@ -1223,6 +1224,9 @@ export function Lobby() {
                             // the place of the video's channel.
                             const playsTikTok = playing?.artist === 'TikTok' && !playing.thumbnail;
                             const source = channel.provider === 'apple' ? 'Apple Music' : playsTikTok ? 'TikTok' : 'YouTube';
+                            // A card with a picture: a still, or the frame that
+                            // holds its place while a TikTok plays.
+                            const hasPicture = hasThumbnail || playsTikTok;
                             const sourceLook = "flex-none font-semibold text-orange-400";
                             // Report this channel: shown on a touch screen, on hover
                             // or focus with a mouse. Not on one's own channels.
@@ -1253,7 +1257,7 @@ export function Lobby() {
                                     onMouseMove={() => pointAt(actualIndex)}
                                     // A card with a still is as high as the still and its
                                     // words need; the plain cards of its row grow with it.
-                                    className={`group relative flex w-full cursor-pointer flex-col self-stretch scroll-mb-24 scroll-mt-56 rounded-2xl border bg-card text-left transition-[border-color,transform] duration-150 ease-cv active:scale-[0.98] ${hasThumbnail ? "" : "aspect-[4/3]"} ${isFocused(actualIndex)
+                                    className={`group relative flex w-full cursor-pointer flex-col self-stretch scroll-mb-24 scroll-mt-56 rounded-2xl border bg-card text-left transition-[border-color,transform] duration-150 ease-cv active:scale-[0.98] ${hasPicture ? "" : "aspect-[4/3]"} ${isFocused(actualIndex)
                                         ? "z-10 border-transparent ring-2 ring-accent"
                                         : "border-line hover:border-ink/25"
                                         }`}
@@ -1267,20 +1271,26 @@ export function Lobby() {
                                     )}
 
                                     {/* On a plain card the report button has the corner. */}
-                                    {!hasThumbnail && reportButton?.("absolute right-2 top-2 z-20 h-8 w-8 bg-black/35 text-white/75 backdrop-blur-sm hover:bg-black/55 hover:text-white")}
+                                    {!hasPicture && reportButton?.("absolute right-2 top-2 z-20 h-8 w-8 bg-black/35 text-white/75 backdrop-blur-sm hover:bg-black/55 hover:text-white")}
 
                                     <div className="relative z-10 flex flex-1 flex-col p-3 sm:p-5">
-                                        {hasThumbnail ? (
+                                        {hasPicture ? (
                                             // The still stands in the card as in a frame, as far
                                             // from its edge as the words are. Nothing lies on it:
-                                            // no shade, no label, no button.
+                                            // no shade, no label, no button. A TikTok has no
+                                            // picture: our sign stands in the same frame, and the
+                                            // card stays as it is when a video follows a TikTok.
                                             <div className="min-w-0 pb-3 sm:pb-4">
-                                                <VideoStill
-                                                    src={playing.thumbnail}
-                                                    className="w-full"
-                                                    onFail={() => setFailedThumbnails(prev => new Set(prev).add(playing.thumbnail))}
-                                                />
-                                                {playing.title && (
+                                                {playsTikTok ? <TikTokFrame className="w-full" /> : (
+                                                    <VideoStill
+                                                        src={playing.thumbnail}
+                                                        className="w-full"
+                                                        onFail={() => setFailedThumbnails(prev => new Set(prev).add(playing.thumbnail))}
+                                                    />
+                                                )}
+                                                {/* Without its account's name a TikTok is called
+                                                    "TikTok", which the line below says already. */}
+                                                {playing.title && !(playsTikTok && playing.title === source) && (
                                                     <p dir="auto" title={playing.title} className="cv-bidi mt-2 line-clamp-2 break-words text-[13px] font-medium leading-[18px] text-ink">
                                                         {playing.title}
                                                     </p>
@@ -1290,7 +1300,7 @@ export function Lobby() {
                                                     gets cut. */}
                                                 <p className="mt-0.5 flex min-w-0 items-baseline text-xs leading-4">
                                                     <span className={sourceLook}>{source}</span>
-                                                    {playing.artist && (
+                                                    {playing.artist && !playsTikTok && (
                                                         <>
                                                             <span aria-hidden="true" className="flex-none whitespace-pre text-ink-3">{' · '}</span>
                                                             <span dir="auto" className="cv-bidi min-w-0 truncate text-ink-2">{playing.artist}</span>
@@ -1329,7 +1339,7 @@ export function Lobby() {
                                                 <div className="ms-auto flex items-center gap-2">
                                                     {/* Beside a still the report button stands here, with
                                                         the card's other small signs. */}
-                                                    {hasThumbnail && reportButton?.("-my-2 h-7 w-7 text-ink-3 hover:bg-raised hover:text-ink")}
+                                                    {hasPicture && reportButton?.("-my-2 h-7 w-7 text-ink-3 hover:bg-raised hover:text-ink")}
                                                     {channel.is_protected && <Lock size={14} className="text-ink-2" />}
                                                     <span className="flex h-4 items-center text-sm leading-none" title={localizedCountries.find(l => l.code === channel.language_flag)?.label || t('lobby.international')}>
                                                         {/* The globe also for a country the lobby has no flag for. */}

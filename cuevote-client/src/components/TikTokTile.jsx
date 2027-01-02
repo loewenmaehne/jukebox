@@ -33,6 +33,26 @@ TikTokSign.propTypes = {
 };
 
 /**
+ * The same sign where a still from YouTube fills a frame (a card of the
+ * lobby): the frame keeps a still's shape, so that the card does not change
+ * its size when the channel goes from a video to a TikTok, and the sign is
+ * upright in its middle, as a TikTok is on the stage.
+ */
+export function TikTokFrame({ className = '' }) {
+	return (
+		<span className={`flex aspect-video items-center justify-center bg-page bg-[radial-gradient(45%_80%_at_50%_50%,rgb(249_115_22/0.18),transparent_75%)] ${className}`} aria-hidden="true">
+			<span className={`flex aspect-[9/16] h-[76%] items-center justify-center ${PLACE}`}>
+				<Play size={18} className="text-ink-2" />
+			</span>
+		</span>
+	);
+}
+
+TikTokFrame.propTypes = {
+	className: PropTypes.string,
+};
+
+/**
  * What a TikTok shows in the queue: TikTok's own player, still, a fifth of its
  * size. Only on a device where TikTok may load and has its answer about
  * cookies, and only once the row is in view (tikTokTiles.js says how many).
