@@ -279,11 +279,12 @@ export function Track({
   // A TikTok is upright and as wide as a narrow still: it stands in the middle
   // of a still's width, so that all titles of a list start in one line. It is
   // all that tells two TikToks of one account apart, so it stays in a row too
-  // narrow for a still. There the votes stand under the name (`stacks`), at
-  // the end of the row as in every other row.
+  // narrow for a still. On a phone of up to 375 px the votes stand under the
+  // name (`stacks`), at the end of the row as in every other row: beside it
+  // they would cut it short, and the tile is as high as both.
   const hasTile = isTikTok && showsTikTok;
   const stacks = hasTile && showVotes;
-  const tileBox = `w-12 flex-none [@container(min-width:22rem)]:mx-2 ${stacks ? "[@container(max-width:19.49rem)]:row-span-2" : ""}`;
+  const tileBox = `w-12 flex-none [@container(min-width:22rem)]:mx-2 ${stacks ? "[@container(max-width:20.49rem)]:row-span-2" : ""}`;
   // A played title: one step quieter, and back in full under the pointer.
   const titleInk = dimmed && !isExpanded ? "text-ink-2 transition-colors duration-150 group-hover/played:text-ink" : "text-ink";
   const artistInk = dimmed && !isExpanded ? "text-ink-3 transition-colors duration-150 group-hover/played:text-ink-2" : "text-ink-2";
@@ -313,7 +314,7 @@ export function Track({
           title would get a few letters next to the votes: the votes move to
           a line of their own below it. 44 px at least: a row with votes and
           one without are the same height, whatever picture they have. */}
-      <div className={`flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap ${stacks ? "[@container(max-width:19.49rem)]:grid [@container(max-width:19.49rem)]:grid-cols-[auto_minmax(0,1fr)] [@container(max-width:19.49rem)]:gap-y-0" : ""}`}>
+      <div className={`flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap ${stacks ? "[@container(max-width:20.49rem)]:grid [@container(max-width:20.49rem)]:grid-cols-[auto_minmax(0,1fr)] [@container(max-width:20.49rem)]:gap-y-0" : ""}`}>
         {/* The tile stands before the button that opens the row, not in it:
             so the votes can stand beside it. A press on it plays the preview,
             or opens the row as a press anywhere else does. The orange outline
@@ -436,7 +437,7 @@ export function Track({
         </button>
 
         {showVotes && (
-          <div className={`flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto ${stacks ? "[@container(max-width:19.49rem)]:justify-self-end" : ""}`}>
+          <div className={`flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto ${stacks ? "[@container(max-width:20.49rem)]:justify-self-end" : ""}`}>
             <button
               onClick={(event) => {
                 event.stopPropagation();
