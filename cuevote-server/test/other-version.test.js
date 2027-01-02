@@ -7,6 +7,7 @@
 // whoever searched for words, and on request for whoever pasted the link of
 // the video.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -1256,7 +1257,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     }
   });
 
-  it('is kept for four weeks once it is found, but only for one if there is none', async (t) => {
+  it('is kept for 13 days once it is found, but only for a week if there is none', async (t) => {
     youtube = { 1: NEEDED_ME, 2: { ...UMBRELLA, ...AGE_LIMIT }, 3: SOUND };
     assert.equal((await suggest(load(), person(), link(1), true)).message, 'Added');
     assert.equal((await suggest(load(), person(), link(2), true)).code, 'NO_OTHER_VERSION');
@@ -1265,7 +1266,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     db.cacheSearchTerm(link(4), id(4), 7);
     const start = Date.now();
     t.mock.timers.enable({ apis: ['Date'], now: start });
-    for (const [days, found, ...none] of [[6, id(3), id(2), id(4)], [8, id(3), null, null], [27, id(3), null, null], [29, null, null, null]]) {
+    for (const [days, found, ...none] of [[6, id(3), id(2), id(4)], [8, id(3), null, null], [12, id(3), null, null], [14, null, null, null]]) {
       t.mock.timers.setTime(start + days * 24 * 60 * 60 * 1000);
       db.cleanupSearchCache();
       assert.deepEqual([1, 2, 4].map((n) => db.getSearchTermVideo(link(n))), [found, ...none], `${days} days`);
@@ -1278,7 +1279,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     // How many days each was still known for when somebody typed the words, and what is known ten days later.
     for (const [days, later] of [
       [[null, 9, 9], [id(1), null, id(3)]], // a new search
-      [[9, 28, 9], [null, id(3), null]], // no new answer from YouTube, so it is not known for longer either
+      [[9, 13, 9], [null, id(3), null]], // no new answer from YouTube, so it is not known for longer either
     ]) {
       days.forEach((left, i) => { if (left) db.cacheSearchTerm(terms[i], id(i ? 3 : 1), left); });
       assert.equal((await suggest(load(), person(), 'needed me')).message, 'Added');
@@ -1398,7 +1399,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     assert.match((await suggest(load({ suggestionMode: 'manual', pendingSuggestions }), ws, link(1), true)).message, /waiting/);
     assert.equal(questions, 0);
     // A version that was found before needs no look by the host if the room knows it.
-    db.cacheSearchTerm(link(1), id(3), 28);
+    db.cacheSearchTerm(link(1), id(3));
     const room = load({ suggestionMode: 'manual', autoApproveKnown: true, pendingSuggestions });
     ws.lastSuggestionTime = 0;
     assert.match((await suggest(room, ws, link(1), true)).message, /waiting/);
@@ -1509,7 +1510,7 @@ describe('a music video that YouTube shows only on its own site', () => {
     youtube = { 1: { ...NEEDED_ME, ...PLAYS } };
     assert.equal((await suggest(load(), person(), link(1))).message, 'Added');
     assert.deepEqual(db.uncheckedVideos([id(1)]), []);
-    // Four weeks later it has an age limit.
+    // Weeks later it has an age limit.
     youtube = { 1: NEEDED_ME };
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 29 * 24 * 60 * 60 * 1000 });
     assert.equal((await suggest(load(), person(), link(1))).code, 'AGE_RESTRICTED');

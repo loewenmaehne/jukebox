@@ -107,18 +107,16 @@ export default {
 		"startWithCaptions": "Rozpocznij z napisami",
 		"searchCountries": "Szukaj krajów...",
 		"listedNote": "Wszyscy widzą ten kanał w lobby.",
-		"showHost": "Pokaż też moje imię i nazwisko („{line}”)"
+		"showHost": "Pokaż też moje imię i nazwisko („{line}”)",
+		"deleteAccountYouTube": "Nie usuwa to danych, które ma o Tobie YouTube lub Google. Usuniesz je w YouTube lub na swoim koncie Google.",
+		"privacyPolicy": "Zasady ochrony prywatności"
 	},
 	"player": {
 		"errorGeneric": "Wystąpił błąd podczas odtwarzania tego wideo.",
 		"errorNotFound": "To wideo jest niedostępne.",
-		"errorRestricted": "To wideo jest niedostępne w Twoim kraju.",
-		"errorIPBlocked": "YouTube ogranicza odtwarzanie w tej sieci.",
-		"ipBlockTitle": "Nie można odtwarzać w tej sieci",
-		"ipBlockMessage": "YouTube ogranicza odtwarzanie wideo w Twojej obecnej sieci. Spróbuj przełączyć się na dane mobilne lub inne połączenie Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Odtwarzanie ograniczone",
-		"ipBlockRetry": "Przeładuj",
-		"ipBlockDismiss": "Zamknij"
+		"errorRestricted": "Tego wideo nie można tutaj odtworzyć. YouTube lub właściciel wideo nie zezwala na to w tym odtwarzaczu.",
+		"ipBlockMessage": "Wideo jeszcze się tu nie zaczęło. Jeśli trwa reklama, wideo zacznie się po niej. Jeśli nie, przeładuj stronę albo spróbuj użyć danych mobilnych lub innej sieci Wi-Fi.",
+		"ipBlockRetry": "Przeładuj"
 	},
 	"cookie": {
 		"title": "Załadować YouTube?",
@@ -278,7 +276,7 @@ export default {
 		"inLibrary": "w bibliotece",
 		"about": "O bibliotece",
 		"info1": "Ta biblioteka wyświetla unikalne utwory odtwarzane w ciągu ostatnich <strong>28 dni</strong>.",
-		"info2": "Starsze utwory są ukrywane dla świeżości metadanych, ale <strong>nigdy nie są usuwane</strong>. Funkcja <strong>automatycznego uzupełniania</strong> wciąż pamięta całą historię i automatycznie przywróci starsze utwory do kolejki (i tej listy) w razie potrzeby!",
+		"info2": "Starsze utwory są ukrywane, aby metadane były aktualne. Funkcja <strong>automatycznego uzupełniania</strong> nadal je pamięta i w razie potrzeby automatycznie przywraca je do kolejki (i na tę listę), o ile są jeszcze dostępne.",
 		"empty": "Nie znaleziono utworów"
 	},
 	"pending": {
@@ -317,9 +315,7 @@ export default {
 		"upNext": "Następne",
 		"queueEmpty": "Kolejka pusta",
 		"errorNotFound": "Nie znaleziono wideo",
-		"errorRestricted": "Niedostępne w Twoim kraju",
 		"skippedRestricted": "Pominięto '{title}' (niedostępne)",
-		"skippedIPBlocked": "Pominięto '{title}' — YouTube ogranicza tę sieć",
 		"backToNow": "Wróć do teraz",
 		"addVideos": "Dodaj wideo, aby rozpocząć"
 	},
@@ -355,7 +351,8 @@ export default {
 		"modalTitle": "Powiązane filmy",
 		"basedOn": "Na podstawie:",
 		"loading": "Wyszukiwanie podobnych filmów...",
-		"empty": "Nie znaleziono propozycji."
+		"empty": "Nie znaleziono propozycji.",
+		"source": "Z wyszukiwania wykonawcy w YouTube, w kategorii Muzyka. CueVote pomija filmy, których nie da się tu odtworzyć."
 	},
 	"banned": {
 		"title": "Zablokowane filmy",
@@ -388,6 +385,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Stworzone z YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Głosy, sugestie i godziny programu pochodzą z CueVote, a nie z YouTube.",
+		"votesSuggestions": "Głosy i sugestie pochodzą z CueVote, a nie z YouTube.",
+		"suggestionsProgramme": "Sugestie i godziny programu pochodzą z CueVote, a nie z YouTube.",
+		"suggestions": "Sugestie pochodzą z CueVote, a nie z YouTube.",
+		"programme": "Godziny programu pochodzą z CueVote, a nie z YouTube.",
+		"bans": "Blokady pochodzą z CueVote, a nie z YouTube.",
+		"devices": "Liczba połączonych urządzeń pochodzi z CueVote, a nie z YouTube."
+	},
+	"sync": {
+		"label": "Wspólne oglądanie",
+		"lead": "Wszyscy na tym kanale widzą ten sam moment wideo.",
+		"speed": "Wszyscy oglądają z normalną prędkością.",
+		"host": "Tylko gospodarz może przewijać do przodu lub do tyłu, paskiem CueVote, i nie w trakcie programu.",
+		"own": "To zasady CueVote, a nie YouTube.",
+		"watch": "Możesz obejrzeć to wideo samodzielnie na YouTube: {link}.",
+		"programme": "W programie gospodarz może też odtworzyć tylko fragment wideo. Gospodarz ustala, gdzie ten fragment się zaczyna i kończy."
+	},
+	"remote": {
+		"lead": "To urządzenie pokazuje listę.",
+		"browser": "Przeglądarki na telefonach i tabletach często blokują wideo, które uruchamia się samo. Dlatego CueVote odtwarza wideo kanału na komputerach, na telewizorach i w swojej aplikacji.",
+		"browserOwn": "To ograniczenie CueVote, a nie YouTube.",
+		"host": "Wideo jest odtwarzane na ekranie gospodarza.",
+		"hostOwn": "To zasady CueVote i gospodarza, a nie YouTube.",
+		"watch": "Bieżące wideo możesz obejrzeć na YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Wideo zostało wstrzymane, gdy ta karta była ukryta. Zostaw kartę na widoku albo otwórz CueVote w osobnym oknie, aby słuchać dalej.",
+		"outOfView": "Wideo odtworzy się, gdy odtwarzacz będzie widoczny.",
+		"showPlayer": "Pokaż odtwarzacz"
 	},
 	"safety": {
 		"more": "Więcej",
@@ -593,7 +621,7 @@ export default {
 		"agreeByAccepting": "Akceptując, potwierdzasz, że masz co najmniej 16 lat, i zgadzasz się na nasze {terms} oraz nasze {policy}.",
 		"agreeBySigningIn": "Logując się, potwierdzasz, że masz co najmniej 16 lat, i zgadzasz się na nasze {terms} oraz nasze {policy}.",
 		"terms": "warunki korzystania",
-		"changed": "{date} r. zmieniliśmy nasze warunki korzystania i nasze zasady ochrony prywatności. Nowości: zasady dotyczące treści i programów, informacje o tym, jak coś zgłosić lub kogoś zablokować i co w tym celu zapisujemy, oraz uzupełnienia dotyczące USA, Kanady i Brazylii.",
+		"changed": "{date} r. zmieniliśmy nasze warunki korzystania i nasze zasady ochrony prywatności. Nowości: zasady dotyczące treści i programów, informacje o tym, jak coś zgłosić lub kogoś zablokować i co w tym celu zapisujemy, więcej o reklamach i danych w YouTube oraz uzupełnienia dotyczące USA, Kanady i Brazylii.",
 		"policy": "zasady ochrony prywatności",
 		"autoplay": "Filmy w kolejce uruchamiają się same."
 	}

@@ -4,6 +4,7 @@
 // What a room tells whom: its owner, a member with an account, a guest without
 // one, and a visitor who never signed in.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

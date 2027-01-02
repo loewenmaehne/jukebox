@@ -23,6 +23,7 @@ const db = require('./db');
 const dbAsync = require('./db-async');
 const gdpr = require('./gdpr');
 const moderation = require('./moderation');
+const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
 const { isObjectionable, publicName } = require('./content-filter');
 const guest = require('./guest');
 const roomPassword = require('./room-password');
@@ -206,6 +207,8 @@ const Room = require('./Room');
 const schemas = require('./schemas');
 const { createAppleCatalog } = require('./apple-catalog');
 const { createYouTubeQuota } = require('./youtube-quota');
+const { createYouTubeRenewal } = require('./youtube-renewal');
+const { createConsentProofs } = require('./consent-proofs');
 const { readsNothing } = require('./unread');
 
 // The day's YouTube searches and units, kept in the database so a restart
@@ -224,6 +227,9 @@ const youtubeQuota = createYouTubeQuota({
 });
 Room.setYouTubeQuota(youtubeQuota);
 setInterval(() => youtubeQuota.prune(), 60 * 1000).unref();
+
+const consentProofs = createConsentProofs({ keep: db.keepConsent });
+setInterval(() => consentProofs.prune(), 10 * 60 * 1000).unref();
 
 // Apple rooms resolve suggestions in Apple's catalog with a server-only token.
 if (appleMusicTokens.enabled) {
@@ -556,8 +562,8 @@ wss.on("connection", (ws, req) => {
     clients.add(ws);
 
     // What this server offers beyond the basics, for the page to decide which
-    // sign-in buttons to show.
-    ws.send(JSON.stringify({ type: "FEATURES", payload: { appleSignIn: appleSignIn.enabled } }));
+    // sign-in buttons to show, and whether to tell it about a consent.
+    ws.send(JSON.stringify({ type: "FEATURES", payload: { appleSignIn: appleSignIn.enabled, consentProof: true } }));
 
     // Default Join (Lobby or specific room)
     // REMOVED: Do not auto-join "synthwave". Wait for explicit JOIN_ROOM.
@@ -1268,12 +1274,11 @@ wss.on("connection", (ws, req) => {
                         if (!activeIds.has(dbr.id)) {
                             let lobbyPreview = null;
                             if (dbr.lobby_preview) {
-                                const TWENTY_EIGHT_DAYS_S = 28 * 24 * 60 * 60;
                                 try {
                                     // Not shown once its title is too old. One from before it carried
                                     // that date counts from when the room was last in use.
                                     const { fetched_at = dbr.last_active_at, ...preview } = JSON.parse(dbr.lobby_preview);
-                                    if (Date.now() / 1000 - fetched_at <= TWENTY_EIGHT_DAYS_S) lobbyPreview = preview;
+                                    if (Date.now() / 1000 - fetched_at <= MAX_METADATA_AGE_S) lobbyPreview = preview;
                                 } catch (e) { /* ignore */ }
                             }
                             roomList.push({
@@ -1424,6 +1429,11 @@ wss.on("connection", (ws, req) => {
                         return;
                     }
                     ws.send(JSON.stringify({ type: "TERMS_ACCEPTED", payload: { version: accepted.version, user: ownAccountView(ws.user) } }));
+                    return;
+                }
+                case "CONSENT": {
+                    const kept = consentProofs.take(ws.id, parsedMessage.payload);
+                    if (kept) ws.send(JSON.stringify({ type: "CONSENT_KEPT", payload: kept }));
                     return;
                 }
                 case "DEBUG": {
@@ -1588,16 +1598,28 @@ setInterval(() => {
     }
 }, 5 * 60 * 1000);
 
+// Once the worker has cleaned up, YouTube is asked again about the videos that
+// are left (youtube-renewal.js). The worker does not say when it is done, and
+// after a start the channels come first.
+const RENEWAL_AFTER_CLEANUP_MS = 2 * 60 * 1000;
+const youtubeRenewal = createYouTubeRenewal({ apiKey: YOUTUBE_API_KEY, rooms, quota: youtubeQuota });
+function cleanUpAndRenew() {
+    dbAsync.runDailyCleanup();
+    setTimeout(() => {
+        youtubeRenewal.run().catch((err) => logger.error({ err }, '[YouTube] Looking up the stored videos again failed'));
+    }, RENEWAL_AFTER_CLEANUP_MS).unref();
+}
+
 // Cleanup Old Room History, expired sessions, and stale API caches (Once a day)
 setInterval(() => {
     logger.info("Running daily cleanup task...");
-    dbAsync.runDailyCleanup();
+    cleanUpAndRenew();
     appleSignIn.processRevocations();
     clearWhatDeletedAccountsLeft();
 }, 24 * 60 * 60 * 1000);
 
 // Run all cleanups once on startup as well
-dbAsync.runDailyCleanup();
+cleanUpAndRenew();
 
 function gracefulShutdown(signal) {
     logger.info(`[Shutdown] ${signal} received. Closing ${wss.clients.size} connections...`);

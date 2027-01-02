@@ -73,7 +73,8 @@ ACTIVE_CHANNEL_DAYS=60
 # Time. Searches have a pot of their own (default 100 calls a day); every other
 # call shares the daily units (default 10000, a metadata lookup costs 1).
 # Searches stop when their pot is spent; links and playback checks keep
-# working. Set these only if Google granted the project more.
+# working until the daily units are spent as well. Set these only if Google
+# granted the project more.
 # YOUTUBE_SEARCH_DAILY_CALLS=100
 # YOUTUBE_DAILY_UNITS=10000
 #
@@ -311,7 +312,7 @@ server {
     # parties CueVote actually uses (Google OAuth, YouTube IFrame Player,
     # gstatic for the player JS). Tighten further once you can confirm
     # nothing inline survives the build. In the iOS app YouTube's player
-    # comes from youtube-nocookie.com (PLAYER_HOST in RoomBody.jsx).
+    # comes from youtube-nocookie.com (PRIVACY_PLAYER in utils/youtubePlayer.js).
     # Apple Music channels (section 5, "Apple Music") add: MusicKit from
     # js-cdn.music.apple.com, the catalog API, cover art from *.mzstatic.com,
     # streams, licences and play reports from *.itunes.apple.com, and blob:
@@ -552,11 +553,8 @@ nothing is revoked and every start warns how many tokens wait.
 3. On a device with the release build: Sign in with Apple works, and deleting
    that test account in the app logs `Revoked 1 Sign in with Apple token(s) of
    deleted accounts`.
-4. When `curl -sI https://cuevote.com/` shows a `Content-Security-Policy`, its
-   `frame-src` names `https://www.youtube-nocookie.com`, as in the example at
-   the start of this section. The app's YouTube player comes from there and
-   stays empty without it. A `Content-Security-Policy-Report-Only` blocks
-   nothing.
+4. The site's `Content-Security-Policy` lets the app's YouTube player in
+   (section 10).
 
 **Changing the Sign in with Apple key.** The stored refresh tokens are
 encrypted with a key derived from the private key, so the server needs the old
@@ -698,11 +696,16 @@ The **public** "AI DJ" endpoint (`cuevote-mcp/src/http.ts`, served at
 `mcp.cuevote.com`) lets any CueVote user connect an AI assistant via OAuth. See
 `cuevote-mcp/DESIGN-remote-dj.md`. This is **separate** from the stdio ops MCP.
 
-> ⚠️ **Gate the public flip on the YouTube quota review.** Steps 1–3 stand the
-> service up bound to **localhost only** (not reachable from the internet) — safe
-> to do anytime. Only Step 4 (nginx vhost) + Step 5 (Cloudflare DNS) actually
-> expose it; do those **only once the quota review is green**, since a public
-> AI-suggest channel raises YouTube Search-API usage.
+> ⚠️ **Switched off until YouTube has agreed.** YouTube's Developer Policies
+> (III.I.15) forbid an API service of one's own for its data. Whether an
+> assistant that reads a channel's queue and suggests videos is one, only YouTube
+> can say: the application for more quota asks it. Until there is a written yes,
+> `CUEVOTE_PUBLIC_DJ` stays unset. The service then answers `/health` only (so
+> deploys still check it), and everything else with 503; nobody can connect an
+> assistant, and none connected before has access. This switch does not touch the
+> operator's own stdio MCP. To switch it on: set `CUEVOTE_PUBLIC_DJ=on`, restart
+> the service, and take the sentence "switched off" out of the privacy policy
+> (`legalContent.js`, AI DJ, English and Dutch).
 
 **1. Server env** (`cuevote-server/.env`) — then restart the server:
 ```ini
@@ -719,6 +722,7 @@ pm2 restart cuevote-server
 **2. Remote-MCP env** (`cuevote-mcp/.env`, the file `setup-mcp.sh` also writes;
 a re-run of it changes only its three admin keys and keeps these):
 ```ini
+# CUEVOTE_PUBLIC_DJ=on                      # only with YouTube's written yes, see above
 CUEVOTE_HTTP_HOST=127.0.0.1
 CUEVOTE_HTTP_PORT=8082
 CUEVOTE_PUBLIC_URL=https://mcp.cuevote.com
@@ -736,12 +740,12 @@ CUEVOTE_WS_ORIGIN=https://cuevote.com
 cd /var/www/cuevote/cuevote-mcp && npm run build   # ensure dist/http.js is current
 pm2 start dist/http.js --name cuevote-mcp-dj
 pm2 save
-curl -fsS http://127.0.0.1:8082/health             # -> {"status":"ok",...}
+curl -fsS http://127.0.0.1:8082/health             # -> {"status":"ok","public":false,...}
 ```
 The consent page is already served at `https://cuevote.com/connect-ai` by the
 existing SPA (no nginx change needed for it).
 
-**4. nginx vhost — PUBLIC EXPOSURE (quota-gated).** `sudo nano /etc/nginx/sites-available/cuevote-mcp`:
+**4. nginx vhost — PUBLIC EXPOSURE (serves only with the switch on).** `sudo nano /etc/nginx/sites-available/cuevote-mcp`:
 ```nginx
 server {
     listen 80;
@@ -763,7 +767,7 @@ sudo nginx -t && sudo systemctl restart nginx
 sudo certbot --nginx -d mcp.cuevote.com            # TLS
 ```
 
-**5. Cloudflare — PUBLIC EXPOSURE (quota-gated).** Add a DNS record for `mcp`
+**5. Cloudflare — PUBLIC EXPOSURE (serves only with the switch on).** Add a DNS record for `mcp`
 pointing at the VPS and **orange-cloud it** (proxied) so the origin IP stays
 hidden, like the apex domain.
 
@@ -824,6 +828,13 @@ important in a tab of the legal page, set the date of that tab in
 asked again for it. Every visitor is asked once again only when the date is later
 than the one they agreed to. So two such releases cannot go live on the same day.
 
+**The YouTube player of the iPhone app needs an address of its own.** It comes
+from `https://www.youtube-nocookie.com`. When `curl -sI https://cuevote.com/`
+shows a `Content-Security-Policy`, its `frame-src` has to name that address
+before the deploy, as in the example in section 5: the app shows the published
+page, and the player in it stays empty without it. A
+`Content-Security-Policy-Report-Only` blocks nothing.
+
 **Reports need somebody who hears of them.** People can report from the day this
 version is live, and the app promises them a review. The server sends the
 operator a message only when `REPORT_WEBHOOK_URL` is set (section 3): without it
@@ -878,9 +889,9 @@ with that provider that covers this (a data processing agreement, which plans
 for private use do not have), and name the provider in section 3 of the privacy
 policy, in both languages. Until then, use the admin API and
 `scripts/operator.js` on the server. Run that script yourself in any case: it
-prints names and mail addresses. `scripts/block-video.js` prints them only when
-it has asked for the link; with the id in the call, it prints the command that
-shows them.
+prints names and mail addresses. `scripts/block-video.js` prints them only to
+somebody who typed the link at a terminal. To an AI that calls it, it prints the
+command that shows them.
 
 **A decision about a person or a channel has to reach them.** Once its reports
 are decided, a channel is back in the lobby. To keep one out, there are two
@@ -1003,8 +1014,15 @@ clean-up deletes a closed one that was never used after a week. The next start
 of a version with 017 applies them again. The same goes for migration 018 (one
 video or song blocked in every channel): the old code plays it again.
 
-Once 013, 014, 017 or 018 has run on the server, never edit it again: a change
-goes into a new migration.
+Migration 019 (the daily renewal of the stored videos) marks a channel whose
+library is empty only because its last videos are gone from YouTube. The old
+code does not know the mark, and its daily clean-up deletes such a channel when
+nobody has used it for a week. Nothing brings it back. Of migration 020 (proofs
+of consent) the proofs stay, but nobody notes a new consent or a withdrawal. So
+keep a rollback past 019 short too.
+
+Once 013, 014 or one from 017 to 020 has run on the server, never edit it again:
+a change goes into a new migration.
 
 Consequences worth knowing:
 

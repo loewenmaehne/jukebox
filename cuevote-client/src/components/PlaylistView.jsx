@@ -10,6 +10,10 @@ import { ChannelLibrary } from "./ChannelLibrary";
 import { ReorderList } from "./ReorderList";
 import { BlockGroup, ListHeading } from "./ProgrammeList";
 import { LegalLinks } from "./LegalLinks";
+import { OwnDataNote } from "./OwnDataNote";
+import { RemoteNote } from "./PlayerNotes";
+import { isAppleKey } from "../utils/trackKeys";
+import { deviceDetection } from "../utils/deviceDetection";
 
 export function PlaylistView({
     history,
@@ -34,6 +38,13 @@ export function PlaylistView({
     programme = null,
     block = null,
     onEditProgramme,
+    // What the channel plays ('youtube' or 'apple'); without it the titles
+    // say so themselves.
+    provider,
+    // Whether this device has the channel's player. Where it has none (a
+    // phone's browser, a channel that shows its guests only the list), the
+    // list says so itself: RemoteNote.
+    showsPlayer = true,
 }) {
     const scrollRef = useRef(null);
     const [expandedTrackId, setExpandedTrackId] = useState(null);
@@ -132,6 +143,15 @@ export function PlaylistView({
     const blockRuns = !!block?.entryPlays;
 
     const isLibrary = activeTab === "library";
+    // Not in an Apple Music channel: nothing there comes from YouTube.
+    const fromYouTube = provider ? provider !== "apple" : ![currentTrack, ...queue, ...history].some(track => isAppleKey(track?.videoId));
+    const hasRows = history.length > 0 || !!currentTrack || filteredQueue.length > 0 || !!block;
+    const saysRemote = fromYouTube && !showsPlayer;
+    // The video that plays, on YouTube: the way to all that YouTube's own
+    // player offers.
+    const watchUrl = saysRemote && currentTrack?.videoId
+        ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentTrack.videoId)}`
+        : undefined;
 
     return (
         <div className="flex flex-col h-full bg-page text-ink relative">
@@ -139,6 +159,7 @@ export function PlaylistView({
                 <div className="flex-1 min-h-0">
                     <ChannelLibrary
                             history={history}
+                            provider={fromYouTube ? "youtube" : "apple"}
                             onAdd={onAdd}
                             onDelete={onLibraryDelete}
                             onPreview={onPreview}
@@ -158,9 +179,11 @@ export function PlaylistView({
                 >
                     {/* data-room-list: see Queue. */}
                     <div data-room-list className="max-w-3xl mx-auto space-y-6 py-4 px-3 outline-none sm:px-4">
-                        {/* History */}
+                        {/* History. What was played steps back: the words and the
+                            rows' surface, not the pictures, which stay as YouTube
+                            made them (Track's `dimmed`). */}
                         {history.length > 0 && (
-                            <div className="space-y-1 opacity-60 transition-opacity duration-200 hover:opacity-100">
+                            <div className="group/played space-y-1">
                                 <div className="flex items-baseline gap-2 px-3 pb-1">
                                     <span className="text-[13px] font-medium text-ink-2">{t('playlist.history')}</span>
                                     <span className="text-[13px] tabular-nums text-ink-3">
@@ -177,6 +200,7 @@ export function PlaylistView({
                                         onVote={() => { }}
                                         onToggleExpand={() => handleToggleExpand(`hist-${track.id}-${i}`)}
                                         readOnly={true}
+                                        dimmed
                                         votesEnabled={votesEnabled}
                                         onRecommend={onRecommend}
                                         onAdd={onAdd}
@@ -229,6 +253,23 @@ export function PlaylistView({
                         )}
                         {block && <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} />}
                         </>)}
+
+                        {/* Two quiet lines right under the title that plays, which
+                            is what the list shows when it opens; its first row can
+                            be fifty titles further up.
+                            Without a player on this device the list says so, and
+                            why: a phone's or a tablet's browser gets none from
+                            CueVote, and elsewhere the host shows guests only the
+                            list.
+                            And the votes, who suggested a title and the times of a
+                            programme stand here next to titles and pictures from
+                            YouTube: the list says that they are CueVote's. */}
+                        {(saysRemote || (fromYouTube && hasRows)) && (
+                            <div className="space-y-2 px-3">
+                                {saysRemote && <RemoteNote reason={deviceDetection.isMobileWebBrowser() ? 'browser' : 'host'} videoUrl={watchUrl} />}
+                                {fromYouTube && hasRows && <OwnDataNote votes={votesEnabled} programme={!!block} />}
+                            </div>
+                        )}
 
                         {/* Queue */}
                         {filteredQueue.length > 0 ? (
@@ -325,4 +366,6 @@ PlaylistView.propTypes = {
     programme: PropTypes.object,
     block: PropTypes.object,
     onEditProgramme: PropTypes.func,
+    provider: PropTypes.oneOf(["youtube", "apple"]),
+    showsPlayer: PropTypes.bool,
 };

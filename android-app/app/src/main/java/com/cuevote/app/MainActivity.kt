@@ -221,6 +221,8 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
     // What the share target needs from the page, and the other way round.
     private val shares by lazy { ShareStore(this) }
 
+    private val fullScreen = FullScreen(this)
+
     // Whether this device has any camera (front, back, or external/USB). Since the TV
     // change relaxed the camera uses-features to required="false", the app also installs
     // on camera-less devices (Android TV, some Wi-Fi tablets). The QR scanner needs a live
@@ -414,6 +416,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
             // Lost again soon after, the offline view stays until Retry.
             override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
                 appleSignIn?.close()
+                fullScreen.end()
                 container.removeView(webView)
                 webView.destroy()
                 rendererGone = true
@@ -516,6 +519,12 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
                 return true
             }
 
+            // WebView tells a page that there is a full screen only if the app
+            // has both of these.
+            override fun onShowCustomView(view: View?, callback: CustomViewCallback?) = fullScreen.show(view, callback)
+
+            override fun onHideCustomView() = fullScreen.end()
+
             // Apple Music's full songs are DRM-protected (Widevine); without this
             // grant MusicKit gets no license and nothing but previews would play.
             // Granted to CueVote's own pages only, and nothing else is.
@@ -582,6 +591,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
         setContentView(container)
         
         onBackPressedDispatcher.addCallback(this, historyBack)
+        fullScreen.listenToBack()
 
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         reconnectHandler = android.os.Handler(mainLooper)
@@ -669,6 +679,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
 
     override fun onDestroy() {
         appleSignIn?.close()
+        fullScreen.end()
         openingPopups.forEach { it.destroy() }
         openingPopups.clear()
         pageHandler.removeCallbacks(emptyPageCheck)
@@ -704,6 +715,7 @@ class MainActivity : AppCompatActivity(), QRScannerBottomSheet.QRScanListener {
 
     // Covers the page with what happened and the Retry button.
     private fun showProblem(@StringRes title: Int) {
+        fullScreen.end()
         offlineView.findViewById<TextView>(R.id.offline_title).setText(title)
         // The icon stands for a missing connection.
         offlineView.findViewById<View>(R.id.offline_icon).visibility =

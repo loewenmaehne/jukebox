@@ -8,8 +8,8 @@
 // connects to the WS server AS that user via a freshly minted session.
 //
 // SECURITY: never register ops/admin/read-only tools here. Binds to localhost;
-// nginx + Cloudflare sit in front. Do not flip on the public rollout until the
-// guardrails (Phase 3) land and the YouTube quota review is clear.
+// nginx + Cloudflare sit in front. Off unless CUEVOTE_PUBLIC_DJ is "on": only
+// with YouTube's written yes (config.ts, DEPLOYMENT.md section 9).
 import express, { type Request, type Response } from "express";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -64,15 +64,26 @@ const app = express();
 app.disable("x-powered-by");
 const issuerUrl = new URL(config.http.publicUrl);
 
+app.get("/health", (_req: Request, res: Response) => res.json({ status: "ok", public: config.http.isOn, sessions: sessions.size }));
+
+// Switched off, nothing else answers: nobody can connect an assistant, and one
+// connected before has no access. (Its approval lived in memory, so the restart
+// that switched the service off ended it as well.)
+if (!config.http.isOn) {
+  app.use((_req: Request, res: Response) => {
+    res.status(503).json({ error: "service_off", error_description: "CueVote does not connect AI assistants at the moment." });
+  });
+}
+
 // DNS-rebinding protection: when CUEVOTE_HTTP_ALLOWED_HOSTS is set, reject any
 // request whose Host header isn't in the allow-list. (The SDK's transport-level
 // option is deprecated in favor of external middleware.)
 //
-// Two paths are exempt because they are reached on localhost (Host 127.0.0.1),
-// never through the public proxy: /health (uptime/LB checks) and /oauth/finalize
-// (the cuevote-server calls it server-to-server; it stays protected by the
-// finalize secret, so skipping the host check costs no security).
-const HOST_CHECK_EXEMPT = new Set(["/health", "/oauth/finalize"]);
+// /health (uptime/LB checks) comes before it, and /oauth/finalize is exempt:
+// both are reached on localhost (Host 127.0.0.1), never through the public
+// proxy. The cuevote-server calls the second one server-to-server; it stays
+// protected by the finalize secret, so skipping the host check costs no security.
+const HOST_CHECK_EXEMPT = new Set(["/oauth/finalize"]);
 if (config.http.allowedHosts.length) {
   const allowed = new Set(config.http.allowedHosts.map((h) => h.split(":")[0]));
   app.use((req: Request, res: Response, next) => {
@@ -133,8 +144,6 @@ app.post("/oauth/finalize", express.json(), (req: Request, res: Response) => {
     res.status(400).json({ error: e instanceof Error ? e.message : "finalize_failed" });
   }
 });
-
-app.get("/health", (_req: Request, res: Response) => res.json({ status: "ok", sessions: sessions.size }));
 
 // Every /mcp request must carry a valid OAuth access token.
 const bearer = requireBearerAuth({ verifier: provider, requiredScopes: [] });
@@ -206,7 +215,7 @@ app.delete("/mcp", bearer, handleSession);
 const httpServer = app.listen(config.http.port, config.http.host, () => {
   const devActive = config.oauth.devUser && process.env.NODE_ENV !== "production";
   console.error(
-    `[cuevote-mcp:http] DJ MCP (OAuth) on ${config.http.publicUrl}/mcp — DJ tools only` +
+    `[cuevote-mcp:http] DJ MCP (OAuth) on ${config.http.publicUrl}/mcp — ${config.http.isOn ? "DJ tools only" : "switched off (CUEVOTE_PUBLIC_DJ)"}` +
       (devActive ? ` [DEV identity: ${config.oauth.devUser}]` : ""),
   );
   if (config.oauth.devUser && process.env.NODE_ENV === "production") {

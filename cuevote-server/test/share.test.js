@@ -5,6 +5,7 @@
 // end: the real server in a child process (helpers/server.js) with a made-up
 // YouTube (helpers/server-probe.js).
 
+require('./helpers/no-network');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

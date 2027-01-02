@@ -107,18 +107,16 @@ export default {
 		"international": "Internationaal",
 		"searchCountries": "Zoek landen...",
 		"listedNote": "Iedereen ziet dit kanaal in de lobby.",
-		"showHost": "Ook mijn naam tonen (“{line}”)"
+		"showHost": "Ook mijn naam tonen (“{line}”)",
+		"deleteAccountYouTube": "Hiermee verwijder je geen gegevens die YouTube of Google over je heeft. Die verwijder je op YouTube of in je Google-account.",
+		"privacyPolicy": "Privacybeleid"
 	},
 	"player": {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",
 		"errorNotFound": "Deze video is niet beschikbaar.",
-		"errorRestricted": "Deze video is niet beschikbaar in jouw land.",
-		"errorIPBlocked": "YouTube beperkt het afspelen op dit netwerk.",
-		"ipBlockTitle": "Kan niet afspelen op dit netwerk",
-		"ipBlockMessage": "YouTube beperkt het afspelen van video's op je huidige netwerk. Probeer over te schakelen naar mobiele data of een andere Wi-Fi-verbinding.",
-		"ipBlockYouTubeStatus": "youtube.com — Afspelen beperkt",
-		"ipBlockRetry": "Herladen",
-		"ipBlockDismiss": "Sluiten"
+		"errorRestricted": "Deze video kan hier niet worden afgespeeld. YouTube of de eigenaar van de video staat dat in deze speler niet toe.",
+		"ipBlockMessage": "De video is hier nog niet gestart. Als er een advertentie loopt, start de video daarna. Zo niet, laad de pagina opnieuw of probeer mobiele data of een ander wifi-netwerk.",
+		"ipBlockRetry": "Herladen"
 	},
 	"cookie": {
 		"title": "YouTube laden?",
@@ -216,7 +214,8 @@ export default {
 		"modalTitle": "Gerelateerde video's",
 		"basedOn": "Gebaseerd op:",
 		"loading": "Zoeken naar vergelijkbare video's...",
-		"empty": "Geen suggesties gevonden."
+		"empty": "Geen suggesties gevonden.",
+		"source": "Uit een YouTube-zoekopdracht naar de artiest, in de categorie Muziek. CueVote laat video's weg die hier niet kunnen worden afgespeeld."
 	},
 	"share": {
 		"sending": "Video wordt toegevoegd...",
@@ -283,7 +282,7 @@ export default {
 		"inLibrary": "in de bibliotheek",
 		"about": "Over de bibliotheek",
 		"info1": "Deze bibliotheek toont unieke video's die in de laatste <strong>28 dagen</strong> zijn gespeeld.",
-		"info2": "Oudere video's worden verborgen om de metadata actueel te houden, maar worden <strong>nooit verwijderd</strong>. De functie <strong>Automatisch Aanvullen</strong> onthoudt je volledige geschiedenis en zet oudere video's automatisch terug in de wachtrij (en deze lijst) wanneer nodig!",
+		"info2": "Oudere video's worden verborgen om de metadata actueel te houden. De functie <strong>Automatisch Aanvullen</strong> onthoudt ze wel en zet ze automatisch terug in de wachtrij (en in deze lijst) wanneer dat nodig is, zolang ze nog beschikbaar zijn.",
 		"empty": "Geen video's gevonden"
 	},
 	"pending": {
@@ -320,9 +319,7 @@ export default {
 		"upNext": "Volgende",
 		"queueEmpty": "Wachtrij leeg",
 		"errorNotFound": "Video niet gevonden",
-		"errorRestricted": "Video niet beschikbaar in jouw land",
 		"skippedRestricted": "'{title}' overgeslagen (Niet beschikbaar)",
-		"skippedIPBlocked": "'{title}' overgeslagen — YouTube beperkt dit netwerk",
 		"backToNow": "Terug naar nu",
 		"addVideos": "Voeg video's toe om af te spelen"
 	},
@@ -384,6 +381,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Ontwikkeld met YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Stemmen, suggesties en programmatijden komen van CueVote, niet van YouTube.",
+		"votesSuggestions": "Stemmen en suggesties komen van CueVote, niet van YouTube.",
+		"suggestionsProgramme": "Suggesties en programmatijden komen van CueVote, niet van YouTube.",
+		"suggestions": "Suggesties komen van CueVote, niet van YouTube.",
+		"programme": "Programmatijden komen van CueVote, niet van YouTube.",
+		"bans": "Blokkeringen komen van CueVote, niet van YouTube.",
+		"devices": "Het aantal verbonden apparaten komt van CueVote, niet van YouTube."
+	},
+	"sync": {
+		"label": "Samen kijken",
+		"lead": "Iedereen in dit kanaal ziet hetzelfde moment van de video.",
+		"speed": "Iedereen kijkt op normale snelheid.",
+		"host": "Alleen de host kan vooruit- of terugspoelen, met de balk van CueVote en niet tijdens een programma.",
+		"own": "Dat komt door CueVote, niet door YouTube.",
+		"watch": "Op YouTube kun je de video zelf bekijken: {link}.",
+		"programme": "In een programma kan de host ook alleen een deel van een video laten afspelen. De host bepaalt waar dat deel begint en eindigt."
+	},
+	"remote": {
+		"lead": "Dit apparaat toont de lijst.",
+		"browser": "Browsers op telefoons en tablets blokkeren vaak een video die vanzelf start. Daarom speelt CueVote de video van het kanaal af op computers, op tv's en in de eigen app.",
+		"browserOwn": "Deze beperking komt van CueVote, niet van YouTube.",
+		"host": "De video speelt op het scherm van de host.",
+		"hostOwn": "Dat komt door CueVote en de host, niet door YouTube.",
+		"watch": "De huidige video kun je op YouTube bekijken: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "De video is gepauzeerd terwijl dit tabblad niet zichtbaar was. Houd het tabblad in beeld of open CueVote in een eigen venster om te blijven luisteren.",
+		"outOfView": "De video speelt wanneer de speler in beeld is.",
+		"showPlayer": "Speler tonen"
 	},
 	"safety": {
 		"more": "Meer",
@@ -583,7 +611,7 @@ export default {
 		"agreeByAccepting": "Door te accepteren bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"agreeBySigningIn": "Door in te loggen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"terms": "algemene voorwaarden",
-		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: regels voor inhoud en programma's, hoe je iets rapporteert of iemand blokkeert, wat we daarvoor opslaan, en aanvullingen voor de VS, Canada en Brazilië.",
+		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: regels voor inhoud en programma's, hoe je iets rapporteert of iemand blokkeert, wat we daarvoor opslaan, meer over advertenties en gegevens bij YouTube, en aanvullingen voor de VS, Canada en Brazilië.",
 		"policy": "privacybeleid",
 		"autoplay": "Video's in de wachtrij starten vanzelf."
 	}

@@ -12,7 +12,8 @@ ALTER TABLE rooms ADD COLUMN closed_at INTEGER;
 -- When reports last took a channel out of the lobby by themselves, and until
 -- when (unix seconds): for at most 72 hours, and then not again before 30 days
 -- have passed since they did (moderation.js LOBBY_HIDE_AGAIN_S). Reports older
--- than reports_count_from did not count: they had taken it out before.
+-- than reports_count_from did not count: they were from before the 30 days of
+-- the time before that were over.
 ALTER TABLE rooms ADD COLUMN reports_hid_at INTEGER;
 ALTER TABLE rooms ADD COLUMN reports_hid_until INTEGER;
 ALTER TABLE rooms ADD COLUMN reports_count_from INTEGER;
