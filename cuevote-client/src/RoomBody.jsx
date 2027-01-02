@@ -72,6 +72,9 @@ const OVER = 'over';
 // over much sooner. What lacks a connection is no advertisement
 // (lacksConnection), and neither is a player that reports an error.
 const ADVERTISING_MS = 3 * 60 * 1000;
+// After this long the server ends a title whose length it does not know, as of a
+// live stream (Room.tick).
+const NO_LENGTH_S = 200;
 // A video whose clock nobody has looked at yet (clockRef), and the shortest time
 // between two looks that tells whether it runs.
 const NEW_CLOCK = { looks: [], runs: false, stood: 0 };
@@ -1522,9 +1525,12 @@ function RoomBody() {
     afterAdRef.current = null;
     setAfterAd({ waits: false });
   }, []);
-  // When the room's title is over by the room's clock: { id, isEntry, at }. And
-  // whether the room went on to its title by itself: { id, byItself }, until
-  // the player is given something. No id stands for an empty queue.
+  // When the room's title is over by the room's clock: { id, isEntry, at,
+  // atBefore }, as the last two looks found it. The position of the next title
+  // comes a moment before the title itself: a look between the two takes the end
+  // for far away. And whether the room went on to its title by itself: { id,
+  // byItself }, until the player is given something. No id stands for an empty
+  // queue.
   const roomEndsRef = useRef(null);
   const wentOnRef = useRef(null);
   const giveVideo = useCallback((method, video, start, tries = 2) => {
@@ -1620,7 +1626,7 @@ function RoomBody() {
     const since = afterAdRef.current?.since ?? Date.now();
     const ends = roomEndsRef.current;
     if (wentOnRef.current?.id !== id) {
-      const isDue = ends?.at - Date.now() < AWAY_S * 1000 || (isProgrammeEntry(track) && !ends?.isEntry);
+      const isDue = Math.min(ends?.at, ends?.atBefore) - Date.now() < AWAY_S * 1000 || (isProgrammeEntry(track) && !ends?.isEntry);
       wentOnRef.current = { id, byItself: !!ends && ends.id !== id && isDue };
     }
     const given = givenRef.current;
@@ -2316,10 +2322,12 @@ function RoomBody() {
     const interval = setInterval(() => {
       lookAtClock();
       const track = currentTrackRef.current;
+      const id = track?.id ?? null;
       const isEntry = isProgrammeEntry(track);
-      const end = isEntry ? track.end : track?.duration;
-      const at = isPlayingRef.current && end ? Date.now() + (end - livePosition()) * 1000 : Infinity;
-      roomEndsRef.current = { id: track?.id ?? null, isEntry, at: track ? at : 0 };
+      const end = isEntry ? track.end : track?.duration || NO_LENGTH_S;
+      const at = isPlayingRef.current ? Date.now() + (end - livePosition()) * 1000 : Infinity;
+      const before = roomEndsRef.current;
+      roomEndsRef.current = { id, isEntry, at: track ? at : 0, atBefore: before?.id === id ? before.at : Infinity };
       if (afterAdRef.current) waitsForAdvertisement(track);
     }, 1000);
     return () => clearInterval(interval);
