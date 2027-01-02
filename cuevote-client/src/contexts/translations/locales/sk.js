@@ -403,7 +403,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Video sa pozastavilo, keď táto karta nebola viditeľná. Nechajte kartu viditeľnú alebo otvorte CueVote vo vlastnom okne, aby ste mohli počúvať ďalej.",
-		"outOfView": "Ďalšie video sa spustí, keď bude prehrávač viditeľný.",
+		"outOfView": "Video pobeží, keď bude prehrávač viditeľný.",
 		"showPlayer": "Zobraziť prehrávač"
 	},
 	"safety": {

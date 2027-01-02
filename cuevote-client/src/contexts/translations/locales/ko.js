@@ -397,7 +397,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "이 탭이 가려진 동안 동영상이 일시 정지되었습니다. 계속 들으려면 탭을 화면에 보이게 두거나 CueVote를 별도의 창에서 열어 주세요.",
-		"outOfView": "다음 동영상은 플레이어가 화면에 보일 때 시작됩니다.",
+		"outOfView": "동영상은 플레이어가 화면에 보일 때 재생됩니다.",
 		"showPlayer": "플레이어 보기"
 	},
 	"safety": {

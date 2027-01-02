@@ -397,7 +397,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "此分頁被隱藏時，影片已暫停。請讓分頁保持可見，或在獨立視窗中開啟 CueVote，以便繼續收聽。",
-		"outOfView": "播放器出現在畫面中時，下一部影片才會開始。",
+		"outOfView": "播放器出現在畫面中時，影片才會播放。",
 		"showPlayer": "顯示播放器"
 	},
 	"safety": {

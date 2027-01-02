@@ -397,7 +397,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Video đã tạm dừng khi thẻ này bị ẩn. Hãy để thẻ hiển thị hoặc mở CueVote trong cửa sổ riêng để nghe tiếp.",
-		"outOfView": "Video tiếp theo sẽ bắt đầu khi trình phát hiển thị trên màn hình.",
+		"outOfView": "Video sẽ phát khi trình phát hiển thị trên màn hình.",
 		"showPlayer": "Hiện trình phát"
 	},
 	"safety": {

@@ -397,7 +397,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Video dijeda semasa tab ini tersembunyi. Pastikan tab kelihatan, atau buka CueVote dalam tetingkap sendiri, untuk terus mendengar.",
-		"outOfView": "Video seterusnya bermula apabila pemain kelihatan.",
+		"outOfView": "Video dimainkan apabila pemain kelihatan.",
 		"showPlayer": "Tunjukkan pemain"
 	},
 	"safety": {

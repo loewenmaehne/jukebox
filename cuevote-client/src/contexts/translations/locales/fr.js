@@ -401,7 +401,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "La vidéo s'est mise en pause pendant que cet onglet était masqué. Gardez l'onglet visible ou ouvrez CueVote dans sa propre fenêtre pour continuer à écouter.",
-		"outOfView": "La vidéo suivante démarre quand le lecteur est visible.",
+		"outOfView": "La vidéo est lue quand le lecteur est visible.",
 		"showPlayer": "Afficher le lecteur"
 	},
 	"safety": {

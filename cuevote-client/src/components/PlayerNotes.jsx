@@ -12,7 +12,8 @@
 //   RemoteNote       in a view without a player: this device shows the
 //                    list, and why
 //   HiddenPauseNote  the video paused because its tab was hidden
-//   OutOfViewNote    the next video waits until the player is in view
+//   OutOfViewNote    the video waits until the player is in view: the next
+//                    one, or the same one after a pause
 // None of them lies over the player, a picture or the list. Each stands in the
 // page, and what a note opens stands under it and moves the rest down.
 import React, { useId, useState } from 'react';
@@ -235,7 +236,7 @@ HiddenPauseNote.propTypes = {
 };
 
 /**
- * The player is not in view, and the next video waits for it: a slim bar in
+ * The player is not in view, and the video waits for it: a slim bar in
  * the page with one button. `onShowPlayer` brings the player into view.
  */
 export function OutOfViewNote({ onShowPlayer }) {

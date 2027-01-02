@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Videoen ble satt på pause mens denne fanen var skjult. Hold fanen synlig, eller åpne CueVote i et eget vindu for å fortsette å lytte.",
-		"outOfView": "Neste video starter når spilleren er synlig.",
+		"outOfView": "Videoen spilles når spilleren er synlig.",
 		"showPlayer": "Vis spilleren"
 	},
 	"safety": {

@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Das Video wurde pausiert, während dieser Tab nicht sichtbar war. Lass den Tab sichtbar oder öffne CueVote in einem eigenen Fenster, um weiterzuhören.",
-		"outOfView": "Das nächste Video startet, sobald der Player sichtbar ist.",
+		"outOfView": "Das Video läuft, sobald der Player sichtbar ist.",
 		"showPlayer": "Player anzeigen"
 	},
 	"safety": {

@@ -401,7 +401,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Il video è andato in pausa mentre questa scheda era nascosta. Tieni la scheda in vista o apri CueVote in una finestra a parte per continuare ad ascoltare.",
-		"outOfView": "Il prossimo video parte quando il lettore è visibile.",
+		"outOfView": "Il video viene riprodotto quando il lettore è visibile.",
 		"showPlayer": "Mostra il lettore"
 	},
 	"safety": {

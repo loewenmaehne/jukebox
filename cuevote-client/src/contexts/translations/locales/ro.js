@@ -401,7 +401,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Videoclipul a intrat în pauză cât timp această filă a fost ascunsă. Ține fila la vedere sau deschide CueVote într-o fereastră proprie ca să asculți în continuare.",
-		"outOfView": "Următorul videoclip pornește când playerul este vizibil.",
+		"outOfView": "Videoclipul rulează când playerul este vizibil.",
 		"showPlayer": "Arată playerul"
 	},
 	"safety": {

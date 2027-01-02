@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "De video is gepauzeerd terwijl dit tabblad niet zichtbaar was. Houd het tabblad in beeld of open CueVote in een eigen venster om te blijven luisteren.",
-		"outOfView": "De volgende video start wanneer de speler in beeld is.",
+		"outOfView": "De video speelt wanneer de speler in beeld is.",
 		"showPlayer": "Speler tonen"
 	},
 	"safety": {

@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Na-pause ang video habang nakatago ang tab na ito. Panatilihing nakikita ang tab, o buksan ang CueVote sa sarili nitong window, para tuloy ang pakikinig.",
-		"outOfView": "Magsisimula ang susunod na video kapag nakikita na ang player.",
+		"outOfView": "Magpe-play ang video kapag nakikita na ang player.",
 		"showPlayer": "Ipakita ang player"
 	},
 	"safety": {

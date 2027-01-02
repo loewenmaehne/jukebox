@@ -397,7 +397,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Video dijeda saat tab ini tersembunyi. Biarkan tab tetap terlihat, atau buka CueVote di jendela tersendiri, agar tetap bisa mendengarkan.",
-		"outOfView": "Video berikutnya dimulai saat pemutar terlihat.",
+		"outOfView": "Video diputar saat pemutar terlihat.",
 		"showPlayer": "Tampilkan pemutar"
 	},
 	"safety": {

@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "The video paused while this tab was hidden. Keep the tab in view, or open CueVote in its own window, to keep listening.",
-		"outOfView": "The next video starts when the player is in view.",
+		"outOfView": "The video plays when the player is in view.",
 		"showPlayer": "Show player"
 	},
 	"safety": {

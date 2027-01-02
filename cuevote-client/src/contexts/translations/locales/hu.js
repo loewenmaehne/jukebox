@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "A videó szünetelt, amíg ez a lap nem volt látható. Hagyd a lapot látható helyen, vagy nyisd meg a CueVote-ot saját ablakban, hogy tovább hallgathasd.",
-		"outOfView": "A következő videó akkor indul, amikor a lejátszó látható.",
+		"outOfView": "A videó akkor játszódik le, amikor a lejátszó látható.",
 		"showPlayer": "Lejátszó megjelenítése"
 	},
 	"safety": {

@@ -401,7 +401,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Video se pauzirao dok je ova kartica bila skrivena. Držite karticu vidljivom ili otvorite CueVote u zasebnom prozoru da biste nastavili slušati.",
-		"outOfView": "Sljedeći video počinje kad je player vidljiv.",
+		"outOfView": "Video se reproducira kad je player vidljiv.",
 		"showPlayer": "Prikaži player"
 	},
 	"safety": {

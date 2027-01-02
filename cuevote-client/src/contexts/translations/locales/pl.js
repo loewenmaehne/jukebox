@@ -403,7 +403,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Wideo zostało wstrzymane, gdy ta karta była ukryta. Zostaw kartę na widoku albo otwórz CueVote w osobnym oknie, aby słuchać dalej.",
-		"outOfView": "Następne wideo zacznie się, gdy odtwarzacz będzie widoczny.",
+		"outOfView": "Wideo odtworzy się, gdy odtwarzacz będzie widoczny.",
 		"showPlayer": "Pokaż odtwarzacz"
 	},
 	"safety": {

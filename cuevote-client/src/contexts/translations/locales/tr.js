@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Bu sekme gizliyken video duraklatıldı. Dinlemeye devam etmek için sekmeyi görünür tutun veya CueVote'u kendi penceresinde açın.",
-		"outOfView": "Sıradaki video, oynatıcı görünür olduğunda başlar.",
+		"outOfView": "Video, oynatıcı görünür olduğunda oynatılır.",
 		"showPlayer": "Oynatıcıyı göster"
 	},
 	"safety": {

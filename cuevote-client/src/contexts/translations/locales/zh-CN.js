@@ -397,7 +397,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "此标签页被隐藏时，视频已暂停。请让标签页保持可见，或在单独的窗口中打开 CueVote，以便继续收听。",
-		"outOfView": "播放器出现在画面中时，下一个视频才会开始。",
+		"outOfView": "播放器出现在画面中时，视频才会播放。",
 		"showPlayer": "显示播放器"
 	},
 	"safety": {

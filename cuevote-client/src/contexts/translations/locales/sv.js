@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Videon pausades medan den här fliken var dold. Håll fliken synlig eller öppna CueVote i ett eget fönster för att fortsätta lyssna.",
-		"outOfView": "Nästa video startar när spelaren syns.",
+		"outOfView": "Videon spelas när spelaren syns.",
 		"showPlayer": "Visa spelaren"
 	},
 	"safety": {

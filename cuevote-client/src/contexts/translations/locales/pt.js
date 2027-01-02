@@ -401,7 +401,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "O vídeo foi pausado enquanto esta aba estava oculta. Mantenha a aba visível ou abra o CueVote em uma janela própria para continuar ouvindo.",
-		"outOfView": "O próximo vídeo começa quando o player estiver visível.",
+		"outOfView": "O vídeo é reproduzido quando o player está visível.",
 		"showPlayer": "Mostrar player"
 	},
 	"safety": {

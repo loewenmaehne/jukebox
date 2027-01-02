@@ -401,7 +401,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Video je pauziran dok je ova kartica bila skrivena. Držite karticu vidljivom ili otvorite CueVote u zasebnom prozoru da biste nastavili da slušate.",
-		"outOfView": "Sledeći video počinje kada je plejer vidljiv.",
+		"outOfView": "Video se reprodukuje kada je plejer vidljiv.",
 		"showPlayer": "Prikaži plejer"
 	},
 	"safety": {

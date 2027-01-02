@@ -1516,7 +1516,8 @@ function RoomBody() {
   // playbacks": a script may start a video only while more than half of the
   // player is in view. Every next title is such a start, so it waits while
   // the page is hidden, something lies over the player or the player is
-  // scrolled away, and loads where the room is once the player is back.
+  // scrolled away, and loads where the room is once the player is back. To go
+  // on after a pause is one as well: that title waits in the player.
   const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
   useEffect(() => {
     const onVisibility = () => setPageVisible(!document.hidden);
@@ -1528,8 +1529,13 @@ function RoomBody() {
   const playerVisible = pageVisible && playerInView;
   const playerVisibleRef = useLatestRef(playerVisible);
   // The title that waits here for that; a block's entry only on a device
-  // switched on.
+  // switched on. The ref tells an effect what the one before it has just done.
   const [waitingId, setWaitingId] = useState(null);
+  const waitingRef = useRef(null);
+  const letWait = useCallback((id) => {
+    waitingRef.current = id;
+    setWaitingId(id);
+  }, []);
   // Someone pressed Play here, or left a preview, for this title: { at,
   // entryId }. It counts for the one after it as well if that is what loads
   // (ASKED_MS). Null once the room's track plays here, and after a pause.
@@ -1564,6 +1570,7 @@ function RoomBody() {
   // Someone scrolled the player away, and the next title waits for it. The
   // Play button says so, and a press on it starts the title at once.
   const awaitsView = !!currentTrack && !hasFullscreenOverlay && !previewTrack && waitingId === currentTrack.id;
+  const awaitsViewRef = useLatestRef(awaitsView);
   // Which of the two the Play button is now.
   const showsPause = (isPlaying || isLocallyPlaying) && !isLocallyPaused && !entryIsOff && !awaitsView;
   const showPlayer = useCallback(() => {
@@ -1783,7 +1790,10 @@ function RoomBody() {
               && programmeEntryRef.current && !switchedOnRef.current && !previewTrackRef.current;
             if (state === YouTubeState.PLAYING) {
               if (entryLoaded(currentTrackRef.current)) entryStageRef.current = 'played';
-              if (tellsRoomTrack()) askedRef.current = null;
+              if (tellsRoomTrack()) {
+                askedRef.current = null;
+                letWait(null); // Somebody started it in the player itself.
+              }
               lastSuccessfulPlayRef.current = Date.now();
               stuckReportedRef.current = false;
               hasEverPlayedRef.current = true;
@@ -1879,7 +1889,7 @@ function RoomBody() {
       // Safari says nothing of a frame that gets no page.
       askYouTube(initId, failed);
     }, failed);
-  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap, stopClock, mayAdvertise]);
+  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap, stopClock, mayAdvertise, letWait]);
 
   const [playerNumber, setPlayerNumber] = useState(1); // A new number builds a new player.
   const [awaitsPlayer, setAwaitsPlayer] = useState(false); // One is being built, or is there.
@@ -1944,24 +1954,24 @@ function RoomBody() {
     const roomTime = now > AWAY_S ? now : progressRef.current;
     const startTime = isPreview ? 0 : roomTime;
     loadedEntryRef.current = null;
-    setWaitingId(null);
+    letWait(null);
     noteSentTo(track, startTime, false);
     stallRetriesRef.current = 0; // A new song starts with all its tries.
     loadVideo(track.videoId, startTime);
     // In a paused room it shows, and stands still.
     if (!wantsPlayRef.current) pausePlayer();
-  }, [progressRef, progressAtRef, isPlayingRef, wantsPlayRef, loadVideo, pausePlayer, noteSentTo]);
+  }, [progressRef, progressAtRef, isPlayingRef, wantsPlayRef, loadVideo, pausePlayer, noteSentTo, letWait]);
   const loadSongRef = useLatestRef(loadSong);
 
   // What played here is over for the room, and does not play on without it.
   // What comes next waits for the player to be in view.
   const waitForView = useCallback((id) => {
-    setWaitingId(id);
+    letWait(id);
     if (loadedEntryRef.current === OVER) return;
     clearTimeout(givenRef.current?.doubt);
     holdEntry(OVER);
     callPlayer('pauseVideo');
-  }, [holdEntry, callPlayer]);
+  }, [holdEntry, callPlayer, letWait]);
 
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current) return;
@@ -2020,11 +2030,11 @@ function RoomBody() {
     holdEntry(track.id);
     if (askedNow()) askedRef.current.entryId = track.id;
     entryStageRef.current = 'asked';
-    setWaitingId(null);
+    letWait(null);
     const startSeconds = entrySeekPosition(track, livePosition());
     noteSentTo(track, startSeconds, false);
     loadVideo({ videoId: track.videoId, startSeconds, endSeconds: track.end });
-  }, [livePosition, loadVideo, holdEntry, askedNow, noteSentTo]);
+  }, [livePosition, loadVideo, holdEntry, askedNow, noteSentTo, letWait]);
   const loadEntryRef = useLatestRef(loadEntry);
 
   // Takes the player to where the room is, if it is too far away from it. The
@@ -2130,7 +2140,7 @@ function RoomBody() {
     if (!starts) {
       holdEntry(currentTrack.id);
       entryStageRef.current = 'shown';
-      setWaitingId(null);
+      letWait(null);
       cueVideo({ videoId: currentTrack.videoId, startSeconds: Math.floor(entrySeekPosition(currentTrack, livePosition())), endSeconds: currentTrack.end });
       return;
     }
@@ -2148,7 +2158,7 @@ function RoomBody() {
     if (import.meta.env.DEV) console.log("[Programme] Loads", currentTrack.videoId, "at", Math.round(livePosition()), "to", currentTrack.end);
     stallRetriesRef.current = 0; // As a new song, it starts with all its tries.
     loadEntry(currentTrack);
-  }, [isPlayerReady, isPlaying, currentTrack, previewTrack, switchedOn, isLocallyPaused, isLocallyPlaying, playerVisible, hasFullscreenOverlay, livePosition, loadEntry, entryLoaded, holdEntry, askedNow, waitForView, cueVideo]);
+  }, [isPlayerReady, isPlaying, currentTrack, previewTrack, switchedOn, isLocallyPaused, isLocallyPlaying, playerVisible, hasFullscreenOverlay, livePosition, loadEntry, entryLoaded, holdEntry, askedNow, waitForView, cueVideo, letWait]);
 
   // Once for every song, for every wish and after what the viewer did on the
   // video. Not with each piece of news about the same song: until the page
@@ -2168,13 +2178,24 @@ function RoomBody() {
     // its video from the top (measured), also where the host cut it.
     const state = playerRef.current.getPlayerState?.();
     if (entry && shouldPlay && !loadRef.current && state === YouTubeState.ENDED) return;
-    // To go on after a pause is a start by script as well, and needs the player
-    // in view (see playerVisible): otherwise the title waits like a new one.
-    const stands = state === YouTubeState.PAUSED || state === YouTubeState.CUED;
-    if (shouldPlay && stands && !previewTrack && !playerVisibleRef.current && !askedNow()) waitForView(songId);
-    else if (shouldPlay) callPlayer('playVideo');
+    // Out of view, what stands here waits (see playerVisible).
+    const waits = shouldPlay && state !== YouTubeState.PLAYING && !previewTrack && !playerVisibleRef.current && !askedNow();
+    letWait(waits ? songId : null);
+    if (waits) return;
+    if (shouldPlay) callPlayer('playVideo');
     else pausePlayer();
-  }, [isPlayerReady, songId, wantsPlay, viewerActs, hasFullscreenOverlay, programmeEntry, previewTrack, switchedOn, pausePlayer, callPlayer, playerVisibleRef, askedNow, waitForView]);
+  }, [isPlayerReady, songId, wantsPlay, viewerActs, hasFullscreenOverlay, programmeEntry, previewTrack, switchedOn, pausePlayer, callPlayer, playerVisibleRef, askedNow, letWait]);
+  // The player is in view again, or somebody pressed Play: the title that waits
+  // in it goes on where the room is. One that has to load is loaded above.
+  const goOnHere = useCallback(() => {
+    letWait(null);
+    followRoom(true);
+    callPlayer('playVideo');
+  }, [followRoom, callPlayer, letWait]);
+  useEffect(() => {
+    if (!waitingId || waitingRef.current !== songId || loadedEntryRef.current === OVER) return;
+    if (wantsPlay && playerVisible && !hasFullscreenOverlay) goOnHere();
+  }, [waitingId, songId, wantsPlay, playerVisible, hasFullscreenOverlay, goOnHere]);
 
   useEffect(() => {
     if (!isPlayerReady || previewTrack) return undefined;
@@ -2392,7 +2413,7 @@ function RoomBody() {
       // A title that waits is not stuck: the player is out of view, or nobody
       // switched this device on for the block.
       const entry = currentTrackRef.current;
-      if (loadedEntryRef.current === OVER || (isProgrammeEntry(entry) && (!switchedOnRef.current || !entryLoaded(entry)))) {
+      if (loadedEntryRef.current === OVER || awaitsViewRef.current || (isProgrammeEntry(entry) && (!switchedOnRef.current || !entryLoaded(entry)))) {
         lastSuccessfulPlayRef.current = Date.now();
         return;
       }
@@ -2445,7 +2466,7 @@ function RoomBody() {
       }
     }, 2000);
     return () => clearInterval(interval);
-  }, [hasConsent, currentTrack, isPlayerReady, isPlaying, isLocallyPaused, previewTrack, hasFullscreenOverlay, isOwner, sendMessage, isThrottleDismissActive, switchedOnRef, entryLoaded, isMutedRef, volumeRef, lacksConnection]);
+  }, [hasConsent, currentTrack, isPlayerReady, isPlaying, isLocallyPaused, previewTrack, hasFullscreenOverlay, isOwner, sendMessage, isThrottleDismissActive, switchedOnRef, entryLoaded, awaitsViewRef, isMutedRef, volumeRef, lacksConnection]);
 
   // Progress bar update (polls ref to avoid re-renders from progress messages)
   useEffect(() => {
@@ -2546,7 +2567,8 @@ function RoomBody() {
     // The title waits for the player to come into view: the press starts it.
     // Where the channel or this device is paused, it ends that as well.
     if (awaitsView) {
-      if (programmeEntry) loadEntry(currentTrack);
+      if (loadedEntryRef.current !== OVER) goOnHere();
+      else if (programmeEntry) loadEntry(currentTrack);
       else loadSong(currentTrack);
       if ((isPlaying || isLocallyPlaying) && !isLocallyPaused) return;
     }

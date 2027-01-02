@@ -399,7 +399,7 @@ export default {
 	},
 	"playerNote": {
 		"hiddenPause": "Video keskeytyi, kun tämä välilehti oli piilossa. Pidä välilehti näkyvissä tai avaa CueVote omaan ikkunaansa, jotta kuuntelu jatkuu.",
-		"outOfView": "Seuraava video alkaa, kun soitin on näkyvissä.",
+		"outOfView": "Video toistetaan, kun soitin on näkyvissä.",
 		"showPlayer": "Näytä soitin"
 	},
 	"safety": {
