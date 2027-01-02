@@ -5,6 +5,7 @@
 // the room, never what it is playing. The list takes a loaded room from memory
 // and any other from the preview stored with it, so the track stays out of both.
 
+require('./helpers/no-network');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -64,7 +65,7 @@ describe('the lobby', () => {
         room.updateState({ currentTrack: { ...track, title: 'Another one' } });
         room.updateState({ currentTrack: track });
         assert.deepEqual(room.getSummary().currentTrack, expected, id);
-        assert.deepEqual(preview(id), expected && { ...expected, fetched_at: NOW_S }, id);
+        assert.deepEqual(preview(id), expected && { ...expected, videoId: track.videoId, fetched_at: NOW_S }, id);
       } finally {
         room.destroy(); // its timers would keep the test alive
       }
@@ -110,6 +111,14 @@ describe('the lobby', () => {
       const owner = await open();
       await request(owner, { type: 'RESUME_SESSION', payload: { token: OWNER_TOKEN } }, (m) => m.type === 'LOGIN_SUCCESS');
       assert.deepEqual(tracks(await list(owner, 'my_channels')), { locked: null, unlisted: shown, open: shown, apple: null });
+
+      // Nor does a channel that sleeps show a video that YouTube did not have
+      // the last time, until it has it again.
+      db.updateLobbyPreview('open', { ...shown, videoId: track.videoId, fetched_at: NOW_S });
+      db.noteUnavailable([track.videoId], 0);
+      assert.deepEqual(tracks(await list(stranger, 'public')), { open: null, apple: null });
+      db.upsertVideo({ id: track.videoId, ...shown, duration: 200, category_id: null, language: null });
+      assert.deepEqual(tracks(await list(stranger, 'public')), { open: shown, apple: null });
     } finally {
       for (const ws of sockets) ws.terminate();
       await server.stop();
