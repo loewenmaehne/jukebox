@@ -12,6 +12,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { makeWorkDir, freePort, startServer, connect, joinRoom } = require('./helpers/server');
+const { atATerminal } = require('./helpers/terminal');
 
 const SOURCE = path.join(__dirname, '..');
 const KEY = 'b'.repeat(32);
@@ -29,10 +30,9 @@ describe("the operator's command to block a video everywhere", () => {
 
   // What somebody types goes in, and what they read comes out: a person at the
   // terminal, or, without one, maybe an AI.
-  const TERMINAL = ['--import', 'data:text/javascript,process.stdin.isTTY=process.stdout.isTTY=true'];
-  const run = (args = [], { typed = '', env = {}, terminal = true } = {}) => new Promise((resolve) => {
-    const child = execFile(process.execPath, [...(terminal ? TERMINAL : []), path.join(dir, 'scripts', 'block-video.js'), ...args], {
-      cwd: os.tmpdir(), env: { PATH: process.env.PATH, ...env },
+  const run = (args = [], { typed = '', env = {}, terminal = atATerminal() } = {}) => new Promise((resolve) => {
+    const child = execFile(process.execPath, [path.join(dir, 'scripts', 'block-video.js'), ...args], {
+      cwd: os.tmpdir(), env: { PATH: process.env.PATH, ...terminal, ...env },
     }, (_err, stdout, stderr) => {
       said.push(stdout, stderr);
       resolve({ status: child.exitCode, stdout, stderr });
@@ -112,18 +112,24 @@ describe("the operator's command to block a video everywhere", () => {
   it('shows no address where an AI may have called it, with the id or through a pipe: only the command that does', async () => {
     const played = 'vid00000004'; // it is in no queue any more, but a report says whose it was
     db.insertReport({ kind: 'track', reason: 'spam', target_key: `track:awake:${played}`, room_id: 'awake', video_id: played, target_user: 'g-dancer', reporter: 'somebody' });
-    const calls = [await run([played, 'spam']), await run([played, 'spam'], { terminal: false }), await run([], { typed: `${played}\nspam\n`, terminal: false })];
+    const calls = [await run([played, 'spam']), await run([played, 'spam'], { terminal: {} })];
+    // One end is a terminal and the other goes to a program or comes from it.
+    for (const terminal of [{}, atATerminal('stdin'), atATerminal('stdout')]) calls.push(await run([], { typed: `${played}\nspam\n`, terminal }));
     const commands = calls.map(({ status, stdout, stderr }) => {
       assert.deepEqual([status, stderr], [0, '']);
-      assert.match(stdout, /\nOne person had it\. Write to them why it is gone:\n\n.*\n$/);
+      assert.match(stdout, /\nOne person had it\. Write to them why it is gone\. This shows the mail, with names and addresses, and only to a person at a terminal:\n\n.*\n$/);
       assert.ok(!/@|dancer/.test(stdout), stdout);
       return stdout.trimEnd().split('\n').at(-1);
     });
     assert.equal(new Set(commands).size, 1);
-    const mail = await new Promise((resolve) => execFile('/bin/sh', ['-c', commands[0]], { env: { PATH: `${path.dirname(process.execPath)}:${process.env.PATH}` } }, (_err, out) => resolve(out)));
+    // And the AI may run that command as well.
+    const mail = (terminal) => new Promise((resolve) => execFile('/bin/sh', ['-c', commands[0]], { env: { PATH: `${path.dirname(process.execPath)}:${process.env.PATH}`, ...terminal } }, (_err, stdout, stderr) => resolve({ stdout, stderr })));
+    const [piped, shown] = [await mail({}), await mail(atATerminal())];
     await run(['--undo', played]);
-    assert.match(mail, /\nAdded by somebody whom report #\d+ is about\n/);
-    assert.match(mail, /\nMail address: dancer@example\.test\n/);
+    assert.equal(piped.stdout, '');
+    assert.match(piped.stderr, /^This shows names and mail addresses, and only to a person at a terminal /);
+    assert.match(shown.stdout, /\nAdded by somebody whom report #\d+ is about\n/);
+    assert.match(shown.stdout, /\nMail address: dancer@example\.test\n/);
   });
 
   it('asks again after something else than a link, and after an unknown reason', async () => {

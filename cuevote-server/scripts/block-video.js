@@ -134,15 +134,16 @@ async function main(args) {
     `To allow it again: node ${__filename} --undo ${video}`,
   );
   if (people.length === 0) return;
-  say('', `${people.length === 1 ? 'One person' : `${people.length} people`} had it. Write to them why it is gone:`, '');
+  const had = `${people.length === 1 ? 'One person' : `${people.length} people`} had it. Write to them why it is gone`;
   const mail = ['video', video, ...people];
   const command = `cd ${SERVER} && node scripts/operator.js ${mail.join(' ')}`;
   if (link !== undefined || !process.stdin.isTTY || !process.stdout.isTTY) {
-    say(command);
+    say('', `${had}. This shows the mail, with names and addresses, and only to a person at a terminal:`, '', command);
     return;
   }
-  const { status, stdout } = spawnSync(process.execPath, [path.join(__dirname, 'operator.js'), ...mail], { cwd: SERVER, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  say(status === 0 ? stdout.trimEnd() : command);
+  say('', `${had}:`, '');
+  const { status } = spawnSync(process.execPath, [path.join(__dirname, 'operator.js'), ...mail], { cwd: SERVER, stdio: 'inherit' });
+  if (status !== 0) say(command);
 }
 
 main(process.argv.slice(2)).catch((err) => {

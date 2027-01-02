@@ -916,9 +916,10 @@ with that provider that covers this (a data processing agreement, which plans
 for private use do not have), and name the provider in section 3 of the privacy
 policy, in both languages. Until then, use the admin API and
 `scripts/operator.js` on the server. Run that script yourself in any case: it
-prints names and mail addresses. `scripts/block-video.js` prints them only to
-somebody who typed the link at a terminal. To an AI that calls it, it prints the
-command that shows them.
+prints names and mail addresses, and only at a terminal. So log in to the server
+first, or use `ssh -t`. `scripts/block-video.js` prints them only to somebody who
+typed the link at a terminal; otherwise it prints the command that shows them.
+Never let an AI run either of them with a terminal of its own (`ssh -tt`).
 
 **A decision about a person or a channel has to reach them.** Once its reports
 are decided, a channel is back in the lobby. To keep one out, there are two
@@ -1043,10 +1044,18 @@ video or song blocked in every channel): the old code plays it again.
 
 Migration 019 (the daily renewal of the stored videos) marks a channel whose
 library is empty only because its last videos are gone from YouTube. The old
-code does not know the mark, and its daily clean-up deletes such a channel when
-nobody has used it for a week. Nothing brings it back. Of migration 020 (proofs
-of consent) the proofs stay, but nobody notes a new consent or a withdrawal. So
-keep a rollback past 019 short too.
+code does not know the mark, and its clean-up, at the start and once a day,
+deletes such a channel when nobody has used it for a week. Nothing brings it
+back. So before you go back past 019, run this on the server:
+
+```bash
+cd /var/www/cuevote/cuevote-server
+node -e "require('better-sqlite3')('cuevote.db').exec('UPDATE rooms SET last_active_at = unixepoch() WHERE library_lost = 1')"
+```
+
+It keeps those channels for another week. Of migration 020 (proofs of consent)
+the proofs stay, but nobody notes a new consent or a withdrawal. So keep a
+rollback past 019 short too.
 
 Once 013, 014 or one from 017 to 020 has run on the server, never edit it again:
 a change goes into a new migration.
