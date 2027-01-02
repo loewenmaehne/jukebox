@@ -583,6 +583,31 @@ describe('the daily renewal of the stored videos', () => {
       });
     }
 
+    it('which goes on for the next one who comes, also when only its Auto-DJ had asked', async () => {
+      answerChannels();
+      const settled = async () => { for (let i = 0; i < 100; i += 1) await new Promise(setImmediate); };
+      store(90, { days: 1 }); // with it every answer counts (youtube-witnesses.js)
+      plays(90);
+      const [back, gone] = [[1, 2], [3, 4]].map((songs) => load(sleeping({ library: songs })));
+      for (const room of [back, gone]) {
+        await room.populateQueueFromHistory();
+        assert.deepEqual([room.state.currentTrack, room.state.queue], [null, []]);
+      }
+      plays(1, 2);
+      back.addClient(socket());
+      await settled();
+      assert.deepEqual([back.state.isPlaying, idsOf(back.state.queue).sort()], [true, videoIds(1, 2)]);
+
+      // Where nothing is back, the first one who comes costs a question, and
+      // nobody else does that day.
+      asked = [];
+      for (let visitor = 0; visitor < 3; visitor += 1) {
+        gone.addClient(socket());
+        await settled();
+      }
+      assert.deepEqual([asked.length, gone.state.currentTrack, library(gone.id)], [1, null, videoIds(3, 4)]);
+    });
+
     it('but not where the Auto-DJ is off, nor while nobody is there', async () => {
       answerChannels();
       const [off, empty] = [1, 2].map(() => sleeping({ library: [1, 2] }));

@@ -1812,6 +1812,9 @@ class Room {
             // Remove invalid videos from history entirely, once they may leave it (use current state so we don't drop entries added during async work)
             if (invalidVideoIds.size > 0) {
                 const leaving = this.leavingLibrary([...invalidVideoIds]);
+                // What stays for another day is asked about when the next one
+                // comes: a channel with nothing else to play is silent until then.
+                for (const id of invalidVideoIds) if (!leaving.has(id)) this.unchecked.add(id);
                 if (leaving.size > 0) {
                     this.updateState({ history: this.state.history.filter(t => !leaving.has(t.videoId)) });
                     // From the stored library too, or they come back when the room loads again.
