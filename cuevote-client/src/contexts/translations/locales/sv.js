@@ -128,7 +128,7 @@ export default {
 		"accept": "Godkänn",
 		"withdraw": "Återkalla mitt samtycke",
 		"withdrawnTitle": "Ditt samtycke är återkallat.",
-		"withdrawnBody": "YouTube, Google-inloggning och Apple Music laddas inte längre på den här enheten förrän du ger ditt samtycke igen.",
+		"withdrawnBody": "YouTube, Google-inloggning, Apple Music och TikTok laddas inte längre på den här enheten förrän du ger ditt samtycke igen.",
 		"withdrawnAppleHost": "Om du är värd för en Apple Music-kanal laddas Apples spelare ändå när du öppnar kanalen.",
 		"later": "Inte nu",
 		"load": "Ladda YouTube",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Starttiden ligger mer än 60 dagar fram i tiden. Välj ett tidigare datum.",
 			"PROGRAMME_BAD_CUT": "Ett klipp slutar innan det börjar. Rätta dess tider."
 		}
+	},
+	"tikTok": {
+		"allow": "Tillåt TikTok-videor",
+		"allowHint": "Gäster kan då även lägga till TikTok-länkar.",
+		"placeholder": "Videotitel eller TikTok-länk",
+		"loadTitle": "Ladda TikTok?",
+		"load": "Ladda TikTok",
+		"details": "Om du tillåter det laddar CueVote TikToks spelare. TikTok får din IP-adress och kan lagra data på den här enheten (se {tikTokPolicy}).",
+		"policy": "TikToks integritetspolicy",
+		"asksToo": "TikTok frågar sedan själv en gång om kakor i sin spelare.",
+		"asksHere": "TikTok frågar om kakor i videon.",
+		"answer": "Svara",
+		"answerKeys": "Välj med piltangenterna. OK svarar, Tillbaka avslutar.",
+		"onlyThere": "Den här videon spelas bara upp på själva TikTok.",
+		"busy": "TikTok visar inga videor här just nu.",
+		"failed": "TikTok kan inte laddas här.",
+		"watch": "Titta på TikTok"
 	},
 	"consent": {
 		"box": "YouTube, en tjänst från Google, får laddas på den här enheten.",

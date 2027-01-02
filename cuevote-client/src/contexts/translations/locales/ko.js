@@ -128,7 +128,7 @@ export default {
 		"accept": "동의",
 		"withdraw": "내 동의 철회",
 		"withdrawnTitle": "동의를 철회했습니다.",
-		"withdrawnBody": "다시 동의할 때까지 이 기기에서 YouTube, Google 로그인, Apple Music을 더 이상 불러오지 않습니다.",
+		"withdrawnBody": "다시 동의할 때까지 이 기기에서 YouTube, Google 로그인, Apple Music, TikTok을 더 이상 불러오지 않습니다.",
 		"withdrawnAppleHost": "Apple Music 채널의 주최자라면, 그 채널을 열 때 Apple 플레이어는 여전히 불러옵니다.",
 		"later": "나중에",
 		"load": "YouTube 불러오기",
@@ -569,6 +569,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "시작 시간까지 60일 넘게 남았습니다. 더 이른 날짜를 선택하세요.",
 			"PROGRAMME_BAD_CUT": "시작하기 전에 끝나는 구간이 있습니다. 그 시간을 수정하세요."
 		}
+	},
+	"tikTok": {
+		"allow": "TikTok 동영상 허용",
+		"allowHint": "게스트가 TikTok 링크도 추가할 수 있습니다.",
+		"placeholder": "동영상 제목 또는 TikTok 링크",
+		"loadTitle": "TikTok을 불러오시겠습니까?",
+		"load": "TikTok 불러오기",
+		"details": "허용하면 CueVote가 TikTok 플레이어를 불러옵니다. TikTok은 귀하의 IP 주소를 받으며 이 기기에 데이터를 저장할 수 있습니다({tikTokPolicy} 참고).",
+		"policy": "TikTok 개인정보 처리방침",
+		"asksToo": "그다음 TikTok이 플레이어에서 쿠키에 관해 한 번 직접 묻습니다.",
+		"asksHere": "TikTok이 동영상에서 쿠키에 관해 묻고 있습니다.",
+		"answer": "답하기",
+		"answerKeys": "화살표 키로 선택하세요. OK로 답하고, 뒤로 버튼으로 끝냅니다.",
+		"onlyThere": "이 동영상은 TikTok에서만 재생할 수 있습니다.",
+		"busy": "지금은 TikTok이 여기에서 동영상을 표시하지 않습니다.",
+		"failed": "여기에서는 TikTok을 불러올 수 없습니다.",
+		"watch": "TikTok에서 보기"
 	},
 	"consent": {
 		"box": "Google 서비스인 YouTube를 이 기기에서 불러오는 것을 허용합니다.",

@@ -128,7 +128,7 @@ export default {
 		"accept": "Hyväksy",
 		"withdraw": "Peruuta suostumukseni",
 		"withdrawnTitle": "Olet peruuttanut suostumuksesi.",
-		"withdrawnBody": "YouTube, Google-kirjautuminen ja Apple Music eivät enää lataudu tällä laitteella, ennen kuin annat suostumuksesi uudelleen.",
+		"withdrawnBody": "YouTube, Google-kirjautuminen, Apple Music ja TikTok eivät enää lataudu tällä laitteella, ennen kuin annat suostumuksesi uudelleen.",
 		"withdrawnAppleHost": "Jos olet Apple Music -kanavan isäntä, Applen soitin latautuu silti, kun avaat kanavan.",
 		"later": "Ei nyt",
 		"load": "Lataa YouTube",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Alkamisaika on yli 60 päivän päässä. Valitse aiempi päivämäärä.",
 			"PROGRAMME_BAD_CUT": "Katkelma loppuu ennen kuin se alkaa. Korjaa sen ajat."
 		}
+	},
+	"tikTok": {
+		"allow": "Salli TikTok-videot",
+		"allowHint": "Vieraat voivat silloin lisätä myös TikTok-linkkejä.",
+		"placeholder": "Videon nimi tai TikTok-linkki",
+		"loadTitle": "Ladataanko TikTok?",
+		"load": "Lataa TikTok",
+		"details": "Jos sallit tämän, CueVote lataa TikTokin soittimen. TikTok saa IP-osoitteesi ja voi tallentaa tietoja tälle laitteelle (katso {tikTokPolicy}).",
+		"policy": "TikTokin tietosuojakäytäntö",
+		"asksToo": "Sen jälkeen TikTok kysyy itse kerran evästeistä soittimessaan.",
+		"asksHere": "TikTok kysyy videossa evästeistä.",
+		"answer": "Vastaa",
+		"answerKeys": "Valitse nuolinäppäimillä. OK vastaa, Takaisin lopettaa.",
+		"onlyThere": "Tämä video toistuu vain suoraan TikTokissa.",
+		"busy": "TikTok ei näytä täällä videoita juuri nyt.",
+		"failed": "TikTokia ei voi ladata täällä.",
+		"watch": "Katso TikTokissa"
 	},
 	"consent": {
 		"box": "YouTube, Googlen palvelu, saa latautua tällä laitteella.",

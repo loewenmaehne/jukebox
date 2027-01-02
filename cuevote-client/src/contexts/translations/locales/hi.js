@@ -128,7 +128,7 @@ export default {
 		"accept": "स्वीकार करें",
 		"withdraw": "अपनी सहमति वापस लें",
 		"withdrawnTitle": "आपने अपनी सहमति वापस ले ली है।",
-		"withdrawnBody": "YouTube, Google साइन इन और Apple Music अब इस डिवाइस पर तब तक लोड नहीं होंगे, जब तक आप फिर से सहमति नहीं देते।",
+		"withdrawnBody": "YouTube, Google साइन इन, Apple Music और TikTok अब इस डिवाइस पर तब तक लोड नहीं होंगे, जब तक आप फिर से सहमति नहीं देते।",
 		"withdrawnAppleHost": "अगर आप किसी Apple Music चैनल के होस्ट हैं, तो उसे खोलने पर Apple का प्लेयर फिर भी लोड होगा।",
 		"later": "अभी नहीं",
 		"load": "YouTube लोड करें",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "शुरुआत 60 दिन से ज़्यादा आगे है। पहले की तारीख चुनें।",
 			"PROGRAMME_BAD_CUT": "एक हिस्सा शुरू होने से पहले खत्म होता है। उसका समय ठीक करें।"
 		}
+	},
+	"tikTok": {
+		"allow": "TikTok वीडियो की अनुमति दें",
+		"allowHint": "तब मेहमान TikTok लिंक भी जोड़ सकते हैं।",
+		"placeholder": "वीडियो का नाम या TikTok लिंक",
+		"loadTitle": "TikTok लोड करें?",
+		"load": "TikTok लोड करें",
+		"details": "अनुमति देने पर CueVote TikTok का प्लेयर लोड करता है। TikTok को आपका IP पता मिलता है और वह इस डिवाइस पर डेटा स्टोर कर सकता है ({tikTokPolicy} देखें)।",
+		"policy": "TikTok की गोपनीयता नीति",
+		"asksToo": "इसके बाद TikTok अपने प्लेयर में कुकी के बारे में एक बार खुद पूछता है।",
+		"asksHere": "TikTok वीडियो में कुकी के बारे में पूछ रहा है।",
+		"answer": "जवाब दें",
+		"answerKeys": "तीर बटनों से चुनें। OK से जवाब दें, वापस से समाप्त करें।",
+		"onlyThere": "यह वीडियो केवल TikTok पर ही चलता है।",
+		"busy": "TikTok अभी यहाँ वीडियो नहीं दिखा रहा है।",
+		"failed": "TikTok यहाँ लोड नहीं हो सकता।",
+		"watch": "TikTok पर देखें"
 	},
 	"consent": {
 		"box": "YouTube को, जो Google की एक सेवा है, इस डिवाइस पर लोड होने की अनुमति दें।",

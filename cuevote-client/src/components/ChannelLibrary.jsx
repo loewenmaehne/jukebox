@@ -6,12 +6,14 @@ import { Search, Music2, ChevronDown } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
 import { dangerousHtml } from '../utils/sanitizeHtml';
 import { Track } from "./Track";
+import { hasTikToks } from "../utils/trackKeys";
 
 export function ChannelLibrary({
 	history = [],
 	onAdd, // New prop to add video to queue
 	onDelete,
 	onPreview,
+	onPreviewTikTok,
 	onRecommend,
 	activeSuggestionId,
 	suggestions,
@@ -66,6 +68,8 @@ export function ChannelLibrary({
 
 		return result;
 	}, [uniqueVideos, searchQuery]);
+
+	const isMixed = useMemo(() => hasTikToks(filteredVideos), [filteredVideos]);
 
 	// Reset displayed count when search changes
 	useEffect(() => {
@@ -171,6 +175,8 @@ export function ChannelLibrary({
 									onAdd={onAdd}
 									onDelete={onDelete ? () => onDelete(track.videoId) : undefined}
 									onPreview={onPreview}
+									onPreviewTikTok={onPreviewTikTok}
+									showsSource={isMixed}
 									onRecommend={onRecommend}
 									activeSuggestionId={activeSuggestionId}
 									suggestions={suggestions}
@@ -201,6 +207,7 @@ ChannelLibrary.propTypes = {
 	onAdd: PropTypes.func,
 	onDelete: PropTypes.func,
 	onPreview: PropTypes.func,
+	onPreviewTikTok: PropTypes.func,
 	onRecommend: PropTypes.func,
 	activeSuggestionId: PropTypes.string,
 	suggestions: PropTypes.array,

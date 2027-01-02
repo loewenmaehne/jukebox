@@ -128,7 +128,7 @@ export default {
 		"accept": "Terima",
 		"withdraw": "Tarik balik persetujuan saya",
 		"withdrawnTitle": "Anda telah menarik balik persetujuan anda.",
-		"withdrawnBody": "YouTube, Apple Music dan log masuk Google tidak lagi dimuatkan pada peranti ini sehingga anda bersetuju semula.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok dan log masuk Google tidak lagi dimuatkan pada peranti ini sehingga anda bersetuju semula.",
 		"withdrawnAppleHost": "Jika anda hos saluran Apple Music, pemain Apple masih dimuatkan apabila anda membuka saluran itu.",
 		"later": "Nanti dulu",
 		"load": "Muatkan YouTube",
@@ -569,6 +569,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Masa mula lebih daripada 60 hari lagi. Pilih tarikh yang lebih awal.",
 			"PROGRAMME_BAD_CUT": "Satu bahagian tamat sebelum ia bermula. Betulkan masanya."
 		}
+	},
+	"tikTok": {
+		"allow": "Benarkan video TikTok",
+		"allowHint": "Tetamu juga boleh menambah pautan TikTok.",
+		"placeholder": "Tajuk video atau pautan TikTok",
+		"loadTitle": "Muatkan TikTok?",
+		"load": "Muatkan TikTok",
+		"details": "Jika dibenarkan, CueVote memuatkan pemain TikTok. TikTok menerima alamat IP anda dan boleh menyimpan data pada peranti ini (lihat {tikTokPolicy}).",
+		"policy": "Dasar Privasi TikTok",
+		"asksToo": "Selepas itu, TikTok sendiri bertanya tentang kuki sekali dalam pemainnya.",
+		"asksHere": "TikTok bertanya tentang kuki dalam video.",
+		"answer": "Jawab",
+		"answerKeys": "Pilih dengan kekunci anak panah. OK menjawab, Kembali menamatkan.",
+		"onlyThere": "Video ini hanya boleh dimainkan terus di TikTok.",
+		"busy": "TikTok tidak memaparkan video di sini buat masa ini.",
+		"failed": "TikTok tidak dapat dimuatkan di sini.",
+		"watch": "Tonton di TikTok"
 	},
 	"consent": {
 		"box": "Saya membenarkan YouTube, perkhidmatan Google, dimuatkan pada peranti ini.",

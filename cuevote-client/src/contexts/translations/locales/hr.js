@@ -128,7 +128,7 @@ export default {
 		"accept": "Prihvati",
 		"withdraw": "Povuci moju privolu",
 		"withdrawnTitle": "Vaša privola je povučena.",
-		"withdrawnBody": "YouTube, Apple Music i prijava putem Googlea više se ne učitavaju na ovom uređaju dok ponovno ne date privolu.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok i prijava putem Googlea više se ne učitavaju na ovom uređaju dok ponovno ne date privolu.",
 		"withdrawnAppleHost": "Ako ste domaćin Apple Music kanala, Appleov player se ipak učitava kad otvorite kanal.",
 		"later": "Ne sada",
 		"load": "Učitaj YouTube",
@@ -579,6 +579,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Početak je za više od 60 dana. Odaberite raniji datum.",
 			"PROGRAMME_BAD_CUT": "Jedan isječak završava prije nego što počne. Ispravite njegova vremena."
 		}
+	},
+	"tikTok": {
+		"allow": "Dopusti TikTok videe",
+		"allowHint": "Gosti tada mogu dodavati i TikTok poveznice.",
+		"placeholder": "Naslov videa ili TikTok poveznica",
+		"loadTitle": "Učitati TikTok?",
+		"load": "Učitaj TikTok",
+		"details": "Ako to dopustite, CueVote učitava TikTokov player. TikTok dobiva vašu IP adresu i može pohranjivati podatke na ovom uređaju (pogledajte {tikTokPolicy}).",
+		"policy": "TikTokova pravila o privatnosti",
+		"asksToo": "TikTok zatim u svojem playeru jednom sam pita za kolačiće.",
+		"asksHere": "TikTok u videu pita za kolačiće.",
+		"answer": "Odgovori",
+		"answerKeys": "Birajte strelicama. OK odgovara, Natrag završava.",
+		"onlyThere": "Ovaj se video reproducira samo na samom TikToku.",
+		"busy": "TikTok ovdje trenutačno ne prikazuje videe.",
+		"failed": "TikTok se ovdje ne može učitati.",
+		"watch": "Gledaj na TikToku"
 	},
 	"consent": {
 		"box": "YouTube, usluga tvrtke Google, smije se učitavati na ovom uređaju.",

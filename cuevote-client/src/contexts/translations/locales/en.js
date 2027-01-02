@@ -128,7 +128,7 @@ export default {
 		"accept": "Accept",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnBody": "YouTube, Google sign-in, Apple Music and TikTok no longer load on this device until you accept again.",
 		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
 		"later": "Not now",
 		"load": "Load YouTube",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "The start is more than 60 days ahead. Choose an earlier date.",
 			"PROGRAMME_BAD_CUT": "One part ends before it starts. Correct its times."
 		}
+	},
+	"tikTok": {
+		"allow": "Allow TikToks",
+		"allowHint": "Guests can then add TikTok links as well.",
+		"placeholder": "Video name or TikTok link",
+		"loadTitle": "Load TikTok?",
+		"load": "Load TikTok",
+		"details": "If you allow it, CueVote loads TikTok's player. TikTok receives your IP address and can store data on this device (see the {tikTokPolicy}).",
+		"policy": "TikTok Privacy Policy",
+		"asksToo": "TikTok then asks about cookies itself, once, in its player.",
+		"asksHere": "TikTok is asking about cookies in the video.",
+		"answer": "Answer",
+		"answerKeys": "Choose with the arrow keys. OK answers, Back ends.",
+		"onlyThere": "This video plays only on TikTok itself.",
+		"busy": "TikTok is not showing videos here right now.",
+		"failed": "TikTok cannot be loaded here.",
+		"watch": "Watch on TikTok"
 	},
 	"consent": {
 		"box": "YouTube, a service of Google, may load on this device.",

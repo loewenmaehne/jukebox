@@ -128,7 +128,7 @@ export default {
 		"accept": "ยอมรับ",
 		"withdraw": "ถอนความยินยอมของฉัน",
 		"withdrawnTitle": "คุณถอนความยินยอมแล้ว",
-		"withdrawnBody": "YouTube, Apple Music และการเข้าสู่ระบบด้วย Google จะไม่โหลดบนอุปกรณ์นี้อีก จนกว่าคุณจะให้ความยินยอมอีกครั้ง",
+		"withdrawnBody": "YouTube, Apple Music, TikTok และการเข้าสู่ระบบด้วย Google จะไม่โหลดบนอุปกรณ์นี้อีก จนกว่าคุณจะให้ความยินยอมอีกครั้ง",
 		"withdrawnAppleHost": "หากคุณเป็นเจ้าภาพของช่อง Apple Music เครื่องเล่นของ Apple จะยังคงโหลดเมื่อคุณเปิดช่องนั้น",
 		"later": "ไว้ก่อน",
 		"load": "โหลด YouTube",
@@ -569,6 +569,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "เวลาเริ่มอยู่ห่างเกิน 60 วัน เลือกวันที่ที่เร็วกว่านี้",
 			"PROGRAMME_BAD_CUT": "มีช่วงหนึ่งจบก่อนจะเริ่ม แก้ไขเวลาของช่วงนั้น"
 		}
+	},
+	"tikTok": {
+		"allow": "อนุญาตวิดีโอ TikTok",
+		"allowHint": "แขกจะเพิ่มลิงก์ TikTok ได้ด้วย",
+		"placeholder": "ชื่อวิดีโอหรือลิงก์ TikTok",
+		"loadTitle": "โหลด TikTok หรือไม่?",
+		"load": "โหลด TikTok",
+		"details": "เมื่อคุณอนุญาตแล้ว CueVote จะโหลดเครื่องเล่นของ TikTok โดย TikTok จะได้รับที่อยู่ IP ของคุณ และสามารถเก็บข้อมูลบนอุปกรณ์นี้ได้ (ดู{tikTokPolicy})",
+		"policy": "นโยบายความเป็นส่วนตัวของ TikTok",
+		"asksToo": "จากนั้น TikTok จะถามเรื่องคุกกี้เองหนึ่งครั้งในเครื่องเล่น",
+		"asksHere": "TikTok กำลังถามเรื่องคุกกี้ในวิดีโอ",
+		"answer": "ตอบ",
+		"answerKeys": "เลือกด้วยปุ่มลูกศร กด OK เพื่อตอบ กดย้อนกลับเพื่อจบ",
+		"onlyThere": "วิดีโอนี้เล่นได้เฉพาะบน TikTok เท่านั้น",
+		"busy": "ขณะนี้ TikTok ไม่แสดงวิดีโอที่นี่",
+		"failed": "ไม่สามารถโหลด TikTok ที่นี่ได้",
+		"watch": "ดูบน TikTok"
 	},
 	"consent": {
 		"box": "ฉันอนุญาตให้โหลด YouTube ซึ่งเป็นบริการของ Google บนอุปกรณ์นี้",

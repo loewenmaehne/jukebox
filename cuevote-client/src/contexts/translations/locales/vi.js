@@ -128,7 +128,7 @@ export default {
 		"accept": "Chấp nhận",
 		"withdraw": "Rút lại sự đồng ý của tôi",
 		"withdrawnTitle": "Bạn đã rút lại sự đồng ý.",
-		"withdrawnBody": "YouTube, Apple Music và tính năng đăng nhập với Google sẽ không còn được tải trên thiết bị này cho đến khi bạn đồng ý lần nữa.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok và tính năng đăng nhập với Google sẽ không còn được tải trên thiết bị này cho đến khi bạn đồng ý lần nữa.",
 		"withdrawnAppleHost": "Nếu bạn là người tổ chức một kênh Apple Music, trình phát của Apple vẫn được tải khi bạn mở kênh đó.",
 		"later": "Để sau",
 		"load": "Tải YouTube",
@@ -569,6 +569,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Giờ bắt đầu còn hơn 60 ngày nữa. Hãy chọn ngày sớm hơn.",
 			"PROGRAMME_BAD_CUT": "Một đoạn kết thúc trước khi bắt đầu. Hãy sửa thời gian của đoạn đó."
 		}
+	},
+	"tikTok": {
+		"allow": "Cho phép video TikTok",
+		"allowHint": "Khách khi đó có thể thêm cả link TikTok.",
+		"placeholder": "Tên video hoặc link TikTok",
+		"loadTitle": "Tải TikTok?",
+		"load": "Tải TikTok",
+		"details": "Nếu bạn cho phép, CueVote tải trình phát của TikTok. TikTok nhận được địa chỉ IP của bạn và có thể lưu dữ liệu trên thiết bị này (xem {tikTokPolicy}).",
+		"policy": "Chính sách bảo mật của TikTok",
+		"asksToo": "Sau đó, chính TikTok sẽ hỏi một lần về cookie trong trình phát của họ.",
+		"asksHere": "TikTok đang hỏi về cookie trong video.",
+		"answer": "Trả lời",
+		"answerKeys": "Chọn bằng các phím mũi tên. OK để trả lời, Quay lại để kết thúc.",
+		"onlyThere": "Video này chỉ phát được trên chính TikTok.",
+		"busy": "Hiện TikTok không hiển thị video ở đây.",
+		"failed": "Không thể tải TikTok ở đây.",
+		"watch": "Xem trên TikTok"
 	},
 	"consent": {
 		"box": "Tôi cho phép tải YouTube, một dịch vụ của Google, trên thiết bị này.",

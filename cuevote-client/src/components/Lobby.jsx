@@ -201,12 +201,15 @@ export function Lobby() {
     const [languageFlagOpen, setLanguageFlagOpen] = useState(false);
     const [createFlagSearch, setCreateFlagSearch] = useState("");
     const [provider, setProvider] = useState('youtube');
+    // A new channel for videos takes TikToks as well, unless its host says no.
+    const [allowTikTok, setAllowTikTok] = useState(true);
     // The lobby names the host only if they say so. Off again with every
     // opening of the dialog.
     const [showHost, setShowHost] = useState(false);
     // Whether the server has Apple Music: null until it has answered.
     const [appleMusic, setAppleMusic] = useState(null);
     const appleMusicAvailable = appleMusic === true;
+    const takesVideos = !appleMusicAvailable || provider === 'youtube';
 
     // The start page says once that the consent is withdrawn. Never beside the
     // consent card: once that is asked for, or a consent is given again, it
@@ -325,6 +328,7 @@ export function Lobby() {
         setCreatePassword("");
         setShowHost(false);
         setProvider('youtube');
+        setAllowTikTok(true);
         setLanguageFlag('international');
         setLanguageFlagOpen(false);
         setCreateFlagSearch("");
@@ -861,7 +865,8 @@ export function Lobby() {
                 isPrivate,
                 ...(isPrivate ? { password: createPassword } : {}),
                 languageFlag,
-                provider: appleMusicAvailable ? provider : 'youtube'
+                provider: takesVideos ? 'youtube' : provider,
+                allowTikTok: takesVideos && allowTikTok
             }
         });
         waitForChannel(sent);
@@ -1351,6 +1356,16 @@ export function Lobby() {
                                             {provider === 'apple' && (
                                                 <p className="mt-2 text-xs text-ink-2 animate-in fade-in slide-in-from-top-1 duration-200">{t('appleMusic.sourceHint')}</p>
                                             )}
+                                        </div>
+                                    )}
+
+                                    {takesVideos && (
+                                        <div className="flex flex-wrap items-center justify-end gap-x-3 rounded-xl border border-line bg-page py-2 pl-4 pr-3">
+                                            <label id="create-tiktok-label" htmlFor="create-tiktok" className="min-w-0 flex-1 basis-36 cursor-pointer py-1 [overflow-wrap:anywhere]">
+                                                <span className="block text-sm text-ink">{t('tikTok.allow')}</span>
+                                                <span className="block text-xs text-ink-2">{t('tikTok.allowHint')}</span>
+                                            </label>
+                                            <Toggle id="create-tiktok" on={allowTikTok} onChange={setAllowTikTok} labelledBy="create-tiktok-label" />
                                         </div>
                                     )}
 

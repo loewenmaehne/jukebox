@@ -128,7 +128,7 @@ export default {
 		"accept": "قبول",
 		"withdraw": "سحب موافقتي",
 		"withdrawnTitle": "تم سحب موافقتك.",
-		"withdrawnBody": "لن يتم بعد الآن تحميل YouTube ولا تسجيل الدخول باستخدام Google ولا Apple Music على هذا الجهاز حتى توافق من جديد.",
+		"withdrawnBody": "لن يتم بعد الآن تحميل YouTube ولا تسجيل الدخول باستخدام Google ولا Apple Music ولا TikTok على هذا الجهاز حتى توافق من جديد.",
 		"withdrawnAppleHost": "إذا كنت تستضيف قناة Apple Music، فسيظل مشغّل Apple يُحمَّل عندما تفتحها.",
 		"later": "ليس الآن",
 		"load": "تحميل YouTube",
@@ -594,6 +594,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "وقت البدء بعد أكثر من 60 يومًا. اختر تاريخًا أبكر.",
 			"PROGRAMME_BAD_CUT": "أحد الأجزاء ينتهي قبل أن يبدأ. صحّح أوقاته."
 		}
+	},
+	"tikTok": {
+		"allow": "السماح بمقاطع TikTok",
+		"allowHint": "يمكن للضيوف عندها إضافة روابط TikTok أيضًا.",
+		"placeholder": "عنوان فيديو أو رابط TikTok",
+		"loadTitle": "تحميل TikTok؟",
+		"load": "تحميل TikTok",
+		"details": "إذا سمحت بذلك، يحمّل CueVote مشغّل TikTok. تحصل TikTok على عنوان IP الخاص بك، ويمكنها تخزين بيانات على هذا الجهاز (راجع {tikTokPolicy}).",
+		"policy": "سياسة خصوصية TikTok",
+		"asksToo": "بعد ذلك تسألك TikTok بنفسها مرة واحدة عن ملفات تعريف الارتباط داخل مشغّلها.",
+		"asksHere": "تسأل TikTok عن ملفات تعريف الارتباط داخل الفيديو.",
+		"answer": "إجابة",
+		"answerKeys": "اختر بأزرار الأسهم. زر OK للإجابة، وزر الرجوع للإنهاء.",
+		"onlyThere": "يعمل هذا الفيديو على TikTok نفسه فقط.",
+		"busy": "لا يعرض TikTok مقاطع فيديو هنا حاليًا.",
+		"failed": "يتعذّر تحميل TikTok هنا.",
+		"watch": "مشاهدة على TikTok"
 	},
 	"consent": {
 		"box": "أسمح بتحميل YouTube، وهو خدمة من Google، على هذا الجهاز.",

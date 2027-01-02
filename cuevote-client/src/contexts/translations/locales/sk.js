@@ -128,7 +128,7 @@ export default {
 		"accept": "Prijať",
 		"withdraw": "Odvolať svoj súhlas",
 		"withdrawnTitle": "Váš súhlas je odvolaný.",
-		"withdrawnBody": "YouTube, Apple Music a prihlásenie cez Google sa na tomto zariadení už nebudú načítavať, kým znova nedáte súhlas.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok a prihlásenie cez Google sa na tomto zariadení už nebudú načítavať, kým znova nedáte súhlas.",
 		"withdrawnAppleHost": "Ak ste hostiteľom kanála Apple Music, prehrávač Apple sa napriek tomu načíta, keď kanál otvoríte.",
 		"later": "Teraz nie",
 		"load": "Načítať YouTube",
@@ -584,6 +584,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Začiatok je o viac ako 60 dní. Zvoľte skorší dátum.",
 			"PROGRAMME_BAD_CUT": "Jeden úsek končí skôr, ako začne. Opravte jeho časy."
 		}
+	},
+	"tikTok": {
+		"allow": "Povoliť videá z TikToku",
+		"allowHint": "Hostia potom môžu pridávať aj odkazy na TikTok.",
+		"placeholder": "Názov videa alebo odkaz na TikTok",
+		"loadTitle": "Načítať TikTok?",
+		"load": "Načítať TikTok",
+		"details": "Ak to povolíte, CueVote načíta prehrávač TikToku. TikTok získa vašu IP adresu a môže na tomto zariadení ukladať údaje (pozrite si {tikTokPolicy}).",
+		"policy": "pravidlá ochrany súkromia TikToku",
+		"asksToo": "TikTok sa potom vo svojom prehrávači raz sám opýta na súbory cookie.",
+		"asksHere": "TikTok sa vo videu pýta na súbory cookie.",
+		"answer": "Odpovedať",
+		"answerKeys": "Vyberte šípkami. OK odpovie, Späť ukončí.",
+		"onlyThere": "Toto video hrá iba priamo na TikToku.",
+		"busy": "TikTok tu práve nezobrazuje videá.",
+		"failed": "TikTok sa tu nedá načítať.",
+		"watch": "Sledovať na TikToku"
 	},
 	"consent": {
 		"box": "YouTube, služba spoločnosti Google, sa na tomto zariadení smie načítavať.",

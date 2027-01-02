@@ -128,7 +128,7 @@ export default {
 		"accept": "Kabul et",
 		"withdraw": "Rızamı geri al",
 		"withdrawnTitle": "Rızanızı geri aldınız.",
-		"withdrawnBody": "Siz yeniden rıza verene kadar YouTube, Google ile giriş ve Apple Music artık bu cihazda yüklenmez.",
+		"withdrawnBody": "Siz yeniden rıza verene kadar YouTube, Google ile giriş, Apple Music ve TikTok artık bu cihazda yüklenmez.",
 		"withdrawnAppleHost": "Bir Apple Music kanalının ev sahibiyseniz, kanalı açtığınızda Apple'ın oynatıcısı yine de yüklenir.",
 		"later": "Şimdi değil",
 		"load": "YouTube'u yükle",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Başlangıç 60 günden daha ileride. Daha erken bir tarih seçin.",
 			"PROGRAMME_BAD_CUT": "Bir kesit başlamadan önce bitiyor. Zamanlarını düzeltin."
 		}
+	},
+	"tikTok": {
+		"allow": "TikTok videolarına izin ver",
+		"allowHint": "Misafirler bu durumda TikTok bağlantıları da ekleyebilir.",
+		"placeholder": "Video adı veya TikTok bağlantısı",
+		"loadTitle": "TikTok yüklensin mi?",
+		"load": "TikTok'u yükle",
+		"details": "İzin verirseniz CueVote, TikTok'un oynatıcısını yükler. TikTok, IP adresinizi alır ve bu cihazda veri depolayabilir (bkz. {tikTokPolicy}).",
+		"policy": "TikTok Gizlilik Politikası",
+		"asksToo": "Ardından TikTok, oynatıcısında çerezleri bir kez kendisi sorar.",
+		"asksHere": "TikTok videoda çerezleri soruyor.",
+		"answer": "Yanıtla",
+		"answerKeys": "Yön tuşlarıyla seçin. OK yanıtlar, Geri bitirir.",
+		"onlyThere": "Bu video yalnızca doğrudan TikTok'ta oynatılır.",
+		"busy": "TikTok şu anda burada video göstermiyor.",
+		"failed": "TikTok burada yüklenemiyor.",
+		"watch": "TikTok'ta İzle"
 	},
 	"consent": {
 		"box": "Bir Google hizmeti olan YouTube'un bu cihazda yüklenmesine izin veriyorum.",

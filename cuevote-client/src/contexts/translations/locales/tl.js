@@ -128,7 +128,7 @@ export default {
 		"accept": "Tanggapin",
 		"withdraw": "Bawiin ang pahintulot ko",
 		"withdrawnTitle": "Binawi mo na ang iyong pahintulot.",
-		"withdrawnBody": "Hindi na maglo-load sa device na ito ang YouTube, ang pag-sign in gamit ang Google, at ang Apple Music hangga't hindi ka muling pumapayag.",
+		"withdrawnBody": "Hindi na maglo-load sa device na ito ang YouTube, ang pag-sign in gamit ang Google, ang Apple Music, at ang TikTok hangga't hindi ka muling pumapayag.",
 		"withdrawnAppleHost": "Kung host ka ng isang Apple Music channel, maglo-load pa rin ang player ng Apple kapag binuksan mo ang channel.",
 		"later": "Sa susunod",
 		"load": "I-load ang YouTube",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Mahigit 60 araw pa bago ang simula. Pumili ng mas maagang petsa.",
 			"PROGRAMME_BAD_CUT": "May bahaging natatapos bago ito magsimula. Itama ang mga oras nito."
 		}
+	},
+	"tikTok": {
+		"allow": "Payagan ang mga video ng TikTok",
+		"allowHint": "Puwede nang magdagdag ang mga bisita ng mga link sa TikTok.",
+		"placeholder": "Pamagat ng video o link sa TikTok",
+		"loadTitle": "I-load ang TikTok?",
+		"load": "I-load ang TikTok",
+		"details": "Kapag pinayagan mo ito, ilo-load ng CueVote ang player ng TikTok. Natatanggap ng TikTok ang iyong IP address, at maaari itong mag-store ng data sa device na ito (tingnan ang {tikTokPolicy}).",
+		"policy": "Patakaran sa Privacy ng TikTok",
+		"asksToo": "Pagkatapos, ang TikTok mismo ang magtatanong nang isang beses tungkol sa cookies sa player nito.",
+		"asksHere": "Nagtatanong ang TikTok tungkol sa cookies sa loob ng video.",
+		"answer": "Sumagot",
+		"answerKeys": "Pumili gamit ang mga arrow key. OK ang sasagot, Bumalik ang tatapos.",
+		"onlyThere": "Sa TikTok lang mismo nagpe-play ang video na ito.",
+		"busy": "Hindi nagpapakita ng mga video rito ang TikTok sa ngayon.",
+		"failed": "Hindi ma-load ang TikTok dito.",
+		"watch": "Panoorin sa TikTok"
 	},
 	"consent": {
 		"box": "Pinapayagan kong mag-load sa device na ito ang YouTube, isang serbisyo ng Google.",

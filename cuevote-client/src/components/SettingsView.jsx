@@ -105,6 +105,7 @@ export function SettingsView({
 	suggestionsEnabled,
 	autoApproveKnown,
 	musicOnly,
+	allowTikTok,
 	maxDuration,
 	maxQueueSize,
 	duplicateCooldown,
@@ -215,6 +216,13 @@ export function SettingsView({
 						{!isAppleRoom && (
 							<Row label={t('header.musicOnly')}>
 								{(id) => <Toggle on={musicOnly} onChange={set('musicOnly')} labelledBy={id} />}
+							</Row>
+						)}
+
+						{/* A TikTok is no music video: with "Music only" there are none. */}
+						{!isAppleRoom && !musicOnly && (
+							<Row label={t('tikTok.allow')} help={t('tikTok.allowHint')}>
+								{(id) => <Toggle on={allowTikTok} onChange={set('allowTikTok')} labelledBy={id} />}
 							</Row>
 						)}
 
@@ -402,6 +410,7 @@ SettingsView.propTypes = {
 	suggestionsEnabled: PropTypes.bool,
 	autoApproveKnown: PropTypes.bool,
 	musicOnly: PropTypes.bool,
+	allowTikTok: PropTypes.bool,
 	maxDuration: PropTypes.number,
 	maxQueueSize: PropTypes.number,
 	duplicateCooldown: PropTypes.number,

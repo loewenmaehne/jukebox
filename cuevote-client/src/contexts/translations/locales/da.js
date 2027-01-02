@@ -128,7 +128,7 @@ export default {
 		"accept": "Accepter",
 		"withdraw": "Træk mit samtykke tilbage",
 		"withdrawnTitle": "Dit samtykke er trukket tilbage.",
-		"withdrawnBody": "YouTube, Google-login og Apple Music indlæses ikke længere på denne enhed, før du giver dit samtykke igen.",
+		"withdrawnBody": "YouTube, Google-login, Apple Music og TikTok indlæses ikke længere på denne enhed, før du giver dit samtykke igen.",
 		"withdrawnAppleHost": "Hvis du er vært for en Apple Music-kanal, indlæses Apples afspiller stadig, når du åbner kanalen.",
 		"later": "Ikke nu",
 		"load": "Indlæs YouTube",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Starttiden ligger mere end 60 dage ude i fremtiden. Vælg en tidligere dato.",
 			"PROGRAMME_BAD_CUT": "Et udsnit slutter, før det begynder. Ret dets tider."
 		}
+	},
+	"tikTok": {
+		"allow": "Tillad TikTok-videoer",
+		"allowHint": "Gæster kan så også tilføje TikTok-links.",
+		"placeholder": "Videotitel eller TikTok-link",
+		"loadTitle": "Vil du indlæse TikTok?",
+		"load": "Indlæs TikTok",
+		"details": "Hvis du tillader det, indlæser CueVote TikToks afspiller. TikTok får din IP-adresse og kan gemme data på denne enhed (se {tikTokPolicy}).",
+		"policy": "TikToks privatlivspolitik",
+		"asksToo": "TikTok spørger derefter selv én gang om cookies i sin afspiller.",
+		"asksHere": "TikTok spørger om cookies i videoen.",
+		"answer": "Svar",
+		"answerKeys": "Vælg med piletasterne. OK svarer, Tilbage afslutter.",
+		"onlyThere": "Denne video afspilles kun på selve TikTok.",
+		"busy": "TikTok viser ikke videoer her lige nu.",
+		"failed": "TikTok kan ikke indlæses her.",
+		"watch": "Se på TikTok"
 	},
 	"consent": {
 		"box": "YouTube, en tjeneste fra Google, må gerne indlæses på denne enhed.",

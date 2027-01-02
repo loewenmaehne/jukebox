@@ -128,7 +128,7 @@ export default {
 		"accept": "אישור",
 		"withdraw": "בטל את ההסכמה שלי",
 		"withdrawnTitle": "ביטלת את ההסכמה שלך.",
-		"withdrawnBody": "מעכשיו YouTube, Apple Music וההתחברות עם Google לא ייטענו במכשיר הזה עד שתסכים שוב.",
+		"withdrawnBody": "מעכשיו YouTube, Apple Music, TikTok וההתחברות עם Google לא ייטענו במכשיר הזה עד שתסכים שוב.",
 		"withdrawnAppleHost": "אם אתה מארח ערוץ Apple Music, הנגן של Apple עדיין ייטען כשתפתח את הערוץ.",
 		"later": "לא עכשיו",
 		"load": "טען את YouTube",
@@ -579,6 +579,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "ההתחלה בעוד יותר מ-60 יום. יש לבחור תאריך מוקדם יותר.",
 			"PROGRAMME_BAD_CUT": "אחד הקטעים מסתיים לפני שהוא מתחיל. יש לתקן את הזמנים שלו."
 		}
+	},
+	"tikTok": {
+		"allow": "אפשר סרטוני TikTok",
+		"allowHint": "אורחים יוכלו להוסיף גם קישורי TikTok.",
+		"placeholder": "כותרת או קישור TikTok",
+		"loadTitle": "לטעון את TikTok?",
+		"load": "טען את TikTok",
+		"details": "אם תאשר, CueVote יטען את הנגן של TikTok. TikTok מקבלת את כתובת ה-IP שלך ויכולה לשמור נתונים במכשיר הזה (ראה את {tikTokPolicy}).",
+		"policy": "מדיניות הפרטיות של TikTok",
+		"asksToo": "לאחר מכן TikTok שואלת בעצמה פעם אחת על קובצי Cookie, בתוך הנגן שלה.",
+		"asksHere": "‏TikTok שואלת על קובצי Cookie בתוך הסרטון.",
+		"answer": "מענה",
+		"answerKeys": "בחר עם מקשי החצים. ‏OK עונה, ״חזרה״ מסיים.",
+		"onlyThere": "הסרטון הזה מתנגן רק ב-TikTok עצמו.",
+		"busy": "‏TikTok לא מציגה כאן סרטונים כרגע.",
+		"failed": "אי אפשר לטעון כאן את TikTok.",
+		"watch": "צפה ב-TikTok"
 	},
 	"consent": {
 		"box": "מותר ל-YouTube, שירות של Google, להיטען במכשיר הזה.",

@@ -128,7 +128,7 @@ export default {
 		"accept": "同意する",
 		"withdraw": "同意を撤回する",
 		"withdrawnTitle": "同意を撤回しました。",
-		"withdrawnBody": "もう一度同意するまで、このデバイスでは YouTube、Google ログイン、Apple Music は読み込まれません。",
+		"withdrawnBody": "もう一度同意するまで、このデバイスでは YouTube、Google ログイン、Apple Music、TikTok は読み込まれません。",
 		"withdrawnAppleHost": "あなたが主催する Apple Music チャンネルを開くときは、Apple のプレーヤーがこれまでどおり読み込まれます。",
 		"later": "あとで",
 		"load": "YouTube を読み込む",
@@ -569,6 +569,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "開始時刻が60日より先です。もっと前の日付を選んでください。",
 			"PROGRAMME_BAD_CUT": "開始より前に終わる区間があります。その時間を修正してください。"
 		}
+	},
+	"tikTok": {
+		"allow": "TikTokの動画を許可",
+		"allowHint": "ゲストはTikTokのリンクも追加できるようになります。",
+		"placeholder": "動画名またはTikTokのリンク",
+		"loadTitle": "TikTok を読み込みますか？",
+		"load": "TikTok を読み込む",
+		"details": "許可すると、CueVote は TikTok のプレーヤーを読み込みます。TikTok にはあなたの IP アドレスが伝わり、TikTok はこのデバイスにデータを保存することができます（{tikTokPolicy}を参照）。",
+		"policy": "TikTok のプライバシーポリシー",
+		"asksToo": "その後、TikTok がプレーヤー内で Cookie について一度だけ確認します。",
+		"asksHere": "動画内でTikTokがCookieについて確認しています。",
+		"answer": "回答する",
+		"answerKeys": "矢印キーで選び、OKで回答します。「戻る」で終了します。",
+		"onlyThere": "この動画はTikTok上でのみ再生できます。",
+		"busy": "現在、TikTokはここで動画を表示していません。",
+		"failed": "ここではTikTokを読み込めません。",
+		"watch": "TikTokで見る"
 	},
 	"consent": {
 		"box": "Google のサービスである YouTube を、このデバイスで読み込むことを許可します。",

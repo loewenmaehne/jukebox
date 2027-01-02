@@ -128,7 +128,7 @@ export default {
 		"accept": "Terima",
 		"withdraw": "Tarik kembali persetujuan saya",
 		"withdrawnTitle": "Anda telah menarik kembali persetujuan Anda.",
-		"withdrawnBody": "YouTube, Apple Music, dan fitur masuk dengan Google tidak lagi dimuat di perangkat ini sampai Anda memberikan persetujuan lagi.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok, dan fitur masuk dengan Google tidak lagi dimuat di perangkat ini sampai Anda memberikan persetujuan lagi.",
 		"withdrawnAppleHost": "Jika Anda menjadi tuan rumah kanal Apple Music, pemutar Apple tetap dimuat saat Anda membuka kanal itu.",
 		"later": "Nanti saja",
 		"load": "Muat YouTube",
@@ -569,6 +569,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Waktu mulai lebih dari 60 hari lagi. Pilih tanggal yang lebih awal.",
 			"PROGRAMME_BAD_CUT": "Ada bagian yang berakhir sebelum dimulai. Perbaiki waktunya."
 		}
+	},
+	"tikTok": {
+		"allow": "Izinkan video TikTok",
+		"allowHint": "Tamu juga dapat menambahkan link TikTok.",
+		"placeholder": "Judul video atau link TikTok",
+		"loadTitle": "Muat TikTok?",
+		"load": "Muat TikTok",
+		"details": "Jika diizinkan, CueVote memuat pemutar TikTok. TikTok menerima alamat IP Anda dan dapat menyimpan data di perangkat ini (lihat {tikTokPolicy}).",
+		"policy": "Kebijakan Privasi TikTok",
+		"asksToo": "Setelah itu, TikTok sendiri menanyakan soal cookie satu kali di pemutarnya.",
+		"asksHere": "TikTok menanyakan soal cookie di dalam video.",
+		"answer": "Jawab",
+		"answerKeys": "Pilih dengan tombol panah. OK menjawab, Kembali mengakhiri.",
+		"onlyThere": "Video ini hanya bisa diputar langsung di TikTok.",
+		"busy": "Saat ini TikTok tidak menampilkan video di sini.",
+		"failed": "TikTok tidak dapat dimuat di sini.",
+		"watch": "Tonton di TikTok"
 	},
 	"consent": {
 		"box": "YouTube, layanan dari Google, boleh dimuat di perangkat ini.",

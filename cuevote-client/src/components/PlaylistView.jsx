@@ -10,6 +10,7 @@ import { ChannelLibrary } from "./ChannelLibrary";
 import { ReorderList } from "./ReorderList";
 import { BlockGroup, ListHeading } from "./ProgrammeList";
 import { LegalLinks } from "./LegalLinks";
+import { hasTikToks } from "../utils/trackKeys";
 
 export function PlaylistView({
     history,
@@ -19,6 +20,7 @@ export function PlaylistView({
     votes,
     votesEnabled = true,
     onPreview,
+    onPreviewTikTok,
     onDelete,
     isOwner = false,
     onRecommend,
@@ -132,6 +134,8 @@ export function PlaylistView({
     const blockRuns = !!block?.entryPlays;
 
     const isLibrary = activeTab === "library";
+    const played = history.slice(-50);
+    const isMixed = hasTikToks([...played, currentTrack, ...queue]);
 
     return (
         <div className="flex flex-col h-full bg-page text-ink relative">
@@ -142,6 +146,7 @@ export function PlaylistView({
                             onAdd={onAdd}
                             onDelete={onLibraryDelete}
                             onPreview={onPreview}
+                            onPreviewTikTok={onPreviewTikTok}
                             onRecommend={onRecommend}
                             activeSuggestionId={activeSuggestionId}
                             suggestions={suggestions}
@@ -167,7 +172,7 @@ export function PlaylistView({
                                         {history.length > 50 ? t('playlist.last50', { count: history.length }) : history.length}
                                     </span>
                                 </div>
-                                {history.slice(-50).map((track, i) => (
+                                {played.map((track, i) => (
                                     <Track
                                         key={`hist-${track.id}-${i}`}
                                         track={track}
@@ -182,6 +187,8 @@ export function PlaylistView({
                                         onAdd={onAdd}
                                         onAddSuggestion={onAdd}
                                         onPreview={onPreview}
+                                        onPreviewTikTok={onPreviewTikTok}
+                                        showsSource={isMixed}
                                         activeSuggestionId={activeSuggestionId}
                                         suggestions={suggestions}
                                         isFetchingSuggestions={isFetchingSuggestions}
@@ -210,6 +217,8 @@ export function PlaylistView({
                                     isActive={true}
                                     isExpanded={expandedTrackId === currentTrack.id}
                                     vote={votes?.[currentTrack.id] || null}
+                                    showsSource={isMixed}
+                                    showsTikTok
                                     onVote={onVote}
                                     onToggleExpand={handleToggleExpand}
                                     readOnly={true}
@@ -246,6 +255,9 @@ export function PlaylistView({
                                         readOnly={false}
                                         votesEnabled={votesEnabled}
                                         onPreview={onPreview}
+                                        onPreviewTikTok={onPreviewTikTok}
+                                        showsSource={isMixed}
+                                        showsTikTok
                                         onDelete={onDelete}
                                         onRecommend={onRecommend}
                                         onAdd={onAdd}
@@ -313,6 +325,7 @@ PlaylistView.propTypes = {
     isOwner: PropTypes.bool,
     votesEnabled: PropTypes.bool,
     onPreview: PropTypes.func,
+    onPreviewTikTok: PropTypes.func,
     onRecommend: PropTypes.func,
     onAdd: PropTypes.func,
     activeSuggestionId: PropTypes.string,

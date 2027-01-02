@@ -18,7 +18,8 @@ const ERROR_MS = 5000;
 // server's answer to its own entry: a refused vote is the room's notice, not
 // this field's. `lock`: this guest cannot add a title now; the sentence says
 // when they can again, in the place of the words that ask for a title.
-export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, serverMessage, isOwner, suggestionsEnabled, lock = null, isConnected = true, isAppleRoom = false, docked = false }) {
+// `takesTikTok`: a link to a TikTok goes in as well, and the field says so.
+export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, serverMessage, isOwner, suggestionsEnabled, lock = null, isConnected = true, isAppleRoom = false, takesTikTok = false, docked = false }) {
   const [songSuggestion, setSongSuggestion] = useState("");
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
   const [suggestionError, setSuggestionError] = useState("");
@@ -290,7 +291,7 @@ export function SuggestSongForm({ onSongSuggested, onShowSuggest, serverError, s
           onKeyDown={handleKeyPress}
           enterKeyHint={docked ? "send" : undefined}
           aria-label={docked ? t('header.suggest') : undefined}
-          placeholder={isDisabled ? t('suggest.disabledPlaceholder') : t('suggest.placeholder')}
+          placeholder={isDisabled ? t('suggest.disabledPlaceholder') : t(takesTikTok ? 'tikTok.placeholder' : 'suggest.placeholder')}
           disabled={isSubmittingSuggestion || isDisabled}
           className={`keep-open flex-1 min-w-0 px-4 rounded-full bg-card text-ink placeholder:text-ink-3 border border-line transition-[border-color,box-shadow] duration-150 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent/70 text-base disabled:opacity-60 disabled:cursor-not-allowed ${docked ? "h-11" : "h-10"}`}
         />

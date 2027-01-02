@@ -128,7 +128,7 @@ export default {
 		"accept": "Akceptuję",
 		"withdraw": "Wycofuję swoją zgodę",
 		"withdrawnTitle": "Twoja zgoda została wycofana.",
-		"withdrawnBody": "YouTube, Apple Music i logowanie przez Google nie będą się już ładować na tym urządzeniu, dopóki ponownie nie wyrazisz zgody.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok i logowanie przez Google nie będą się już ładować na tym urządzeniu, dopóki ponownie nie wyrazisz zgody.",
 		"withdrawnAppleHost": "Jeśli jesteś gospodarzem kanału Apple Music, odtwarzacz Apple i tak się załaduje, gdy otworzysz ten kanał.",
 		"later": "Nie teraz",
 		"load": "Załaduj YouTube",
@@ -584,6 +584,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Początek wypada za ponad 60 dni. Wybierz wcześniejszą datę.",
 			"PROGRAMME_BAD_CUT": "Jeden fragment kończy się, zanim się zacznie. Popraw jego czasy."
 		}
+	},
+	"tikTok": {
+		"allow": "Zezwalaj na filmy z TikToka",
+		"allowHint": "Goście mogą wtedy dodawać także linki do TikToka.",
+		"placeholder": "Tytuł filmu lub link do TikToka",
+		"loadTitle": "Załadować TikTok?",
+		"load": "Załaduj TikTok",
+		"details": "Jeśli na to zezwolisz, CueVote ładuje odtwarzacz TikToka. TikTok otrzymuje Twój adres IP i może zapisywać dane na tym urządzeniu (zobacz {tikTokPolicy}).",
+		"policy": "politykę prywatności TikToka",
+		"asksToo": "Potem TikTok sam zapyta raz o pliki cookie w swoim odtwarzaczu.",
+		"asksHere": "TikTok pyta w filmie o pliki cookie.",
+		"answer": "Odpowiedz",
+		"answerKeys": "Wybierz strzałkami. OK odpowiada, Wstecz kończy.",
+		"onlyThere": "Ten film jest odtwarzany tylko na samym TikToku.",
+		"busy": "TikTok nie pokazuje tu teraz filmów.",
+		"failed": "Nie można tu załadować TikToka.",
+		"watch": "Oglądaj na TikToku"
 	},
 	"consent": {
 		"box": "Zezwalam na ładowanie YouTube, usługi Google, na tym urządzeniu.",

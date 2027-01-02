@@ -128,7 +128,7 @@ export default {
 		"accept": "接受",
 		"withdraw": "撤回我的同意",
 		"withdrawnTitle": "你已撤回同意。",
-		"withdrawnBody": "在你再次同意之前，此设备不会再加载 YouTube、Google 登录和 Apple Music。",
+		"withdrawnBody": "在你再次同意之前，此设备不会再加载 YouTube、Google 登录、Apple Music 和 TikTok。",
 		"withdrawnAppleHost": "如果你主持 Apple Music 频道，打开该频道时仍会加载 Apple 的播放器。",
 		"later": "暂不",
 		"load": "加载 YouTube",
@@ -569,6 +569,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "开始时间距今超过 60 天。请选择更早的日期。",
 			"PROGRAMME_BAD_CUT": "有一个片段在开始前就结束了。请修正它的时间。"
 		}
+	},
+	"tikTok": {
+		"allow": "允许 TikTok 视频",
+		"allowHint": "这样访客也可以添加 TikTok 链接。",
+		"placeholder": "视频名称或 TikTok 链接",
+		"loadTitle": "要加载 TikTok 吗？",
+		"load": "加载 TikTok",
+		"details": "允许后，CueVote 会加载 TikTok 的播放器。TikTok 会获得你的 IP 地址，并可以在此设备上存储数据（见 {tikTokPolicy}）。",
+		"policy": "TikTok 隐私政策",
+		"asksToo": "之后，TikTok 会在其播放器中自行询问一次 Cookie 设置。",
+		"asksHere": "TikTok 正在视频中询问 Cookie 设置。",
+		"answer": "回答",
+		"answerKeys": "用方向键选择。按 OK 回答，按返回键结束。",
+		"onlyThere": "此视频只能在 TikTok 上播放。",
+		"busy": "TikTok 目前不在此显示视频。",
+		"failed": "无法在此加载 TikTok。",
+		"watch": "在 TikTok 观看"
 	},
 	"consent": {
 		"box": "我允许此设备加载 YouTube（Google 的一项服务）。",

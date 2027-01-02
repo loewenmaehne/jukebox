@@ -128,7 +128,7 @@ export default {
 		"accept": "Accept",
 		"withdraw": "Îmi retrag consimțământul",
 		"withdrawnTitle": "Consimțământul tău a fost retras.",
-		"withdrawnBody": "YouTube, Apple Music și autentificarea cu Google nu se mai încarcă pe acest dispozitiv până nu accepți din nou.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok și autentificarea cu Google nu se mai încarcă pe acest dispozitiv până nu accepți din nou.",
 		"withdrawnAppleHost": "Dacă ești gazda unui canal Apple Music, playerul Apple se încarcă totuși când deschizi canalul.",
 		"later": "Nu acum",
 		"load": "Încarcă YouTube",
@@ -579,6 +579,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "Începutul este peste mai mult de 60 de zile. Alege o dată mai devreme.",
 			"PROGRAMME_BAD_CUT": "Un fragment se termină înainte să înceapă. Corectează-i timpii."
 		}
+	},
+	"tikTok": {
+		"allow": "Permite videoclipuri de pe TikTok",
+		"allowHint": "Invitații pot adăuga atunci și linkuri TikTok.",
+		"placeholder": "Titlu sau link TikTok",
+		"loadTitle": "Încărcăm TikTok?",
+		"load": "Încarcă TikTok",
+		"details": "Dacă permiți acest lucru, CueVote încarcă playerul TikTok. TikTok primește adresa ta IP și poate stoca date pe acest dispozitiv (vezi {tikTokPolicy}).",
+		"policy": "politica de confidențialitate TikTok",
+		"asksToo": "Apoi, TikTok te întreabă o dată despre cookie-uri în playerul său.",
+		"asksHere": "TikTok întreabă despre cookie-uri în videoclip.",
+		"answer": "Răspunde",
+		"answerKeys": "Alege cu săgețile. OK răspunde, Înapoi încheie.",
+		"onlyThere": "Acest videoclip se redă doar direct pe TikTok.",
+		"busy": "TikTok nu afișează videoclipuri aici momentan.",
+		"failed": "TikTok nu poate fi încărcat aici.",
+		"watch": "Vezi pe TikTok"
 	},
 	"consent": {
 		"box": "Permit ca YouTube, un serviciu Google, să se încarce pe acest dispozitiv.",

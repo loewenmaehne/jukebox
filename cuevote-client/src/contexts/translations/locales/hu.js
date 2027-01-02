@@ -128,7 +128,7 @@ export default {
 		"accept": "Elfogadom",
 		"withdraw": "Hozzájárulásom visszavonása",
 		"withdrawnTitle": "Visszavontad a hozzájárulásodat.",
-		"withdrawnBody": "Mostantól a YouTube, a Google-bejelentkezés és az Apple Music nem töltődik be ezen az eszközön, amíg újra hozzá nem járulsz.",
+		"withdrawnBody": "Mostantól a YouTube, a Google-bejelentkezés, az Apple Music és a TikTok nem töltődik be ezen az eszközön, amíg újra hozzá nem járulsz.",
 		"withdrawnAppleHost": "Ha egy Apple Music-csatorna házigazdája vagy, az Apple lejátszója továbbra is betöltődik, amikor megnyitod a csatornát.",
 		"later": "Most nem",
 		"load": "YouTube betöltése",
@@ -574,6 +574,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "A kezdés több mint 60 nap múlva van. Válassz korábbi dátumot.",
 			"PROGRAMME_BAD_CUT": "Egy részlet véget ér, mielőtt elkezdődne. Javítsd ki az időpontjait."
 		}
+	},
+	"tikTok": {
+		"allow": "TikTok-videók engedélyezése",
+		"allowHint": "A vendégek ekkor TikTok-linkeket is hozzáadhatnak.",
+		"placeholder": "Videó címe vagy TikTok-link",
+		"loadTitle": "Betöltöd a TikTokot?",
+		"load": "TikTok betöltése",
+		"details": "Ha engedélyezed, a CueVote betölti a TikTok lejátszóját. A TikTok megkapja az IP-címedet, és adatokat tárolhat ezen az eszközön (lásd a {tikTokPolicy}).",
+		"policy": "TikTok Adatvédelmi irányelveit",
+		"asksToo": "Ezután a TikTok a lejátszójában egyszer maga is rákérdez a sütikre.",
+		"asksHere": "A TikTok a videóban a sütikre kérdez rá.",
+		"answer": "Válasz",
+		"answerKeys": "Válassz a nyílgombokkal. Az OK válaszol, a Vissza befejezi.",
+		"onlyThere": "Ez a videó csak magán a TikTokon játszható le.",
+		"busy": "A TikTok most nem jelenít meg itt videókat.",
+		"failed": "A TikTok itt nem tölthető be.",
+		"watch": "Megtekintés TikTokon"
 	},
 	"consent": {
 		"box": "Engedélyezem, hogy a YouTube, a Google szolgáltatása, betöltődjön ezen az eszközön.",

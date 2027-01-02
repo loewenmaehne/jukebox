@@ -7,6 +7,7 @@ import { Language } from '../contexts/LanguageContext';
 import { ReorderList } from './ReorderList';
 import { BlockGroup, BlockLine, ListHeading } from './ProgrammeList';
 import { LegalLinks } from './LegalLinks';
+import { hasTikToks } from '../utils/trackKeys';
 
 // The room's list: the block of the programme, if there is one for this
 // viewer, then the titles of the queue that wait. `block` is programmeBlock()
@@ -23,6 +24,7 @@ export function Queue({
   onToggleExpand,
   isMinimized,
   onPreview,
+  onPreviewTikTok,
   votesEnabled = true,
   onDelete,
   isOwner = false,
@@ -44,6 +46,7 @@ export function Queue({
   const blockRuns = !!block?.entryPlays;
   const phone = layout === "phone";
   const column = layout === "beside";
+  const isMixed = hasTikToks(tracks);
 
   return (
     // data-room-list: where the programme editor hands the focus back when the
@@ -76,6 +79,9 @@ export function Queue({
               onVote={onVote}
               onToggleExpand={onToggleExpand}
               onPreview={onPreview}
+              onPreviewTikTok={onPreviewTikTok}
+              showsSource={isMixed}
+              showsTikTok
               votesEnabled={votesEnabled}
               onDelete={onDelete}
               onRecommend={onRecommend}
@@ -113,6 +119,7 @@ Queue.propTypes = {
   onToggleExpand: PropTypes.func.isRequired,
   isMinimized: PropTypes.bool.isRequired,
   onPreview: PropTypes.func,
+  onPreviewTikTok: PropTypes.func,
   votesEnabled: PropTypes.bool,
   onDelete: PropTypes.func,
   isOwner: PropTypes.bool,

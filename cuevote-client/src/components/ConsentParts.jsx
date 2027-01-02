@@ -58,6 +58,23 @@ YouTubeDetails.propTypes = {
 	className: PropTypes.string,
 };
 
+/** The same for TikTok, which asks again in its player. */
+export function TikTokDetails() {
+	const { t } = Language.useLanguage();
+	return (
+		<ul className={`space-y-1 text-start ${SMALL_PRINT}`}>
+			<li dir="auto" className={LINE}>
+				<WithLinks
+					text={t('tikTok.details')}
+					links={{ tikTokPolicy: { href: 'https://www.tiktok.com/legal/privacy-policy', label: t('tikTok.policy') } }}
+				/>
+			</li>
+			<li dir="auto" className={LINE}>{t('tikTok.asksToo')}</li>
+			<li dir="auto" className={LINE}>{t('consent.withdraw')}</li>
+		</ul>
+	);
+}
+
 /**
  * What it means that YouTube loads, and under it the box that lets it, empty
  * at first. Apart from the button: whoever presses a button to take part does

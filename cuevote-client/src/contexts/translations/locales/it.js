@@ -128,7 +128,7 @@ export default {
 		"accept": "Accetta",
 		"withdraw": "Revoca il mio consenso",
 		"withdrawnTitle": "Il tuo consenso è stato revocato.",
-		"withdrawnBody": "YouTube, Apple Music e l'accesso con Google non vengono più caricati su questo dispositivo finché non accetti di nuovo.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok e l'accesso con Google non vengono più caricati su questo dispositivo finché non accetti di nuovo.",
 		"withdrawnAppleHost": "Se sei l'host di un canale Apple Music, il player di Apple viene comunque caricato quando apri il canale.",
 		"later": "Non ora",
 		"load": "Carica YouTube",
@@ -579,6 +579,23 @@ export default {
 			"PROGRAMME_TOO_FAR": "L'ora di inizio è tra più di 60 giorni. Scegli una data precedente.",
 			"PROGRAMME_BAD_CUT": "Uno spezzone finisce prima di iniziare. Correggi i suoi tempi."
 		}
+	},
+	"tikTok": {
+		"allow": "Consenti video di TikTok",
+		"allowHint": "Gli ospiti possono così aggiungere anche link di TikTok.",
+		"placeholder": "Titolo o link di TikTok",
+		"loadTitle": "Caricare TikTok?",
+		"load": "Carica TikTok",
+		"details": "Se lo consenti, CueVote carica il player di TikTok. TikTok riceve il tuo indirizzo IP e può salvare dati su questo dispositivo (vedi l'{tikTokPolicy}).",
+		"policy": "informativa sulla privacy di TikTok",
+		"asksToo": "Dopo, TikTok chiede una volta dei cookie nel suo player.",
+		"asksHere": "TikTok chiede dei cookie nel video.",
+		"answer": "Rispondi",
+		"answerKeys": "Scegli con le frecce. OK risponde, Indietro termina.",
+		"onlyThere": "Questo video si riproduce solo su TikTok.",
+		"busy": "Al momento TikTok non mostra video qui.",
+		"failed": "Impossibile caricare TikTok qui.",
+		"watch": "Guarda su TikTok"
 	},
 	"consent": {
 		"box": "Consento che YouTube, un servizio di Google, venga caricato su questo dispositivo.",

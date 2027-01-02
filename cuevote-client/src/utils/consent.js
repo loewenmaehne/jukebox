@@ -3,10 +3,16 @@
 
 import { TEXTS_VERSION } from '../constants/legalDates';
 
-// What the visitor has said on this device: that YouTube may load, on its own
-// that Apple may, and that they agree to the terms and the privacy policy.
+// What the visitor has said on this device: that YouTube may load, each on its
+// own that Apple and that TikTok may, and that they agree to the terms and the
+// privacy policy.
 export const YOUTUBE_CONSENT = 'cuevote_cookie_consent';
 export const APPLE_CONSENT = 'cuevote_apple_consent';
+export const TIKTOK_CONSENT = 'cuevote_tiktok_consent';
+const CONSENTS = [YOUTUBE_CONSENT, APPLE_CONSENT, TIKTOK_CONSENT];
+// TikTok asks for cookies itself, in its player, once on every device. Somebody
+// has answered there.
+const TIKTOK_ANSWERED = 'cuevote_tiktok_answered';
 export const AGREEMENT = 'cuevote_agreement';
 // For the start page, which says once that the consent is withdrawn.
 const WITHDRAWN = 'cuevote_consent_withdrawn';
@@ -14,6 +20,7 @@ const WITHDRAWN = 'cuevote_consent_withdrawn';
 const LATER = 'cuevote_consent_later';
 // What this site stores itself. Everything else under its address comes from
 // the scripts of YouTube, Google and Apple, such as the sign-in to Apple Music.
+// TikTok stores nothing here: its player lives in a frame of its own.
 const OURS = /^cuevote_/;
 
 // A full store takes nothing more. What the visitor has said still holds in
@@ -48,14 +55,16 @@ const dropAll = (store) => {
 	for (const key of Object.keys(store)) if (!OURS.test(key)) store.removeItem(key);
 };
 
+export const hasAnsweredTikTok = () => localStorage.getItem(TIKTOK_ANSWERED) === '1';
+export const keepTikTokAnswer = () => keep(localStorage, TIKTOK_ANSWERED, '1');
+
 /**
- * Takes back both consents on this device, with what those scripts have stored
+ * Takes back all consents on this device, with what those scripts have stored
  * here, and starts over on the start page: a script stays in a page until the
  * page goes. The other tabs load anew by themselves (isWithdrawal).
  */
 export function withdrawConsent() {
-	localStorage.removeItem(YOUTUBE_CONSENT);
-	localStorage.removeItem(APPLE_CONSENT);
+	for (const key of [...CONSENTS, TIKTOK_ANSWERED]) localStorage.removeItem(key);
 	dropAll(localStorage);
 	dropAll(sessionStorage);
 	for (const cookie of document.cookie.split('; ')) {
@@ -68,7 +77,7 @@ export function withdrawConsent() {
 }
 
 /** Whether another tab has just withdrawn a consent this one may still use. */
-export const isWithdrawal = ({ key, oldValue, newValue }) => [YOUTUBE_CONSENT, APPLE_CONSENT].includes(key) && !!oldValue && !newValue;
+export const isWithdrawal = ({ key, oldValue, newValue }) => CONSENTS.includes(key) && !!oldValue && !newValue;
 
 export const askLater = () => keep(sessionStorage, LATER, '1');
 export const asksLater = () => sessionStorage.getItem(LATER) === '1';

@@ -6,9 +6,10 @@ import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Ellipsis, UserRound } from 'lucide-react';
 import { suggesterLabel } from "../utils/participation";
-import { isAppleKey } from "../utils/trackKeys";
+import { isAppleKey, isTikTokKey } from "../utils/trackKeys";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { CoverImage } from "./CoverImage";
+import { TikTokSign } from "./TikTokTile";
 
 const buildThumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 // Apple Music artwork may appear with playback or playlists, and reviewing what
@@ -73,7 +74,9 @@ export function RequestSummary({ track, t, coverClass, onOpen }) {
 	const suggester = suggesterLabel(track, t) || t('pending.unknown');
 	const summary = (
 		<>
-			{artworkFor(track) ? (
+			{isTikTokKey(track.videoId) ? (
+				<TikTokSign className={coverClass} />
+			) : artworkFor(track) ? (
 				<CoverImage
 					src={artworkFor(track)}
 					fallbackSrc={youTubeFallback(track)}
