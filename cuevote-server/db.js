@@ -1169,12 +1169,13 @@ module.exports = {
   // so that the 72 hours of a channel out of the lobby do not start again, and
   // its note when there is no new one.
   // An open report from before `countsFrom` (unix seconds) counts no more
-  // toward the lobby. A new one takes its place, too, and that counts from now.
-  // The reason `replacing` stays.
+  // toward the lobby. A new one takes its place, too: of the old one only the
+  // number stays, and how long an open report is kept counts from now.
   // Returns { id, duplicate, quiet, replaced, full }; `replaced` is the reason
-  // the row had. The caps (moderation.js REPORT_CAPS) bound what stays open;
-  // `full` names the one that kept the report out: 'reporter' (this person's
-  // open reports) or 'unverified' (those of all guests and new accounts).
+  // that gave way to `replacing`. The caps (moderation.js REPORT_CAPS) bound
+  // what stays open; `full` names the one that kept the report out: 'reporter'
+  // (this person's open reports) or 'unverified' (those of all guests and new
+  // accounts).
   insertReport: (report, { perReporter = Infinity, unverified = Infinity, replacing = null, countsFrom = 0 } = {}) => {
     const count = (where, ...args) => db.prepare(`SELECT COUNT(*) AS n FROM reports WHERE status = 'open' AND ${where}`).get(...args).n;
     const answer = (over) => ({ id: null, duplicate: false, quiet: false, replaced: null, full: null, ...over });
@@ -1184,7 +1185,7 @@ module.exports = {
     };
     const tx = db.transaction(() => {
       const existing = db.prepare(
-        "SELECT id, reason, created_at FROM reports WHERE reporter = ? AND target_key = ? AND status = 'open' AND expires_at IS NULL",
+        "SELECT id, reason, note, created_at FROM reports WHERE reporter = ? AND target_key = ? AND status = 'open' AND expires_at IS NULL",
       ).get(row.reporter, row.target_key);
       const countsNoMore = !!existing && existing.created_at < countsFrom;
       if (existing && !countsNoMore && (row.reason !== replacing || existing.reason === replacing)) return answer({ id: existing.id, duplicate: true });
@@ -1193,15 +1194,15 @@ module.exports = {
       ).get(row.reporter, row.target_key, row.reason);
       if (quiet) return answer({ duplicate: true, quiet: true });
       if (existing) {
-        const reason = existing.reason === replacing ? replacing : row.reason;
+        const note = countsNoMore ? row.note : row.note ?? existing.note;
         db.prepare(`
-          UPDATE reports SET reason = @reason, note = COALESCE(@note, note), room_id = @room_id, room_name = @room_name,
+          UPDATE reports SET reason = @reason, note = @note, room_id = @room_id, room_name = @room_name,
             video_id = @video_id, video_title = @video_title, video_title_at = @video_title_at,
             target_user = @target_user, target_name = @target_name, reporter_established = @reporter_established,
             created_at = CASE WHEN @countsNoMore THEN unixepoch() ELSE created_at END
           WHERE reporter = @reporter AND target_key = @target_key AND status = 'open' AND expires_at IS NULL
-        `).run({ ...row, reason, countsNoMore: countsNoMore ? 1 : 0 });
-        return answer({ id: existing.id, replaced: existing.reason === reason ? null : existing.reason });
+        `).run({ ...row, note, countsNoMore: countsNoMore ? 1 : 0 });
+        return answer({ id: existing.id, replaced: countsNoMore ? null : existing.reason });
       }
       if (count('reporter = ?', row.reporter) >= perReporter) return answer({ full: 'reporter' });
       if (!row.reporter_established && count('reporter_established = 0') >= unverified) return answer({ full: 'unverified' });

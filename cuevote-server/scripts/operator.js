@@ -2,8 +2,10 @@
 // Copyright (c) 2026 Julian Zienert
 //
 // What the operator needs to know about a person and what the AI tools of
-// cuevote-mcp do not show: names, mail addresses and what people wrote. Run it
-// on the server, in the folder of the database:
+// cuevote-mcp do not show: names, mail addresses and what people wrote. It
+// answers only a person at a terminal, because an AI could run it as well
+// (DEPLOYMENT.md, section 10). Run it on the server, in the folder of the
+// database:
 //
 //   node scripts/operator.js ban P-1a2b3c4d    who is banned, and the mail to them (or a report's number)
 //   node scripts/operator.js channel <id>      whose channel it is, and the mail about it
@@ -276,6 +278,9 @@ async function main([command, ...args]) {
   const [run, fewest, most] = Object.hasOwn(COMMANDS, command ?? '') ? COMMANDS[command] : [];
   if (!run || args.length < fewest || args.length > most) {
     throw new NotFound('Usage: node scripts/operator.js ban <P-… or report number> | channel <id> | programme <id> | video <id> [P-…] | report <number> | account');
+  }
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    throw new NotFound('This shows names and mail addresses, and only to a person at a terminal (with ssh: "ssh -t"). An AI leaves it to them.');
   }
   try {
     db = new Database('cuevote.db', { readonly: true, fileMustExist: true });
