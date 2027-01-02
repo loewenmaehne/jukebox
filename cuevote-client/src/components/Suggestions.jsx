@@ -1,20 +1,10 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import React from 'react';
-import { flushSync } from 'react-dom';
 import { Plus, Headphones, Check } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { VideoStill } from './VideoStill';
 import { RequestAction as Action } from './RequestParts';
-
-// The first button after this video that is there, else the nearest before it.
-function nextButton(card) {
-	const cards = [...card.parentElement.children];
-	const at = cards.indexOf(card);
-	return [...cards.slice(at + 1), ...cards.slice(0, at).reverse()]
-		.map((other) => other.querySelector('button:not([tabindex="-1"])'))
-		.find(Boolean);
-}
 
 // Videos related to a title: a strip of stills with their titles. A still
 // from YouTube stays as it is (VideoStill.jsx): nothing lies on it, and a
@@ -37,12 +27,9 @@ export function Suggestions({ suggestions, onAdd, onPreview, queueVideoIds }) {
 
 		const success = onAdd(videoId);
 		// If handler returns explicit false, do not mark as added
-		if (success === false) return;
-		const card = e.currentTarget.closest('li');
-		flushSync(() => setAddedIds(prev => new Set(prev).add(videoId)));
-		// The video has lost its buttons. A press by keyboard (it has no detail)
-		// goes on with the next one.
-		if (e.detail === 0) nextButton(card)?.focus();
+		if (success !== false) {
+			setAddedIds(prev => new Set(prev).add(videoId));
+		}
 	};
 
 	return (
