@@ -1507,15 +1507,17 @@ function RoomBody() {
   // (onError); `doubt` is the wait for what the player does next.
   const givenRef = useRef(null);
   // The room's title that waits here for the end of an advertisement
-  // (waitsForAdvertisement). The ref holds it until the player is given
-  // something, which then has the full time to start.
-  const [afterAdId, setAfterAdId] = useState(null);
+  // (waitsForAdvertisement): { id, since }. Until the player is given something,
+  // which then has the full time to start, the ref keeps everything else on
+  // this page off it. The state is a new value at every end, so that the
+  // effects load the title also where React has not drawn the beginning yet.
+  const [afterAd, setAfterAd] = useState({ waits: false });
   const afterAdRef = useRef(null);
   const endWaitForAd = useCallback(() => {
     if (!afterAdRef.current) return;
     lastSuccessfulPlayRef.current = Date.now();
     afterAdRef.current = null;
-    setAfterAdId(null);
+    setAfterAd({ waits: false });
   }, []);
   // When the room's title is over by the room's clock: { id, isEntry, at }. And
   // whether the room went on to its title by itself: { id, byItself }, until
@@ -1604,8 +1606,10 @@ function RoomBody() {
   // with an advertisement, that can still be on here, and it is not cut short
   // for it (ADVERTISING_MS): the next title waits for its end, and loads where
   // the room is by then. A skip counts at once, and so does a pause or a press
-  // on Play here: somebody has chosen to leave the video.
+  // on Play here: somebody has chosen to leave the video. Once the wait for a
+  // title is over, it stays over.
   const waitsForAdvertisement = useCallback((track) => {
+    const since = afterAdRef.current?.since ?? Date.now();
     const ends = roomEndsRef.current;
     if (wentOnRef.current?.id !== track.id) {
       const isDue = ends?.at - Date.now() < AWAY_S * 1000 || (isProgrammeEntry(track) && !ends?.isEntry);
@@ -1617,10 +1621,15 @@ function RoomBody() {
     const waits = wentOnRef.current.byItself
       && isPlayingRef.current && !isLocallyPausedRef.current && !askedNow()
       && given?.method === 'loadVideoById' && !given.blocked && loadedEntryRef.current !== OVER && !loadRef.current?.failed
-      && (isOnItsWay || state === YouTubeState.PLAYING) && mayAdvertise()
+      && (isOnItsWay || state === YouTubeState.PLAYING) && mayAdvertise() && Date.now() - since < ADVERTISING_MS
       && !lacksConnection(loadRef.current?.since ?? Date.now());
-    if (waits) afterAdRef.current = track.id;
-    setAfterAdId(waits ? track.id : null);
+    if (!waits) {
+      wentOnRef.current.byItself = false;
+      if (afterAdRef.current) setAfterAd({ waits: false });
+    } else if (afterAdRef.current?.id !== track.id) {
+      afterAdRef.current = { id: track.id, since };
+      setAfterAd({ waits: true });
+    }
     return waits;
   }, [isPlayingRef, isLocallyPausedRef, askedNow, mayAdvertise, lacksConnection]);
 
@@ -2067,7 +2076,7 @@ function RoomBody() {
     const inView = !hasFullscreenOverlay && (playerVisible || (!document.hidden && (!!previewTrack || askedNow())));
     if (inView) loadSong(track, !!previewTrack);
     else waitForView(songId);
-  }, [isPlayerReady, currentTrack, previewTrack, songId, playerVisible, hasFullscreenOverlay, askedNow, loadSong, waitForView, callPlayer, forgetVideo, waitsForAdvertisement, afterAdId]);
+  }, [isPlayerReady, currentTrack, previewTrack, songId, playerVisible, hasFullscreenOverlay, askedNow, loadSong, waitForView, callPlayer, forgetVideo, waitsForAdvertisement, afterAd]);
 
   // Tells the server that the owner's player plays the current track, as every
   // start does (onStateChange), for the cases in which nothing starts anew.
@@ -2238,7 +2247,11 @@ function RoomBody() {
     if (import.meta.env.DEV) console.log("[Programme] Loads", currentTrack.videoId, "at", Math.round(livePosition()), "to", currentTrack.end);
     stallRetriesRef.current = 0; // As a new song, it starts with all its tries.
     loadEntry(currentTrack);
-  }, [isPlayerReady, isPlaying, currentTrack, previewTrack, switchedOn, isLocallyPaused, isLocallyPlaying, playerVisible, hasFullscreenOverlay, livePosition, loadEntry, entryLoaded, holdEntry, askedNow, waitForView, cueVideo, letWait, waitsForAdvertisement, afterAdId]);
+  }, [isPlayerReady, isPlaying, currentTrack, previewTrack, switchedOn, isLocallyPaused, isLocallyPlaying, playerVisible, hasFullscreenOverlay, livePosition, loadEntry, entryLoaded, holdEntry, askedNow, waitForView, cueVideo, letWait, waitsForAdvertisement, afterAd]);
+  // Nothing was to load: the room is back at the title the player still holds.
+  useEffect(() => {
+    if (!afterAd.waits) endWaitForAd();
+  }, [afterAd, endWaitForAd]);
 
   // Once for every song, for every wish and after what the viewer did on the
   // video. Not with each piece of news about the same song: until the page
@@ -2536,7 +2549,8 @@ function RoomBody() {
       const offline = lacksConnection(lastSuccessfulPlayRef.current);
       if (noPlayingFor < (offline ? STUCK_DEADLINE_MS : LINE_AFTER_MS)) return;
       if (!isThrottleDismissActive()) setDoesNotStart(true);
-      if (isOwner && !offline && noPlayingFor < ADVERTISING_MS) return;
+      // What waits for the end of an advertisement has not been tried yet.
+      if (isOwner && (afterAdRef.current || (!offline && noPlayingFor < ADVERTISING_MS))) return;
       if (import.meta.env.DEV) {
         console.warn(`[Player] Stuck — supposed to be playing, no PLAYING for ${Math.round(noPlayingFor / 1000)}s. State=${state}.`);
       }
