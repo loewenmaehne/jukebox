@@ -1381,11 +1381,11 @@ function RoomBody() {
     viewerDidRef.current = {};
   }, []);
   // The room's title that waits here for the end of an advertisement
-  // (waitsForAdvertisement): { id, since }, with no id where the queue has run
-  // dry. Until the player is given something, which then has the full time to
-  // start, the ref keeps everything else on this page off it. The state is a
-  // new value at every end, so that the effects load the title also where React
-  // has not drawn the beginning yet.
+  // (waitsForAdvertisement): { id, since, over }, with no id where the queue has
+  // run dry. Until the player is given something, which then has the full time
+  // to start, the ref keeps everything else on this page off it, also once the
+  // wait is `over`. The state is a new value at every end, so that the effects
+  // load the title also where React has not drawn the beginning yet.
   const [afterAd, setAfterAd] = useState({ waits: false });
   const afterAdRef = useRef(null);
   // A block's entry stays still on a device nobody switched on.
@@ -1520,10 +1520,11 @@ function RoomBody() {
   // the browser lets nothing start by script, somebody has to tap on it first.
   const givenRef = useRef(null);
   const endWaitForAd = useCallback(() => {
-    if (!afterAdRef.current) return;
+    const wait = afterAdRef.current;
+    if (!wait) return;
     lastSuccessfulPlayRef.current = Date.now();
     afterAdRef.current = null;
-    setAfterAd({ waits: false });
+    if (!wait.over) setAfterAd({ waits: false });
   }, []);
   // When the room's title is over by the room's clock: { id, isEntry, at,
   // atBefore }, as the last two looks found it. The position of the next title
@@ -1643,10 +1644,14 @@ function RoomBody() {
       && !!given?.startedAt && !given.isPreview && loadedEntryRef.current !== OVER && !loadRef.current?.failed
       && (isOnItsWay || isPaused || state === YouTubeState.PLAYING) && mayAdvertise() && Date.now() - since < ADVERTISING_MS
       && !lacksConnection(loadRef.current?.since ?? Date.now());
+    const wait = afterAdRef.current;
     if (!waits) {
       wentOnRef.current.byItself = false;
-      if (afterAdRef.current) setAfterAd({ waits: false });
-    } else if (afterAdRef.current?.id !== id) {
+      if (wait && !wait.over) {
+        wait.over = true;
+        setAfterAd({ waits: false });
+      }
+    } else if (!wait || wait.over || wait.id !== id) {
       afterAdRef.current = { id, since };
       setAfterAd({ waits: true });
     }
@@ -2281,7 +2286,7 @@ function RoomBody() {
   }, [isPlayerReady, isPlaying, currentTrack, previewTrack, switchedOn, isLocallyPaused, isLocallyPlaying, playerVisible, hasFullscreenOverlay, livePosition, loadEntry, entryLoaded, holdEntry, askedNow, waitForView, cueVideo, letWait, waitsForAdvertisement, afterAd]);
   // Nothing was to load: the room is back at the title the player still holds.
   useEffect(() => {
-    if (!afterAd.waits) endWaitForAd();
+    if (afterAdRef.current?.over) endWaitForAd();
   }, [afterAd, endWaitForAd]);
 
   // Once for every song, for every wish and after what the viewer did on the
