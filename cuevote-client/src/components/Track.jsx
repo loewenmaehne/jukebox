@@ -50,8 +50,10 @@ const safetyButton = `${actionBase} min-w-0 px-2 text-start text-[13px] text-ink
 // of 320 px has for the name at twice the text size.
 const namedLabel = `${rowLabel} cv-bidi [&>bdi]:inline-block [&>bdi]:max-w-[min(9rem,200px)] [&>bdi]:truncate [&>bdi]:align-bottom`;
 // The confirmation of a block or a removal stacks with Cancel at the bottom
-// when its labels do not fit in one row.
-const confirmButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto py-2 text-center leading-snug [overflow-wrap:anywhere]";
+// when its labels do not fit in one row. What keeps its distance to the edge
+// of the list: the question's own padding below the buttons, and the 8px from
+// which it drops into place (animate-fadeIn).
+const confirmButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto scroll-mb-5 py-2 text-center leading-snug [overflow-wrap:anywhere]";
 
 // A button that leaves the page while it holds the focus (Add once the song
 // is in the queue, Block after the block) hands the focus to the first button
@@ -136,6 +138,8 @@ export function Track({
   const safety = useSafety();
   // The question takes the place of the button that asked it, so focus moves
   // into it (Cancel, the safe answer) and back to that button when it closes.
+  // Cancel stands at its foot: with it the whole question comes into sight. On
+  // an iPad the focus alone moves no page.
   const confirmTextId = useId();
   const confirmCancelRef = useRef(null);
   const blockButtonRef = useRef(null);
@@ -144,7 +148,8 @@ export function Track({
   useEffect(() => {
     if (confirming) {
       askedByRef.current = confirming;
-      confirmCancelRef.current?.focus();
+      confirmCancelRef.current?.focus({ preventScroll: true });
+      confirmCancelRef.current?.scrollIntoView({ block: "nearest" });
       return;
     }
     const askedBy = askedByRef.current;
