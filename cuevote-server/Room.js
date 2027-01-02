@@ -12,9 +12,11 @@ const { keptSettings } = require("./room-settings");
 const { MAX_WAITING, withOneMore, MAX_PER_PERSON, stillWaits } = require("./review-list");
 const { HOLD_BACK_BYTES } = require("./unread");
 const guest = require("./guest");
-const { appleTrackKey, parseTrackKey } = require("./track-keys");
+const { appleTrackKey, isTikTokKey, parseTrackKey, tikTokKey } = require("./track-keys");
 const { bestMatch, isAppleMusicPage, isStorefront, looksLikeLink, parseAppleMusicLink } = require("./apple-catalog");
-const { addressIn, youTubeVideoIn } = require("./links");
+const { addressIn, tikTokPostIn, tikTokShortLinkIn, youTubeVideoIn } = require("./links");
+const tikTok = require("./tiktok");
+const { BUDGETS, createTokenBuckets } = require("./limits");
 const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
@@ -132,6 +134,19 @@ const FAILED_TRACK_MAX_WAIT_MS = 30 * 1000;
 // stays with the track if it starts meanwhile.
 const SLOW_TRACK_GRACE_MS = 15 * 1000;
 const SLOW_TRACK_CODES = new Set(['stuck_on_load', 'stall']);
+// What TikTok's player says of a video that is gone, private or not to be
+// played outside TikTok, and of one that it cannot load or play just now.
+const TIKTOK_GONE = 1001;
+const TIKTOK_ERRORS = new Set([TIKTOK_GONE, 2001, 2005, 3001]);
+// A guest's device says so first: another one that plays it has this long to
+// prove it wrong.
+const TIKTOK_GONE_GRACE_MS = 4 * 1000;
+// A TikTok that no device has played yet has no length. This long it stays at
+// most, in seconds, and a shorter one than the second number runs again.
+const TIKTOK_UNKNOWN_S = 60;
+const TIKTOK_SHORTEST_S = 5;
+const tikTokLookups = createTokenBuckets(BUDGETS.tikTokLinkPerIdentity);
+
 // From this many failures in a row on, the cause is most likely the host's
 // player and not the songs. A wish people asked for then gets one more try,
 // last in the queue, instead of getting lost; the Auto-DJ's picks get none.
@@ -501,6 +516,9 @@ class Room {
         // current entry as playing (UPDATE_DURATION), how often the room heard
         // it play, and how often each device reported it playing.
         this.playingOn = { trackId: null, sockets: new Set(), reports: 0, by: new Map() };
+        // How long the current TikTok is, as its players say (handleTikTokPlaying):
+        // the owner's devices, and everybody else by person.
+        this.tikTokLengths = { turn: -1, owner: null, others: new Map() };
         this.videoStatusCache = new Map(); // videoId -> { reason, checkedAt } to avoid redundant API calls
         // Counts the changes of the current track: a track a programme block
         // interrupted comes back with its id, but in a turn of its own.
@@ -595,6 +613,7 @@ class Room {
             pendingSuggestions: [],
             duplicateCooldown: 10, // Default 10 songs
             autoApproveKnown: true, // Default true
+            allowTikTok: false, // TikToks beside the YouTube videos; a new channel says at its start (index.js)
             autoRefill: metadata.auto_refill !== undefined ? !!metadata.auto_refill : true,
             captionsEnabled: !!(metadata.captions_enabled), // Initialize from metadata
             // Off by default: a guest who scanned the QR code can vote and
@@ -850,9 +869,9 @@ class Room {
         const seen = new Set();
         const collect = (track) => {
             // A programme entry gets its title from the programme's check, and
-            // its duration is its end point, not the video's length. What the
-            // operator blocked gets none.
-            if (track && (track.programmeId || isBlocked(track.videoId))) return;
+            // its duration is its end point, not the video's length. Of a TikTok
+            // YouTube knows nothing, and what the operator blocked gets none.
+            if (track && (track.programmeId || isTikTokKey(track.videoId) || isBlocked(track.videoId))) return;
             if (track && track.videoId && (!track.title || this.unchecked.has(track.videoId)) && !seen.has(track.videoId)
                 && Date.now() >= (this.askAgainAt.get(track.videoId) || 0)) {
                 seen.add(track.videoId);
@@ -1555,7 +1574,7 @@ class Room {
             // Calculate progress based on wall-clock time diff
             const elapsed = Math.floor((Date.now() - this.state.currentTrack.startedAt) / 1000);
             const newProgress = elapsed >= 0 ? elapsed : 0;
-            const duration = this.state.currentTrack.duration || 200;
+            const duration = this.state.currentTrack.duration || (isTikTokKey(this.state.currentTrack.videoId) ? TIKTOK_UNKNOWN_S : 200);
 
             if (newProgress >= duration && this.failedTrackMove
                 && this.failedTrackMove.trackId === this.state.currentTrack.id) {
@@ -1668,7 +1687,11 @@ class Room {
             // another day (leavingLibrary). It does not come up before YouTube has
             // it again.
             const leftOut = checkedOnly ? this.uncheckedAmong(history) : this.unavailableAmong(history);
-            const uniqueHistory = Array.from(uniqueHistoryMap.values()).filter((track) => !leftOut.has(track.videoId));
+            const played = Array.from(uniqueHistoryMap.values()).filter((track) => !leftOut.has(track.videoId));
+            // A TikTok comes back only where there is nothing else: whether it
+            // is still there shows no sooner than in its player.
+            const songs = played.filter((track) => !isTikTokKey(track.videoId));
+            const uniqueHistory = songs.length > 0 ? songs : this.state.allowTikTok && !musicOnly ? played : [];
 
             // Check if we have enough unique history?
             // If unique history is small, we might just re-add same songs?
@@ -1708,7 +1731,7 @@ class Room {
                 if (ipEntry && (Date.now() - ipEntry.lastFailedAt) < 1800000) continue;
 
                 // Repetition Check (History cooldown) — skip if title unknown (cleared metadata)
-                const title = track.title ? track.title.toLowerCase().trim() : null;
+                const title = track.title && !isTikTokKey(track.videoId) ? track.title.toLowerCase().trim() : null;
                 if (title && historyTitles.includes(title)) continue;
 
                 // Check if video is ALREADY IN QUEUE (prevent immediate duplicate)
@@ -1954,12 +1977,14 @@ class Room {
     async checkVideoAvailability(ids, refused = new Set()) {
         // What the operator blocked needs no question.
         for (const id of ids.filter(isBlocked)) refused.add(id);
-        const videoIds = ids.filter((id) => !isBlocked(id));
-        if (this.metadata.provider === 'apple') return this.checkAppleAvailability(videoIds);
-        const unchecked = () => new Map(videoIds.map(id => [id, null]));
+        const mayPlay = ids.filter((id) => !isBlocked(id));
+        if (this.metadata.provider === 'apple') return this.checkAppleAvailability(mayPlay);
+        const unchecked = () => new Map(mayPlay.map(id => [id, null]));
+        const videoIds = mayPlay.filter((id) => !isTikTokKey(id));
         if (!this.apiKey || videoIds.length === 0) return unchecked();
 
-        const validVideos = new Map();
+        // YouTube cannot be asked about a TikTok.
+        const validVideos = new Map(mayPlay.filter(isTikTokKey).map((id) => [id, null]));
 
         for (let i = 0; i < videoIds.length; i += ASKED_AT_ONCE) {
             // A room destroyed meanwhile asks no more and caches nothing.
@@ -2076,6 +2101,10 @@ class Room {
             case "PLAYBACK_ERROR": {
                 const r = schemas.PlaybackErrorPayload.safeParse(message.payload);
                 if (!r.success) break;
+                if (isTikTokKey(this.state.currentTrack?.videoId)) {
+                    this.handleTikTokError(ws, r.data);
+                    break;
+                }
                 if (isOwner(this, ws) && (this.metadata.provider !== 'apple' || this.isApplePlayerSocket(ws))) {
                     await this.handlePlaybackError(ws, r.data);
                 }
@@ -2114,6 +2143,10 @@ class Room {
             case "UPDATE_DURATION": {
                 const r = schemas.UpdateDurationPayload.safeParse(message.payload);
                 if (!r.success) break;
+                if (isTikTokKey(this.state.currentTrack?.videoId)) {
+                    this.handleTikTokPlaying(ws, r.data);
+                    break;
+                }
                 if (isOwner(this, ws) && this.state.currentTrack
                     && (this.metadata.provider !== 'apple' || this.isApplePlayerSocket(ws))) {
                     const { duration, trackId, audible } = typeof r.data === 'number' ? { duration: r.data } : r.data;
@@ -3267,13 +3300,22 @@ class Room {
 
         // 1. Resolve Video ID (URL or Search)
         const linkedId = youTubeVideoIn(query);
+        const post = linkedId ? null : tikTokPostIn(query);
+        const shortLink = linkedId || post ? null : tikTokShortLinkIn(query);
+        if (post || shortLink) {
+            const found = await this.resolveTikTok(ws, { post, shortLink }, { canBypass, who });
+            if (found) return this.queueSuggestion(ws, found, { canBypass, isUserOwner, trackToReplaceId });
+            // Nothing was added: another link may follow at once.
+            ws.lastSuggestionTime = previousSuggestionTime;
+            return;
+        }
 
         if (!linkedId && (looksLikeLink(query) || addressIn(query))) {
             // Searched for as text, a link to another site finds some unrelated
             // video and spends one of the day's searches. Nobody was asked, so
             // the right link may follow at once.
             ws.lastSuggestionTime = previousSuggestionTime;
-            ws.send(JSON.stringify({ type: "error", code: "LINK_NOT_SUPPORTED", message: "This is not a link to a YouTube video." }));
+            ws.send(JSON.stringify({ type: "error", code: "LINK_NOT_SUPPORTED", message: "This is not a link to a video on YouTube or TikTok." }));
             return;
         }
 
@@ -3718,6 +3760,54 @@ class Room {
         };
     }
 
+    // Finds the TikTok a link means. Nobody but TikTok's player can say how
+    // long it is, or whether it is still there: that shows when it plays
+    // (handleTikTokPlaying, handleTikTokError). Sends the error itself and
+    // returns null when there is nothing to queue, as resolveAppleSuggestion.
+    async resolveTikTok(ws, { post, shortLink }, { canBypass, who }) {
+        const fail = (code, message, more = {}) => {
+            if (!this.destroyed) ws.send(JSON.stringify({ type: "error", code, ...more, message }));
+            return null;
+        };
+        if (!this.state.allowTikTok && !canBypass) return fail("TIKTOK_OFF", "This channel does not take TikToks.");
+        if (this.state.musicOnly) return fail("MUSIC_ONLY", "Only music videos are allowed in this channel.");
+        if (shortLink) {
+            if (!tikTokLookups.take(who.id)) {
+                const retryAfter = Math.max(1, Math.ceil(tikTokLookups.waitMs(who.id) / 1000));
+                return fail("SUGGESTED_TOO_SOON", "Please wait before suggesting another video.", { retryAfter });
+            }
+            try {
+                post = await tikTok.postBehind(shortLink);
+            } catch (err) {
+                logger.warn({ err }, `[Room ${this.id}] A short TikTok link was not looked up`);
+                return fail("TIKTOK_NO_ANSWER", "TikTok did not answer. Please try again.");
+            }
+            if (this.destroyed) return null;
+            if (!speaksFor(ws, who)) { endSuggestion(ws); return null; }
+            if (!post) return fail("VIDEO_NOT_FOUND", "Could not find video.");
+        }
+        if (post.isPhoto) return fail("TIKTOK_PHOTOS", "Photos from TikTok do not play here, only videos.");
+        const videoId = tikTokKey(post.id);
+        if (this.state.bannedVideos.some(b => b.videoId === videoId)) return fail("VIDEO_BANNED", "This video has been banned from this channel.");
+        if (this.hasEnoughWaiting(ws, videoId)) return null;
+        return {
+            id: crypto.randomUUID(),
+            videoId,
+            // A short link does not always name the account.
+            title: post.account ? `@${post.account}` : 'TikTok',
+            artist: 'TikTok',
+            thumbnail: null,
+            duration: null,
+            score: 0,
+            voters: {},
+            suggestedBy: who.id,
+            suggestedByUsername: publicName(ws.user),
+            suggestedByIsGuest: !!ws.user.isGuest,
+            suggestedByGuestTag: ws.user.guestTag,
+            fetched_at: unixNow(),
+        };
+    }
+
     // The owner and whom they block, as for a viewer (viewerOf). The owner is
     // not shown what these suggest (projectState), so nobody decides on it: it
     // must neither fill the list of what waits, nor keep somebody else's
@@ -3789,8 +3879,11 @@ class Room {
             // the song: "Hello" on "Adele - Topic" is not the one of Lionel Richie.
             const namesNoArtist = (t) => / - Topic$/.test(t.artist || '');
             const artistOf = (t) => (t.artist || '').replace(/ - Topic$/, '');
-            const isDuplicate = recentTracks.some(t => t.title.toLowerCase().trim() === titleToCheck
-                && (artistOf(t) === artistOf(track) || !(namesNoArtist(t) || namesNoArtist(track))));
+            // A TikTok is named after its account, which may have many.
+            const isDuplicate = isTikTokKey(track.videoId)
+                ? recentTracks.some(t => t.videoId === track.videoId)
+                : recentTracks.some(t => t.title.toLowerCase().trim() === titleToCheck
+                    && (artistOf(t) === artistOf(track) || !(namesNoArtist(t) || namesNoArtist(track))));
 
             if (isDuplicate) {
                 ws.send(JSON.stringify({ type: "error", code: "RECENTLY_PLAYED", message: `This video was recently played (Limit: ${cooldown}).` }));
@@ -4390,18 +4483,19 @@ class Room {
     // (failedTrackWaitMs); a slow start waits at least minWaitMs. A track
     // that plays meanwhile stays (notePlaying), a pause calls the move off
     // (setPlayingByHand), and handleNextTrack settles it, whoever moves on.
-    moveOnFromFailedTrack(track, { minWaitMs = 0, notice = null, onDrop = null, from = null } = {}) {
+    // `isGone`: the video is no longer there, which says nothing about the host.
+    moveOnFromFailedTrack(track, { minWaitMs = 0, notice = null, onDrop = null, from = null, isGone = false } = {}) {
         // Paused meanwhile: playing again tries the track again.
         if (!this.state.isPlaying) return;
         const pending = this.failedTrackMove;
         if (pending && pending.trackId === track.id) return;
         if (pending) clearTimeout(pending.timer);
-        this.failedTrackStreak += 1;
+        if (!isGone) this.failedTrackStreak += 1;
         if (this.failedTrackStreak >= REQUEUE_FROM_STREAK) this.failedRun.long = true;
         const move = {
             trackId: track.id,
             // A wish on its first try, from a run long enough to blame the host.
-            requeue: this.failedTrackStreak >= REQUEUE_FROM_STREAK
+            requeue: !isGone && this.failedTrackStreak >= REQUEUE_FROM_STREAK
                 && track.suggestedBy !== AUTO_DJ && !track.retried,
             notice,
             onDrop,
@@ -4411,7 +4505,7 @@ class Room {
             timer: null,
         };
         this.failedTrackMove = move;
-        const waitMs = Math.max(minWaitMs, failedTrackWaitMs(this.failedTrackStreak));
+        const waitMs = Math.max(minWaitMs, isGone ? 0 : failedTrackWaitMs(this.failedTrackStreak));
         if (waitMs === 0) {
             this.handleNextTrack({ auto: true });
             return;
@@ -4517,8 +4611,72 @@ class Room {
         }
     }
 
+    // Whether the page of this socket has a player: in venue mode guests see
+    // only the list.
+    hasPlayer(ws) {
+        return isOwner(this, ws) || !this.state.playlistViewMode;
+    }
+
+    // TikTok tells its player alone how long a video is, and only while it
+    // plays. So every device that shows it may say so, not the owner's only:
+    // with none of theirs here, the clock would have to guess each time. The
+    // owner's word goes first. Of the others the middle one counts, so that one
+    // false report changes nothing where several people watch.
+    //
+    // With the first report the clock starts again where that player is: the
+    // time it took to load would else be cut from the end, and a TikTok may
+    // have ten seconds in all.
+    handleTikTokPlaying(ws, { duration, trackId, position = 0 }) {
+        const track = this.state.currentTrack;
+        if (!trackId || trackId !== track.id || !this.state.isPlaying || !this.hasPlayer(ws)) return;
+        this.notePlaying(ws);
+        if (this.tikTokLengths.turn !== this.currentTrackTurn) {
+            this.tikTokLengths = { turn: this.currentTrackTurn, owner: null, others: new Map() };
+        }
+        const lengths = this.tikTokLengths;
+        const isFirst = lengths.owner === null && lengths.others.size === 0;
+        if (isOwner(this, ws)) lengths.owner = duration;
+        else lengths.others.set(ws.user ? ws.user.id : ws, duration);
+        const said = [...lengths.others.values()].sort((a, b) => a - b);
+        const told = lengths.owner ?? said[Math.floor(said.length / 2)];
+        // What the channel allows could not be asked before.
+        const hasNoLimit = !this.state.maxDuration || (this.state.ownerBypass && track.suggestedBy === this.metadata.owner_id);
+        const length = Math.min(Math.max(told, TIKTOK_SHORTEST_S), hasNoLimit ? Infinity : this.state.maxDuration);
+        // Never further than the room is: a report cannot jump ahead.
+        if (isFirst) this.setTrackPosition(Math.min(position, this.exactPosition()));
+        else if (length === track.duration) return;
+        this.updateState({
+            currentTrack: { ...this.state.currentTrack, duration: length },
+            ...(isFirst ? { progress: this.currentPosition() } : {}),
+        });
+    }
+
+    // A device cannot play the current TikTok. That it is gone counts at once
+    // from the owner; whatever else says it, or what else is wrong, leaves the
+    // others a moment to play it after all (notePlaying). The library does
+    // without one that is gone for the owner, and so without the name of the
+    // account that took it down: nobody else would ever tell.
+    handleTikTokError(ws, { trackId, errorCode }) {
+        const track = this.state.currentTrack;
+        if (!trackId || trackId !== track.id || !this.state.isPlaying || !this.hasPlayer(ws) || !TIKTOK_ERRORS.has(errorCode)) return;
+        if (this.playingOn.trackId === track.id) this.playingOn.sockets.delete(ws);
+        if (this.playsElsewhere(ws, track)) return;
+        const isGone = errorCode === TIKTOK_GONE;
+        logger.info(`[PlaybackError] TikTok ${track.videoId} cannot play here (${errorCode}). Moving on.`);
+        this.moveOnFromFailedTrack(track, {
+            minWaitMs: !isGone ? SLOW_TRACK_GRACE_MS : isOwner(this, ws) ? 0 : TIKTOK_GONE_GRACE_MS,
+            notice: { videoId: track.videoId, status: 'unavailable', title: track.title || null },
+            onDrop: () => {
+                if (isGone && isOwner(this, ws)) this.handleRemoveFromLibrary(track);
+                else this.markFailedHere(track.videoId);
+            },
+            from: ws,
+            isGone,
+        });
+    }
+
     // True when another owner device that the room can hear plays this entry
-    // right now.
+    // right now, or any other device a TikTok.
     playsElsewhere(ws, track) {
         if (this.playingOn.trackId !== track.id) return false;
         for (const other of this.playingOn.sockets) {

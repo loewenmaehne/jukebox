@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Bu video YouTube'da “çocuklara özel” olarak işaretlenmiş. CueVote 16 yaş ve üzerindekiler içindir, bu yüzden video burada oynatılmaz.",
 		"ageRestricted": "Bu videonun YouTube'da yaş sınırı var, bu yüzden burada oynatılmaz.",
 		"onlyOnYouTube": "Bu video yalnızca doğrudan YouTube'da oynatılır.",
-		"linkNotSupported": "Bu, bir YouTube videosunun bağlantısı değil.",
+		"linkNotSupported": "Bu, bir YouTube veya TikTok videosunun bağlantısı değil.",
+		"tikTokOff": "Bu kanalda TikTok videoları kapalı.",
+		"tikTokPhotos": "TikTok fotoğrafları burada gösterilmez, yalnızca videolar oynatılır.",
+		"tikTokNoAnswer": "TikTok yanıt vermedi. Lütfen tekrar deneyin.",
 		"noOtherVersion": "Burada oynatılabilen başka bir sürüm bulunamadı.",
 		"sessionNotReady": "Oturumunuz henüz hazır değil. Lütfen sayfayı yenileyin.",
 		"appleMusicUnavailable": "Apple Music bu sunucuda kullanılamıyor.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Kabul et",
 		"withdraw": "Rızamı geri al",
 		"withdrawnTitle": "Rızanızı geri aldınız.",
-		"withdrawnBody": "Siz yeniden rıza verene kadar YouTube, Google ile giriş ve Apple Music artık bu cihazda yüklenmez.",
+		"withdrawnBody": "Siz yeniden rıza verene kadar YouTube, Google ile giriş, Apple Music ve TikTok artık bu cihazda yüklenmez.",
 		"withdrawnAppleHost": "Bir Apple Music kanalının ev sahibiyseniz, kanalı açtığınızda Apple'ın oynatıcısı yine de yüklenir.",
 		"later": "Şimdi değil",
 		"load": "YouTube'u yükle",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Bir kesit başlamadan önce bitiyor. Zamanlarını düzeltin."
 		}
 	},
+	"tikTok": {
+		"allow": "TikTok videolarına izin ver",
+		"allowHint": "Misafirler bu durumda TikTok bağlantıları da ekleyebilir.",
+		"placeholder": "Video adı veya TikTok bağlantısı",
+		"loadTitle": "TikTok yüklensin mi?",
+		"load": "TikTok'u yükle",
+		"details": "İzin verirseniz CueVote, TikTok'un oynatıcısını yükler. TikTok, IP adresinizi alır ve bu cihazda veri depolayabilir (bkz. {tikTokPolicy}).",
+		"policy": "TikTok Gizlilik Politikası",
+		"asksToo": "Ardından TikTok, oynatıcısında çerezleri bir kez kendisi sorar.",
+		"onlyThere": "Bu video yalnızca doğrudan TikTok'ta oynatılır.",
+		"busy": "TikTok şu anda burada video göstermiyor.",
+		"failed": "TikTok burada yüklenemiyor.",
+		"watch": "TikTok'ta İzle"
+	},
 	"consent": {
 		"box": "Bir Google hizmeti olan YouTube'un bu cihazda yüklenmesine izin veriyorum.",
 		"optional": "(isteğe bağlı)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "“Kabul et” düğmesine basarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"agreeBySigningIn": "Giriş yaparak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"terms": "Hizmet Şartları",
-		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: içerikler ve programlar için kurallar, bir şeyi nasıl şikâyet edeceğiniz veya birini nasıl engelleyeceğiniz, bunun için neleri sakladığımız, YouTube'daki reklamlar ve veriler hakkında daha fazla bilgi ve ABD, Kanada ve Brezilya için eklemeler.",
+		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: içerikler ve programlar için kurallar, bir şeyi nasıl şikâyet edeceğiniz veya birini nasıl engelleyeceğiniz, bunun için neleri sakladığımız, YouTube'daki reklamlar ve veriler hakkında daha fazla bilgi, TikTok videoları, diğer uygulamalardan paylaşım ve ABD, Kanada ve Brezilya için eklemeler.",
 		"policy": "Gizlilik Politikası",
 		"autoplay": "Kuyruktaki videolar kendiliğinden başlar."
 	}

@@ -19,7 +19,8 @@ const OWNER = { id: 'owner-sub', email: 'owner@example.test', name: 'Room Owner'
 const FRIEND = { id: 'friend-sub', email: 'friend@example.test', name: 'A Friend', picture: '' };
 const session = (id) => `${id}-session-token`;
 const ROOMS = ['open', 'reviewed', 'members', 'short', 'gone', 'left', 'shut'];
-const TIKTOK = 'https://www.tiktok.com/@somebody/video/7725553944243522846';
+const ELSEWHERE = 'https://www.example.com/@somebody/video/7725553944243522846';
+const TIKTOK = '7725553944243522846';
 
 describe('sharing a video from another app', () => {
   let dir;
@@ -147,16 +148,39 @@ describe('sharing a video from another app', () => {
 
   it('spends no search on a link to another site, shared or typed', async () => {
     const { ws, ticket } = await guestIn('open');
-    for (const text of [TIKTOK, `Look at this ${TIKTOK}`, 'no link at all', 'https://www.youtube.com/@somebody']) {
+    for (const text of [ELSEWHERE, `Look at this ${ELSEWHERE}`, 'no link at all', 'https://www.youtube.com/@somebody', 'https://www.tiktok.com/@somebody']) {
       assert.deepEqual(await post({ ticket, text }), { status: 422, ok: false, code: 'noLink' }, text);
     }
-    for (const query of [TIKTOK, `Look at this ${TIKTOK}`, 'www.example.com/video']) {
+    for (const query of [ELSEWHERE, `Look at this ${ELSEWHERE}`, 'www.example.com/video']) {
       const reply = await request(ws, { type: 'SUGGEST_SONG', payload: { query } }, (m) => m.type === 'error' || m.type === 'success');
       assert.equal(reply.code, 'LINK_NOT_SUPPORTED', query);
     }
     assert.equal(server.youtubeCalls().search, 0);
     // None of them starts the pause: the right link may follow at once.
     assert.equal((await post({ ticket, text: linkTo(newVideo()) })).code, 'queued');
+  });
+
+  it('puts a TikTok into a channel whose owner takes them', async () => {
+    const link = `https://www.tiktok.com/@somebody/video/${TIKTOK}?_r=1`;
+    const { ticket } = await guestIn('open');
+    assert.deepEqual(await post({ ticket, text: link }), { status: 422, ok: false, code: 'refused', reason: 'TIKTOK_OFF' });
+
+    const { TERMS_VERSION } = await import('../../cuevote-client/src/constants/safety.js');
+    await request(owner, { type: 'ACCEPT_TERMS', payload: { version: TERMS_VERSION } }, (m) => m.type === 'TERMS_ACCEPTED');
+    const create = async (payload) => (await request(owner, { type: 'CREATE_ROOM', payload }, (m) => m.type === 'ROOM_CREATED' || m.type === 'error')).payload.id;
+    const mixed = await create({ name: 'Mixed', allowTikTok: true });
+    const plain = await create({ name: 'Plain' });
+    assert.equal((await joinRoom(owner, plain)).payload.allowTikTok, false);
+
+    const first = await guestIn(mixed);
+    assert.deepEqual(await post({ ticket: first.ticket, text: link }), { status: 200, ok: true, code: 'queued', title: '@somebody', channel: 'Mixed' });
+    // What TikTok's app hands over, and one that leads nowhere any more.
+    const second = await guestIn(mixed);
+    assert.deepEqual(await post({ ticket: second.ticket, text: 'https://vm.tiktok.com/Gone12345/' }), { status: 422, ok: false, code: 'refused', reason: 'VIDEO_NOT_FOUND' });
+    assert.equal((await post({ ticket: second.ticket, text: 'Look at this https://vm.tiktok.com/V7725553944243522847/' })).code, 'queued');
+    assert.deepEqual((await queueOf(mixed)).map(({ videoId, title, artist }) => [videoId, title, artist]), [
+      [`tt:video:${TIKTOK}`, '@somebody', 'TikTok'], ['tt:video:7725553944243522847', '@somebody', 'TikTok'],
+    ]);
   });
 
   it('leaves it to the page where the person has something to do first', async () => {

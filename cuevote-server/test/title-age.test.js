@@ -327,6 +327,14 @@ describe('a title', () => {
       for (const track of places(room)) assert.deepEqual([track.title, isNow(track.fetched_at)], [`New ${videoId(54)}`, true]);
     });
 
+    it('but not the name of a TikTok, which is part of its link', () => {
+      const post = { ...song(57, 100), videoId: 'tt:video:7725553944243522846', title: '@somebody' };
+      const room = load(newRoomId(), { apiKey: 'test-key', ...everywhere([post]) });
+      room.renewOldTitles();
+      for (const track of places(room)) assert.equal(track, post);
+      assert.equal(room.unchecked.size, 0);
+    });
+
     it('but not while somebody is watching the video', async (t) => {
       youtube(t, { isDown: true });
       const room = load(newRoomId(), { apiKey: 'test-key', ...everywhere([song(55, 13.1), song(56, 13.1)]), isPlaying: true });

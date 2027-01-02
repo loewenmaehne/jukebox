@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "This video is marked “made for kids” on YouTube. CueVote is for people aged 16 and over, so the video does not play here.",
 		"ageRestricted": "This video has an age limit on YouTube, so it does not play here.",
 		"onlyOnYouTube": "This video plays only on YouTube itself.",
-		"linkNotSupported": "This is not a link to a YouTube video.",
+		"linkNotSupported": "This is not a link to a video on YouTube or TikTok.",
+		"tikTokOff": "TikToks are switched off in this channel.",
+		"tikTokPhotos": "Photos from TikTok do not play here, only videos.",
+		"tikTokNoAnswer": "TikTok did not answer. Please try again.",
 		"noOtherVersion": "No other version was found that plays here.",
 		"sessionNotReady": "Your session is not ready yet. Please reload the page.",
 		"appleMusicUnavailable": "Apple Music is not available on this server.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Accept",
 		"withdraw": "Withdraw my consent",
 		"withdrawnTitle": "Your consent is withdrawn.",
-		"withdrawnBody": "YouTube, Google sign-in and Apple Music no longer load on this device until you accept again.",
+		"withdrawnBody": "YouTube, Google sign-in, Apple Music and TikTok no longer load on this device until you accept again.",
 		"withdrawnAppleHost": "If you host an Apple Music channel, Apple's player still loads when you open it.",
 		"later": "Not now",
 		"load": "Load YouTube",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "One part ends before it starts. Correct its times."
 		}
 	},
+	"tikTok": {
+		"allow": "Allow TikToks",
+		"allowHint": "Guests can then add TikTok links as well.",
+		"placeholder": "Video name or TikTok link",
+		"loadTitle": "Load TikTok?",
+		"load": "Load TikTok",
+		"details": "If you allow it, CueVote loads TikTok's player. TikTok receives your IP address and can store data on this device (see the {tikTokPolicy}).",
+		"policy": "TikTok Privacy Policy",
+		"asksToo": "TikTok then asks about cookies itself, once, in its player.",
+		"onlyThere": "This video plays only on TikTok itself.",
+		"busy": "TikTok is not showing videos here right now.",
+		"failed": "TikTok cannot be loaded here.",
+		"watch": "Watch on TikTok"
+	},
 	"consent": {
 		"box": "YouTube, a service of Google, may load on this device.",
 		"optional": "(optional)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"agreeBySigningIn": "By signing in, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for content and programmes, how to report something or block someone, what we store for that, more about ads and data at YouTube, and additions for the USA, Canada and Brazil.",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for content and programmes, how to report something or block someone, what we store for that, more about ads and data at YouTube, videos from TikTok, sharing from other apps, and additions for the USA, Canada and Brazil.",
 		"policy": "Privacy Policy",
 		"autoplay": "Videos in the queue start by themselves."
 	}

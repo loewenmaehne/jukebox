@@ -8,7 +8,7 @@ import { ReorderList } from './ReorderList';
 import { BlockGroup, BlockLine, ListHeading } from './ProgrammeList';
 import { LegalLinks } from './LegalLinks';
 import { OwnDataNote } from './OwnDataNote';
-import { isAppleKey } from '../utils/trackKeys';
+import { hasTikToks, hasYouTubeVideos, isAppleKey } from '../utils/trackKeys';
 
 // The room's list: the block of the programme, if there is one for this
 // viewer, then the titles of the queue that wait. `block` is programmeBlock()
@@ -48,11 +48,12 @@ export function Queue({
   const blockRuns = !!block?.entryPlays;
   const phone = layout === "phone";
   const column = layout === "beside";
+  const isMixed = hasTikToks(tracks);
   // The votes, who suggested a title and the times of a programme stand here
   // next to titles and pictures from YouTube: the list says first that they
   // are CueVote's (OwnDataNote). Not in an Apple Music channel.
   const fromYouTube = provider ? provider !== "apple" : ![currentTrack, ...tracks].some(track => isAppleKey(track?.videoId));
-  const ownDataNote = !isMinimized && fromYouTube && (visibleTracks.length > 0 || !!block);
+  const ownDataNote = !isMinimized && fromYouTube && (hasYouTubeVideos(visibleTracks) || !!block);
 
   return (
     // data-room-list: where the programme editor hands the focus back when the
@@ -87,6 +88,8 @@ export function Queue({
               onVote={onVote}
               onToggleExpand={onToggleExpand}
               onPreview={onPreview}
+              showsSource={isMixed}
+              showsTikTok
               votesEnabled={votesEnabled}
               onDelete={onDelete}
               onRecommend={onRecommend}

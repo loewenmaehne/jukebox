@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 //
-// The proof of a consent to YouTube or Apple: what the server keeps, what it
-// does not, and for how long (consent-proofs.js, migrations/020).
+// The proof of a consent to YouTube, Apple or TikTok: what the server keeps,
+// what it does not, and for how long (consent-proofs.js, migrations/020 and 021).
 
 require('./helpers/no-network');
 const { describe, it, before, after } = require('node:test');
@@ -72,6 +72,25 @@ describe('the proof of a consent', () => {
     assert.equal(proof.texts_version, VERSION);
     assert.equal(proof.withdrawn_at, null);
     isAbout(proof.given_at, unixNow() - 90);
+  });
+
+  it('says to whom: TikTok has one of its own', async () => {
+    const given = consent({ to: 'tiktok' });
+    assert.equal((await tell(await open(), given)).payload.withdrawn, false);
+    assert.equal(row(given.id).given_to, 'tiktok');
+  });
+
+  it('stays when the database learns of TikTok', () => {
+    const before = new Database(':memory:');
+    before.exec(fs.readFileSync(path.join(__dirname, '../migrations/020_add_consents.sql'), 'utf8'));
+    before.exec("INSERT INTO consents VALUES ('a', 'youtube', '2027-01-02', 5, NULL), ('b', 'apple', '2027-01-02', 6, 7)");
+    const all = () => before.prepare('SELECT * FROM consents ORDER BY id').raw().all();
+    const had = all();
+    before.exec(fs.readFileSync(path.join(__dirname, '../migrations/021_add_tiktok_consent.sql'), 'utf8'));
+    assert.deepEqual(all(), had);
+    before.exec("INSERT INTO consents VALUES ('c', 'tiktok', '2027-01-02', 8, NULL)");
+    assert.throws(() => before.exec("INSERT INTO consents VALUES ('d', 'facebook', '2027-01-02', 9, NULL)"), /CHECK/);
+    before.close();
   });
 
   it('is stored once, however often a browser tells it', async () => {

@@ -7,8 +7,9 @@ import PlayerErrorBoundary from './PlayerErrorBoundary';
 import { Spinner } from './Spinner';
 
 // `above` and `below`: how high the header and the preview's bar are. Both lie
-// over this window, and nothing may lie over YouTube's player.
-export function PrelistenOverlay({ hasConsent, playbackError, playerContainerRef, playerNumber, t, isCinemaMode, above = 0, below = 0 }) {
+// over this window, and nothing may lie over YouTube's player. `tikTok`: what
+// stands here instead of it, upright, for a preview of a TikTok.
+export function PrelistenOverlay({ tikTok = null, hasConsent, playbackError, playerContainerRef, playerNumber, t, isCinemaMode, above = 0, below = 0 }) {
 	const containerRef = useRef(null);
 	const [isTooSmall, setIsTooSmall] = useState(false);
 	const [CookieBlockedPlaceholderComponent, setCookieBlockedPlaceholder] = useState(null);
@@ -54,7 +55,7 @@ export function PrelistenOverlay({ hasConsent, playbackError, playerContainerRef
 				ref={containerRef}
 				// Square corners: round ones would cut off the player's own. In the
 				// middle, and right under the header where not even 200 px fit.
-				className="relative my-auto aspect-video max-h-full min-h-[200px] w-full max-w-5xl bg-black shadow-2xl ring-1 ring-line"
+				className={`relative my-auto min-h-[200px] w-full bg-black shadow-2xl ring-1 ring-line ${tikTok ? 'h-full max-h-[52rem] max-w-md' : 'aspect-video max-h-full max-w-5xl'}`}
 			>
 				{isTooSmall ? (
 					<div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black p-4 text-center animate-fadeIn">
@@ -64,7 +65,7 @@ export function PrelistenOverlay({ hasConsent, playbackError, playerContainerRef
 					</div>
 				) : (
 					<PlayerErrorBoundary>
-						{hasConsent ? (
+						{tikTok || (hasConsent ? (
 							playbackError ? (
 								<div className="flex h-full w-full flex-col items-center justify-center space-y-3 bg-card p-6 text-center">
 									<AlertTriangle size={24} className="text-ink-2" aria-hidden="true" />
@@ -80,7 +81,7 @@ export function PrelistenOverlay({ hasConsent, playbackError, playerContainerRef
 									playerContainerRef={playerContainerRef}
 								/>
 							)
-						) : (CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="absolute inset-0 flex items-center justify-center bg-black"><Spinner /></div>)}
+						) : (CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="absolute inset-0 flex items-center justify-center bg-black"><Spinner /></div>))}
 					</PlayerErrorBoundary>
 				)}
 			</div>

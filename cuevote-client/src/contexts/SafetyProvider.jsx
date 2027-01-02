@@ -82,7 +82,7 @@ export function SafetyProvider({ children }) {
 	const { t } = Language.useLanguage();
 	const { sendMessage, subscribe, isConnected, user, serverFeatures } = useWebSocketContext();
 	const userRef = useLatestRef(user);
-	const { hasAgreed, agreedAt, hasConsent, hasAppleConsent } = Consent.useConsent();
+	const { hasAgreed, agreedAt, hasConsent, hasAppleConsent, hasTikTokConsent } = Consent.useConsent();
 	const hasAgreedRef = useLatestRef(hasAgreed);
 
 	// The server names its features once on every connection: what it has not
@@ -90,7 +90,7 @@ export function SafetyProvider({ children }) {
 	useEffect(() => {
 		if (!serverFeatures?.consentProof) return;
 		for (const payload of unprovenConsents()) sendMessage({ type: "CONSENT", payload });
-	}, [serverFeatures, hasConsent, hasAppleConsent, sendMessage]);
+	}, [serverFeatures, hasConsent, hasAppleConsent, hasTikTokConsent, sendMessage]);
 
 	// One sheet at a time: { type: 'report' | 'blocked' | 'terms' | 'room' | 'entry' | 'removed', ... }.
 	const [sheet, setSheet] = useState(null);

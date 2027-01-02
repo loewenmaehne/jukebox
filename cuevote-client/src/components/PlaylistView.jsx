@@ -12,7 +12,7 @@ import { BlockGroup, ListHeading } from "./ProgrammeList";
 import { LegalLinks } from "./LegalLinks";
 import { OwnDataNote } from "./OwnDataNote";
 import { RemoteNote } from "./PlayerNotes";
-import { isAppleKey } from "../utils/trackKeys";
+import { hasTikToks, hasYouTubeVideos, isAppleKey, isYouTubeKey } from "../utils/trackKeys";
 import { deviceDetection } from "../utils/deviceDetection";
 
 // A video can have played twice: when it played tells its rows apart. Their
@@ -147,13 +147,15 @@ export function PlaylistView({
     const blockRuns = !!block?.entryPlays;
 
     const isLibrary = activeTab === "library";
+    const played = history.slice(-50);
+    const isMixed = hasTikToks([...played, currentTrack, ...queue]);
     // Not in an Apple Music channel: nothing there comes from YouTube.
     const fromYouTube = provider ? provider !== "apple" : ![currentTrack, ...queue, ...history].some(track => isAppleKey(track?.videoId));
-    const hasRows = history.length > 0 || !!currentTrack || filteredQueue.length > 0 || !!block;
+    const hasVideos = hasYouTubeVideos([...played, currentTrack, ...queue]) || !!block;
     const saysRemote = fromYouTube && !showsPlayer;
     // The video that plays, on YouTube: the way to all that YouTube's own
     // player offers.
-    const watchUrl = saysRemote && currentTrack?.videoId
+    const watchUrl = saysRemote && isYouTubeKey(currentTrack?.videoId)
         ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentTrack.videoId)}`
         : undefined;
 
@@ -194,7 +196,7 @@ export function PlaylistView({
                                         {history.length > 50 ? t('playlist.last50', { count: history.length }) : history.length}
                                     </span>
                                 </div>
-                                {history.slice(-50).map((track) => (
+                                {played.map((track) => (
                                     <Track
                                         key={playedKey(track)}
                                         track={track}
@@ -210,6 +212,7 @@ export function PlaylistView({
                                         onAdd={onAdd}
                                         onAddSuggestion={onAdd}
                                         onPreview={onPreview}
+                                        showsSource={isMixed}
                                         activeSuggestionId={activeSuggestionId}
                                         suggestions={suggestions}
                                         isFetchingSuggestions={isFetchingSuggestions}
@@ -238,6 +241,8 @@ export function PlaylistView({
                                     isActive={true}
                                     isExpanded={expandedTrackId === currentTrack.id}
                                     vote={votes?.[currentTrack.id] || null}
+                                    showsSource={isMixed}
+                                    showsTikTok
                                     onVote={onVote}
                                     onToggleExpand={handleToggleExpand}
                                     readOnly={true}
@@ -268,10 +273,10 @@ export function PlaylistView({
                             And the votes, who suggested a title and the times of a
                             programme stand here next to titles and pictures from
                             YouTube: the list says that they are CueVote's. */}
-                        {(saysRemote || (fromYouTube && hasRows)) && (
+                        {(saysRemote || (fromYouTube && hasVideos)) && (
                             <div className="space-y-2 px-3">
                                 {saysRemote && <RemoteNote reason={deviceDetection.isMobileWebBrowser() ? 'browser' : 'host'} videoUrl={watchUrl} />}
-                                {fromYouTube && hasRows && <OwnDataNote votes={votesEnabled} programme={!!block} />}
+                                {fromYouTube && hasVideos && <OwnDataNote votes={votesEnabled} programme={!!block} />}
                             </div>
                         )}
 
@@ -291,6 +296,8 @@ export function PlaylistView({
                                         readOnly={false}
                                         votesEnabled={votesEnabled}
                                         onPreview={onPreview}
+                                        showsSource={isMixed}
+                                        showsTikTok
                                         onDelete={onDelete}
                                         onRecommend={onRecommend}
                                         onAdd={onAdd}

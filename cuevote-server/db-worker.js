@@ -40,10 +40,11 @@ const runDailyCleanupTx = db.transaction(() => {
   const s1 = db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now);
   logger.info(`[DB Worker Cleanup] Removed ${s1.changes} expired sessions.`);
 
+  // A TikTok keeps its name (cleanup-helpers.js, withoutOldTitle).
   const s2 = db.prepare(`
     UPDATE videos SET title = NULL, artist = NULL, thumbnail = NULL,
       duration = NULL, category_id = NULL, language = NULL, checked = 0
-    WHERE fetched_at < ? AND title IS NOT NULL
+    WHERE fetched_at < ? AND title IS NOT NULL AND id NOT LIKE 'tt:%'
   `).run(tooOld);
   logger.info(`[DB Worker Cleanup] Cleared metadata from ${s2.changes} stale video entries.`);
 

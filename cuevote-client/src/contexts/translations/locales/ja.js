@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "この動画はYouTubeで「子ども向け」に設定されています。CueVoteは16歳以上の方が対象のため、この動画はここでは再生されません。",
 		"ageRestricted": "この動画にはYouTubeで年齢制限が設定されているため、ここでは再生されません。",
 		"onlyOnYouTube": "この動画はYouTube上でのみ再生できます。",
-		"linkNotSupported": "これはYouTubeの動画へのリンクではありません。",
+		"linkNotSupported": "これはYouTubeやTikTokの動画へのリンクではありません。",
+		"tikTokOff": "このチャンネルではTikTokの動画が無効になっています。",
+		"tikTokPhotos": "TikTokの写真はここでは表示できません。再生できるのは動画だけです。",
+		"tikTokNoAnswer": "TikTokから応答がありませんでした。もう一度お試しください。",
 		"noOtherVersion": "ここで再生できる別のバージョンは見つかりませんでした。",
 		"sessionNotReady": "セッションの準備ができていません。ページを再読み込みしてください。",
 		"appleMusicUnavailable": "このサーバーではApple Musicを利用できません。",
@@ -123,7 +126,7 @@ export default {
 		"accept": "同意する",
 		"withdraw": "同意を撤回する",
 		"withdrawnTitle": "同意を撤回しました。",
-		"withdrawnBody": "もう一度同意するまで、このデバイスでは YouTube、Google ログイン、Apple Music は読み込まれません。",
+		"withdrawnBody": "もう一度同意するまで、このデバイスでは YouTube、Google ログイン、Apple Music、TikTok は読み込まれません。",
 		"withdrawnAppleHost": "あなたが主催する Apple Music チャンネルを開くときは、Apple のプレーヤーがこれまでどおり読み込まれます。",
 		"later": "あとで",
 		"load": "YouTube を読み込む",
@@ -594,6 +597,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "開始より前に終わる区間があります。その時間を修正してください。"
 		}
 	},
+	"tikTok": {
+		"allow": "TikTokの動画を許可",
+		"allowHint": "ゲストはTikTokのリンクも追加できるようになります。",
+		"placeholder": "動画名またはTikTokのリンク",
+		"loadTitle": "TikTok を読み込みますか？",
+		"load": "TikTok を読み込む",
+		"details": "許可すると、CueVote は TikTok のプレーヤーを読み込みます。TikTok にはあなたの IP アドレスが伝わり、TikTok はこのデバイスにデータを保存することができます（{tikTokPolicy}を参照）。",
+		"policy": "TikTok のプライバシーポリシー",
+		"asksToo": "その後、TikTok がプレーヤー内で Cookie について一度だけ確認します。",
+		"onlyThere": "この動画はTikTok上でのみ再生できます。",
+		"busy": "現在、TikTokはここで動画を表示していません。",
+		"failed": "ここではTikTokを読み込めません。",
+		"watch": "TikTokで見る"
+	},
 	"consent": {
 		"box": "Google のサービスである YouTube を、このデバイスで読み込むことを許可します。",
 		"optional": "(任意)",
@@ -605,7 +622,7 @@ export default {
 		"agreeByAccepting": "「同意する」を押すと、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
 		"agreeBySigningIn": "ログインすると、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
 		"terms": "利用規約",
-		"changed": "{date}に、CueVote の利用規約とプライバシーポリシーを変更しました。変更点：コンテンツとプログラムに関するルールを加え、何かを報告したり誰かをブロックしたりする方法と、そのために保存する情報を説明しています。YouTube の広告とデータについての詳しい説明と、アメリカ、カナダ、ブラジル向けの内容も追加しました。",
+		"changed": "{date}に、CueVote の利用規約とプライバシーポリシーを変更しました。変更点：コンテンツとプログラムに関するルールを加え、何かを報告したり誰かをブロックしたりする方法と、そのために保存する情報を説明しています。YouTube の広告とデータについての詳しい説明、TikTok の動画とほかのアプリからの共有についての説明、アメリカ、カナダ、ブラジル向けの内容も追加しました。",
 		"policy": "プライバシーポリシー",
 		"autoplay": "キューの動画は自動で再生されます。"
 	}

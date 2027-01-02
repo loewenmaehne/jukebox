@@ -28,6 +28,9 @@ export function participationErrorKey(code) {
 		case 'NO_OTHER_VERSION': return 'errors.noOtherVersion';
 		case 'NO_IDENTITY': return 'errors.sessionNotReady';
 		case 'LINK_NOT_SUPPORTED': return 'errors.linkNotSupported';
+		case 'TIKTOK_OFF': return 'errors.tikTokOff';
+		case 'TIKTOK_PHOTOS': return 'errors.tikTokPhotos';
+		case 'TIKTOK_NO_ANSWER': return 'errors.tikTokNoAnswer';
 		case 'SUGGESTIONS_OFF': return 'suggest.disabledPlaceholder';
 		case 'SUGGESTED_TOO_SOON': return 'errors.tooFast';
 		case 'TOO_MANY_WAITING': return 'errors.suggestionsWaiting';

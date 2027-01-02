@@ -15,6 +15,7 @@ import { Player } from "./components/Player";
 import { AppleMusicHostPlayer } from "./components/AppleMusicHostPlayer";
 import { AppleContentNotice } from "./components/AppleContentNotice";
 import { ApplePreviewOverlay } from "./components/ApplePreviewOverlay";
+import { TikTokStage } from "./components/TikTokStage";
 import { StatusBar, StatusBarButton } from "./components/PlayerStatus";
 import { HiddenPauseNote, OutOfViewNote } from "./components/PlayerNotes";
 import { useAppleMusicHost } from "./hooks/useAppleMusicHost";
@@ -28,7 +29,7 @@ import { useQueueWindow } from "./hooks/useQueueWindow";
 import { useProgrammeSaves } from "./hooks/useProgrammeSaves";
 import { ProgrammePage } from "./components/ProgrammePage";
 import { useApplePreview } from "./hooks/useApplePreview";
-import { parseTrackKey } from "./utils/trackKeys";
+import { isTikTokKey, parseTrackKey, tikTokUrl } from "./utils/trackKeys";
 import { Queue } from "./components/Queue";
 import { Suggestions } from "./components/Suggestions";
 import { PlaylistView } from "./components/PlaylistView";
@@ -75,8 +76,9 @@ const OVER = 'over';
 // (lacksConnection), and neither is a player that reports an error.
 const ADVERTISING_MS = 3 * 60 * 1000;
 // After this long the server ends a title whose length it does not know, as of a
-// live stream (Room.tick).
+// live stream, and a TikTok that nobody has played yet (Room.tick).
 const NO_LENGTH_S = 200;
+const TIKTOK_NO_LENGTH_S = 60;
 // A video whose clock nobody has looked at yet (clockRef), and the shortest time
 // between two looks that tells whether it runs.
 const NEW_CLOCK = { looks: [], runs: false, stood: 0 };
@@ -190,7 +192,7 @@ function RoomBody() {
   const [showSettings, setShowSettings] = useState(false);
   // const [hasConsent, setHasConsent] = useState(() => !!localStorage.getItem("cuevote_cookie_consent"));
   const consent = Consent.useConsent();
-  const { hasConsent, hasAgreed, hasAppleConsent, giveAppleConsent } = consent;
+  const { hasConsent, hasAgreed, hasAppleConsent, giveAppleConsent, hasTikTokConsent } = consent;
   const { t, language } = Language.useLanguage();
 
   // console.log("App Component MOUNTED, Room:", activeRoomId);
@@ -297,6 +299,7 @@ function RoomBody() {
     isOwner: isOwnerFromServer = null,
     suggestionsEnabled = true,
     musicOnly = false,
+    allowTikTok = false,
     maxDuration = 600,
     allowPrelisten = true,
     ownerBypass = true,
@@ -1308,6 +1311,20 @@ function RoomBody() {
   // We still need to trigger the context update if we want.
   // Actually, let's update the Provider to handle user state.
 
+  // What belongs on the stage: a preview, or what the room plays. A TikTok has
+  // a player of its own (TikTokStage). YouTube's stays in the page meanwhile,
+  // stopped and out of sight, as in an empty room: taken out, it would have to
+  // load anew for the next video. And while an advertisement is still on in
+  // it, it keeps the stage (waitsForAdvertisement).
+  const stageTrack = previewTrack ?? currentTrack;
+  const wantsTikTok = isTikTokKey(stageTrack?.videoId);
+  const [admittedId, setAdmittedId] = useState(null);
+  const isTikTokOnStage = wantsTikTok && (!!previewTrack || admittedId === currentTrack.id);
+  const tikTok = isTikTokOnStage ? stageTrack : null;
+  const isTikTokOnStageRef = useLatestRef(isTikTokOnStage);
+  const tikTokPlayer = useRef(null);
+  const stageConsent = isTikTokOnStage ? hasTikTokConsent : playerConsent;
+
   // YouTube Player state
   const playerRef = useRef(null);
   const playerInitIdRef = useRef(0);
@@ -1397,7 +1414,8 @@ function RoomBody() {
   const wantsPlay = previewTrack
     ? !isPreviewPaused
     : (currentTrack ? (isPlaying || isLocallyPlaying) && !entryIsOff : afterAd.waits) && !isLocallyPaused;
-  const wantsPlayRef = useLatestRef(wantsPlay);
+  const youTubePlays = wantsPlay && !isTikTokOnStage;
+  const wantsPlayRef = useLatestRef(youTubePlays);
   const callPlayer = useCallback((method, ...args) => {
     calledAtRef.current = Date.now();
     forgetViewerDid();
@@ -1572,7 +1590,7 @@ function RoomBody() {
   // a block's entry waits to load (out of view), the one before may still play.
   const tellsRoomTrack = useCallback(() => {
     const track = currentTrackRef.current;
-    if (previewTrackRef.current) return false;
+    if (previewTrackRef.current || isTikTokKey(track?.videoId)) return false;
     if (isProgrammeEntry(track)) return entryLoaded(track);
     const videoId = heldVideoId(playerRef.current);
     return !videoId || videoId === track?.videoId;
@@ -1661,10 +1679,16 @@ function RoomBody() {
     }
     return waits;
   }, [isPlayingRef, isLocallyPausedRef, mayAdvertise, lacksConnection]);
+  // A TikTok waits for that end as well. Without an advertisement it takes the
+  // stage before the page is painted.
+  useLayoutEffect(() => {
+    if (previewTrack || !isTikTokKey(currentTrack?.videoId)) return;
+    if (!isPlayerReady || !waitsForAdvertisement(currentTrack)) setAdmittedId(currentTrack.id);
+  }, [currentTrack, previewTrack, isPlayerReady, waitsForAdvertisement, afterAd]);
 
   // Not for a block nobody switched on here: the Play button of the player
   // bar does that.
-  const tvUnmuteVisible = deviceDetection.isTV() && isMuted && isPlayerReady && !isAnyPlaylistView && !needsSwitchOn;
+  const tvUnmuteVisible = deviceDetection.isTV() && isMuted && (isTikTokOnStage ? stageConsent : isPlayerReady) && !isAnyPlaylistView && !needsSwitchOn;
   // Nothing plays where nobody watches: in an app that was left, in a hidden
   // tab, in a minimized window (Developer Policies III.I.9). The title goes on
   // where the room is once the viewer is back.
@@ -1752,6 +1776,7 @@ function RoomBody() {
       }
       forgetVideo();
       const videoFailed = (errorCode) => {
+        if (isTikTokOnStageRef.current) return;
         // The owner is the source of truth for genuine playback issues:
         // forward the error to the server, which moves on to the next
         // track either way; its API check only decides how. Guests just
@@ -1785,7 +1810,7 @@ function RoomBody() {
         const entry = currentTrackRef.current;
         if (isProgrammeEntry(entry) && loadedEntryRef.current !== entry.id) return;
         // The title that waits has not been tried: the error is that of the
-        // one before.
+        // one before, which has no advertisement to wait for either.
         if (loadedEntryRef.current === OVER) return;
         if ([100, 101, 150, 153].includes(errorCode)) {
           // Refused only when someone tapped on its start button here.
@@ -1860,6 +1885,12 @@ function RoomBody() {
           onStateChange: (event) => {
             const state = event.data;
             forgetViewerDid();
+            // A TikTok is on the stage: a video that still starts here stops.
+            if (isTikTokOnStageRef.current) {
+              loadRef.current = null;
+              if (state === YouTubeState.PLAYING || state === YouTubeState.BUFFERING) event.target.stopVideo();
+              return;
+            }
             const given = givenRef.current;
             const itsVideo = !!given && heldVideoId(event.target) === given.videoId;
             if (itsVideo) {
@@ -2014,7 +2045,7 @@ function RoomBody() {
       // Safari says nothing of a frame that gets no page.
       askYouTube(initId, failed);
     }, failed);
-  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap, stopClock, mayAdvertise, letWait]);
+  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, isTikTokOnStageRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap, stopClock, mayAdvertise, letWait]);
 
   const [playerNumber, setPlayerNumber] = useState(1); // A new number builds a new player.
   const [awaitsPlayer, setAwaitsPlayer] = useState(false); // One is being built, or is there.
@@ -2053,7 +2084,10 @@ function RoomBody() {
   // What somebody sets in the player's own controls shows on the page, too,
   // and the server hears whether the room can hear this device.
   useEffect(() => {
-    if (!isPlayerReady) return undefined;
+    if (!isPlayerReady || isTikTokOnStage) return undefined;
+    // What was set beside a TikTok holds for YouTube's player as well.
+    callSound('setVolume', volumeRef.current);
+    callSound(isMutedRef.current ? 'mute' : 'unMute');
     const interval = setInterval(() => {
       if (Date.now() - soundAskedAtRef.current < ANSWER_MS) return;
       const muted = playerRef.current?.isMuted?.();
@@ -2062,7 +2096,7 @@ function RoomBody() {
       if (Number.isFinite(loudness)) setVolume(loudness);
     }, 500);
     return () => clearInterval(interval);
-  }, [isPlayerReady]);
+  }, [isPlayerReady, isTikTokOnStage, callSound, volumeRef, isMutedRef]);
 
   // Loads a song where the room is in it, or a preview from its beginning. The
   // player starts muted by default (isMuted=true), which lets the browser allow
@@ -2106,26 +2140,31 @@ function RoomBody() {
   }, [isPlayerReady, currentTrack, previewTrack, waitsForAdvertisement]);
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current) return;
-    const track = previewTrack || currentTrack;
+    if (isTikTokOnStage && !givenRef.current) return; // It is empty already.
+    const track = isTikTokOnStage ? null : previewTrack || currentTrack;
     if (!track) {
-      if (waitsForAdvertisement(null)) return;
+      // A TikTok on the stage has waited already, or somebody asked for its preview.
+      if (!isTikTokOnStage && waitsForAdvertisement(null)) return;
       forgetVideo();
       callPlayer('stopVideo');
       return;
     }
-    // A block's entries load in the effect below.
-    if (!previewTrack && isProgrammeEntry(track)) return;
+    // A block's entries load in the effect below, and a TikTok waits for the
+    // stage.
+    if (!previewTrack && (isProgrammeEntry(track) || isTikTokKey(track.videoId))) return;
     if (givenSongRef.current === `${songId} ${track.videoId}`) return;
     if (!previewTrack && waitsForAdvertisement(track)) return;
     // Who presses on a preview starts it, and the page goes to the player.
     const inView = !hasFullscreenOverlay && (playerVisible || (!document.hidden && (!!previewTrack || askedNow())));
     if (inView) loadSong(track, !!previewTrack);
     else waitForView(songId);
-  }, [isPlayerReady, currentTrack, previewTrack, songId, playerVisible, hasFullscreenOverlay, askedNow, loadSong, waitForView, callPlayer, forgetVideo, waitsForAdvertisement, afterAd]);
+  }, [isPlayerReady, currentTrack, previewTrack, isTikTokOnStage, songId, playerVisible, hasFullscreenOverlay, askedNow, loadSong, waitForView, callPlayer, forgetVideo, waitsForAdvertisement, afterAd]);
 
   // Tells the server that the owner's player plays the current track, as every
   // start does (onStateChange), for the cases in which nothing starts anew.
   const reportPlaying = useCallback(() => {
+    // Of a TikTok every device says it (Room.js, handleTikTokPlaying).
+    tikTokPlayer.current?.tell();
     if (!isOwner || !isPlayerReady || !playerRef.current || !tellsRoomTrack()) return;
     if (playerRef.current.getPlayerState?.() !== YouTubeState.PLAYING) return;
     const duration = playerRef.current.getDuration?.();
@@ -2178,6 +2217,7 @@ function RoomBody() {
     if (loadedEntryRef.current === OVER || afterAdRef.current) return; // What comes next waits.
     const state = playerRef.current?.getPlayerState?.();
     const track = currentTrackRef.current;
+    if (isTikTokKey(track?.videoId)) return; // TikTok's player does that itself.
     const isEntry = isProgrammeEntry(track);
     const localProgress = playerRef.current?.getCurrentTime?.();
     // Where the video ends. After a jump to its end, by a key in the player
@@ -2302,7 +2342,8 @@ function RoomBody() {
   // video. Not with each piece of news about the same song: until the page
   // knows of the viewer's doing, that would undo it.
   useEffect(() => {
-    if (!isPlayerReady || !playerRef.current) return;
+    if (!isPlayerReady || !playerRef.current || isTikTokOnStage) return;
+    if (wantsTikTok && !afterAdRef.current) return; // It takes the stage right away.
     if (loadedEntryRef.current === OVER) return; // What comes next waits to be in view.
     const entry = programmeEntry && !previewTrack;
     // A block's entry on a device nobody switched on stays still, and one
@@ -2310,8 +2351,8 @@ function RoomBody() {
     // the ended entry would start it again from the top. One on its way into
     // the player counts: a page that opens now stops it.
     if (entry && (!switchedOn || loadedEntryRef.current !== songId)) return;
-    const shouldPlay = wantsPlay && !hasFullscreenOverlay;
-    // The advertisement goes on by itself. With an empty queue, `wantsPlay`
+    const shouldPlay = youTubePlays && !hasFullscreenOverlay;
+    // The advertisement goes on by itself. With an empty queue, `youTubePlays`
     // says so only from the next drawing on.
     if (afterAdRef.current && (shouldPlay || (!songId && !hasFullscreenOverlay))) return;
     if (viewerDidRef.current.plays === shouldPlay) return; // They have done it.
@@ -2325,7 +2366,7 @@ function RoomBody() {
     if (waits) return;
     if (shouldPlay) callPlayer('playVideo');
     else pausePlayer();
-  }, [isPlayerReady, songId, wantsPlay, viewerActs, hasFullscreenOverlay, programmeEntry, previewTrack, switchedOn, pausePlayer, callPlayer, playerVisibleRef, askedNow, letWait]);
+  }, [isPlayerReady, isTikTokOnStage, wantsTikTok, songId, youTubePlays, viewerActs, hasFullscreenOverlay, programmeEntry, previewTrack, switchedOn, pausePlayer, callPlayer, playerVisibleRef, askedNow, letWait]);
   // The player is in view again, or somebody pressed Play: the title that waits
   // in it goes on where the room is. One that has to load is loaded above.
   const goOnHere = useCallback(() => {
@@ -2345,7 +2386,8 @@ function RoomBody() {
       const track = currentTrackRef.current;
       const id = track?.id ?? null;
       const isEntry = isProgrammeEntry(track);
-      const end = isEntry ? track.end : track?.duration || NO_LENGTH_S;
+      const noLength = isTikTokKey(track?.videoId) ? TIKTOK_NO_LENGTH_S : NO_LENGTH_S;
+      const end = isEntry ? track.end : track?.duration || noLength;
       const at = isPlayingRef.current ? Date.now() + (end - livePosition()) * 1000 : Infinity;
       const before = roomEndsRef.current;
       roomEndsRef.current = { id, isEntry, at: track ? at : 0, atBefore: before?.id === id ? before.at : Infinity };
@@ -2409,12 +2451,13 @@ function RoomBody() {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        const heard = !deviceDetection.isNativeApp() && !isMutedRef.current && playerRef.current?.getPlayerState?.() === YouTubeState.PLAYING;
+        const plays = isTikTokOnStageRef.current ? tikTokPlayer.current?.isPlaying() : playerRef.current?.getPlayerState?.() === YouTubeState.PLAYING;
+        const heard = !deviceDetection.isNativeApp() && !isMutedRef.current && plays;
         if (heardAtRef.current >= 0) heardAtRef.current = heard ? Date.now() : 0;
         // A phone stops the video itself when its app is left: a pause of a
         // moment ago was the phone's, not the viewer's.
-        const { plays, at, roomPlayed } = viewerDidRef.current;
-        if (deviceDetection.isNativeApp() && plays === false && Date.now() - at < LEAVING_MS) viewerPlays(true, roomPlayed);
+        const viewerDid = viewerDidRef.current;
+        if (deviceDetection.isNativeApp() && viewerDid.plays === false && Date.now() - viewerDid.at < LEAVING_MS) viewerPlays(true, viewerDid.roomPlayed);
         forgetViewerDid();
         setIsAway(true);
         return;
@@ -2433,11 +2476,11 @@ function RoomBody() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     setIsAway(document.hidden); // It can have changed since the first look.
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [forgetViewerDid, viewerPlays, isMutedRef]);
+  }, [forgetViewerDid, viewerPlays, isMutedRef, isTikTokOnStageRef]);
 
   // Infinite Load Guard (Stall Detection)
   useEffect(() => {
-    if (!isPlaying || !isPlayerReady || !playerRef.current) return;
+    if (!isPlaying || !isPlayerReady || !playerRef.current || isTikTokOnStage) return;
     // While the room stood still, a load had nothing to end for.
     if (loadRef.current && !loadRef.current.failed) loadRef.current.since = Date.now();
 
@@ -2511,7 +2554,7 @@ function RoomBody() {
     }, 2000);
 
     return () => clearInterval(checkInterval);
-  }, [isPlaying, isPlayerReady, isOwner, progressRef, progressAtRef, isPlayingRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef, lacksConnection, noteSentTo]);
+  }, [isPlaying, isPlayerReady, isTikTokOnStage, isOwner, progressRef, progressAtRef, isPlayingRef, sendMessage, isMutedRef, volumeRef, loadVideo, loadEntry, wantsPlayRef, hasFullscreenOverlayRef, switchedOnRef, playerVisibleRef, lacksConnection, noteSentTo]);
 
   // The notice takes the player's place. Without it, a new player starts where
   // the room is. (In a preview, error 5 is YouTube's own.)
@@ -2551,7 +2594,7 @@ function RoomBody() {
     if (!isPlayerReady) return;
     if (!isPlaying) return;
     if (isLocallyPaused) return;
-    if (previewTrack) return;
+    if (previewTrack || isTikTokOnStage) return;
     if (hasFullscreenOverlay) return;
     // Anchor refresh on activation: every time we transition into "supposed
     // to be playing" (after a pause / settings being open / a preview ending
@@ -2618,11 +2661,11 @@ function RoomBody() {
       }
     }, 2000);
     return () => clearInterval(interval);
-  }, [hasConsent, currentTrack, isPlayerReady, isPlaying, isLocallyPaused, previewTrack, hasFullscreenOverlay, isOwner, sendMessage, isThrottleDismissActive, switchedOnRef, entryLoaded, awaitsViewRef, isMutedRef, volumeRef, lacksConnection]);
+  }, [hasConsent, currentTrack, isPlayerReady, isPlaying, isLocallyPaused, previewTrack, isTikTokOnStage, hasFullscreenOverlay, isOwner, sendMessage, isThrottleDismissActive, switchedOnRef, entryLoaded, awaitsViewRef, isMutedRef, volumeRef, lacksConnection]);
 
   // Progress bar update (polls ref to avoid re-renders from progress messages)
   useEffect(() => {
-    if (!isPlayerReady) return;
+    if (!isPlayerReady || isTikTokOnStage) return;
     const update = () => {
       // A block's entry: how far through its own part of the video.
       const entry = currentTrackRef.current;
@@ -2641,7 +2684,20 @@ function RoomBody() {
     update();
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [isPlayerReady, progressRef, tellsRoomTrack]);
+  }, [isPlayerReady, isTikTokOnStage, progressRef, tellsRoomTrack]);
+
+  // Of a TikTok, the room's clock, counted on: it may have ten seconds in all.
+  // Its length is not known before somebody has played it.
+  useEffect(() => {
+    if (!isTikTokOnStage) return;
+    const update = () => {
+      const duration = currentTrackRef.current?.duration;
+      setProgress(duration > 0 ? Math.min(100, (livePosition() / duration) * 100) : 0);
+    };
+    update();
+    const interval = setInterval(update, 250);
+    return () => clearInterval(interval);
+  }, [isTikTokOnStage, livePosition]);
 
   // The same progress bar in an Apple room, on every device of the owner: the
   // room's clock, counted on between the server's reports. The clock goes by
@@ -2748,11 +2804,12 @@ function RoomBody() {
         // playing: they follow the room when it plays again.
         setIsLocallyPaused(isPlaying);
         setIsLocallyPlaying(false);
-        pausePlayer();
+        if (!isTikTokOnStage) pausePlayer();
       } else {
         // User wants to PLAY
         setIsLocallyPaused(false);
         setIsLocallyPlaying(!isPlaying);
+        if (isTikTokOnStage) return;
         // Alone in a paused room, a block's entry has played to its end here:
         // Play would start its video from the top, before the host's part.
         const player = playerRef.current;
@@ -2780,9 +2837,9 @@ function RoomBody() {
 
     setVolume(newVolume);
 
-    if (isAppleRoom) {
+    if (isAppleRoom || isTikTokOnStage) {
       if (isMuted) setIsMuted(false);
-      return;
+      if (isAppleRoom) return;
     }
 
     if (playerRef.current) {
@@ -2857,7 +2914,7 @@ function RoomBody() {
     else giveUp();
   }), [subscribe, sendMessage, refusalText, isConnected, t]);
 
-  const handleLibraryAdd = useCallback((videoId) => {
+  const handleLibraryAdd = useCallback((videoId, title) => {
     // Re-suggest by link, which the server resolves without a search. Apple
     // links carry a storefront in the path; the server uses the host's.
     const key = parseTrackKey(videoId);
@@ -2865,6 +2922,8 @@ function RoomBody() {
       const type = key.kind === 'musicVideo' ? 'music-video' : 'song';
       return handleSongSuggested(`https://music.apple.com/us/${type}/${key.id}`);
     }
+    // A TikTok is named after its account, which only its link tells.
+    if (key?.provider === 'tiktok') return handleSongSuggested(tikTokUrl({ videoId, title }));
     return handleSongSuggested(`https://www.youtube.com/watch?v=${videoId}`);
   }, [handleSongSuggested]);
   // While the queue window is shut for this guest, nothing in the room offers
@@ -2953,8 +3012,39 @@ function RoomBody() {
     askedRef.current = { at: Date.now(), entryId: currentTrackRef.current?.id };
     setPreviewTrack(null);
     setIsLocallyPaused(false);
-    playerRef.current?.seekTo?.(progressRef.current);
-  }, [progressRef]);
+    // After a TikTok, or before one, YouTube's player holds nothing: a seek
+    // would start the video it had before.
+    if (!isTikTokOnStageRef.current && !isTikTokKey(currentTrackRef.current?.videoId)) playerRef.current?.seekTo?.(progressRef.current);
+  }, [progressRef, isTikTokOnStageRef]);
+
+  // TikTok's player tells the room how long the video is and where it is in it,
+  // or why it does not play. A preview tells it nothing.
+  const tellRoomOfTikTok = (type, told) => {
+    if (previewTrack || !currentTrack) return;
+    const audible = !isMuted && volume > 0;
+    sendMessage({ type, payload: { ...told, trackId: currentTrack.id, audible } });
+  };
+  const tikTokStage = tikTok && (
+    <TikTokStage
+      key={previewTrack ? `preview ${tikTok.videoId}` : tikTok.id}
+      ref={tikTokPlayer}
+      track={tikTok}
+      isSeen={!hasFullscreenOverlay}
+      plays={wantsPlay && !hasFullscreenOverlay}
+      isMuted={isMuted}
+      volume={volume}
+      roomPosition={previewTrack ? null : livePosition}
+      isNew={!tikTok.duration}
+      onPlays={(playing) => tellRoomOfTikTok("UPDATE_DURATION", playing)}
+      onProblem={(errorCode) => tellRoomOfTikTok("PLAYBACK_ERROR", { videoId: tikTok.videoId, errorCode })}
+      onViewer={(plays) => {
+        // A phone that leaves the app stops it as well (LEAVING_MS).
+        viewerDidRef.current = { plays, at: Date.now(), roomPlayed: isPlaying };
+        viewerPlays(plays, isPlaying);
+      }}
+      onMuted={setIsMuted}
+    />
+  );
 
   // A guest's preview in an Apple room, once they have turned Apple content on.
   const applePreview = useApplePreview({
@@ -3006,16 +3096,17 @@ function RoomBody() {
 
   const handleSeek = (percentage) => {
     if (Date.now() - trackShownAtRef.current < SEEK_AFTER_CHANGE_MS) return;
-    if (isAppleRoom) {
+    if (isAppleRoom || isTikTokOnStage) {
       // The room's length, as on the bar: the same click means the same
       // place on every device.
-      const duration = currentTrack?.duration || apple.getDuration() || 0;
+      const duration = currentTrack?.duration || (isAppleRoom && apple.getDuration()) || 0;
       if (!isOwner || !duration) return;
       const seconds = (percentage / 100) * duration;
       sendMessage({ type: "SEEK_TO", payload: seconds });
       // This device's player, if it plays the room; the device that does
       // follows the room's seek.
-      apple.seek(seconds);
+      if (isAppleRoom) apple.seek(seconds);
+      else tikTokPlayer.current?.seekTo(seconds);
       // The bar goes there now; the server's answer says the same a moment later.
       progressRef.current = seconds;
       progressAtRef.current = Date.now();
@@ -3254,7 +3345,7 @@ function RoomBody() {
   // No video starts here. The page does not know why, and says so in a line
   // beside the player: nothing may lie over it, and the video may still come.
   // Not while nothing is to play, in a paused channel or with an empty list.
-  const networkBar = doesNotStart && wantsPlay && !previewTrack && !throttleDismissed && !connectionBar ? (
+  const networkBar = doesNotStart && youTubePlays && !previewTrack && !throttleDismissed && !connectionBar ? (
     <StatusBar
       icon={WifiOff}
       action={<StatusBarButton onClick={() => window.location.reload()}>{t('player.ipBlockRetry')}</StatusBarButton>}
@@ -3289,6 +3380,7 @@ function RoomBody() {
       suggestionMode={suggestionMode}
       isConnected={isConnected}
       isAppleRoom={isAppleRoom}
+      takesTikTok={allowTikTok && !musicOnly}
       docked={docked}
       currentTrack={currentTrack}
       queueVideoIds={queueVideoIds}
@@ -3437,9 +3529,9 @@ function RoomBody() {
       {showPendingPage && previewTrack && (
         <div className={`fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center px-8 animate-fadeIn ${isCinemaMode ? "pb-20 pt-4" : "pb-24 pt-20"}`}>
           {/* Square corners: round ones would cut off the player's own. */}
-          <div className="w-full max-w-5xl aspect-video max-h-full min-h-[200px] bg-black shadow-2xl ring-1 ring-white/10 relative">
+          <div className={`${tikTokStage ? "h-full max-h-[52rem] max-w-md" : "max-w-5xl aspect-video max-h-full"} w-full min-h-[200px] bg-black shadow-2xl ring-1 ring-white/10 relative`}>
             <PlayerErrorBoundary>
-              {hasConsent ? (
+              {tikTokStage || (hasConsent ? (
                 playbackError ? (
                   <div className="w-full h-full flex flex-col items-center justify-center bg-neutral-900 text-center p-6 space-y-4">
                     <div className="w-12 h-12 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-400">
@@ -3457,7 +3549,7 @@ function RoomBody() {
                     playerContainerRef={playerContainerRef}
                   />
                 )
-              ) : (CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="w-full h-full flex items-center justify-center bg-black"><Spinner /></div>)}
+              ) : (CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="w-full h-full flex items-center justify-center bg-black"><Spinner /></div>))}
             </PlayerErrorBoundary>
           </div>
         </div>
@@ -3508,7 +3600,7 @@ function RoomBody() {
           ? "fixed inset-0 z-40 bg-black"
           : (isAnyPlaylistView
             ? "flex-1 w-full relative group min-h-0"
-            : `relative group ${previewTrack ? "min-w-[204px] min-h-[204px]" : "min-w-[200px] min-h-[200px]"} bg-black ${isBeside ? "flex-1" : `w-full ${isQueueMinimized ? "flex-1 min-h-0" : "cv-above-list h-[min(56.25vw,60vh)] flex-[1_0_auto]"}`}`
+            : `relative group ${previewTrack ? "min-w-[204px] min-h-[204px]" : "min-w-[200px] min-h-[200px]"} bg-black ${isBeside ? "flex-1" : `w-full ${isQueueMinimized ? "flex-1 min-h-0" : `cv-above-list flex-[1_0_auto] ${isTikTokOnStage ? "h-[max(min(56.25vw,60vh),min(110vw,58vh))]" : "h-[min(56.25vw,60vh)]"}`}`}`
           )
         }
         style={isCinemaMode
@@ -3594,6 +3686,7 @@ function RoomBody() {
               )
             ) : previewTrack && !showPendingPage && ( // The requests' page shows the preview itself.
               <PrelistenOverlay
+                tikTok={tikTokStage}
                 hasConsent={hasConsent}
                 playbackError={playbackError}
                 playerContainerRef={playerContainerRef}
@@ -3610,12 +3703,13 @@ function RoomBody() {
           <>
             {!showPendingPage && !showBannedPage && !isAppleRoom && (
               <div className={previewTrack ? "absolute inset-0.5" : "absolute inset-0"}>
+                {tikTokStage}
                 {!playerConsent ? (
                   // Whether the channel plays YouTube at all is in its first state.
-                  !serverState ? null : CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="w-full h-full flex items-center justify-center bg-black"><Spinner /></div>
+                  !serverState || tikTokStage ? null : CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="w-full h-full flex items-center justify-center bg-black"><Spinner /></div>
                 ) : (
                   <>
-                    <div style={{ display: holdsVideo ? 'block' : 'none', width: '100%', height: '100%' }}>
+                    <div style={{ display: holdsVideo && !tikTokStage ? 'block' : 'none', width: '100%', height: '100%' }}>
                       <PlayerErrorBoundary>
                         {playbackError ? (
                           <div className="w-full h-full flex flex-col items-center justify-center bg-neutral-900 text-center p-6 space-y-4">
@@ -3748,14 +3842,14 @@ function RoomBody() {
             )}
           </div>
         ) : (
-          !isAnyPlaylistView && !showPendingPage && !programmeOpen && (playerConsent || hasAgreed) && (
+          !isAnyPlaylistView && !showPendingPage && !programmeOpen && (stageConsent || hasAgreed) && (
             // Without YouTube (App.jsx) nothing plays here: the bar still says
             // what is on and opens the list. Of its buttons for the player only
             // the host's Play and Pause stay, which are for the whole channel;
             // in a running block they are for this device alone.
             <PlaybackControls
               isPlaying={showsPause}
-              onPlayPause={playerConsent || (isOwner && !programmeEntry) ? handlePlayPause : undefined}
+              onPlayPause={stageConsent || (isOwner && !programmeEntry) ? handlePlayPause : undefined}
               progress={progress}
               currentTrack={currentTrack}
               activeChannel={activeChannel}
@@ -3767,11 +3861,11 @@ function RoomBody() {
               onQueueToggle={() => setIsQueueMinimized(prev => !prev)}
               upcomingCount={upcomingCount}
               isCinemaMode={isCinemaMode}
-              onToggleCinemaMode={playerConsent || isCinemaMode ? () => setIsCinemaMode(!isCinemaMode) : undefined}
+              onToggleCinemaMode={stageConsent || isCinemaMode ? () => setIsCinemaMode(!isCinemaMode) : undefined}
               onVisibilityChange={handleVisibilityChange}
               isOwner={isOwner}
               // A running block goes by the clock: nobody moves its position.
-              onSeek={playerConsent && !programmeEntry ? handleSeek : undefined}
+              onSeek={stageConsent && !programmeEntry ? handleSeek : undefined}
               onHeightChange={handleControlsHeightChange}
               room={roomForControls}
               lower={barLower}
@@ -3780,17 +3874,17 @@ function RoomBody() {
               // A block waits for this device's Play: the bar stays shown.
               stayShown={needsSwitchOn}
               edge={CINEMA_EDGE}
-              showYouTubeAttribution={!isAppleRoom}
+              showYouTubeAttribution={!isAppleRoom && !isTikTokOnStage}
               // The bar is what is always next to the player: it opens the
               // note about the shared playback, and says that the next title
               // waits for a player that was scrolled away.
-              syncNote={!isAppleRoom && playerConsent}
+              syncNote={!isAppleRoom && playerConsent && !wantsTikTok}
               syncCalls={syncCalls}
               inProgramme={!!programmeEntry}
               titleComes={titleComes}
               notice={awaitsView ? <OutOfViewNote onShowPlayer={showPlayer} /> : null}
               docked={isPhoneLayout}
-              showVolume={showVolume && playerConsent}
+              showVolume={showVolume && stageConsent}
             />
           )
         )
@@ -3843,6 +3937,7 @@ function RoomBody() {
             suggestionsEnabled={suggestionsEnabled}
             autoApproveKnown={autoApproveKnown}
             musicOnly={musicOnly}
+            allowTikTok={allowTikTok}
             maxDuration={maxDuration}
             maxQueueSize={maxQueueSize}
             duplicateCooldown={duplicateCooldown}

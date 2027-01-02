@@ -120,6 +120,16 @@ describe('after the daily clean-up', () => {
         assert.deepEqual(there.map(([name, recent, old]) => [name, recent(), old()]), there.map(([name]) => [name, true, false]));
       });
 
+      it('a TikTok keeps its name, which is part of its link', async () => {
+        const id = 'tt:video:7725553944243522846';
+        const post = { videoId: id, title: '@somebody', fetched_at: secondsAgo(100) };
+        raw.prepare("INSERT INTO videos (id, title, artist, fetched_at) VALUES (@videoId, @title, 'TikTok', @fetched_at)").run(post);
+        raw.prepare('INSERT INTO room_state (room_id, state_json) VALUES (?, ?)').run(newRoom('kept'), JSON.stringify({ queue: [post] }));
+        await cleanUp();
+        assert.equal(count('SELECT title FROM videos WHERE id = ?', id), '@somebody');
+        assert.equal(count("SELECT json_extract(state_json, '$.queue[0].title') FROM room_state WHERE room_id = 'kept'"), '@somebody');
+      });
+
       it('what is our own is there for 28 days: a suggestion that waits, and an empty channel with a programme', async () => {
         // A day less here: whatever would be too old by the next clean-up goes now.
         const waits = (n, days) => ({ id: `w${n}`, videoId: videoId(n), title: null, suggestedAt: secondsAgo(days) * 1000, suggestedBy: ACCOUNT.id });

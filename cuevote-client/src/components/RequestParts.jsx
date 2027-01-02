@@ -6,9 +6,10 @@ import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Ellipsis, UserRound } from 'lucide-react';
 import { suggesterLabel } from "../utils/participation";
-import { isAppleKey } from "../utils/trackKeys";
+import { isAppleKey, isTikTokKey } from "../utils/trackKeys";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { CoverImage } from "./CoverImage";
+import { TikTokSign } from "./TikTokTile";
 import { VideoStill } from "./VideoStill";
 
 // One thing the host can do with a request: a round button with a line icon.
@@ -70,7 +71,9 @@ export function RequestSummary({ track, t, coverClass, stillClass, onOpen }) {
 	const suggester = suggesterLabel(track, t) || t('pending.unknown');
 	const summary = (
 		<>
-			{!isAppleKey(track.videoId) ? (
+			{isTikTokKey(track.videoId) ? (
+				<TikTokSign className={stillClass} />
+			) : !isAppleKey(track.videoId) ? (
 				<VideoStill src={track.thumbnail || undefined} className={stillClass} />
 			) : track.thumbnail ? (
 				<CoverImage

@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "此影片在 YouTube 上標示為「兒童專屬」。CueVote 適合 16 歲以上的使用者，因此不會在這裡播放此影片。",
 		"ageRestricted": "此影片在 YouTube 上有年齡限制，因此不會在這裡播放。",
 		"onlyOnYouTube": "此影片只能在 YouTube 上播放。",
-		"linkNotSupported": "這不是 YouTube 影片的連結。",
+		"linkNotSupported": "這不是 YouTube 或 TikTok 影片的連結。",
+		"tikTokOff": "此頻道已關閉 TikTok 影片。",
+		"tikTokPhotos": "這裡無法顯示 TikTok 圖片，只能播放影片。",
+		"tikTokNoAnswer": "TikTok 沒有回應，請重試。",
 		"noOtherVersion": "找不到可以在這裡播放的其他版本。",
 		"sessionNotReady": "你的工作階段尚未就緒，請重新整理頁面。",
 		"appleMusicUnavailable": "此伺服器上無法使用 Apple Music。",
@@ -123,7 +126,7 @@ export default {
 		"accept": "接受",
 		"withdraw": "撤回我的同意",
 		"withdrawnTitle": "你已撤回同意。",
-		"withdrawnBody": "在你再次同意之前，此裝置不會再載入 YouTube、Google 登入和 Apple Music。",
+		"withdrawnBody": "在你再次同意之前，此裝置不會再載入 YouTube、Google 登入、Apple Music 和 TikTok。",
 		"withdrawnAppleHost": "如果你主持 Apple Music 頻道，開啟該頻道時仍會載入 Apple 的播放器。",
 		"later": "暫不",
 		"load": "載入 YouTube",
@@ -594,6 +597,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "有一個片段在開始前就結束了。請修正它的時間。"
 		}
 	},
+	"tikTok": {
+		"allow": "允許 TikTok 影片",
+		"allowHint": "這樣訪客也可以新增 TikTok 連結。",
+		"placeholder": "影片名稱或 TikTok 連結",
+		"loadTitle": "要載入 TikTok 嗎？",
+		"load": "載入 TikTok",
+		"details": "允許後，CueVote 會載入 TikTok 的播放器。TikTok 會取得你的 IP 位址，並可以在此裝置上儲存資料（請見 {tikTokPolicy}）。",
+		"policy": "TikTok 隱私政策",
+		"asksToo": "之後，TikTok 會在其播放器中自行詢問一次 Cookie 設定。",
+		"onlyThere": "此影片只能在 TikTok 上播放。",
+		"busy": "TikTok 目前不在此顯示影片。",
+		"failed": "無法在此載入 TikTok。",
+		"watch": "在 TikTok 觀看"
+	},
 	"consent": {
 		"box": "我允許此裝置載入 YouTube（Google 的一項服務）。",
 		"optional": "（非必選）",
@@ -605,7 +622,7 @@ export default {
 		"agreeByAccepting": "接受即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"agreeBySigningIn": "登入即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"terms": "服務條款",
-		"changed": "我們於{date}變更了服務條款和隱私政策。更新內容：新增有關內容和節目單的規則，並說明如何送出檢舉、如何封鎖他人，以及我們為此儲存哪些資訊；另外也增加了有關 YouTube 上的廣告和資料的說明，以及針對美國、加拿大和巴西的補充內容。",
+		"changed": "我們於{date}變更了服務條款和隱私政策。更新內容：新增有關內容和節目單的規則，並說明如何送出檢舉、如何封鎖他人，以及我們為此儲存哪些資訊；另外也增加了有關 YouTube 上的廣告和資料、TikTok 影片以及從其他應用程式分享的說明，以及針對美國、加拿大和巴西的補充內容。",
 		"policy": "隱私政策",
 		"autoplay": "佇列中的影片會自動開始播放。"
 	}

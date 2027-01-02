@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Deze video is op YouTube gemarkeerd als “gemaakt voor kinderen”. CueVote is voor mensen vanaf 16 jaar. Daarom wordt de video hier niet afgespeeld.",
 		"ageRestricted": "Deze video heeft op YouTube een leeftijdsgrens. Daarom wordt hij hier niet afgespeeld.",
 		"onlyOnYouTube": "Deze video kan alleen op YouTube zelf worden afgespeeld.",
-		"linkNotSupported": "Dit is geen link naar een YouTube-video.",
+		"linkNotSupported": "Dit is geen link naar een video op YouTube of TikTok.",
+		"tikTokOff": "TikToks staan uit in dit kanaal.",
+		"tikTokPhotos": "Foto's van TikTok werken hier niet, alleen video's.",
+		"tikTokNoAnswer": "TikTok reageerde niet. Probeer het opnieuw.",
 		"noOtherVersion": "Er is geen andere versie gevonden die hier kan worden afgespeeld.",
 		"sessionNotReady": "Je sessie is nog niet klaar. Herlaad de pagina.",
 		"appleMusicUnavailable": "Apple Music is niet beschikbaar op deze server.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Accepteren",
 		"withdraw": "Mijn toestemming intrekken",
 		"withdrawnTitle": "Je toestemming is ingetrokken.",
-		"withdrawnBody": "YouTube, inloggen met Google en Apple Music worden op dit apparaat niet meer geladen, tot je weer toestemming geeft.",
+		"withdrawnBody": "YouTube, inloggen met Google, Apple Music en TikTok worden op dit apparaat niet meer geladen, tot je weer toestemming geeft.",
 		"withdrawnAppleHost": "Ben je host van een Apple Music-kanaal, dan wordt de speler van Apple nog wel geladen als je dat kanaal opent.",
 		"later": "Niet nu",
 		"load": "YouTube laden",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Een fragment eindigt voordat het begint. Corrigeer de tijden."
 		}
 	},
+	"tikTok": {
+		"allow": "TikToks toestaan",
+		"allowHint": "Gasten kunnen dan ook TikTok-links toevoegen.",
+		"placeholder": "Videotitel of TikTok-link",
+		"loadTitle": "TikTok laden?",
+		"load": "TikTok laden",
+		"details": "Als je het toestaat, laadt CueVote de speler van TikTok. TikTok krijgt je IP-adres en kan gegevens op dit apparaat opslaan (zie het {tikTokPolicy}).",
+		"policy": "privacybeleid van TikTok",
+		"asksToo": "Daarna vraagt TikTok in de speler zelf één keer naar cookies.",
+		"onlyThere": "Deze video kan alleen op TikTok zelf worden afgespeeld.",
+		"busy": "TikTok toont hier op dit moment geen video's.",
+		"failed": "TikTok kan hier niet worden geladen.",
+		"watch": "Bekijken op TikTok"
+	},
 	"consent": {
 		"box": "YouTube, een dienst van Google, mag op dit apparaat laden.",
 		"optional": "(niet verplicht)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "Door te accepteren bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"agreeBySigningIn": "Door in te loggen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"terms": "algemene voorwaarden",
-		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: regels voor inhoud en programma's, hoe je iets rapporteert of iemand blokkeert, wat we daarvoor opslaan, meer over advertenties en gegevens bij YouTube, en aanvullingen voor de VS, Canada en Brazilië.",
+		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: regels voor inhoud en programma's, hoe je iets rapporteert of iemand blokkeert, wat we daarvoor opslaan, meer over advertenties en gegevens bij YouTube, video's van TikTok, delen vanuit andere apps, en aanvullingen voor de VS, Canada en Brazilië.",
 		"policy": "privacybeleid",
 		"autoplay": "Video's in de wachtrij starten vanzelf."
 	}

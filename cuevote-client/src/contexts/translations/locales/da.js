@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Denne video er markeret som “lavet til børn” på YouTube. CueVote er for personer på 16 år og derover, så videoen afspilles ikke her.",
 		"ageRestricted": "Denne video har en aldersgrænse på YouTube, så den afspilles ikke her.",
 		"onlyOnYouTube": "Denne video afspilles kun på selve YouTube.",
-		"linkNotSupported": "Dette er ikke et link til en YouTube-video.",
+		"linkNotSupported": "Dette er ikke et link til en video på YouTube eller TikTok.",
+		"tikTokOff": "TikTok-videoer er slået fra i denne kanal.",
+		"tikTokPhotos": "Billeder fra TikTok kan ikke vises her, kun videoer.",
+		"tikTokNoAnswer": "TikTok svarede ikke. Prøv igen.",
 		"noOtherVersion": "Der blev ikke fundet en anden version, der kan afspilles her.",
 		"sessionNotReady": "Din session er ikke klar endnu. Genindlæs siden.",
 		"appleMusicUnavailable": "Apple Music er ikke tilgængelig på denne server.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Accepter",
 		"withdraw": "Træk mit samtykke tilbage",
 		"withdrawnTitle": "Dit samtykke er trukket tilbage.",
-		"withdrawnBody": "YouTube, Google-login og Apple Music indlæses ikke længere på denne enhed, før du giver dit samtykke igen.",
+		"withdrawnBody": "YouTube, Google-login, Apple Music og TikTok indlæses ikke længere på denne enhed, før du giver dit samtykke igen.",
 		"withdrawnAppleHost": "Hvis du er vært for en Apple Music-kanal, indlæses Apples afspiller stadig, når du åbner kanalen.",
 		"later": "Ikke nu",
 		"load": "Indlæs YouTube",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Et udsnit slutter, før det begynder. Ret dets tider."
 		}
 	},
+	"tikTok": {
+		"allow": "Tillad TikTok-videoer",
+		"allowHint": "Gæster kan så også tilføje TikTok-links.",
+		"placeholder": "Videotitel eller TikTok-link",
+		"loadTitle": "Vil du indlæse TikTok?",
+		"load": "Indlæs TikTok",
+		"details": "Hvis du tillader det, indlæser CueVote TikToks afspiller. TikTok får din IP-adresse og kan gemme data på denne enhed (se {tikTokPolicy}).",
+		"policy": "TikToks privatlivspolitik",
+		"asksToo": "TikTok spørger derefter selv én gang om cookies i sin afspiller.",
+		"onlyThere": "Denne video afspilles kun på selve TikTok.",
+		"busy": "TikTok viser ikke videoer her lige nu.",
+		"failed": "TikTok kan ikke indlæses her.",
+		"watch": "Se på TikTok"
+	},
 	"consent": {
 		"box": "YouTube, en tjeneste fra Google, må gerne indlæses på denne enhed.",
 		"optional": "(valgfrit)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "Ved at acceptere bekræfter du, at du er 16 år eller ældre, og godkender vores {terms} og vores {policy}.",
 		"agreeBySigningIn": "Ved at logge ind bekræfter du, at du er 16 år eller ældre, og godkender vores {terms} og vores {policy}.",
 		"terms": "servicevilkår",
-		"changed": "Den {date} ændrede vi vores servicevilkår og vores fortrolighedspolitik. Nyt: regler for indhold og programmer, hvordan du rapporterer noget eller blokerer nogen, hvad vi gemmer i den forbindelse, mere om annoncer og data hos YouTube, og tilføjelser for USA, Canada og Brasilien.",
+		"changed": "Den {date} ændrede vi vores servicevilkår og vores fortrolighedspolitik. Nyt: regler for indhold og programmer, hvordan du rapporterer noget eller blokerer nogen, hvad vi gemmer i den forbindelse, mere om annoncer og data hos YouTube, videoer fra TikTok, deling fra andre apps og tilføjelser for USA, Canada og Brasilien.",
 		"policy": "fortrolighedspolitik",
 		"autoplay": "Videoer i køen starter af sig selv."
 	}

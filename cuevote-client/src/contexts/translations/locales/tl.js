@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Minarkahan ang video na ito bilang “para sa mga bata” sa YouTube. Para sa mga taong 16 taong gulang pataas ang CueVote, kaya hindi ito pine-play dito.",
 		"ageRestricted": "May limitasyon sa edad ang video na ito sa YouTube, kaya hindi ito pine-play dito.",
 		"onlyOnYouTube": "Sa YouTube lang mismo nagpe-play ang video na ito.",
-		"linkNotSupported": "Hindi ito link sa isang video sa YouTube.",
+		"linkNotSupported": "Hindi ito link sa isang video sa YouTube o TikTok.",
+		"tikTokOff": "Naka-disable ang mga video ng TikTok sa channel na ito.",
+		"tikTokPhotos": "Hindi ipinapakita rito ang mga larawan mula sa TikTok, mga video lang.",
+		"tikTokNoAnswer": "Hindi sumagot ang TikTok. Pakisubukang muli.",
 		"noOtherVersion": "Walang nahanap na ibang bersyon na nagpe-play dito.",
 		"sessionNotReady": "Hindi pa handa ang iyong session. I-reload ang pahina.",
 		"appleMusicUnavailable": "Hindi available ang Apple Music sa server na ito.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Tanggapin",
 		"withdraw": "Bawiin ang pahintulot ko",
 		"withdrawnTitle": "Binawi mo na ang iyong pahintulot.",
-		"withdrawnBody": "Hindi na maglo-load sa device na ito ang YouTube, ang pag-sign in gamit ang Google, at ang Apple Music hangga't hindi ka muling pumapayag.",
+		"withdrawnBody": "Hindi na maglo-load sa device na ito ang YouTube, ang pag-sign in gamit ang Google, ang Apple Music, at ang TikTok hangga't hindi ka muling pumapayag.",
 		"withdrawnAppleHost": "Kung host ka ng isang Apple Music channel, maglo-load pa rin ang player ng Apple kapag binuksan mo ang channel.",
 		"later": "Sa susunod",
 		"load": "I-load ang YouTube",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "May bahaging natatapos bago ito magsimula. Itama ang mga oras nito."
 		}
 	},
+	"tikTok": {
+		"allow": "Payagan ang mga video ng TikTok",
+		"allowHint": "Puwede nang magdagdag ang mga bisita ng mga link sa TikTok.",
+		"placeholder": "Pamagat ng video o link sa TikTok",
+		"loadTitle": "I-load ang TikTok?",
+		"load": "I-load ang TikTok",
+		"details": "Kapag pinayagan mo ito, ilo-load ng CueVote ang player ng TikTok. Natatanggap ng TikTok ang iyong IP address, at maaari itong mag-store ng data sa device na ito (tingnan ang {tikTokPolicy}).",
+		"policy": "Patakaran sa Privacy ng TikTok",
+		"asksToo": "Pagkatapos, ang TikTok mismo ang magtatanong nang isang beses tungkol sa cookies sa player nito.",
+		"onlyThere": "Sa TikTok lang mismo nagpe-play ang video na ito.",
+		"busy": "Hindi nagpapakita ng mga video rito ang TikTok sa ngayon.",
+		"failed": "Hindi ma-load ang TikTok dito.",
+		"watch": "Panoorin sa TikTok"
+	},
 	"consent": {
 		"box": "Pinapayagan kong mag-load sa device na ito ang YouTube, isang serbisyo ng Google.",
 		"optional": "(opsyonal)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "Sa pagtanggap, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"agreeBySigningIn": "Sa pag-sign in, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"terms": "Mga Tuntunin ng Serbisyo",
-		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mga panuntunan sa content at sa mga programa, kung paano mag-report ng isang bagay o mag-block ng isang tao, kung ano ang iniimbak namin para rito, higit pa tungkol sa mga ad at data sa YouTube, at mga dagdag para sa Estados Unidos, Canada, at Brazil.",
+		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mga panuntunan sa content at sa mga programa, kung paano mag-report ng isang bagay o mag-block ng isang tao, kung ano ang iniimbak namin para rito, higit pa tungkol sa mga ad at data sa YouTube, mga video mula sa TikTok, pagbabahagi mula sa ibang app, at mga dagdag para sa Estados Unidos, Canada, at Brazil.",
 		"policy": "Patakaran sa Privacy",
 		"autoplay": "Kusang nagsisimula ang mga video sa pila."
 	}

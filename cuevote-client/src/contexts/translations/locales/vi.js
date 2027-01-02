@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Video này được đánh dấu là “dành cho trẻ em” trên YouTube. CueVote dành cho người từ 16 tuổi trở lên, nên video này không phát ở đây.",
 		"ageRestricted": "Video này có giới hạn độ tuổi trên YouTube nên không phát ở đây.",
 		"onlyOnYouTube": "Video này chỉ phát được trên chính YouTube.",
-		"linkNotSupported": "Đây không phải là link đến video YouTube.",
+		"linkNotSupported": "Đây không phải là link đến video YouTube hay TikTok.",
+		"tikTokOff": "Kênh này đang tắt video TikTok.",
+		"tikTokPhotos": "Ảnh từ TikTok không hiển thị ở đây, chỉ có video.",
+		"tikTokNoAnswer": "TikTok không phản hồi. Vui lòng thử lại.",
 		"noOtherVersion": "Không tìm thấy phiên bản nào khác phát được ở đây.",
 		"sessionNotReady": "Phiên của bạn chưa sẵn sàng. Vui lòng tải lại trang.",
 		"appleMusicUnavailable": "Apple Music không khả dụng trên máy chủ này.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Chấp nhận",
 		"withdraw": "Rút lại sự đồng ý của tôi",
 		"withdrawnTitle": "Bạn đã rút lại sự đồng ý.",
-		"withdrawnBody": "YouTube, Apple Music và tính năng đăng nhập với Google sẽ không còn được tải trên thiết bị này cho đến khi bạn đồng ý lần nữa.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok và tính năng đăng nhập với Google sẽ không còn được tải trên thiết bị này cho đến khi bạn đồng ý lần nữa.",
 		"withdrawnAppleHost": "Nếu bạn là người tổ chức một kênh Apple Music, trình phát của Apple vẫn được tải khi bạn mở kênh đó.",
 		"later": "Để sau",
 		"load": "Tải YouTube",
@@ -594,6 +597,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Một đoạn kết thúc trước khi bắt đầu. Hãy sửa thời gian của đoạn đó."
 		}
 	},
+	"tikTok": {
+		"allow": "Cho phép video TikTok",
+		"allowHint": "Khách khi đó có thể thêm cả link TikTok.",
+		"placeholder": "Tên video hoặc link TikTok",
+		"loadTitle": "Tải TikTok?",
+		"load": "Tải TikTok",
+		"details": "Nếu bạn cho phép, CueVote tải trình phát của TikTok. TikTok nhận được địa chỉ IP của bạn và có thể lưu dữ liệu trên thiết bị này (xem {tikTokPolicy}).",
+		"policy": "Chính sách bảo mật của TikTok",
+		"asksToo": "Sau đó, chính TikTok sẽ hỏi một lần về cookie trong trình phát của họ.",
+		"onlyThere": "Video này chỉ phát được trên chính TikTok.",
+		"busy": "Hiện TikTok không hiển thị video ở đây.",
+		"failed": "Không thể tải TikTok ở đây.",
+		"watch": "Xem trên TikTok"
+	},
 	"consent": {
 		"box": "Tôi cho phép tải YouTube, một dịch vụ của Google, trên thiết bị này.",
 		"optional": "(không bắt buộc)",
@@ -605,7 +622,7 @@ export default {
 		"agreeByAccepting": "Khi chấp nhận, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
 		"agreeBySigningIn": "Khi đăng nhập, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
 		"terms": "Điều khoản dịch vụ",
-		"changed": "Chúng tôi đã thay đổi Điều khoản dịch vụ và Chính sách bảo mật của mình vào ngày {date}. Điểm mới: quy tắc về nội dung và chương trình, cách báo cáo một nội dung hoặc chặn một người, những gì chúng tôi lưu trữ cho việc đó, thông tin thêm về quảng cáo và dữ liệu tại YouTube, và phần bổ sung cho Hoa Kỳ, Canada và Brazil.",
+		"changed": "Chúng tôi đã thay đổi Điều khoản dịch vụ và Chính sách bảo mật của mình vào ngày {date}. Điểm mới: quy tắc về nội dung và chương trình, cách báo cáo một nội dung hoặc chặn một người, những gì chúng tôi lưu trữ cho việc đó, thông tin thêm về quảng cáo và dữ liệu tại YouTube, video từ TikTok, chia sẻ từ ứng dụng khác, và phần bổ sung cho Hoa Kỳ, Canada và Brazil.",
 		"policy": "Chính sách bảo mật",
 		"autoplay": "Các video trong hàng đợi tự động bắt đầu phát."
 	}

@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Tämä video on merkitty YouTubessa lapsille tehdyksi. CueVote on tarkoitettu vähintään 16-vuotiaille, joten videota ei toisteta täällä.",
 		"ageRestricted": "Tällä videolla on YouTubessa ikäraja, joten sitä ei toisteta täällä.",
 		"onlyOnYouTube": "Tämä video toistuu vain suoraan YouTubessa.",
-		"linkNotSupported": "Tämä ei ole linkki YouTube-videoon.",
+		"linkNotSupported": "Tämä ei ole linkki YouTube- tai TikTok-videoon.",
+		"tikTokOff": "TikTok-videot ovat poissa käytöstä tällä kanavalla.",
+		"tikTokPhotos": "TikTokin kuvat eivät näy täällä, vain videot.",
+		"tikTokNoAnswer": "TikTok ei vastannut. Yritä uudelleen.",
 		"noOtherVersion": "Muuta täällä toimivaa versiota ei löytynyt.",
 		"sessionNotReady": "Istuntosi ei ole vielä valmis. Lataa sivu uudelleen.",
 		"appleMusicUnavailable": "Apple Music ei ole käytettävissä tällä palvelimella.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Hyväksy",
 		"withdraw": "Peruuta suostumukseni",
 		"withdrawnTitle": "Olet peruuttanut suostumuksesi.",
-		"withdrawnBody": "YouTube, Google-kirjautuminen ja Apple Music eivät enää lataudu tällä laitteella, ennen kuin annat suostumuksesi uudelleen.",
+		"withdrawnBody": "YouTube, Google-kirjautuminen, Apple Music ja TikTok eivät enää lataudu tällä laitteella, ennen kuin annat suostumuksesi uudelleen.",
 		"withdrawnAppleHost": "Jos olet Apple Music -kanavan isäntä, Applen soitin latautuu silti, kun avaat kanavan.",
 		"later": "Ei nyt",
 		"load": "Lataa YouTube",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Katkelma loppuu ennen kuin se alkaa. Korjaa sen ajat."
 		}
 	},
+	"tikTok": {
+		"allow": "Salli TikTok-videot",
+		"allowHint": "Vieraat voivat silloin lisätä myös TikTok-linkkejä.",
+		"placeholder": "Videon nimi tai TikTok-linkki",
+		"loadTitle": "Ladataanko TikTok?",
+		"load": "Lataa TikTok",
+		"details": "Jos sallit tämän, CueVote lataa TikTokin soittimen. TikTok saa IP-osoitteesi ja voi tallentaa tietoja tälle laitteelle (katso {tikTokPolicy}).",
+		"policy": "TikTokin tietosuojakäytäntö",
+		"asksToo": "Sen jälkeen TikTok kysyy itse kerran evästeistä soittimessaan.",
+		"onlyThere": "Tämä video toistuu vain suoraan TikTokissa.",
+		"busy": "TikTok ei näytä täällä videoita juuri nyt.",
+		"failed": "TikTokia ei voi ladata täällä.",
+		"watch": "Katso TikTokissa"
+	},
 	"consent": {
 		"box": "YouTube, Googlen palvelu, saa latautua tällä laitteella.",
 		"optional": "(valinnainen)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "Painamalla ”Hyväksy” vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"agreeBySigningIn": "Kirjautumalla sisään vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"terms": "käyttöehdot",
-		"changed": "Muutimme käyttöehtojamme ja tietosuojakäytäntöämme {date}. Uutta: säännöt sisällölle ja ohjelmille, tietoa siitä, miten voit ilmiantaa jotain tai estää jonkun ja mitä tallennamme sitä varten, lisätietoa YouTuben mainoksista ja tiedoista sekä täydennyksiä Yhdysvaltoja, Kanadaa ja Brasiliaa varten.",
+		"changed": "Muutimme käyttöehtojamme ja tietosuojakäytäntöämme {date}. Uutta: säännöt sisällölle ja ohjelmille, tietoa siitä, miten voit ilmiantaa jotain tai estää jonkun ja mitä tallennamme sitä varten, lisätietoa YouTuben mainoksista ja tiedoista, TikTokin videot, jakaminen muista sovelluksista sekä täydennyksiä Yhdysvaltoja, Kanadaa ja Brasiliaa varten.",
 		"policy": "tietosuojakäytännön",
 		"autoplay": "Jonossa olevat videot käynnistyvät itsestään."
 	}

@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Cette vidéo est indiquée comme « conçue pour les enfants » sur YouTube. CueVote s'adresse aux personnes de 16 ans et plus, la vidéo n'est donc pas lue ici.",
 		"ageRestricted": "Cette vidéo est soumise à une limite d'âge sur YouTube, elle n'est donc pas lue ici.",
 		"onlyOnYouTube": "Cette vidéo n'est lue que sur YouTube.",
-		"linkNotSupported": "Ce n'est pas un lien vers une vidéo YouTube.",
+		"linkNotSupported": "Ce n'est pas un lien vers une vidéo YouTube ou TikTok.",
+		"tikTokOff": "Les vidéos TikTok sont désactivées sur cette chaîne.",
+		"tikTokPhotos": "Les photos de TikTok ne s'affichent pas ici, seulement les vidéos.",
+		"tikTokNoAnswer": "TikTok n'a pas répondu. Réessayez.",
 		"noOtherVersion": "Aucune autre version lisible ici n'a été trouvée.",
 		"sessionNotReady": "Votre session n'est pas encore prête. Rechargez la page.",
 		"appleMusicUnavailable": "Apple Music n'est pas disponible sur ce serveur.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Accepter",
 		"withdraw": "Retirer mon consentement",
 		"withdrawnTitle": "Votre consentement a été retiré.",
-		"withdrawnBody": "YouTube, Apple Music et la connexion avec Google ne se chargent plus sur cet appareil tant que vous n'avez pas accepté à nouveau.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok et la connexion avec Google ne se chargent plus sur cet appareil tant que vous n'avez pas accepté à nouveau.",
 		"withdrawnAppleHost": "Si vous êtes l'hôte d'une chaîne Apple Music, le lecteur d'Apple se charge quand même lorsque vous ouvrez cette chaîne.",
 		"later": "Plus tard",
 		"load": "Charger YouTube",
@@ -604,6 +607,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Un extrait se termine avant de commencer. Corrigez ses temps."
 		}
 	},
+	"tikTok": {
+		"allow": "Autoriser les vidéos TikTok",
+		"allowHint": "Les invités peuvent alors aussi ajouter des liens TikTok.",
+		"placeholder": "Titre ou lien TikTok",
+		"loadTitle": "Charger TikTok ?",
+		"load": "Charger TikTok",
+		"details": "Si vous l'autorisez, CueVote charge le lecteur de TikTok. TikTok reçoit votre adresse IP et peut stocker des données sur cet appareil (voir la {tikTokPolicy}).",
+		"policy": "politique de confidentialité de TikTok",
+		"asksToo": "TikTok vous interroge ensuite lui-même une fois sur les cookies dans son lecteur.",
+		"onlyThere": "Cette vidéo n'est lue que sur TikTok.",
+		"busy": "TikTok n'affiche pas de vidéos ici pour le moment.",
+		"failed": "TikTok ne peut pas être chargé ici.",
+		"watch": "Voir sur TikTok"
+	},
 	"consent": {
 		"box": "J'autorise YouTube, un service de Google, à se charger sur cet appareil.",
 		"optional": "(facultatif)",
@@ -615,7 +632,7 @@ export default {
 		"agreeByAccepting": "En acceptant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"agreeBySigningIn": "En vous connectant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"terms": "conditions d'utilisation",
-		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, ce que nous conservons pour cela, des précisions sur les publicités et les données chez YouTube et des compléments pour les États-Unis, le Canada et le Brésil.",
+		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, ce que nous conservons pour cela, des précisions sur les publicités et les données chez YouTube, les vidéos de TikTok, le partage depuis d'autres applications et des compléments pour les États-Unis, le Canada et le Brésil.",
 		"policy": "politique de confidentialité",
 		"autoplay": "Les vidéos de la file d'attente démarrent toutes seules."
 	}

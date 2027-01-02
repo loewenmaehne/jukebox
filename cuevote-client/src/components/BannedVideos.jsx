@@ -5,6 +5,7 @@ import { Ban, ChevronLeft, Undo2 } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { YouTubeLogo } from './YouTubeLogo';
 import { OwnDataNote } from './OwnDataNote';
+import { hasYouTubeVideos } from '../utils/trackKeys';
 
 // showYouTubeAttribution: off in Apple Music channels, which play nothing from YouTube.
 export function BannedVideosPage({ bannedVideos, onUnban, onClose, showYouTubeAttribution = true }) {
@@ -40,7 +41,7 @@ export function BannedVideosPage({ bannedVideos, onUnban, onClose, showYouTubeAt
 					<div className="mx-auto w-full max-w-3xl space-y-1">
 						{/* What the host banned, and when, stands next to titles
 						    from YouTube: the list says first that this is CueVote's. */}
-						{showYouTubeAttribution && <OwnDataNote about="bans" className="px-3 pb-2" />}
+						{showYouTubeAttribution && hasYouTubeVideos(bannedVideos) && <OwnDataNote about="bans" className="px-3 pb-2" />}
 						{bannedVideos.map((track) => (
 							<div key={track.videoId} className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5">
 								<div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-raised">

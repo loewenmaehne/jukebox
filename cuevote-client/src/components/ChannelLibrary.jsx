@@ -7,7 +7,7 @@ import { Language } from '../contexts/LanguageContext';
 import { dangerousHtml } from '../utils/sanitizeHtml';
 import { Track } from "./Track";
 import { OwnDataNote } from "./OwnDataNote";
-import { isAppleKey } from "../utils/trackKeys";
+import { hasTikToks, hasYouTubeVideos, isAppleKey } from "../utils/trackKeys";
 
 export function ChannelLibrary({
 	history = [],
@@ -71,6 +71,8 @@ export function ChannelLibrary({
 
 		return result;
 	}, [uniqueVideos, searchQuery]);
+
+	const isMixed = useMemo(() => hasTikToks(filteredVideos), [filteredVideos]);
 
 	// Reset displayed count when search changes
 	useEffect(() => {
@@ -166,7 +168,7 @@ export function ChannelLibrary({
 						<>
 							{/* Who suggested a title stands next to titles and pictures
 							    from YouTube: the list says first that this is CueVote's. */}
-							{fromYouTube && <OwnDataNote className="px-3 pb-2" />}
+							{fromYouTube && hasYouTubeVideos(visibleVideos) && <OwnDataNote className="px-3 pb-2" />}
 							{visibleVideos.map((track) => (
 								<Track
 									// Not by its place: a song that ends moves all the others.
@@ -181,6 +183,7 @@ export function ChannelLibrary({
 									onAdd={onAdd}
 									onDelete={onDelete ? () => onDelete(track.videoId) : undefined}
 									onPreview={onPreview}
+									showsSource={isMixed}
 									onRecommend={onRecommend}
 									activeSuggestionId={activeSuggestionId}
 									suggestions={suggestions}

@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Ovaj video na YouTubeu je označen kao „izrađen za djecu”. CueVote je za osobe od 16 i više godina, pa se video ovdje ne reproducira.",
 		"ageRestricted": "Ovaj video na YouTubeu ima dobno ograničenje, pa se ovdje ne reproducira.",
 		"onlyOnYouTube": "Ovaj se video reproducira samo na samom YouTubeu.",
-		"linkNotSupported": "Ovo nije poveznica na video na YouTubeu.",
+		"linkNotSupported": "Ovo nije poveznica na video na YouTubeu ili TikToku.",
+		"tikTokOff": "TikTok videi isključeni su na ovom kanalu.",
+		"tikTokPhotos": "Fotografije s TikToka ovdje se ne prikazuju, samo videi.",
+		"tikTokNoAnswer": "TikTok ne odgovara. Pokušajte ponovno.",
 		"noOtherVersion": "Nije pronađena druga verzija koja se ovdje može reproducirati.",
 		"sessionNotReady": "Vaša sesija još nije spremna. Ponovno učitajte stranicu.",
 		"appleMusicUnavailable": "Apple Music nije dostupan na ovom poslužitelju.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Prihvati",
 		"withdraw": "Povuci moju privolu",
 		"withdrawnTitle": "Vaša privola je povučena.",
-		"withdrawnBody": "YouTube, Apple Music i prijava putem Googlea više se ne učitavaju na ovom uređaju dok ponovno ne date privolu.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok i prijava putem Googlea više se ne učitavaju na ovom uređaju dok ponovno ne date privolu.",
 		"withdrawnAppleHost": "Ako ste domaćin Apple Music kanala, Appleov player se ipak učitava kad otvorite kanal.",
 		"later": "Ne sada",
 		"load": "Učitaj YouTube",
@@ -604,6 +607,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Jedan isječak završava prije nego što počne. Ispravite njegova vremena."
 		}
 	},
+	"tikTok": {
+		"allow": "Dopusti TikTok videe",
+		"allowHint": "Gosti tada mogu dodavati i TikTok poveznice.",
+		"placeholder": "Naslov videa ili TikTok poveznica",
+		"loadTitle": "Učitati TikTok?",
+		"load": "Učitaj TikTok",
+		"details": "Ako to dopustite, CueVote učitava TikTokov player. TikTok dobiva vašu IP adresu i može pohranjivati podatke na ovom uređaju (pogledajte {tikTokPolicy}).",
+		"policy": "TikTokova pravila o privatnosti",
+		"asksToo": "TikTok zatim u svojem playeru jednom sam pita za kolačiće.",
+		"onlyThere": "Ovaj se video reproducira samo na samom TikToku.",
+		"busy": "TikTok ovdje trenutačno ne prikazuje videe.",
+		"failed": "TikTok se ovdje ne može učitati.",
+		"watch": "Gledaj na TikToku"
+	},
 	"consent": {
 		"box": "YouTube, usluga tvrtke Google, smije se učitavati na ovom uređaju.",
 		"optional": "(neobavezno)",
@@ -615,7 +632,7 @@ export default {
 		"agreeByAccepting": "Prihvaćanjem potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"agreeBySigningIn": "Prijavom potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"terms": "uvjetima korištenja",
-		"changed": "Dana {date} promijenili smo svoje uvjete korištenja i svoja pravila privatnosti. Novo: pravila za sadržaj i programe, kako nešto prijaviti ili nekoga blokirati, što u tu svrhu pohranjujemo, više o oglasima i podacima na YouTubeu te dopune za SAD, Kanadu i Brazil.",
+		"changed": "Dana {date} promijenili smo svoje uvjete korištenja i svoja pravila privatnosti. Novo: pravila za sadržaj i programe, kako nešto prijaviti ili nekoga blokirati, što u tu svrhu pohranjujemo, više o oglasima i podacima na YouTubeu, videozapisi s TikToka, dijeljenje iz drugih aplikacija te dopune za SAD, Kanadu i Brazil.",
 		"policy": "pravilima privatnosti",
 		"autoplay": "Videozapisi iz reda pokreću se sami."
 	}

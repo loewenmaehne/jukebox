@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Denne videoen er merket som “laget for barn” på YouTube. CueVote er for personer som er 16 år eller eldre, så videoen spilles ikke av her.",
 		"ageRestricted": "Denne videoen har en aldersgrense på YouTube, så den spilles ikke av her.",
 		"onlyOnYouTube": "Denne videoen spilles bare av på selve YouTube.",
-		"linkNotSupported": "Dette er ikke en lenke til en YouTube-video.",
+		"linkNotSupported": "Dette er ikke en lenke til en video på YouTube eller TikTok.",
+		"tikTokOff": "TikTok-videoer er slått av i denne kanalen.",
+		"tikTokPhotos": "Bilder fra TikTok kan ikke vises her, bare videoer.",
+		"tikTokNoAnswer": "TikTok svarte ikke. Prøv igjen.",
 		"noOtherVersion": "Fant ingen annen versjon som kan spilles av her.",
 		"sessionNotReady": "Økten din er ikke klar ennå. Last inn siden på nytt.",
 		"appleMusicUnavailable": "Apple Music er ikke tilgjengelig på denne serveren.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Godta",
 		"withdraw": "Trekk tilbake samtykket mitt",
 		"withdrawnTitle": "Samtykket ditt er trukket tilbake.",
-		"withdrawnBody": "YouTube, Google-innlogging og Apple Music lastes ikke lenger inn på denne enheten før du gir samtykke igjen.",
+		"withdrawnBody": "YouTube, Google-innlogging, Apple Music og TikTok lastes ikke lenger inn på denne enheten før du gir samtykke igjen.",
 		"withdrawnAppleHost": "Hvis du er vert for en Apple Music-kanal, lastes Apples spiller fortsatt inn når du åpner kanalen.",
 		"later": "Ikke nå",
 		"load": "Last inn YouTube",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Et utsnitt slutter før det begynner. Rett tidene for det."
 		}
 	},
+	"tikTok": {
+		"allow": "Tillat TikTok-videoer",
+		"allowHint": "Gjester kan da også legge til TikTok-lenker.",
+		"placeholder": "Videotittel eller TikTok-lenke",
+		"loadTitle": "Laste inn TikTok?",
+		"load": "Last inn TikTok",
+		"details": "Hvis du tillater det, laster CueVote inn TikToks spiller. TikTok får IP-adressen din og kan lagre data på denne enheten (se {tikTokPolicy}).",
+		"policy": "TikToks personvernregler",
+		"asksToo": "TikTok spør deretter selv én gang om informasjonskapsler i spilleren sin.",
+		"onlyThere": "Denne videoen spilles bare av på selve TikTok.",
+		"busy": "TikTok viser ikke videoer her akkurat nå.",
+		"failed": "TikTok kan ikke lastes inn her.",
+		"watch": "Se på TikTok"
+	},
 	"consent": {
 		"box": "Jeg tillater at YouTube, en tjeneste fra Google, lastes inn på denne enheten.",
 		"optional": "(valgfritt)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "Ved å godta bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"agreeBySigningIn": "Ved å logge inn bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"terms": "tjenestevilkår",
-		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for innhold og programmer, hvordan du rapporterer noe eller blokkerer noen, hva vi lagrer i den forbindelse, mer om annonser og data hos YouTube, og tillegg for USA, Canada og Brasil.",
+		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for innhold og programmer, hvordan du rapporterer noe eller blokkerer noen, hva vi lagrer i den forbindelse, mer om annonser og data hos YouTube, videoer fra TikTok, deling fra andre apper og tillegg for USA, Canada og Brasil.",
 		"policy": "personvernregler",
 		"autoplay": "Videoer i køen starter av seg selv."
 	}

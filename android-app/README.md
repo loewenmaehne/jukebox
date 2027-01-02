@@ -8,15 +8,15 @@ This is a native Android wrapper for the CueVote web application.
 - **Full screen**: The full-screen button of YouTube's player shows the video over the whole screen, which a WebView cannot do by itself. Back ends it.
 - **Sign in with Google**: Google's sign-in does not run inside a WebView, so the app signs in natively with Credential Manager and hands the page an ID token.
 - **QR scanner**: Opens CueVote links from a QR code.
-- **Share target**: Puts a video shared from another app, such as YouTube, into the channel the person is in (see below).
+- **Share target**: Puts a video shared from another app, such as YouTube or TikTok, into the channel the person is in (see below).
 
 The page talks to the app over `window.CueVoteAndroid`, a message bridge that exists only on https://cuevote.com and https://www.cuevote.com (see `installBridge` in `MainActivity.kt` and `cuevote-client/src/utils/nativeBridge.js`).
 
 ## Share a video into the channel
 
-In YouTube a person taps Share and chooses CueVote. The video goes into the
-channel they are in, and they stay in YouTube: `ShareActivity` has no screen of
-its own. It sends the link to `POST /api/share`, says in one toast what became
+In YouTube or TikTok a person taps Share and chooses CueVote. The video goes
+into the channel they are in, and they stay where they are: `ShareActivity` has no
+screen of its own. It sends the link to `POST /api/share`, says in one toast what became
 of it, and closes. The server decides which links count.
 
 - **Only the link**: The first web address in the shared text is all that the

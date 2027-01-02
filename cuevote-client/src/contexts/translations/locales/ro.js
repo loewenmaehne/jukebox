@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Acest videoclip este marcat pe YouTube ca fiind “destinat copiilor”. CueVote este pentru persoane de la 16 ani în sus, așa că videoclipul nu se redă aici.",
 		"ageRestricted": "Acest videoclip are restricție de vârstă pe YouTube, așa că nu se redă aici.",
 		"onlyOnYouTube": "Acest videoclip se redă doar direct pe YouTube.",
-		"linkNotSupported": "Acesta nu este un link către un videoclip de pe YouTube.",
+		"linkNotSupported": "Acesta nu este un link către un videoclip de pe YouTube sau TikTok.",
+		"tikTokOff": "Videoclipurile de pe TikTok sunt dezactivate în acest canal.",
+		"tikTokPhotos": "Fotografiile de pe TikTok nu se afișează aici, doar videoclipurile.",
+		"tikTokNoAnswer": "TikTok nu a răspuns. Încearcă din nou.",
 		"noOtherVersion": "Nu a fost găsită o altă versiune care să poată fi redată aici.",
 		"sessionNotReady": "Sesiunea ta nu este încă gata. Reîncarcă pagina.",
 		"appleMusicUnavailable": "Apple Music nu este disponibil pe acest server.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Accept",
 		"withdraw": "Îmi retrag consimțământul",
 		"withdrawnTitle": "Consimțământul tău a fost retras.",
-		"withdrawnBody": "YouTube, Apple Music și autentificarea cu Google nu se mai încarcă pe acest dispozitiv până nu accepți din nou.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok și autentificarea cu Google nu se mai încarcă pe acest dispozitiv până nu accepți din nou.",
 		"withdrawnAppleHost": "Dacă ești gazda unui canal Apple Music, playerul Apple se încarcă totuși când deschizi canalul.",
 		"later": "Nu acum",
 		"load": "Încarcă YouTube",
@@ -604,6 +607,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Un fragment se termină înainte să înceapă. Corectează-i timpii."
 		}
 	},
+	"tikTok": {
+		"allow": "Permite videoclipuri de pe TikTok",
+		"allowHint": "Invitații pot adăuga atunci și linkuri TikTok.",
+		"placeholder": "Titlu sau link TikTok",
+		"loadTitle": "Încărcăm TikTok?",
+		"load": "Încarcă TikTok",
+		"details": "Dacă permiți acest lucru, CueVote încarcă playerul TikTok. TikTok primește adresa ta IP și poate stoca date pe acest dispozitiv (vezi {tikTokPolicy}).",
+		"policy": "politica de confidențialitate TikTok",
+		"asksToo": "Apoi, TikTok te întreabă o dată despre cookie-uri în playerul său.",
+		"onlyThere": "Acest videoclip se redă doar direct pe TikTok.",
+		"busy": "TikTok nu afișează videoclipuri aici momentan.",
+		"failed": "TikTok nu poate fi încărcat aici.",
+		"watch": "Vezi pe TikTok"
+	},
 	"consent": {
 		"box": "Permit ca YouTube, un serviciu Google, să se încarce pe acest dispozitiv.",
 		"optional": "(opțional)",
@@ -615,7 +632,7 @@ export default {
 		"agreeByAccepting": "Acceptând, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"agreeBySigningIn": "Autentificându-te, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"terms": "termenii de utilizare",
-		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli privind conținutul și programele, cum poți să raportezi ceva sau să blochezi pe cineva, ce stocăm în acest scop, mai multe despre reclamele și datele de la YouTube și completări pentru Statele Unite, Canada și Brazilia.",
+		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli privind conținutul și programele, cum poți să raportezi ceva sau să blochezi pe cineva, ce stocăm în acest scop, mai multe despre reclamele și datele de la YouTube, videoclipuri de pe TikTok, distribuirea din alte aplicații și completări pentru Statele Unite, Canada și Brazilia.",
 		"policy": "politica de confidențialitate",
 		"autoplay": "Videoclipurile din coadă pornesc singure."
 	}

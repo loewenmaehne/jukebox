@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Video ini ditandakan sebagai “dibuat untuk kanak-kanak” di YouTube. CueVote adalah untuk mereka yang berumur 16 tahun ke atas, jadi video ini tidak dimainkan di sini.",
 		"ageRestricted": "Video ini ada had umur di YouTube, jadi ia tidak dimainkan di sini.",
 		"onlyOnYouTube": "Video ini hanya boleh dimainkan terus di YouTube.",
-		"linkNotSupported": "Ini bukan pautan ke video YouTube.",
+		"linkNotSupported": "Ini bukan pautan ke video YouTube atau TikTok.",
+		"tikTokOff": "Video TikTok dilumpuhkan di saluran ini.",
+		"tikTokPhotos": "Foto daripada TikTok tidak dapat dimainkan di sini, hanya video.",
+		"tikTokNoAnswer": "TikTok tidak menjawab. Sila cuba lagi.",
 		"noOtherVersion": "Tiada versi lain dijumpai yang boleh dimainkan di sini.",
 		"sessionNotReady": "Sesi anda belum sedia. Sila muat semula halaman.",
 		"appleMusicUnavailable": "Apple Music tidak tersedia pada pelayan ini.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Terima",
 		"withdraw": "Tarik balik persetujuan saya",
 		"withdrawnTitle": "Anda telah menarik balik persetujuan anda.",
-		"withdrawnBody": "YouTube, Apple Music dan log masuk Google tidak lagi dimuatkan pada peranti ini sehingga anda bersetuju semula.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok dan log masuk Google tidak lagi dimuatkan pada peranti ini sehingga anda bersetuju semula.",
 		"withdrawnAppleHost": "Jika anda hos saluran Apple Music, pemain Apple masih dimuatkan apabila anda membuka saluran itu.",
 		"later": "Nanti dulu",
 		"load": "Muatkan YouTube",
@@ -594,6 +597,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Satu bahagian tamat sebelum ia bermula. Betulkan masanya."
 		}
 	},
+	"tikTok": {
+		"allow": "Benarkan video TikTok",
+		"allowHint": "Tetamu juga boleh menambah pautan TikTok.",
+		"placeholder": "Tajuk video atau pautan TikTok",
+		"loadTitle": "Muatkan TikTok?",
+		"load": "Muatkan TikTok",
+		"details": "Jika dibenarkan, CueVote memuatkan pemain TikTok. TikTok menerima alamat IP anda dan boleh menyimpan data pada peranti ini (lihat {tikTokPolicy}).",
+		"policy": "Dasar Privasi TikTok",
+		"asksToo": "Selepas itu, TikTok sendiri bertanya tentang kuki sekali dalam pemainnya.",
+		"onlyThere": "Video ini hanya boleh dimainkan terus di TikTok.",
+		"busy": "TikTok tidak memaparkan video di sini buat masa ini.",
+		"failed": "TikTok tidak dapat dimuatkan di sini.",
+		"watch": "Tonton di TikTok"
+	},
 	"consent": {
 		"box": "Saya membenarkan YouTube, perkhidmatan Google, dimuatkan pada peranti ini.",
 		"optional": "(pilihan)",
@@ -605,7 +622,7 @@ export default {
 		"agreeByAccepting": "Dengan memilih “Terima”, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"agreeBySigningIn": "Dengan log masuk, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"terms": "Terma Perkhidmatan",
-		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk kandungan dan atur cara, cara melaporkan sesuatu atau menyekat seseorang, apa yang kami simpan untuk tujuan itu, maklumat lanjut tentang iklan dan data di YouTube, dan tambahan untuk Amerika Syarikat, Kanada dan Brazil.",
+		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk kandungan dan atur cara, cara melaporkan sesuatu atau menyekat seseorang, apa yang kami simpan untuk tujuan itu, maklumat lanjut tentang iklan dan data di YouTube, video daripada TikTok, perkongsian daripada apl lain, dan tambahan untuk Amerika Syarikat, Kanada dan Brazil.",
 		"policy": "Dasar Privasi",
 		"autoplay": "Video dalam barisan bermula dengan sendirinya."
 	}

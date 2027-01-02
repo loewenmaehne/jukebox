@@ -13,11 +13,12 @@ import { ROW_STILL, VideoStill } from "./VideoStill";
 import { VersionNote } from "./VersionNote";
 import { suggesterLabel } from "../utils/participation";
 import { formatCount } from "../utils/numbers";
-import { isAppleKey } from "../utils/trackKeys";
+import { isAppleKey, isTikTokKey, tikTokUrl } from "../utils/trackKeys";
 import { useSafety } from "../hooks/useSafety";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { MOMENT_MS } from "../hooks/useTooSoon";
 import { TextWithName } from "./TextWithName";
+import { TikTokSign, TikTokTile } from "./TikTokTile";
 import { textDirection } from "./programmeFormat";
 
 const buildWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
@@ -102,6 +103,10 @@ export function Track({
   onVote,
   onToggleExpand,
   onPreview,
+  // The list has YouTube videos and TikToks: a title says which it is.
+  showsSource = false,
+  // A TikTok shows itself in the row. Else a play sign stands for it.
+  showsTikTok = false,
   readOnly = false,
   votesEnabled = true,
   onDelete,
@@ -216,6 +221,16 @@ export function Track({
   // queue, history, library), never on its own like in the lobby. A video
   // from YouTube has its still, in YouTube's shape (VideoStill.jsx).
   const isApple = isAppleKey(track.videoId);
+  const isTikTok = isTikTokKey(track.videoId);
+  const [isGone, setIsGone] = useState(false);
+  const noteGone = useCallback(() => setIsGone(true), []);
+  // The picture of a TikTok has a play sign in it, so a press on it plays. Not
+  // for the owner, whose device plays for the whole room as a rule: as for any
+  // other title, the row opens first.
+  const picturePlays = isTikTok && showsTikTok && !!onPreview && !isOwner;
+  // Where a title comes from: with its name unknown, a TikTok is called that.
+  const source = isTikTok ? (track.title === "TikTok" ? null : "TikTok") : "YouTube";
+  const saysSource = isTikTok || showsSource;
 
   const score = track.score || 0;
   // The count ticks when it changes, not when the row first shows: up from
@@ -252,10 +267,11 @@ export function Track({
   const voteGiven = "scale-110 text-white shadow-[0_4px_10px_-2px_rgb(0_0_0/0.55)]";
   const canAdd = onAdd && !queueVideoIds?.has(track.videoId);
   const canPreview = onPreview && !isActive;
+  const canRecommend = onRecommend && !isTikTok;
   // With all five, adding takes a line of its own in the narrow row: a
   // phone has room for four columns. So does deleting where it is the only
   // one (a channel with Apple Music).
-  const actionCount = [canAdd, onRecommend, canPreview, !isApple, onDelete].filter(Boolean).length;
+  const actionCount = [canAdd, canRecommend, canPreview, !isApple, onDelete].filter(Boolean).length;
   const addAlone = actionCount > 4;
   const deleteButton = actionCount > 1 ? rowButton : lineButton;
   const showSafety = safety && safetyActions && !track.mine;
@@ -265,6 +281,15 @@ export function Track({
   // less than 19.5rem inside the row (a phone narrower than 360 px, or large
   // text) the cover goes. So does a video's still (ROW_STILL).
   const coverBox = "h-12 w-12 flex-shrink-0 rounded-lg [@container(max-width:19.49rem)]:hidden";
+  // A TikTok is upright and as wide as a narrow still: it stands in the middle
+  // of a still's width, so that all titles of a list start in one line. It is
+  // all that tells two TikToks of one account apart, so it stays in a row too
+  // narrow for a still. On a phone of up to 375 px the votes stand under the
+  // name (`stacks`), at the end of the row as in every other row: beside it
+  // they would cut it short, and the tile is as high as both.
+  const hasTile = isTikTok && showsTikTok;
+  const stacks = hasTile && showVotes;
+  const tileBox = `w-12 flex-none [@container(min-width:22rem)]:mx-2 ${stacks ? "[@container(max-width:20.49rem)]:row-span-2" : ""}`;
   // A played title: one step quieter, and back in full under the pointer.
   const titleInk = dimmed && !isExpanded ? "text-ink-2 transition-colors duration-150 group-hover/played:text-ink" : "text-ink";
   const artistInk = dimmed && !isExpanded ? "text-ink-3 transition-colors duration-150 group-hover/played:text-ink-2" : "text-ink-2";
@@ -299,7 +324,27 @@ export function Track({
           title would get a few letters next to the votes: the votes move to
           a line of their own below it. 44 px at least: a row with votes and
           one without are the same height, whatever picture they have. */}
-      <div className="flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap">
+      <div className={`flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap ${stacks ? "[@container(max-width:20.49rem)]:grid [@container(max-width:20.49rem)]:grid-cols-[auto_minmax(0,1fr)] [@container(max-width:20.49rem)]:gap-y-0" : ""}`}>
+        {/* The tile stands before the button that opens the row, not in it:
+            so the votes can stand beside it. A press on it plays the preview,
+            or opens the row as a press anywhere else does. The orange outline
+            under the pointer is the frame a preview has. */}
+        {hasTile && (picturePlays ? (
+          <button
+            type="button"
+            aria-label={`${t('track.preview')}: ${track.title}`}
+            title={t('track.preview')}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPreview(track);
+            }}
+            className={`rounded-lg transition-[transform,box-shadow] duration-150 ease-cv active:scale-95 [@media(hover:hover)]:hover:ring-2 [@media(hover:hover)]:hover:ring-accent/70 ${tileBox}`}
+          >
+            <TikTokTile videoId={track.videoId} onGone={noteGone} />
+          </button>
+        ) : (
+          <span className={tileBox}><TikTokTile videoId={track.videoId} onGone={noteGone} /></span>
+        ))}
         {/* The cover and the title are the button that opens the row: a
             keyboard, a screen reader and a TV remote reach it. A click
             anywhere else in the row does the same. */}
@@ -311,9 +356,11 @@ export function Track({
             event.stopPropagation();
             onToggleExpand(track.id);
           }}
-          className="-my-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:-outline-offset-2 [@container(max-width:13.74rem)]:basis-full"
+          className={`-my-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:-outline-offset-2 ${hasTile ? "" : "[@container(max-width:13.74rem)]:basis-full"}`}
         >
-        {!isApple ? (
+        {hasTile ? null : isTikTok ? (
+          <TikTokSign className={ROW_STILL} />
+        ) : !isApple ? (
           // Without a title the data from YouTube is on its way: the server's
           // daily clean-up removed it with age. No picture until it is fresh.
           <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={ROW_STILL} />
@@ -342,7 +389,7 @@ export function Track({
             // On its way, as the picture is: no "null" meanwhile.
             <Skeleton className="h-4 w-40 max-w-full" />
           )}
-          {track.artist ? (
+          {isTikTok ? null : track.artist ? (
             <span className={`mt-0.5 flex min-w-0 items-center gap-x-2 text-[13px] leading-5 ${artistInk} ${isExpanded ? "flex-wrap" : ""}`}>
               <span dir="auto" className={`cv-bidi min-w-0 ${isExpanded ? "break-words" : "truncate"}`}>{track.artist}</span>
               {/* Phones and narrow columns: who suggested it sits here, where a
@@ -350,7 +397,7 @@ export function Track({
                   row with less than 13.75rem inside (very large text). When
                   both are long, the artist keeps its room and this name gives
                   way first. */}
-              {suggester && (
+              {suggester && !saysSource && (
                 <span className={`min-w-[3rem] max-w-[6.5rem] shrink-[100] items-center gap-1 text-xs text-ink-3 [@container(max-width:13.74rem)]:flex ${showVotes ? (narrow ? "flex" : "flex sm:hidden") : "hidden"}`}>
                   <UserRound size={12} className="flex-none" aria-hidden="true" />
                   <span dir="auto" className="cv-bidi truncate">{suggesterShort}</span>
@@ -368,6 +415,19 @@ export function Track({
           ) : isActive ? null : (
             <Skeleton className="mt-1.5 h-3.5 w-24 max-w-full" />
           )}
+          {saysSource && (source || suggester) && (
+            <span className={`mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] leading-5 ${artistInk}`}>
+              {source && <span className="flex-none font-medium">{source}</span>}
+              {source && suggester && <span className="flex-none text-ink-3" aria-hidden="true">·</span>}
+              {suggester && (
+                <span className="flex min-w-0 items-center gap-1 text-ink-3">
+                  <UserRound size={13} className="flex-none" aria-hidden="true" />
+                  <span dir="auto" className="cv-bidi truncate">{suggesterShort}</span>
+                </span>
+              )}
+            </span>
+          )}
+          {isGone && <span className="block break-words text-xs leading-4 text-ink-3">{t('tikTok.onlyThere')}</span>}
           {/* Phones and narrow columns: the artist and who suggested it fill
               their line, so this one gets its own. Only such a row is higher.
               The two words are never cut short: with large letters they take
@@ -379,7 +439,7 @@ export function Track({
           )}
         </span>
 
-        {suggester && (
+        {suggester && !saysSource && (
           <span dir="auto" className={`cv-bidi max-w-[6.5rem] flex-shrink-0 truncate text-xs text-ink-3 [@container(max-width:13.74rem)]:hidden ${showVotes ? (narrow ? "hidden" : "max-sm:hidden") : ""}`}>
             {suggester}
           </span>
@@ -387,7 +447,7 @@ export function Track({
         </button>
 
         {showVotes && (
-          <div className="flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto">
+          <div className={`flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto ${stacks ? "[@container(max-width:20.49rem)]:justify-self-end" : ""}`}>
             <button
               onClick={(event) => {
                 event.stopPropagation();
@@ -454,14 +514,14 @@ export function Track({
               {canAdd && (
                 <button
                   ref={addRef}
-                  onClick={() => onAdd(track.videoId)}
+                  onClick={() => onAdd(track.videoId, track.title)}
                   className={`${addAlone ? lineButton : rowButton} cv-btn-accent font-semibold focus-visible:outline-accent-ink`}
                 >
                   <Plus size={16} className="flex-none" aria-hidden="true" />
                   <span className={rowLabel}>{t('track.add')}</span>
                 </button>
               )}
-              {onRecommend && (
+              {canRecommend && (
                 // Opens and closes the strip under the row and keeps its
                 // place. Open, it lies lower and its arrow points up.
                 <button
@@ -486,7 +546,7 @@ export function Track({
               )}
               {!isApple && (
                 <a
-                  href={buildWatchUrl(track.videoId)}
+                  href={isTikTok ? tikTokUrl(track) : buildWatchUrl(track.videoId)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`${rowButton} cv-btn-quiet`}
@@ -494,7 +554,7 @@ export function Track({
                   <ExternalLink size={16} className="flex-none text-ink-2" aria-hidden="true" />
                   {/* Beside the link to the music video, this one names what it
                       opens: the version that plays here. */}
-                  <span dir={textDirection(language)} className={rowLabel}>{track.versionOf ? t('track.watchVersion') : t('track.watch')}</span>
+                  <span dir={textDirection(language)} className={rowLabel}>{isTikTok ? t('tikTok.watch') : track.versionOf ? t('track.watchVersion') : t('track.watch')}</span>
                 </a>
               )}
               {onDelete && (
@@ -682,6 +742,8 @@ Track.propTypes = {
   onVote: PropTypes.func.isRequired,
   onToggleExpand: PropTypes.func.isRequired,
   onPreview: PropTypes.func,
+  showsSource: PropTypes.bool,
+  showsTikTok: PropTypes.bool,
   readOnly: PropTypes.bool,
   onDelete: PropTypes.func,
   onAdd: PropTypes.func,

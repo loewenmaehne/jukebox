@@ -19,9 +19,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONException
 import org.json.JSONObject
 
-// The share target. In YouTube a person taps Share and chooses CueVote, and the
-// video goes into the channel they are in. They stay in YouTube: this activity
-// has no screen of its own, it sends the link to the server, says in a toast
+// The share target. In YouTube or TikTok a person taps Share and chooses
+// CueVote, and the video goes into the channel they are in. They stay where they
+// are: this activity has no screen of its own, it sends the link to the server, says in a toast
 // what became of it, and closes. Which links count is for the server to say, so
 // another source needs no new app.
 //

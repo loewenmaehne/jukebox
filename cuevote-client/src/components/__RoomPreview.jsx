@@ -26,6 +26,15 @@
 //                     cuevotePreview.end() goes to the last two seconds of this
 //                     one, after which the channel goes on by itself, and
 //                     cuevotePreview.play(false) pauses the channel.
+//   ?tiktok           the channel takes TikToks, and some wait in its list. A
+//                     stand-in takes the place of TikTok's player, and the
+//                     room's clock runs, with cuevotePreview as above. =now: a
+//                     TikTok plays. =asks: it asks for cookies. =gone, =busy,
+//                     =silent: it does not play outside TikTok, TikTok shows
+//                     none here for now, or its player never answers. =real:
+//                     TikTok's own player with real videos; TikTok refuses it
+//                     on "localhost" (http://cuevote.localhost works).
+//   ?tiktokConsent=0  TikTok is not accepted on this device
 //   ?stuck            the problem comes back on every retry
 //   ?auto=connect     press "Connect Apple Music" right away
 //   ?suggest          open the suggest field (on a phone: put the cursor in it)
@@ -94,6 +103,7 @@ import { useLatestRef } from '../hooks/useLatestRef';
 import { deviceDetection } from '../utils/deviceDetection';
 import { DATA, WORST_CHANNEL_NAME, WORST_SCORES, WORST_SONGS, WORST_SUGGESTERS, WORST_USER, withLongTexts } from './__previewData';
 import { DataToggle } from './__PreviewDataToggle';
+import { REAL_TIKTOKS, TIKTOKS, standInForTikTok } from './__tikTokStandIn';
 
 const PARAMS = new URLSearchParams(window.location.search);
 const CONNECTION = PARAMS.get('conn') || '';
@@ -206,6 +216,17 @@ function track(provider, index, extra = {}) {
 	};
 }
 
+// ?tiktok: what the server writes on a TikTok.
+const TIKTOK = PARAMS.get('tiktok');
+const TAKES_TIKTOK = TIKTOK !== null;
+if (TAKES_TIKTOK && TIKTOK !== 'real') standInForTikTok({ asks: TIKTOK === 'asks', fails: TIKTOK });
+const PLAYS_TIKTOK = TAKES_TIKTOK && TIKTOK !== '';
+function tikTok(index, extra) {
+	const list = TIKTOK === 'real' ? REAL_TIKTOKS : TIKTOKS;
+	const { id, name } = list[index % list.length];
+	return { ...track('youtube', index, extra), videoId: `tt:video:${id}`, title: name, artist: 'TikTok', thumbnail: null, duration: null };
+}
+
 // A block of six videos of six minutes, with the fields the server's
 // projection has (programme.js on the server). "locked" began 8 minutes ago,
 // "open" 31, "soon" ends ten minutes after the next full minute, "upcoming"
@@ -290,8 +311,10 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending, l
 	const programme = PARAMS.get('programme') ? previewProgramme(PARAMS.get('programme')) : null;
 	const entryPlays = programme?.phase === 'running';
 	const queue = empty ? [] : [
-		...(entryPlays ? [] : [track(provider, 3, { ...versionOf('age') })]),
-		...scores.map((score, i) => track(provider, 4 + i, { score, myVote: i === 1 ? 'up' : undefined, ...versionOf({ 1: 'embed', 3: 'age' }[i]) })),
+		...(entryPlays ? [] : [PLAYS_TIKTOK ? tikTok(0) : track(provider, 3, { ...versionOf('age') })]),
+		...scores.map((score, i) => (TAKES_TIKTOK && i % 2 === 1
+			? tikTok(1 + (i - 1) / 2, { id: `entry-${4 + i}`, score, myVote: i === 1 ? 'up' : undefined })
+			: track(provider, 4 + i, { score, myVote: i === 1 ? 'up' : undefined, ...versionOf({ 1: 'embed', 3: 'age' }[i]) }))),
 	];
 	return {
 		roomId: ROOM_ID,
@@ -304,14 +327,15 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending, l
 		currentTrack: entryPlays ? programmeEntryTrack(programme) : (queue[0] || null),
 		isPlaying: entryPlays || queue.length > 0,
 		programme,
-		progress: queue.length > 0 ? 47 : 0,
-		history,
+		progress: queue.length > 0 && !PLAYS_TIKTOK ? 47 : 0,
+		history: TAKES_TIKTOK && history.length > 1 ? [history[0], tikTok(3, { id: 'played-tiktok', playedAt: now - 6 * 60000 }), ...history.slice(1)] : history,
+		allowTikTok: TAKES_TIKTOK,
 		suggestionsEnabled: true,
 		votesEnabled: true,
 		allowPrelisten: true,
 		playlistViewMode: !!listOnly,
 		suggestionMode: 'auto',
-		pendingSuggestions: pending ? [track(provider, 12, { ...versionOf('age') }), track(provider, 13)] : [],
+		pendingSuggestions: pending ? [track(provider, 12, { ...versionOf('age') }), TAKES_TIKTOK ? tikTok(3, { id: 'asks-tiktok' }) : track(provider, 13)] : [],
 		ownerPopups: true,
 		// ?banned: two videos the host has shut out of the requests.
 		bannedVideos: PARAMS.has('banned') ? [
@@ -472,7 +496,7 @@ export default function RoomPreview() {
 	const [lease, setLease] = useState(scenario === 'standby' ? false : true);
 	const [connected, setConnected] = useState(!CONNECTION || CONNECTION === 'password');
 	const [locked, setLocked] = useState(CONNECTION === 'password');
-	const progressRef = useRef(room.queue.length > 0 ? 47 : 0);
+	const progressRef = useRef(room.progress);
 	const progressAtRef = useRef(Date.now());
 	const currentTrackRef = useLatestRef(room.currentTrack);
 	const added = useRef(0);
@@ -484,6 +508,7 @@ export default function RoomPreview() {
 
 	const sendMessage = useCallback((message) => {
 		const payload = message.payload;
+		(window.cuevoteSent ??= []).push(message);
 		switch (message.type) {
 			case 'VOTE':
 				setRoom(current => ({
@@ -564,7 +589,18 @@ export default function RoomPreview() {
 			case 'UPDATE_SETTINGS':
 				setRoom(current => ({ ...current, ...payload }));
 				break;
+			case 'UPDATE_DURATION':
+				// As the server does for a TikTok: its length is known from now
+				// on, and the room's clock starts with the first device.
+				if (!TAKES_TIKTOK || !currentTrackRef.current?.videoId.startsWith('tt:') || payload.trackId !== currentTrackRef.current.id) break;
+				if (!currentTrackRef.current.duration) {
+					progressRef.current = payload.position;
+					progressAtRef.current = Date.now();
+				}
+				setRoom(current => ({ ...current, currentTrack: { ...current.currentTrack, duration: payload.duration } }));
+				break;
 			case 'PLAYBACK_ERROR':
+				if (payload.errorCode === 1001) window.cuevotePreview?.next();
 				// The server's answer in an Apple channel: a problem on the host's
 				// side pauses the room and is reported back to the host.
 				if (provider === 'apple' && !APPLE_ITEM_ERRORS.has(payload.errorCode)) {
@@ -603,13 +639,13 @@ export default function RoomPreview() {
 				break;
 		}
 		return connected;
-	}, [provider, isOwner, connected]);
+	}, [provider, isOwner, connected, currentTrackRef]);
 
-	// ?youtube: the room's clock, told every five seconds as the server does,
+	// ?youtube and ?tiktok: the room's clock, told every five seconds as the server does,
 	// and a way to move the room from the console.
 	const roomPlays = room.isPlaying;
 	useEffect(() => {
-		if (!REAL_PLAYER) return undefined;
+		if (!REAL_PLAYER && !TAKES_TIKTOK) return undefined;
 		progressAtRef.current = Date.now();
 		const tell = setInterval(() => {
 			if (roomPlays) progressRef.current += (Date.now() - progressAtRef.current) / 1000;
@@ -629,7 +665,8 @@ export default function RoomPreview() {
 			},
 			end: () => {
 				const track = currentTrackRef.current;
-				progressRef.current = (track.programmeId ? track.end : track.duration) - 2;
+				// A TikTok that nobody has played has no length: 60 s, as on the server.
+				progressRef.current = (track.programmeId ? track.end : track.duration ?? 60) - 2;
 				progressAtRef.current = Date.now();
 				setTimeout(() => window.cuevotePreview.next(), 2000);
 			},
@@ -678,6 +715,8 @@ export default function RoomPreview() {
 		if (outerConsent.showBanner) outerConsent.setShowBanner(false);
 	}, [outerConsent]);
 	const [appleConsent, setAppleConsent] = useState(PARAMS.get('appleConsent') !== '0');
+	const [tikTokConsent, setTikTokConsent] = useState(PARAMS.get('tiktokConsent') !== '0');
+	const [tikTokAnswered, setTikTokAnswered] = useState(TIKTOK !== 'asks');
 	const [accepted, setAccepted] = useState({ youtube: PARAMS.get('consent') !== '0' && !PARAMS.has('join'), terms: !PARAMS.has('join') });
 	const [banner, setBanner] = useState(PARAMS.has('banner'));
 	const consent = useMemo(() => ({
@@ -695,11 +734,15 @@ export default function RoomPreview() {
 		postponeConsent: () => setBanner(false),
 		hasAppleConsent: appleConsent,
 		giveAppleConsent: () => setAppleConsent(true),
-		canWithdraw: accepted.youtube || appleConsent,
+		hasTikTokConsent: tikTokConsent,
+		giveTikTokConsent: () => setTikTokConsent(true),
+		// TikTok's own player asks once on every device, as in a real channel.
+		...(TIKTOK === 'real' ? null : { tikTokAnswered, noteTikTokAnswer: () => setTikTokAnswered(true) }),
+		canWithdraw: accepted.youtube || appleConsent || (TAKES_TIKTOK && tikTokConsent),
 		// The real one deletes what YouTube, Google and Apple have stored and
 		// loads the start page. Here it only shows that page as it is after.
 		withdrawConsent: () => window.location.assign('/__lobby-preview?withdrawn'),
-	}), [outerConsent, appleConsent, accepted, banner]);
+	}), [outerConsent, appleConsent, tikTokConsent, tikTokAnswered, accepted, banner]);
 	// Taking part needs the terms, not YouTube.
 	const isReady = accepted.youtube || accepted.terms;
 

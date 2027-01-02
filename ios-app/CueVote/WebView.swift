@@ -563,7 +563,7 @@ struct PageRecovery {
 
 extension WebViewStore: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
-        // Sub-frames are the page's own business (the YouTube player); the
+        // Sub-frames are the page's own business (the players); the
         // server's CSP restricts them. Only the main frame is gated here.
         if let target = navigationAction.targetFrame, !target.isMainFrame {
             decisionHandler(.allow)

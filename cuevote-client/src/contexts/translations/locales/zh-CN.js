@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "此视频在 YouTube 上被标记为“面向儿童”。CueVote 面向 16 岁及以上的用户，因此不会在这里播放此视频。",
 		"ageRestricted": "此视频在 YouTube 上有年龄限制，因此不会在这里播放。",
 		"onlyOnYouTube": "此视频只能在 YouTube 上播放。",
-		"linkNotSupported": "这不是 YouTube 视频的链接。",
+		"linkNotSupported": "这不是 YouTube 或 TikTok 视频的链接。",
+		"tikTokOff": "此频道已关闭 TikTok 视频。",
+		"tikTokPhotos": "这里无法显示 TikTok 图片，只能播放视频。",
+		"tikTokNoAnswer": "TikTok 没有响应，请重试。",
 		"noOtherVersion": "没有找到可以在这里播放的其他版本。",
 		"sessionNotReady": "你的会话尚未就绪，请刷新页面。",
 		"appleMusicUnavailable": "此服务器上无法使用 Apple Music。",
@@ -123,7 +126,7 @@ export default {
 		"accept": "接受",
 		"withdraw": "撤回我的同意",
 		"withdrawnTitle": "你已撤回同意。",
-		"withdrawnBody": "在你再次同意之前，此设备不会再加载 YouTube、Google 登录和 Apple Music。",
+		"withdrawnBody": "在你再次同意之前，此设备不会再加载 YouTube、Google 登录、Apple Music 和 TikTok。",
 		"withdrawnAppleHost": "如果你主持 Apple Music 频道，打开该频道时仍会加载 Apple 的播放器。",
 		"later": "暂不",
 		"load": "加载 YouTube",
@@ -594,6 +597,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "有一个片段在开始前就结束了。请修正它的时间。"
 		}
 	},
+	"tikTok": {
+		"allow": "允许 TikTok 视频",
+		"allowHint": "这样访客也可以添加 TikTok 链接。",
+		"placeholder": "视频名称或 TikTok 链接",
+		"loadTitle": "要加载 TikTok 吗？",
+		"load": "加载 TikTok",
+		"details": "允许后，CueVote 会加载 TikTok 的播放器。TikTok 会获得你的 IP 地址，并可以在此设备上存储数据（见 {tikTokPolicy}）。",
+		"policy": "TikTok 隐私政策",
+		"asksToo": "之后，TikTok 会在其播放器中自行询问一次 Cookie 设置。",
+		"onlyThere": "此视频只能在 TikTok 上播放。",
+		"busy": "TikTok 目前不在此显示视频。",
+		"failed": "无法在此加载 TikTok。",
+		"watch": "在 TikTok 观看"
+	},
 	"consent": {
 		"box": "我允许此设备加载 YouTube（Google 的一项服务）。",
 		"optional": "（可选）",
@@ -605,7 +622,7 @@ export default {
 		"agreeByAccepting": "接受即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"agreeBySigningIn": "登录即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"terms": "服务条款",
-		"changed": "我们于{date}更改了服务条款和隐私政策。更新内容：新增有关内容和节目单的规则，并说明了如何提交举报、如何屏蔽他人，以及我们为此存储哪些信息；另外还增加了有关 YouTube 上的广告和数据的说明，以及针对美国、加拿大和巴西的补充内容。",
+		"changed": "我们于{date}更改了服务条款和隐私政策。更新内容：新增有关内容和节目单的规则，并说明了如何提交举报、如何屏蔽他人，以及我们为此存储哪些信息；另外还增加了有关 YouTube 上的广告和数据、TikTok 视频以及从其他应用分享的说明，以及针对美国、加拿大和巴西的补充内容。",
 		"policy": "隐私政策",
 		"autoplay": "队列中的视频会自动开始播放。"
 	}

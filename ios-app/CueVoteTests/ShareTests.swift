@@ -183,6 +183,8 @@ struct SharedLinkTests {
         ("\(otherLink)\n\(link)", otherLink),
         ("A title:HTTPS://YouTu.be/dQw4w9WgXcQ", "HTTPS://YouTu.be/dQw4w9WgXcQ"),
         ("http://localhost:5173/#uitest", "http://localhost:5173/#uitest"),
+        // As TikTok's app shares a video.
+        ("Check out Mia's video! #fyp https://vm.tiktok.com/ZN8SyMfnP/", "https://vm.tiktok.com/ZN8SyMfnP/"),
         // Languages that put no space behind a link.
         ("这个视频很好看\(link)，复制后打开", link),
         ("この動画見て\(link)。", link),

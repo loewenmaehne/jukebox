@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "이 동영상은 YouTube에서 “아동용”으로 표시되어 있습니다. CueVote는 16세 이상을 위한 서비스이므로 이 동영상은 여기서 재생되지 않습니다.",
 		"ageRestricted": "이 동영상은 YouTube에서 연령 제한이 있어 여기서 재생되지 않습니다.",
 		"onlyOnYouTube": "이 동영상은 YouTube에서만 재생할 수 있습니다.",
-		"linkNotSupported": "YouTube 동영상 링크가 아닙니다.",
+		"linkNotSupported": "YouTube 또는 TikTok 동영상 링크가 아닙니다.",
+		"tikTokOff": "이 채널에서는 TikTok 동영상이 비활성화되어 있습니다.",
+		"tikTokPhotos": "TikTok 사진은 여기서 볼 수 없고 동영상만 재생됩니다.",
+		"tikTokNoAnswer": "TikTok이 응답하지 않았습니다. 다시 시도하세요.",
 		"noOtherVersion": "여기서 재생할 수 있는 다른 버전을 찾을 수 없습니다.",
 		"sessionNotReady": "세션이 아직 준비되지 않았습니다. 페이지를 새로고침하세요.",
 		"appleMusicUnavailable": "이 서버에서는 Apple Music을 사용할 수 없습니다.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "동의",
 		"withdraw": "내 동의 철회",
 		"withdrawnTitle": "동의를 철회했습니다.",
-		"withdrawnBody": "다시 동의할 때까지 이 기기에서 YouTube, Google 로그인, Apple Music을 더 이상 불러오지 않습니다.",
+		"withdrawnBody": "다시 동의할 때까지 이 기기에서 YouTube, Google 로그인, Apple Music, TikTok을 더 이상 불러오지 않습니다.",
 		"withdrawnAppleHost": "Apple Music 채널의 주최자라면, 그 채널을 열 때 Apple 플레이어는 여전히 불러옵니다.",
 		"later": "나중에",
 		"load": "YouTube 불러오기",
@@ -594,6 +597,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "시작하기 전에 끝나는 구간이 있습니다. 그 시간을 수정하세요."
 		}
 	},
+	"tikTok": {
+		"allow": "TikTok 동영상 허용",
+		"allowHint": "게스트가 TikTok 링크도 추가할 수 있습니다.",
+		"placeholder": "동영상 제목 또는 TikTok 링크",
+		"loadTitle": "TikTok을 불러오시겠습니까?",
+		"load": "TikTok 불러오기",
+		"details": "허용하면 CueVote가 TikTok 플레이어를 불러옵니다. TikTok은 귀하의 IP 주소를 받으며 이 기기에 데이터를 저장할 수 있습니다({tikTokPolicy} 참고).",
+		"policy": "TikTok 개인정보 처리방침",
+		"asksToo": "그다음 TikTok이 플레이어에서 쿠키에 관해 한 번 직접 묻습니다.",
+		"onlyThere": "이 동영상은 TikTok에서만 재생할 수 있습니다.",
+		"busy": "지금은 TikTok이 여기에서 동영상을 표시하지 않습니다.",
+		"failed": "여기에서는 TikTok을 불러올 수 없습니다.",
+		"watch": "TikTok에서 보기"
+	},
 	"consent": {
 		"box": "Google 서비스인 YouTube를 이 기기에서 불러오는 것을 허용합니다.",
 		"optional": "(선택)",
@@ -605,7 +622,7 @@ export default {
 		"agreeByAccepting": "“동의”를 누르면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"agreeBySigningIn": "로그인하면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"terms": "서비스 약관",
-		"changed": "{date}에 CueVote의 서비스 약관과 개인정보 처리방침을 변경했습니다. 달라진 점: 콘텐츠와 프로그램에 관한 규칙을 추가하고, 무언가를 신고하거나 누군가를 차단하는 방법과 이를 위해 저장하는 정보를 설명했습니다. YouTube의 광고와 데이터에 관한 자세한 설명과 미국, 캐나다, 브라질에 관한 내용도 추가했습니다.",
+		"changed": "{date}에 CueVote의 서비스 약관과 개인정보 처리방침을 변경했습니다. 달라진 점: 콘텐츠와 프로그램에 관한 규칙을 추가하고, 무언가를 신고하거나 누군가를 차단하는 방법과 이를 위해 저장하는 정보를 설명했습니다. YouTube의 광고와 데이터에 관한 자세한 설명, TikTok 동영상과 다른 앱에서 공유하기에 관한 설명, 미국, 캐나다, 브라질에 관한 내용도 추가했습니다.",
 		"policy": "개인정보 처리방침",
 		"autoplay": "대기열의 동영상은 자동으로 시작됩니다."
 	}

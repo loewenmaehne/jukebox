@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Toto video je na YouTube označené jako „určené pro děti“. CueVote je pro lidi od 16 let, proto se tu video nepřehraje.",
 		"ageRestricted": "Toto video má na YouTube věkové omezení, proto se tu nepřehraje.",
 		"onlyOnYouTube": "Toto video hraje jen přímo na YouTube.",
-		"linkNotSupported": "Toto není odkaz na video na YouTube.",
+		"linkNotSupported": "Toto není odkaz na video na YouTube ani na TikToku.",
+		"tikTokOff": "Videa z TikToku jsou v tomto kanálu vypnutá.",
+		"tikTokPhotos": "Fotky z TikToku se tu nepřehrají, jen videa.",
+		"tikTokNoAnswer": "TikTok neodpovídá. Zkuste to znovu.",
 		"noOtherVersion": "Jiná verze, která by tu hrála, nebyla nalezena.",
 		"sessionNotReady": "Vaše relace ještě není připravena. Načtěte stránku znovu.",
 		"appleMusicUnavailable": "Apple Music není na tomto serveru k dispozici.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Přijmout",
 		"withdraw": "Odvolat svůj souhlas",
 		"withdrawnTitle": "Váš souhlas je odvolán.",
-		"withdrawnBody": "YouTube, Apple Music a přihlášení přes Google se na tomto zařízení už nebudou načítat, dokud znovu nedáte souhlas.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok a přihlášení přes Google se na tomto zařízení už nebudou načítat, dokud znovu nedáte souhlas.",
 		"withdrawnAppleHost": "Pokud jste hostitelem kanálu Apple Music, přehrávač Apple se přesto načte, když kanál otevřete.",
 		"later": "Teď ne",
 		"load": "Načíst YouTube",
@@ -609,6 +612,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Jeden úsek končí dřív, než začne. Opravte jeho časy."
 		}
 	},
+	"tikTok": {
+		"allow": "Povolit videa z TikToku",
+		"allowHint": "Hosté pak mohou přidávat i odkazy na TikTok.",
+		"placeholder": "Název videa nebo odkaz na TikTok",
+		"loadTitle": "Načíst TikTok?",
+		"load": "Načíst TikTok",
+		"details": "Pokud to povolíte, CueVote načte přehrávač TikToku. TikTok získá vaši IP adresu a může na tomto zařízení ukládat data (viz {tikTokPolicy}).",
+		"policy": "zásady ochrany soukromí TikToku",
+		"asksToo": "TikTok se pak ve svém přehrávači sám jednou zeptá na soubory cookie.",
+		"onlyThere": "Toto video hraje jen přímo na TikToku.",
+		"busy": "TikTok tu teď žádná videa nezobrazuje.",
+		"failed": "TikTok zde nelze načíst.",
+		"watch": "Sledovat na TikToku"
+	},
 	"consent": {
 		"box": "YouTube, služba společnosti Google, se na tomto zařízení smí načítat.",
 		"optional": "(nepovinné)",
@@ -620,7 +637,7 @@ export default {
 		"agreeByAccepting": "Přijetím potvrzujete, že je vám alespoň 16 let, a souhlasíte s našimi {terms} a s našimi {policy}.",
 		"agreeBySigningIn": "Přihlášením potvrzujete, že je vám alespoň 16 let, a souhlasíte s našimi {terms} a s našimi {policy}.",
 		"terms": "podmínkami používání",
-		"changed": "Dne {date} jsme změnili své podmínky používání a zásady ochrany osobních údajů. Novinky: pravidla pro obsah a programy, jak něco nahlásit nebo někoho zablokovat, co kvůli tomu ukládáme, více o reklamě a údajích na YouTube a doplnění pro USA, Kanadu a Brazílii.",
+		"changed": "Dne {date} jsme změnili své podmínky používání a zásady ochrany osobních údajů. Novinky: pravidla pro obsah a programy, jak něco nahlásit nebo někoho zablokovat, co kvůli tomu ukládáme, více o reklamě a údajích na YouTube, videa z TikToku, sdílení z jiných aplikací a doplnění pro USA, Kanadu a Brazílii.",
 		"policy": "zásadami ochrany osobních údajů",
 		"autoplay": "Videa ve frontě se spouštějí sama."
 	}

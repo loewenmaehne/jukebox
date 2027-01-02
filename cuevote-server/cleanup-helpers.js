@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const { withoutParticipants } = require('./queue-order');
 const { stillWaits } = require('./review-list');
+const { isTikTokKey } = require('./track-keys');
 
 // YouTube-derived fields subject to the API's metadata retention limit. App data
 // (id, videoId, score, voters, suggestedBy, timestamps, …) is intentionally kept.
@@ -53,9 +54,12 @@ function withoutTitle(track) {
 /**
  * The same once that is too old: the same track if it is not. Its video ID and
  * all application data stay, so that the Auto-DJ and the on-join rehydrate can
- * refill the metadata.
+ * refill the metadata. A TikTok keeps its name: that is part of its link, and
+ * nobody could be asked for it again.
  */
-const withoutOldTitle = (track, savedAt) => (isTooOld(fetchedAt(track, savedAt)) ? withoutTitle(track) : track);
+const withoutOldTitle = (track, savedAt) => (
+  isTooOld(fetchedAt(track, savedAt)) && !isTikTokKey(track.videoId) ? withoutTitle(track) : track
+);
 
 /**
  * The same for why another version plays (`versionOf` in Room.js). It goes by

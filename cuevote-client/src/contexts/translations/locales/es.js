@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Este video está marcado como “creado para niños” en YouTube. CueVote es para personas de 16 años o más, por eso el video no se reproduce aquí.",
 		"ageRestricted": "Este video tiene límite de edad en YouTube, por eso no se reproduce aquí.",
 		"onlyOnYouTube": "Este video solo se reproduce en el propio YouTube.",
-		"linkNotSupported": "Esto no es un enlace a un video de YouTube.",
+		"linkNotSupported": "Esto no es un enlace a un video de YouTube o TikTok.",
+		"tikTokOff": "Los videos de TikTok están desactivados en este canal.",
+		"tikTokPhotos": "Las fotos de TikTok no se muestran aquí, solo los videos.",
+		"tikTokNoAnswer": "TikTok no respondió. Inténtalo de nuevo.",
 		"noOtherVersion": "No se encontró otra versión que se reproduzca aquí.",
 		"sessionNotReady": "Tu sesión aún no está lista. Recarga la página.",
 		"appleMusicUnavailable": "Apple Music no está disponible en este servidor.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Aceptar",
 		"withdraw": "Retirar mi consentimiento",
 		"withdrawnTitle": "Has retirado tu consentimiento.",
-		"withdrawnBody": "YouTube, Apple Music y el inicio de sesión con Google no volverán a cargarse en este dispositivo hasta que aceptes de nuevo.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok y el inicio de sesión con Google no volverán a cargarse en este dispositivo hasta que aceptes de nuevo.",
 		"withdrawnAppleHost": "Si eres anfitrión de un canal de Apple Music, el reproductor de Apple se carga de todos modos cuando abres el canal.",
 		"later": "Ahora no",
 		"load": "Cargar YouTube",
@@ -604,6 +607,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Un fragmento termina antes de empezar. Corrige sus tiempos."
 		}
 	},
+	"tikTok": {
+		"allow": "Permitir videos de TikTok",
+		"allowHint": "Los invitados podrán añadir también enlaces de TikTok.",
+		"placeholder": "Título o enlace de TikTok",
+		"loadTitle": "¿Cargar TikTok?",
+		"load": "Cargar TikTok",
+		"details": "Si lo permites, CueVote carga el reproductor de TikTok. TikTok recibe tu dirección IP y puede guardar datos en este dispositivo (consulta la {tikTokPolicy}).",
+		"policy": "política de privacidad de TikTok",
+		"asksToo": "Después, TikTok te pregunta una vez por las cookies en su reproductor.",
+		"onlyThere": "Este video solo se reproduce en el propio TikTok.",
+		"busy": "TikTok no muestra videos aquí en este momento.",
+		"failed": "TikTok no se puede cargar aquí.",
+		"watch": "Ver en TikTok"
+	},
 	"consent": {
 		"box": "Permito que YouTube, un servicio de Google, se cargue en este dispositivo.",
 		"optional": "(opcional)",
@@ -615,7 +632,7 @@ export default {
 		"agreeByAccepting": "Al aceptar, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"agreeBySigningIn": "Al iniciar sesión, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"terms": "condiciones del servicio",
-		"changed": "El {date} cambiamos nuestras condiciones del servicio y nuestra política de privacidad. Novedades: normas para el contenido y los programas, cómo denunciar algo o bloquear a alguien, qué guardamos para ello, más información sobre los anuncios y los datos en YouTube y añadidos para Estados Unidos, Canadá y Brasil.",
+		"changed": "El {date} cambiamos nuestras condiciones del servicio y nuestra política de privacidad. Novedades: normas para el contenido y los programas, cómo denunciar algo o bloquear a alguien, qué guardamos para ello, más información sobre los anuncios y los datos en YouTube, videos de TikTok, cómo compartir desde otras apps y añadidos para Estados Unidos, Canadá y Brasil.",
 		"policy": "política de privacidad",
 		"autoplay": "Los videos de la cola empiezan por sí solos."
 	}

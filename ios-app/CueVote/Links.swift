@@ -109,8 +109,8 @@ enum NavigationDecision: Equatable, Sendable {
     case allow
     /// Show it in Safari, over the app.
     case openInBrowser
-    /// Hand it to the system: YouTube, mail, phone, another app's redirect
-    /// address.
+    /// Hand it to the system: YouTube, TikTok, mail, phone, another app's
+    /// redirect address.
     case openInSystem
     /// Drop it.
     case block
@@ -142,20 +142,21 @@ enum LinkPolicy {
             guard url.host != nil else { return .block }
             // YouTube wants its links to open in its app or in the device's
             // own browser, not in a window of this app: those next to a song,
-            // and whatever its player opens (the one foreign frame here).
-            return !fromTrustedFrame || YouTubePage.matches(url) ? .openInSystem : .openInBrowser
+            // and whatever its player opens. TikTok's go the same way. The two
+            // players are the only foreign frames here.
+            return !fromTrustedFrame || VideoPage.matches(url) ? .openInSystem : .openInBrowser
         }
         if blockedSchemes.contains(scheme) || !fromTrustedFrame { return .block }
         return .openInSystem
     }
 }
 
-/// YouTube's own pages. Its app takes them where it is installed, the
-/// device's browser everywhere else.
-enum YouTubePage {
+/// The pages of YouTube and of TikTok. Their apps take them where they are
+/// installed, the device's browser everywhere else.
+enum VideoPage {
     static func matches(_ url: URL) -> Bool {
         guard let host = url.host?.lowercased() else { return false }
-        return host == "youtu.be" || host == "youtube.com" || host.hasSuffix(".youtube.com")
+        return host == "youtu.be" || ["youtube.com", "tiktok.com"].contains { host == $0 || host.hasSuffix(".\($0)") }
     }
 }
 

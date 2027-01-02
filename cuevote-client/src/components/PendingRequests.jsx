@@ -7,17 +7,12 @@ import { Language } from '../contexts/LanguageContext';
 import { useSafety } from '../hooks/useSafety';
 import { YouTubeLogo } from './YouTubeLogo';
 import { OwnDataNote } from './OwnDataNote';
-import { isAppleKey } from '../utils/trackKeys';
+import { hasYouTubeVideos } from '../utils/trackKeys';
 import { RequestAction as Action, RequestRow as Row, RequestSummary as Request } from './RequestParts';
 
 // Reporting a request, blocking whoever made it or removing them from the
 // channel. Not for the host's own.
 const moreFor = (safety, track) => (safety && !track.mine ? () => safety.openEntry(track) : undefined);
-
-// Who suggested a title stands next to titles and pictures from YouTube: each
-// list of requests says that this is CueVote's (OwnDataNote). Not in an Apple
-// Music channel, whose requests come from Apple Music.
-const fromYouTube = (requests) => !requests.some((track) => isAppleKey(track.videoId));
 
 // Single export with inline components so bundler cannot reorder and cause TDZ.
 export const PendingRequestsExports = {
@@ -81,7 +76,9 @@ export const PendingRequestsExports = {
 						</div>
 					</Row>
 				))}
-				{fromYouTube(requests) && <OwnDataNote className="border-t border-line px-3 py-2" />}
+				{/* Who suggested a title stands next to titles and pictures from
+				    YouTube: each list of requests says that this is CueVote's. */}
+				{hasYouTubeVideos(requests) && <OwnDataNote className="border-t border-line px-3 py-2" />}
 			</div>
 		</div>
 		);
@@ -129,7 +126,7 @@ export const PendingRequestsExports = {
 					</div>
 				) : (
 					<div className="mx-auto w-full max-w-3xl space-y-1">
-						{showYouTubeAttribution && fromYouTube(requests) && <OwnDataNote className="px-3 pb-2" />}
+						{showYouTubeAttribution && hasYouTubeVideos(requests) && <OwnDataNote className="px-3 pb-2" />}
 						{requests.map((track) => (
 							<Row key={track.id} className="rounded-xl bg-card px-3 py-2.5">
 								<div className="flex items-center gap-3">

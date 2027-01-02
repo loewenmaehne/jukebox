@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Den här videon är markerad som “barnanpassad” på YouTube. CueVote är för personer som har fyllt 16 år, så videon spelas inte upp här.",
 		"ageRestricted": "Den här videon har en åldersgräns på YouTube, så den spelas inte upp här.",
 		"onlyOnYouTube": "Den här videon spelas bara upp på själva YouTube.",
-		"linkNotSupported": "Det här är inte en länk till en YouTube-video.",
+		"linkNotSupported": "Det här är inte en länk till en video på YouTube eller TikTok.",
+		"tikTokOff": "TikTok-videor är avstängda i den här kanalen.",
+		"tikTokPhotos": "Bilder från TikTok kan inte visas här, bara videor.",
+		"tikTokNoAnswer": "TikTok svarade inte. Försök igen.",
 		"noOtherVersion": "Hittade ingen annan version som går att spela upp här.",
 		"sessionNotReady": "Din session är inte redo än. Ladda om sidan.",
 		"appleMusicUnavailable": "Apple Music är inte tillgängligt på den här servern.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Godkänn",
 		"withdraw": "Återkalla mitt samtycke",
 		"withdrawnTitle": "Ditt samtycke är återkallat.",
-		"withdrawnBody": "YouTube, Google-inloggning och Apple Music laddas inte längre på den här enheten förrän du ger ditt samtycke igen.",
+		"withdrawnBody": "YouTube, Google-inloggning, Apple Music och TikTok laddas inte längre på den här enheten förrän du ger ditt samtycke igen.",
 		"withdrawnAppleHost": "Om du är värd för en Apple Music-kanal laddas Apples spelare ändå när du öppnar kanalen.",
 		"later": "Inte nu",
 		"load": "Ladda YouTube",
@@ -599,6 +602,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Ett klipp slutar innan det börjar. Rätta dess tider."
 		}
 	},
+	"tikTok": {
+		"allow": "Tillåt TikTok-videor",
+		"allowHint": "Gäster kan då även lägga till TikTok-länkar.",
+		"placeholder": "Videotitel eller TikTok-länk",
+		"loadTitle": "Ladda TikTok?",
+		"load": "Ladda TikTok",
+		"details": "Om du tillåter det laddar CueVote TikToks spelare. TikTok får din IP-adress och kan lagra data på den här enheten (se {tikTokPolicy}).",
+		"policy": "TikToks integritetspolicy",
+		"asksToo": "TikTok frågar sedan själv en gång om kakor i sin spelare.",
+		"onlyThere": "Den här videon spelas bara upp på själva TikTok.",
+		"busy": "TikTok visar inga videor här just nu.",
+		"failed": "TikTok kan inte laddas här.",
+		"watch": "Titta på TikTok"
+	},
 	"consent": {
 		"box": "YouTube, en tjänst från Google, får laddas på den här enheten.",
 		"optional": "(valfritt)",
@@ -610,7 +627,7 @@ export default {
 		"agreeByAccepting": "Genom att godkänna bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"agreeBySigningIn": "Genom att logga in bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"terms": "användarvillkor",
-		"changed": "Den {date} ändrade vi våra användarvillkor och vår integritetspolicy. Nytt: regler för innehåll och program, hur du anmäler något eller blockerar någon, vad vi lagrar i samband med det, mer om annonser och data hos YouTube och tillägg för USA, Kanada och Brasilien.",
+		"changed": "Den {date} ändrade vi våra användarvillkor och vår integritetspolicy. Nytt: regler för innehåll och program, hur du anmäler något eller blockerar någon, vad vi lagrar i samband med det, mer om annonser och data hos YouTube, videor från TikTok, delning från andra appar och tillägg för USA, Kanada och Brasilien.",
 		"policy": "integritetspolicy",
 		"autoplay": "Videor i kön startar av sig själva."
 	}

@@ -11,6 +11,7 @@ const {
   forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS, purgeConsents,
 } = require('./cleanup-helpers');
 const { keptSettings } = require('./room-settings');
+const { isTikTokKey } = require('./track-keys');
 const { KEY_NAME: REPORT_KEY, pseudonym, addressHash } = require('./pseudonyms');
 const db = new Database('cuevote.db'); // Creates the file if missing
 
@@ -631,10 +632,10 @@ module.exports = {
     db.prepare('UPDATE videos SET checked = 0 WHERE id = ?').run(id);
   },
   // Those of `ids` that nobody asked YouTube about lately (MAX_METADATA_AGE_S)
-  // with its rules in mind (migrations/015).
+  // with its rules in mind (migrations/015). Of a TikTok it knows nothing.
   uncheckedVideos: (ids) => {
     const checked = db.prepare('SELECT 1 FROM videos WHERE id = ? AND checked = 1').pluck();
-    return ids.filter((id) => !checked.get(id));
+    return ids.filter((id) => !isTikTokKey(id) && !checked.get(id));
   },
   // The videos that YouTube confirmed last, at most `count` and none of `ids`:
   // a question about `ids` names them as well (youtube-witnesses.js).
@@ -1091,14 +1092,14 @@ module.exports = {
 
   // YouTube API TOS: clear stale metadata. The video IDs stay for the
   // libraries that name them, and YouTube is asked about them again
-  // (youtube-renewal.js).
+  // (youtube-renewal.js). A TikTok keeps its name (withoutOldTitle).
   cleanupStaleVideoMetadata: () => {
     const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare(`
       UPDATE videos
       SET title = NULL, artist = NULL, thumbnail = NULL,
           duration = NULL, category_id = NULL, language = NULL, checked = 0
-      WHERE fetched_at < ? AND title IS NOT NULL
+      WHERE fetched_at < ? AND title IS NOT NULL AND id NOT LIKE 'tt:%'
     `).run(threshold);
     logger.info(`[DB Cleanup] Cleared metadata from ${result.changes} stale video entries.`);
     return result.changes;
@@ -1668,8 +1669,8 @@ module.exports = {
     return module.exports.getUser(userId);
   },
 
-  // Proof that a browser allowed YouTube or Apple, and withdrew that again
-  // (migration 020). How long ago is what the browser says, and its clock may
+  // Proof that a browser allowed YouTube, Apple or TikTok, and withdrew that
+  // again (migrations 020 and 021). How long ago is what the browser says, and its clock may
   // have jumped in between, as a TV's does once it is online: nobody agreed
   // before these texts were there, or withdrew before they agreed.
   keepConsent: ({ id, to, version, givenAgo, withdrawnAgo }) => {

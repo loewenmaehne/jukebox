@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 //
-// The proof of a consent to YouTube or Apple, as a browser tells it (migration
-// 020). No account and no guest ID goes with it: only the random number of the
-// consent itself.
+// The proof of a consent to YouTube, Apple or TikTok, as a browser tells it
+// (migrations 020 and 021). No account and no guest ID goes with it: only the
+// random number of the consent itself.
 
 const { BUDGETS, createTokenBuckets } = require('./limits');
 const logger = require('./logger');

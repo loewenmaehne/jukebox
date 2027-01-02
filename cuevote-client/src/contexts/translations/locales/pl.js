@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "Ten film jest oznaczony w YouTube jako „przeznaczony dla dzieci”. CueVote jest dla osób od 16 lat, dlatego film nie jest tu odtwarzany.",
 		"ageRestricted": "Ten film ma w YouTube ograniczenie wiekowe, dlatego nie jest tu odtwarzany.",
 		"onlyOnYouTube": "Ten film jest odtwarzany tylko na samym YouTube.",
-		"linkNotSupported": "To nie jest link do filmu na YouTube.",
+		"linkNotSupported": "To nie jest link do filmu na YouTube ani na TikToku.",
+		"tikTokOff": "Filmy z TikToka są wyłączone na tym kanale.",
+		"tikTokPhotos": "Zdjęcia z TikToka nie są tu wyświetlane, tylko filmy.",
+		"tikTokNoAnswer": "TikTok nie odpowiada. Spróbuj ponownie.",
 		"noOtherVersion": "Nie znaleziono innej wersji, którą można tu odtworzyć.",
 		"sessionNotReady": "Twoja sesja nie jest jeszcze gotowa. Odśwież stronę.",
 		"appleMusicUnavailable": "Ten serwer nie obsługuje Apple Music.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "Akceptuję",
 		"withdraw": "Wycofuję swoją zgodę",
 		"withdrawnTitle": "Twoja zgoda została wycofana.",
-		"withdrawnBody": "YouTube, Apple Music i logowanie przez Google nie będą się już ładować na tym urządzeniu, dopóki ponownie nie wyrazisz zgody.",
+		"withdrawnBody": "YouTube, Apple Music, TikTok i logowanie przez Google nie będą się już ładować na tym urządzeniu, dopóki ponownie nie wyrazisz zgody.",
 		"withdrawnAppleHost": "Jeśli jesteś gospodarzem kanału Apple Music, odtwarzacz Apple i tak się załaduje, gdy otworzysz ten kanał.",
 		"later": "Nie teraz",
 		"load": "Załaduj YouTube",
@@ -609,6 +612,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "Jeden fragment kończy się, zanim się zacznie. Popraw jego czasy."
 		}
 	},
+	"tikTok": {
+		"allow": "Zezwalaj na filmy z TikToka",
+		"allowHint": "Goście mogą wtedy dodawać także linki do TikToka.",
+		"placeholder": "Tytuł filmu lub link do TikToka",
+		"loadTitle": "Załadować TikTok?",
+		"load": "Załaduj TikTok",
+		"details": "Jeśli na to zezwolisz, CueVote ładuje odtwarzacz TikToka. TikTok otrzymuje Twój adres IP i może zapisywać dane na tym urządzeniu (zobacz {tikTokPolicy}).",
+		"policy": "politykę prywatności TikToka",
+		"asksToo": "Potem TikTok sam zapyta raz o pliki cookie w swoim odtwarzaczu.",
+		"onlyThere": "Ten film jest odtwarzany tylko na samym TikToku.",
+		"busy": "TikTok nie pokazuje tu teraz filmów.",
+		"failed": "Nie można tu załadować TikToka.",
+		"watch": "Oglądaj na TikToku"
+	},
 	"consent": {
 		"box": "Zezwalam na ładowanie YouTube, usługi Google, na tym urządzeniu.",
 		"optional": "(nieobowiązkowe)",
@@ -620,7 +637,7 @@ export default {
 		"agreeByAccepting": "Akceptując, potwierdzasz, że masz co najmniej 16 lat, i zgadzasz się na nasze {terms} oraz nasze {policy}.",
 		"agreeBySigningIn": "Logując się, potwierdzasz, że masz co najmniej 16 lat, i zgadzasz się na nasze {terms} oraz nasze {policy}.",
 		"terms": "warunki korzystania",
-		"changed": "{date} r. zmieniliśmy nasze warunki korzystania i nasze zasady ochrony prywatności. Nowości: zasady dotyczące treści i programów, informacje o tym, jak coś zgłosić lub kogoś zablokować i co w tym celu zapisujemy, więcej o reklamach i danych w YouTube oraz uzupełnienia dotyczące USA, Kanady i Brazylii.",
+		"changed": "{date} r. zmieniliśmy nasze warunki korzystania i nasze zasady ochrony prywatności. Nowości: zasady dotyczące treści i programów, informacje o tym, jak coś zgłosić lub kogoś zablokować i co w tym celu zapisujemy, więcej o reklamach i danych w YouTube, filmy z TikToka, udostępnianie z innych aplikacji oraz uzupełnienia dotyczące USA, Kanady i Brazylii.",
 		"policy": "zasady ochrony prywatności",
 		"autoplay": "Filmy w kolejce uruchamiają się same."
 	}

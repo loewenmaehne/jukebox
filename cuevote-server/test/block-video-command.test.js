@@ -18,7 +18,7 @@ const SOURCE = path.join(__dirname, '..');
 const KEY = 'b'.repeat(32);
 const VIDEO = 'dQw4w9WgXcQ';
 const LINK = `https://www.youtube.com/watch?list=PL1&v=${VIDEO}&t=4`;
-const NO_LINK = 'This is no link to a video on YouTube or to a song on Apple Music.';
+const NO_LINK = 'This is no link to a video on YouTube or TikTok, or to a song on Apple Music.';
 const REASON = 'Reason (Enter: illegal; or hateful, sexual, violent, harassment, spam, other): ';
 
 describe("the operator's command to block a video everywhere", () => {
@@ -141,6 +141,21 @@ describe("the operator's command to block a video everywhere", () => {
     assert.deepEqual(await blocked(), [[dashes, 'other'], ['am:song:1440899467', 'sexual']]);
     await Promise.all([run(['--undo', song]), run(['--undo', dashes])]);
     assert.deepEqual(await blocked(), []);
+  });
+
+  it('knows a TikTok by its link, also by the short one that the app shares', async () => {
+    const id = '7725553944243522846';
+    const shown = `https://www.tiktok.com/@/video/${id}`;
+    for (const link of [`https://www.tiktok.com/@somebody/video/${id}?_r=1`, `https://vm.tiktok.com/V${id}/`]) {
+      const { status, stdout } = await run([link, 'spam']);
+      assert.equal(status, 0);
+      assert.ok(stdout.startsWith(`\nBlocked: ${shown}\n`), stdout);
+      assert.deepEqual(await blocked(), [[`tt:video:${id}`, 'spam']]);
+      const [, key] = /^To allow it again: node \S+ --undo (\S+)$/m.exec(stdout);
+      assert.equal((await run(['--undo', key])).stdout, `Allowed again: ${shown}\n`);
+    }
+    assert.deepEqual(await blocked(), []);
+    assert.equal((await run(['https://vm.tiktok.com/Gone12345/', 'spam'])).stderr, `Nothing changed. ${NO_LINK}\n`);
   });
 
   it('changes nothing when somebody stops or calls it wrongly', async () => {

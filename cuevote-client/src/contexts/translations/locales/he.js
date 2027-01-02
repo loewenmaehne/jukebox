@@ -10,7 +10,10 @@ export default {
 		"madeForKids": "הסרטון הזה מסומן ב-YouTube בתור “מיועד לילדים”. CueVote מיועד לבני 16 ומעלה, ולכן הסרטון לא מופעל כאן.",
 		"ageRestricted": "לסרטון הזה יש הגבלת גיל ב-YouTube, ולכן הוא לא מופעל כאן.",
 		"onlyOnYouTube": "הסרטון הזה מתנגן רק ב-YouTube עצמו.",
-		"linkNotSupported": "זה לא קישור לסרטון ב-YouTube.",
+		"linkNotSupported": "זה לא קישור לסרטון ב-YouTube או ב-TikTok.",
+		"tikTokOff": "סרטוני TikTok מושבתים בערוץ הזה.",
+		"tikTokPhotos": "תמונות מ-TikTok לא מוצגות כאן, רק סרטונים.",
+		"tikTokNoAnswer": "‏TikTok לא הגיב. יש לנסות שוב.",
 		"noOtherVersion": "לא נמצאה גרסה אחרת שמתנגנת כאן.",
 		"sessionNotReady": "ההפעלה שלך עדיין לא מוכנה. יש לרענן את הדף.",
 		"appleMusicUnavailable": "\u200FApple Music אינו זמין בשרת הזה.",
@@ -123,7 +126,7 @@ export default {
 		"accept": "אישור",
 		"withdraw": "בטל את ההסכמה שלי",
 		"withdrawnTitle": "ביטלת את ההסכמה שלך.",
-		"withdrawnBody": "מעכשיו YouTube, Apple Music וההתחברות עם Google לא ייטענו במכשיר הזה עד שתסכים שוב.",
+		"withdrawnBody": "מעכשיו YouTube, Apple Music, TikTok וההתחברות עם Google לא ייטענו במכשיר הזה עד שתסכים שוב.",
 		"withdrawnAppleHost": "אם אתה מארח ערוץ Apple Music, הנגן של Apple עדיין ייטען כשתפתח את הערוץ.",
 		"later": "לא עכשיו",
 		"load": "טען את YouTube",
@@ -604,6 +607,20 @@ export default {
 			"PROGRAMME_BAD_CUT": "אחד הקטעים מסתיים לפני שהוא מתחיל. יש לתקן את הזמנים שלו."
 		}
 	},
+	"tikTok": {
+		"allow": "אפשר סרטוני TikTok",
+		"allowHint": "אורחים יוכלו להוסיף גם קישורי TikTok.",
+		"placeholder": "כותרת או קישור TikTok",
+		"loadTitle": "לטעון את TikTok?",
+		"load": "טען את TikTok",
+		"details": "אם תאשר, CueVote יטען את הנגן של TikTok. TikTok מקבלת את כתובת ה-IP שלך ויכולה לשמור נתונים במכשיר הזה (ראה את {tikTokPolicy}).",
+		"policy": "מדיניות הפרטיות של TikTok",
+		"asksToo": "לאחר מכן TikTok שואלת בעצמה פעם אחת על קובצי Cookie, בתוך הנגן שלה.",
+		"onlyThere": "הסרטון הזה מתנגן רק ב-TikTok עצמו.",
+		"busy": "‏TikTok לא מציגה כאן סרטונים כרגע.",
+		"failed": "אי אפשר לטעון כאן את TikTok.",
+		"watch": "צפה ב-TikTok"
+	},
 	"consent": {
 		"box": "מותר ל-YouTube, שירות של Google, להיטען במכשיר הזה.",
 		"optional": "(לא חובה)",
@@ -615,7 +632,7 @@ export default {
 		"agreeByAccepting": "בלחיצה על ״אישור״ אתה מאשר שגילך 16 ומעלה ומסכים ל{terms} ול{policy} שלנו.",
 		"agreeBySigningIn": "בהתחברות אתה מאשר שגילך 16 ומעלה ומסכים ל{terms} ול{policy} שלנו.",
 		"terms": "תנאי השימוש",
-		"changed": "שינינו את תנאי השימוש ואת מדיניות הפרטיות שלנו ב-{date}. מה חדש: כללים לתוכן ולתוכניות, איך לדווח על משהו או לחסום מישהו, מה אנחנו שומרים לשם כך, מידע נוסף על מודעות ועל נתונים ב-YouTube, ותוספות עבור ארצות הברית, קנדה וברזיל.",
+		"changed": "שינינו את תנאי השימוש ואת מדיניות הפרטיות שלנו ב-{date}. מה חדש: כללים לתוכן ולתוכניות, איך לדווח על משהו או לחסום מישהו, מה אנחנו שומרים לשם כך, מידע נוסף על מודעות ועל נתונים ב-YouTube, סרטונים מ-TikTok, שיתוף מאפליקציות אחרות, ותוספות עבור ארצות הברית, קנדה וברזיל.",
 		"policy": "מדיניות הפרטיות",
 		"autoplay": "הסרטונים שבתור מתחילים מעצמם."
 	}

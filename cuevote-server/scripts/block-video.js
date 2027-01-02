@@ -114,13 +114,14 @@ async function main(args) {
     if (!undo) reason ??= await askReason();
     answer = await order(server, undo ? 'unblock' : 'block', undo ? { video } : { video, reason });
     if (answer) break;
-    const why = 'This is no link to a video on YouTube or to a song on Apple Music.';
+    const why = 'This is no link to a video on YouTube or TikTok, or to a song on Apple Music.';
     if (link !== undefined) throw new Stop(`Nothing changed. ${why}`);
     say(why);
   }
 
   const { video, channels, people, lifted } = answer;
-  const shown = video.startsWith('am:') ? video : `https://youtu.be/${video}`;
+  const tikTokId = /^tt:video:(\d+)$/.exec(video)?.[1];
+  const shown = tikTokId ? `https://www.tiktok.com/@/video/${tikTokId}` : video.startsWith('am:') ? video : `https://youtu.be/${video}`;
   if (undo) {
     say(lifted ? `Allowed again: ${shown}` : `It was not blocked: ${shown}`);
     return;

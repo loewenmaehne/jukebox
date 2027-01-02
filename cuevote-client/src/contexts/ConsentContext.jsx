@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useCallback, useContext, useState, useEffect, useRef } from 'react';
 import { ConsentContext } from './ConsentContextValue.js';
-import { AGREEMENT, APPLE_CONSENT, YOUTUBE_CONSENT, askLater, asksLater, forgetWithdrawn, isAnswer, isOnRecord, isWithdrawal, justWithdrawn, knowsOlderTexts, putOnRecord, withdrawConsent } from '../utils/consent';
+import { AGREEMENT, APPLE_CONSENT, TIKTOK_CONSENT, YOUTUBE_CONSENT, askLater, asksLater, forgetWithdrawn, hasAnsweredTikTok, isAnswer, isOnRecord, isWithdrawal, justWithdrawn, keepTikTokAnswer, knowsOlderTexts, putOnRecord, withdrawConsent } from '../utils/consent';
+import { asksForCookies } from '../utils/tikTokPlayer';
 
 // Single export with inline functions so bundler cannot reorder and cause TDZ.
 export const Consent = {
@@ -21,6 +22,20 @@ export const Consent = {
 			putOnRecord(APPLE_CONSENT);
 			setHasAppleConsent(true);
 		};
+		// TikTok's player, in a YouTube channel that takes TikToks as well: a
+		// consent of its own, for the same reason.
+		const [hasTikTokConsent, setHasTikTokConsent] = useState(() => isOnRecord(TIKTOK_CONSENT));
+		const giveTikTokConsent = () => {
+			putOnRecord(TIKTOK_CONSENT);
+			setHasTikTokConsent(true);
+		};
+		// Until somebody has answered TikTok's own question about cookies here, a
+		// player as small as a picture in a list shows nothing but that question.
+		const [tikTokAnswered, setTikTokAnswered] = useState(() => !asksForCookies() || hasAnsweredTikTok());
+		const noteTikTokAnswer = useCallback(() => {
+			keepTikTokAnswer();
+			setTikTokAnswered(true);
+		}, []);
 		// Withdrawn a moment ago: the start page says so.
 		const [withdrawn, setWithdrawn] = useState(justWithdrawn);
 		useEffect(forgetWithdrawn, []);
@@ -46,11 +61,13 @@ export const Consent = {
 		useEffect(() => {
 			if (hasConsent) loadedFor.current.add(YOUTUBE_CONSENT);
 			if (hasAppleConsent) loadedFor.current.add(APPLE_CONSENT);
-		}, [hasConsent, hasAppleConsent]);
+			if (hasTikTokConsent) loadedFor.current.add(TIKTOK_CONSENT);
+		}, [hasConsent, hasAppleConsent, hasTikTokConsent]);
 		// Nothing more loads from here on, also while the next page is on its way.
 		const stopLoading = useCallback(() => {
 			setHasConsent(false);
 			setHasAppleConsent(false);
+			setHasTikTokConsent(false);
 			stopAsking();
 		}, [stopAsking]);
 		const withdraw = useCallback(() => {
@@ -70,6 +87,8 @@ export const Consent = {
 			const takeOver = () => {
 				if (isOnRecord(AGREEMENT)) setHasAgreed(true);
 				if (isOnRecord(APPLE_CONSENT)) setHasAppleConsent(true);
+				if (isOnRecord(TIKTOK_CONSENT)) setHasTikTokConsent(true);
+				if (hasAnsweredTikTok()) setTikTokAnswered(true);
 				if (!isOnRecord(YOUTUBE_CONSENT)) return;
 				setHasConsent(true);
 				setShowBanner(false);
@@ -122,11 +141,11 @@ export const Consent = {
 		};
 		// Of what the visitor has given: a host of an Apple Music channel needs no
 		// consent there (RoomBody.jsx), and has none to withdraw.
-		const canWithdraw = hasConsent || hasAppleConsent;
+		const canWithdraw = hasConsent || hasAppleConsent || hasTikTokConsent;
 		// The card is open, or opens in a moment.
 		const isAsking = showBanner || (!hasConsent && asksOnItsOwn);
 		return (
-			<ConsentContext.Provider value={{ hasConsent, hasAgreed, agreedAt, isReturning, agree, showBanner, isAsking, giveConsent, askForConsent, postponeConsent, requestedOn, setShowBanner, hasAppleConsent, giveAppleConsent, canWithdraw, withdrawConsent: withdraw, withdrawn, closeWithdrawn }}>
+			<ConsentContext.Provider value={{ hasConsent, hasAgreed, agreedAt, isReturning, agree, showBanner, isAsking, giveConsent, askForConsent, postponeConsent, requestedOn, setShowBanner, hasAppleConsent, giveAppleConsent, hasTikTokConsent, giveTikTokConsent, tikTokAnswered, noteTikTokAnswer, canWithdraw, withdrawConsent: withdraw, withdrawn, closeWithdrawn }}>
 				{children}
 			</ConsentContext.Provider>
 		);
