@@ -170,6 +170,19 @@ describe('a current track that nobody has asked YouTube about', () => {
     assert.deepEqual(plays(join(room)), [1, true, 41]);
   });
 
+  it('is not in the lobby either until then, whether the lobby asks the channel or the database', async (t) => {
+    lookedAt(1);
+    const room = load(t, { saved: { currentTrack: track(1), queue: tracks(1, 2) } });
+    const lobby = () => [room.getSummary().currentTrack, JSON.parse(db.getRoom(room.id).lobby_preview)].map((card) => card && card.title);
+    held = [];
+    join(room);
+    room.handleNextTrack();
+    await seconds(t, 3);
+    assert.deepEqual([number(room.state.currentTrack), lobby()], [2, [null, null]]);
+    await answer();
+    assert.deepEqual(lobby(), ['Song 2', 'Song 2']);
+  });
+
   it('stands where it was saved when the room is paused', async (t) => {
     const room = load(t, { saved: { currentTrack: track(1), queue: tracks(1), progress: 30, isPlaying: false } });
     held = [];

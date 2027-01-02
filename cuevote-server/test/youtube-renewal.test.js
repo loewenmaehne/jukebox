@@ -120,6 +120,12 @@ describe('the daily renewal of the stored videos', () => {
     INSERT INTO videos (id, checked, unavailable_since) VALUES (@id, 0, @at) ON CONFLICT(id) DO UPDATE SET checked = 0, unavailable_since = @at
   `).run({ id: videoId(n), at: unixNow() - DAY_S }); };
   const stored = () => raw.prepare('SELECT id FROM videos ORDER BY id').pluck().all();
+  // Somebody searched for these words so many days ago, and found this video.
+  const searched = (words, n, days) => {
+    db.cacheSearchTerm(words, videoId(n));
+    raw.prepare('UPDATE search_cache SET created_at = ? WHERE term = ?').run(Math.round(unixNow() - days * DAY_S), words);
+  };
+  const link = (n) => `https://www.youtube.com/watch?v=${videoId(n)}`;
 
   const track = (n, more) => ({
     id: `s-${n}`, videoId: videoId(n), title: `Old ${n}`, artist: 'Artist', thumbnail: HIGH, duration: 200, score: 0, voters: {},
@@ -274,8 +280,8 @@ describe('the daily renewal of the stored videos', () => {
 
   describe('a video that may not play here any more', () => {
     for (const [why, item] of Object.entries(MAY_NOT_PLAY)) {
-      it(`leaves the libraries and the saved channels: ${why}`, async () => {
-        db.cacheSearchTerm('a song', videoId(1));
+      it(`leaves the libraries, the searches and the saved channels: ${why}`, async () => {
+        searched('a song', 1, 2);
         const id = sleeping({ library: [1, 2], currentTrack: track(3), queue: [3, 1, 2].map((n) => track(n)), pendingSuggestions: [track(1)], knownVideos: videoIds(1, 2), bannedVideos: [track(1)] });
         store(1);
         missedYesterday(1);
@@ -286,9 +292,36 @@ describe('the daily renewal of the stored videos', () => {
         assert.deepEqual([library(id), idsOf(state.queue), state.pendingSuggestions, state.knownVideos], [videoIds(2), videoIds(3, 2), [], videoIds(2)]);
         assert.deepEqual(idsOf(state.bannedVideos), videoIds(1), 'a ban stays');
         assert.equal(row(1).checked, 0, 'and whoever suggests it next asks YouTube');
-        assert.equal(db.getSearchTermVideo('a song'), videoId(1), 'the same words cost no other search');
+        assert.equal(db.getSearchTermVideo('a song'), null, 'the same words look for another one');
       });
     }
+
+    for (const [why, answers] of Object.entries({
+      'another version is known for the words': { [`${link(1)} a song`]: 2 },
+      'another version is known for the video': { [link(1)]: 2 },
+      'the video is known to have none': { [link(1)]: 1 },
+    })) {
+      it(`costs no other search for the same words when ${why}`, async () => {
+        searched('a song', 1, 2);
+        for (const [term, n] of Object.entries(answers)) searched(term, n, 2);
+        store(1);
+        missedYesterday(1);
+        youtube[videoId(1)] = MAY_NOT_PLAY['not embeddable'];
+        plays(2);
+        assert.equal((await run()).refused, 1);
+        assert.equal(db.getSearchTermVideo('a song'), videoId(1));
+        for (const [term, n] of Object.entries(answers)) assert.equal(db.getSearchTermVideo(term), videoId(n));
+      });
+    }
+
+    it('nor when they found it again since YouTube first refused it', async () => {
+      searched('a song', 1, 0.5);
+      store(1);
+      missedYesterday(1);
+      youtube[videoId(1)] = MAY_NOT_PLAY['made for kids'];
+      assert.equal((await run()).refused, 1);
+      assert.equal(db.getSearchTermVideo('a song'), videoId(1));
+    });
   });
 
   describe('a video that is missing from the answer', () => {
@@ -440,8 +473,11 @@ describe('the daily renewal of the stored videos', () => {
         store(2);
         const room = load(sleeping({ currentTrack: track(1), queue: [1, 2].map((n) => track(n)), isPlaying, progress: 30 }), { watched });
         const [viewer] = room.clients;
+        db.updateLobbyPreview(room.id, { title: 'Old 1', fetched_at: unixNow() });
+        const lobby = () => [room.getSummary().currentTrack, JSON.parse(db.getRoom(room.id).lobby_preview)].map((card) => card && card.title);
         plays(2);
         assert.equal((await run({ loaded: [room] })).waiting, 1);
+        assert.deepEqual(lobby(), [null, null], 'nor does the lobby show it');
         assert.deepEqual([room.state.currentTrack.videoId, idsOf(room.state.queue)], [videoId(1), videoIds(1, 2)]);
         room.flushBroadcast();
         assert.deepEqual([room.waitsForCheck(), viewer?.sent.at(-1).payload.currentTrack], [true, watched ? null : undefined]);
@@ -453,6 +489,7 @@ describe('the daily renewal of the stored videos', () => {
         await waitFor(() => !room.waitsForCheck(), { what: 'the answer' });
         assert.deepEqual(asked.map(([first]) => first), videoIds(1));
         assert.deepEqual([room.state.currentTrack.videoId, room.state.isPlaying, room.currentPosition()], [videoId(1), isPlaying, 30]);
+        assert.deepEqual(lobby(), ['Old 1', 'Old 1']);
         delete youtube[videoId(1)];
       }
     });
@@ -462,6 +499,145 @@ describe('the daily renewal of the stored videos', () => {
       const room = load(sleeping({ currentTrack: track(1), queue: [track(1)], isPlaying: true }));
       assert.equal((await run()).waiting, 1);
       assert.equal(room.waitsForCheck(), false);
+    });
+
+    it('when a channel hears it as well: it drops it from what comes next, but the library has it back once YouTube does', async () => {
+      answerChannels();
+      plays(3);
+      youtube[videoId(2)] = MAY_NOT_PLAY['made for kids'];
+      const id = sleeping({ library: [1, 2, 3], currentTrack: track(3), queue: [3, 1, 2].map((n) => track(n)) });
+      assert.equal((await run()).waiting, 2);
+      const room = load(id);
+      await room.rehydrateVisibleMetadata();
+      assert.deepEqual([idsOf(room.state.queue), idsOf(room.state.history).sort(), library(id)], [videoIds(3), videoIds(1, 2, 3), videoIds(1, 2, 3)]);
+
+      hoursLater(24);
+      plays(1);
+      const { renewed, refused } = await run();
+      assert.deepEqual([renewed, refused, library(id)], [1, 1, videoIds(1, 3)]);
+      assert.deepEqual(room.state.history.map((song) => song.title).sort(), videoIds(1, 3).map((each) => `New ${each}`));
+    });
+
+    it('when only a channel asks, each time that somebody opens it', async () => {
+      answerChannels();
+      plays(2);
+      for (const n of [1, 2]) store(n, { checked: 0 });
+      const id = sleeping({ library: [1, 2] });
+      for (const [hours, left] of [[0, [1, 2]], [19, [1, 2]], [1, [2]]]) {
+        hoursLater(hours);
+        const room = load(id);
+        await room.rehydrateVisibleMetadata();
+        assert.deepEqual([idsOf(room.state.history).sort(), library(id)], [videoIds(...left), videoIds(...left)]);
+        room.destroy();
+      }
+    });
+
+    it('and until then the Auto-DJ does without it, whether or not it can ask', async () => {
+      answerChannels();
+      plays(2, 3);
+      const room = load(sleeping({ library: [1, 2, 3] }));
+      const picks = async () => {
+        Object.assign(room.state, { queue: [], currentTrack: null, isPlaying: false });
+        asked = [];
+        await room.populateQueueFromHistory();
+        return [idsOf(room.state.queue).sort(), asked.flat().includes(videoId(1))];
+      };
+      assert.deepEqual(await picks(), [videoIds(2, 3), true]);
+      assert.deepEqual([idsOf(room.state.history).sort(), library(room.id)], [videoIds(1, 2, 3), videoIds(1, 2, 3)]);
+      const [viewer] = room.clients;
+      room.flushBroadcast();
+      assert.deepEqual(viewer.sent.filter(({ payload }) => 'history' in payload), [], 'nobody is sent the library for nothing');
+      assert.deepEqual(await picks(), [videoIds(2, 3), false], 'nor does each refill ask about it');
+      room.clients.clear();
+      assert.deepEqual(await picks(), [videoIds(2, 3), false]);
+
+      room.clients.add(viewer);
+      plays(1);
+      await run();
+      assert.deepEqual(await picks(), [videoIds(1, 2, 3), true]);
+    });
+
+    it('which has nothing to play, and asks nothing more, when the library has no other', async () => {
+      answerChannels();
+      const room = load(sleeping({ library: [1, 2] }));
+      for (let refill = 0; refill < 3; refill += 1) await room.populateQueueFromHistory();
+      assert.deepEqual([asked.length, room.state.queue, room.state.isRefilling, library(room.id)], [1, [], false, videoIds(1, 2)]);
+    });
+
+    for (const [who, opens] of Object.entries({
+      'somebody opens the channel': (id) => load(id).rehydrateVisibleMetadata(),
+      'the daily renewal asks while somebody is there': async (id) => {
+        load(id);
+        await run();
+      },
+    })) {
+      it(`which goes on once YouTube has the library again, when ${who}`, async () => {
+        answerChannels();
+        const id = sleeping({ library: [1, 2] });
+        assert.equal((await run()).waiting, 2);
+        plays(1, 2);
+        await opens(id);
+        const room = rooms.at(-1);
+        for (let i = 0; i < 100 && !room.state.currentTrack; i += 1) await new Promise(setImmediate);
+        assert.deepEqual([room.state.isPlaying, idsOf(room.state.queue).sort(), db.unavailableVideos(videoIds(1, 2))], [true, videoIds(1, 2), []]);
+      });
+    }
+
+    it('but not where the Auto-DJ is off, nor while nobody is there', async () => {
+      answerChannels();
+      const [off, empty] = [1, 2].map(() => sleeping({ library: [1, 2] }));
+      await run();
+      plays(1, 2);
+      const silent = [load(off), load(empty, { watched: false })];
+      silent[0].state.autoRefill = false;
+      await run();
+      for (let i = 0; i < 100; i += 1) await new Promise(setImmediate);
+      assert.deepEqual(silent.map(({ state }) => [state.currentTrack, state.queue, state.history.length]), [[null, [], 2], [null, [], 2]]);
+    });
+
+    it('but not for one that an older server has heard of since: it is there, and a new day begins', async () => {
+      const id = sleeping({ library: [1, 2, 3] });
+      plays(2, 3);
+      raw.prepare('UPDATE videos SET unavailable_since = ? WHERE id = ?').run(unixNow() - 3 * DAY_S, videoId(1));
+      assert.deepEqual(db.unavailableVideos(videoIds(1, 2, 3)), []);
+      const { gone, waiting } = await run();
+      assert.deepEqual([gone, waiting, library(id), db.unavailableVideos(videoIds(1, 2, 3))], [0, 1, videoIds(1, 2, 3), videoIds(1)]);
+    });
+
+    it('nor when the database cannot note it, and the Auto-DJ leaves out nothing when it cannot tell', async () => {
+      answerChannels();
+      plays(2);
+      store(1);
+      missedYesterday(1);
+      const { noteUnavailable, unavailableVideos } = db;
+      const fails = () => { throw new Error('disk I/O error'); };
+      try {
+        const room = load(sleeping({ library: [1, 2] }));
+        db.noteUnavailable = fails;
+        await room.rehydrateVisibleMetadata();
+        assert.deepEqual([asked.length, idsOf(room.state.history).sort(), library(room.id)], [1, videoIds(1, 2), videoIds(1, 2)]);
+        db.unavailableVideos = fails;
+        room.clients.clear();
+        await room.populateQueueFromHistory();
+        assert.deepEqual(idsOf(room.state.queue).sort(), videoIds(1, 2));
+      } finally {
+        Object.assign(db, { noteUnavailable, unavailableVideos });
+      }
+    });
+
+    it('but not for what the operator blocks while a channel asks: the stored library keeps it, for when it is allowed again', async () => {
+      answerChannels();
+      const answering = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        db.blockVideo(videoId(1), 'illegal');
+        return answering(url);
+      };
+      plays(1);
+      missedYesterday(1);
+      const id = sleeping({ library: [1] });
+      await load(id).rehydrateVisibleMetadata();
+      db.unblockVideo(videoId(1));
+      assert.deepEqual([asked.length, library(id)], [1, videoIds(1)]);
     });
   });
 

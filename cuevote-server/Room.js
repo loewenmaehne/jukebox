@@ -18,7 +18,7 @@ const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
 const { isBlocked, isGone, parseDuration, refusalOf, thumbnailOf } = require("./video-rules");
-const { WITNESSES, ASKED_AT_ONCE, isSound } = require("./youtube-witnesses");
+const { WITNESSES, ASKED_AT_ONCE, ANOTHER_DAY_S, isSound } = require("./youtube-witnesses");
 const { MUSIC, mayHaveOther, otherVersion, songSearch } = require("./other-version");
 const programmes = require("./programme");
 
@@ -765,10 +765,11 @@ class Room {
         return provider === 'apple' || !!password;
     }
 
-    // The playing track, if the lobby may show it. A programme's videos are for
-    // the people in its private channel, and may be unlisted ones.
+    // The playing track, if the lobby may show it. One that waits for YouTube
+    // is shown to nobody yet (shownState). A programme's videos are for the
+    // people in its private channel, and may be unlisted ones.
     lobbyTrack() {
-        const track = this.state.currentTrack;
+        const track = this.shownState().currentTrack;
         return track && !track.programmeId && !Room.hidesTrackInLobby(this.metadata) ? track : null;
     }
 
@@ -881,6 +882,7 @@ class Room {
             }
             const unknown = ids.filter((id) => !fresh.has(id));
             const neverAsked = new Set(unknown.filter((id) => this.unchecked.has(id)));
+            const wereUnavailable = this.unavailableAmong(unknown.map((videoId) => ({ videoId })));
             const refused = new Set();
             // checkVideoAvailability returns Map<id, {title,artist,thumbnail,duration,fetched_at}|null>
             // and re-caches each hit via db.upsertVideo (refreshing fetched_at), so the
@@ -941,18 +943,20 @@ class Room {
                 logger.info(`[Rehydrate] Room ${this.id}: dropped ${removed} confirmed-unavailable track(s) from the queue.`);
             }
 
-            // The review list and the library lose what is gone as well. A ban
-            // stays, also on a video that is gone.
-            this.forgetInHistoryDb(ids.filter((id) => !fresh.has(id)));
+            // The review list loses what is gone as well, and the library once it
+            // may leave it. A ban stays, also on a video that is gone.
+            const leaving = this.leavingLibrary(ids.filter((id) => !fresh.has(id)));
+            this.forgetInHistoryDb([...leaving]);
             const replace = (list, after) => {
                 const before = this.state[list];
                 if (after.length < before.length || after.some((track, i) => track !== before[i])) this.updateState({ [list]: after });
             };
             replace('pendingSuggestions', this.state.pendingSuggestions.filter((track) => !isConfirmedGone(track)).map(apply));
-            replace('history', this.state.history.filter((track) => !isConfirmedGone(track)).map(applyUnderItsId));
+            replace('history', this.state.history.filter((track) => !leaving.has(track.videoId)).map(applyUnderItsId));
             replace('bannedVideos', this.state.bannedVideos.map(applyUnderItsId));
 
             this.noteChecked(ids.filter((id) => fresh.get(id)));
+            if ([...wereUnavailable].some((id) => fresh.get(id))) this.goOnAfterSilence();
             // A video that may not play here gives no error in the player.
             const playing = this.state.currentTrack;
             if (playing && !playing.programmeId
@@ -1014,6 +1018,41 @@ class Room {
         }
     }
 
+    // Which of these videos leave the library: YouTube does not have them, or
+    // they may not play here. It may be wrong for a while, so they leave once it
+    // has said so on another day as well, like in the daily renewal
+    // (youtube-renewal.js). Until then nobody plays them without asking again.
+    // What Apple does not have leaves at once. What the operator blocked stays
+    // on the disk, for when it is allowed again.
+    leavingLibrary(videoIds) {
+        const ids = videoIds.filter((id) => !isBlocked(id));
+        if (this.metadata.provider === 'apple') return new Set(ids);
+        try {
+            return new Set(db.noteUnavailable(ids, unixNow() - ANOTHER_DAY_S));
+        } catch (err) {
+            logger.error({ err }, `[Room ${this.id}] Could not note which videos are unavailable`);
+            return new Set();
+        }
+    }
+
+    // The ids of these tracks that YouTube did not have when it was last asked,
+    // or that may not play here (leavingLibrary). If that cannot be read: none.
+    unavailableAmong(tracks) {
+        try {
+            return new Set(db.unavailableVideos(tracks.map((track) => track.videoId)));
+        } catch (err) {
+            logger.error({ err }, `[Room ${this.id}] Could not read which videos are unavailable`);
+            return new Set();
+        }
+    }
+
+    // YouTube has videos again that it did not have before. A channel whose
+    // Auto-DJ found nothing else to play has been silent until now.
+    goOnAfterSilence() {
+        const { autoRefill, isRefilling, currentTrack, queue, history } = this.state;
+        if (autoRefill && !isRefilling && !currentTrack && queue.length === 0 && history.length > 0 && this.hasViewers()) this.populateQueueFromHistory();
+    }
+
     // These videos may play here. A current track that has waited to hear that
     // begins where it stands, or stands there if the room is paused.
     noteChecked(videoIds) {
@@ -1023,6 +1062,7 @@ class Room {
         this.setTrackPosition(this.state.progress || 0);
         const { currentTrack, isPlaying, progress } = this.state;
         this.broadcastDelta({ currentTrack, isPlaying, progress });
+        this.persistLobbyPreview();
     }
 
     // Once a second while the current track waits (tick). Its clock stands
@@ -1470,6 +1510,7 @@ class Room {
         this._lastLobbyPreviewKey = newKey;
         try {
             db.updateLobbyPreview(this.id, track ? {
+                videoId: track.videoId,
                 thumbnail: track.thumbnail,
                 title: track.title,
                 artist: track.artist,
@@ -1622,8 +1663,11 @@ class Room {
             // Deduplicate history for the candidate pool to avoid frequency bias
             const uniqueHistoryMap = new Map();
             history.forEach(track => uniqueHistoryMap.set(track.videoId, track));
-            const unchecked = checkedOnly ? this.uncheckedAmong(history) : new Set();
-            const uniqueHistory = Array.from(uniqueHistoryMap.values()).filter((track) => !unchecked.has(track.videoId));
+            // What YouTube did not have the last time is still in the library, for
+            // another day (leavingLibrary). It does not come up before YouTube has
+            // it again.
+            const leftOut = checkedOnly ? this.uncheckedAmong(history) : this.unavailableAmong(history);
+            const uniqueHistory = Array.from(uniqueHistoryMap.values()).filter((track) => !leftOut.has(track.videoId));
 
             // Check if we have enough unique history?
             // If unique history is small, we might just re-add same songs?
@@ -1765,13 +1809,15 @@ class Room {
                 }
             }
 
-            // Remove invalid videos from history entirely (use current state so we don't drop entries added during async work)
+            // Remove invalid videos from history entirely, once they may leave it (use current state so we don't drop entries added during async work)
             if (invalidVideoIds.size > 0) {
-                const cleanedHistory = this.state.history.filter(t => !invalidVideoIds.has(t.videoId));
-                this.updateState({ history: cleanedHistory });
-                // From the stored library too, or they come back when the room loads again.
-                this.forgetInHistoryDb([...invalidVideoIds]);
-                logger.info(`[AutoRefill] Removed ${invalidVideoIds.size} invalid videos from history.`);
+                const leaving = this.leavingLibrary([...invalidVideoIds]);
+                if (leaving.size > 0) {
+                    this.updateState({ history: this.state.history.filter(t => !leaving.has(t.videoId)) });
+                    // From the stored library too, or they come back when the room loads again.
+                    this.forgetInHistoryDb([...leaving]);
+                }
+                logger.info(`[AutoRefill] ${invalidVideoIds.size} video(s) may not play here. ${leaving.size} left the library.`);
             }
 
             if (finalTracks.length > 0) {
@@ -1935,8 +1981,9 @@ class Room {
                 const items = new Map((data.items || []).map((item) => [item.id, item]));
                 const found = chunk.map((id) => items.get(id)).filter(Boolean);
                 // What YouTube does not return is gone, and stays out of
-                // validVideos: it is deleted for good. Missing from a faulty
-                // answer it counts as not checked.
+                // validVideos: on another day it is deleted for good
+                // (leavingLibrary). Missing from a faulty answer it counts as
+                // not checked.
                 if (!data.items || !isSound(items, witnesses, videoIds.length)) {
                     logger.warn(`[AutoRefill] A faulty answer with ${found.length} of ${chunk.length} video(s).`);
                     for (const id of chunk) if (!items.has(id)) validVideos.set(id, null);
@@ -3938,13 +3985,16 @@ class Room {
             if (leaving.has(track.videoId)) return isCurrent || list === 'bannedVideos' ? track : null;
             return (renewed.has(track.videoId) && withStoredTitle(track, isCurrent)) || track;
         });
+        if (renewed.size > 0) this.goOnAfterSilence();
         const { currentTrack, isPlaying, progress } = this.state;
         if (!currentTrack || currentTrack.programmeId || this.isWatched()) return;
         if (leaving.has(currentTrack.videoId)) {
             this.dropCurrentTrack();
         } else if (!this.waitsForCheck()) {
             this.noteWhetherChecked(currentTrack);
-            if (this.waitsForCheck()) this.broadcastDelta({ currentTrack, isPlaying, progress });
+            if (!this.waitsForCheck()) return;
+            this.broadcastDelta({ currentTrack, isPlaying, progress });
+            this.persistLobbyPreview();
         }
     }
 
