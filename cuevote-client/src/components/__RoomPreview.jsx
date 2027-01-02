@@ -665,7 +665,8 @@ export default function RoomPreview() {
 			},
 			end: () => {
 				const track = currentTrackRef.current;
-				progressRef.current = (track.programmeId ? track.end : track.duration) - 2;
+				// A TikTok that nobody has played has no length: 60 s, as on the server.
+				progressRef.current = (track.programmeId ? track.end : track.duration ?? 60) - 2;
 				progressAtRef.current = Date.now();
 				setTimeout(() => window.cuevotePreview.next(), 2000);
 			},
