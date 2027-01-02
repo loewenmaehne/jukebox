@@ -463,6 +463,84 @@ describe('the daily renewal of the stored videos', () => {
       assert.equal((await run()).waiting, 1);
       assert.equal(room.waitsForCheck(), false);
     });
+
+    it('when a channel hears it as well: it drops it from what comes next, but the library has it back once YouTube does', async () => {
+      answerChannels();
+      plays(3);
+      youtube[videoId(2)] = MAY_NOT_PLAY['made for kids'];
+      const id = sleeping({ library: [1, 2, 3], currentTrack: track(3), queue: [3, 1, 2].map((n) => track(n)) });
+      assert.equal((await run()).waiting, 2);
+      const room = load(id);
+      await room.rehydrateVisibleMetadata();
+      assert.deepEqual([idsOf(room.state.queue), idsOf(room.state.history).sort(), library(id)], [videoIds(3), videoIds(1, 2, 3), videoIds(1, 2, 3)]);
+
+      hoursLater(24);
+      plays(1);
+      const { renewed, refused } = await run();
+      assert.deepEqual([renewed, refused, library(id)], [1, 1, videoIds(1, 3)]);
+      assert.deepEqual(room.state.history.map((song) => song.title).sort(), videoIds(1, 3).map((each) => `New ${each}`));
+    });
+
+    it('when only a channel asks, each time that somebody opens it', async () => {
+      answerChannels();
+      plays(2);
+      for (const n of [1, 2]) store(n, { checked: 0 });
+      const id = sleeping({ library: [1, 2] });
+      for (const [hours, left] of [[0, [1, 2]], [19, [1, 2]], [1, [2]]]) {
+        hoursLater(hours);
+        const room = load(id);
+        await room.rehydrateVisibleMetadata();
+        assert.deepEqual([idsOf(room.state.history).sort(), library(id)], [videoIds(...left), videoIds(...left)]);
+        room.destroy();
+      }
+    });
+
+    it('and until then the Auto-DJ does without it, whether or not it can ask', async () => {
+      answerChannels();
+      plays(2, 3);
+      const room = load(sleeping({ library: [1, 2, 3] }));
+      const picks = async () => {
+        Object.assign(room.state, { queue: [], currentTrack: null, isPlaying: false });
+        asked = [];
+        await room.populateQueueFromHistory();
+        return [idsOf(room.state.queue).sort(), asked.flat().includes(videoId(1))];
+      };
+      assert.deepEqual(await picks(), [videoIds(2, 3), true]);
+      assert.deepEqual([idsOf(room.state.history).sort(), library(room.id)], [videoIds(1, 2, 3), videoIds(1, 2, 3)]);
+      const [viewer] = room.clients;
+      room.flushBroadcast();
+      assert.deepEqual(viewer.sent.filter(({ payload }) => 'history' in payload), [], 'nobody is sent the library for nothing');
+      assert.deepEqual(await picks(), [videoIds(2, 3), false], 'nor does each refill ask about it');
+      room.clients.clear();
+      assert.deepEqual(await picks(), [videoIds(2, 3), false]);
+
+      room.clients.add(viewer);
+      plays(1);
+      await run();
+      assert.deepEqual(await picks(), [videoIds(1, 2, 3), true]);
+    });
+
+    it('which has nothing to play, and asks nothing more, when the library has no other', async () => {
+      answerChannels();
+      const room = load(sleeping({ library: [1, 2] }));
+      for (let refill = 0; refill < 3; refill += 1) await room.populateQueueFromHistory();
+      assert.deepEqual([asked.length, room.state.queue, room.state.isRefilling, library(room.id)], [1, [], false, videoIds(1, 2)]);
+    });
+
+    it('but not for what the operator blocks while a channel asks: the stored library keeps it, for when it is allowed again', async () => {
+      answerChannels();
+      const answering = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        db.blockVideo(videoId(1), 'illegal');
+        return answering(url);
+      };
+      plays(1);
+      missedYesterday(1);
+      const id = sleeping({ library: [1] });
+      await load(id).rehydrateVisibleMetadata();
+      db.unblockVideo(videoId(1));
+      assert.deepEqual([asked.length, library(id)], [1, videoIds(1)]);
+    });
   });
 
   describe('without an answer nothing changes', () => {

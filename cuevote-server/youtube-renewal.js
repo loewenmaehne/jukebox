@@ -35,13 +35,10 @@ const { MAX_METADATA_AGE_S } = require('./cleanup-helpers');
 const { providerOfKey } = require('./track-keys');
 const { isGone, parseDuration, refusalByYouTube, thumbnailOf } = require('./video-rules');
 const { isQuotaExceeded } = require('./youtube-quota');
-const { WITNESSES, ASKED_AT_ONCE, isSound } = require('./youtube-witnesses');
+const { WITNESSES, ASKED_AT_ONCE, ANOTHER_DAY_S, isSound } = require('./youtube-witnesses');
 
 // A day before the clean-up would clear the title: this runs once a day.
 const RENEW_AFTER_S = MAX_METADATA_AGE_S - 24 * 60 * 60;
-// So long after the first time it is another day. A little less than a day, as
-// this runs once in 24 hours. A run after a start may come much sooner.
-const ANOTHER_DAY_S = 20 * 60 * 60;
 // Nobody waits for it: a question a second leaves the server to the channels.
 const PAUSE_MS = 1000;
 const TIMEOUT_MS = 10 * 1000;

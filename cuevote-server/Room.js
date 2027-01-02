@@ -18,7 +18,7 @@ const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
 const { isBlocked, isGone, parseDuration, refusalOf, thumbnailOf } = require("./video-rules");
-const { WITNESSES, ASKED_AT_ONCE, isSound } = require("./youtube-witnesses");
+const { WITNESSES, ASKED_AT_ONCE, ANOTHER_DAY_S, isSound } = require("./youtube-witnesses");
 const { MUSIC, mayHaveOther, otherVersion, songSearch } = require("./other-version");
 const programmes = require("./programme");
 
@@ -941,15 +941,16 @@ class Room {
                 logger.info(`[Rehydrate] Room ${this.id}: dropped ${removed} confirmed-unavailable track(s) from the queue.`);
             }
 
-            // The review list and the library lose what is gone as well. A ban
-            // stays, also on a video that is gone.
-            this.forgetInHistoryDb(ids.filter((id) => !fresh.has(id)));
+            // The review list loses what is gone as well, and the library once it
+            // may leave it. A ban stays, also on a video that is gone.
+            const leaving = this.leavingLibrary(ids.filter((id) => !fresh.has(id)));
+            this.forgetInHistoryDb([...leaving]);
             const replace = (list, after) => {
                 const before = this.state[list];
                 if (after.length < before.length || after.some((track, i) => track !== before[i])) this.updateState({ [list]: after });
             };
             replace('pendingSuggestions', this.state.pendingSuggestions.filter((track) => !isConfirmedGone(track)).map(apply));
-            replace('history', this.state.history.filter((track) => !isConfirmedGone(track)).map(applyUnderItsId));
+            replace('history', this.state.history.filter((track) => !leaving.has(track.videoId)).map(applyUnderItsId));
             replace('bannedVideos', this.state.bannedVideos.map(applyUnderItsId));
 
             this.noteChecked(ids.filter((id) => fresh.get(id)));
@@ -1011,6 +1012,34 @@ class Room {
         } catch (err) {
             logger.error({ err }, `[Room ${this.id}] Could not read which videos were checked`);
             return new Set(ids.filter((id) => this.unchecked.has(id)));
+        }
+    }
+
+    // Which of these videos leave the library: YouTube does not have them, or
+    // they may not play here. It may be wrong for a while, so they leave once it
+    // has said so on another day as well, like in the daily renewal
+    // (youtube-renewal.js). Until then nobody plays them without asking again.
+    // What Apple does not have leaves at once. What the operator blocked stays
+    // on the disk, for when it is allowed again.
+    leavingLibrary(videoIds) {
+        const ids = videoIds.filter((id) => !isBlocked(id));
+        if (this.metadata.provider === 'apple') return new Set(ids);
+        try {
+            return new Set(db.noteUnavailable(ids, unixNow() - ANOTHER_DAY_S));
+        } catch (err) {
+            logger.error({ err }, `[Room ${this.id}] Could not note which videos are unavailable`);
+            return new Set();
+        }
+    }
+
+    // The ids of these tracks that YouTube did not have when it was last asked,
+    // or that may not play here (leavingLibrary). If that cannot be read: none.
+    unavailableAmong(tracks) {
+        try {
+            return new Set(db.unavailableVideos(tracks.map((track) => track.videoId)));
+        } catch (err) {
+            logger.error({ err }, `[Room ${this.id}] Could not read which videos are unavailable`);
+            return new Set();
         }
     }
 
@@ -1622,8 +1651,11 @@ class Room {
             // Deduplicate history for the candidate pool to avoid frequency bias
             const uniqueHistoryMap = new Map();
             history.forEach(track => uniqueHistoryMap.set(track.videoId, track));
-            const unchecked = checkedOnly ? this.uncheckedAmong(history) : new Set();
-            const uniqueHistory = Array.from(uniqueHistoryMap.values()).filter((track) => !unchecked.has(track.videoId));
+            // What YouTube did not have the last time is still in the library, for
+            // another day (leavingLibrary). It does not come up before YouTube has
+            // it again.
+            const leftOut = checkedOnly ? this.uncheckedAmong(history) : this.unavailableAmong(history);
+            const uniqueHistory = Array.from(uniqueHistoryMap.values()).filter((track) => !leftOut.has(track.videoId));
 
             // Check if we have enough unique history?
             // If unique history is small, we might just re-add same songs?
@@ -1765,13 +1797,15 @@ class Room {
                 }
             }
 
-            // Remove invalid videos from history entirely (use current state so we don't drop entries added during async work)
+            // Remove invalid videos from history entirely, once they may leave it (use current state so we don't drop entries added during async work)
             if (invalidVideoIds.size > 0) {
-                const cleanedHistory = this.state.history.filter(t => !invalidVideoIds.has(t.videoId));
-                this.updateState({ history: cleanedHistory });
-                // From the stored library too, or they come back when the room loads again.
-                this.forgetInHistoryDb([...invalidVideoIds]);
-                logger.info(`[AutoRefill] Removed ${invalidVideoIds.size} invalid videos from history.`);
+                const leaving = this.leavingLibrary([...invalidVideoIds]);
+                if (leaving.size > 0) {
+                    this.updateState({ history: this.state.history.filter(t => !leaving.has(t.videoId)) });
+                    // From the stored library too, or they come back when the room loads again.
+                    this.forgetInHistoryDb([...leaving]);
+                }
+                logger.info(`[AutoRefill] ${invalidVideoIds.size} video(s) may not play here. ${leaving.size} left the library.`);
             }
 
             if (finalTracks.length > 0) {
@@ -1935,8 +1969,9 @@ class Room {
                 const items = new Map((data.items || []).map((item) => [item.id, item]));
                 const found = chunk.map((id) => items.get(id)).filter(Boolean);
                 // What YouTube does not return is gone, and stays out of
-                // validVideos: it is deleted for good. Missing from a faulty
-                // answer it counts as not checked.
+                // validVideos: on another day it is deleted for good
+                // (leavingLibrary). Missing from a faulty answer it counts as
+                // not checked.
                 if (!data.items || !isSound(items, witnesses, videoIds.length)) {
                     logger.warn(`[AutoRefill] A faulty answer with ${found.length} of ${chunk.length} video(s).`);
                     for (const id of chunk) if (!items.has(id)) validVideos.set(id, null);

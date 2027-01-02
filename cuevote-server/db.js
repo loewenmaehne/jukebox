@@ -737,6 +737,10 @@ module.exports = {
     `).pluck();
     return db.transaction(() => ids.filter((id) => note.get(id) <= before))();
   },
+  // Those of `ids` that YouTube has not confirmed since (noteUnavailable).
+  unavailableVideos: (ids) => db.prepare(`
+    SELECT id FROM videos WHERE unavailable_since IS NOT NULL AND id IN (SELECT value FROM json_each(?))
+  `).pluck().all(JSON.stringify(ids)),
   // Videos leave the libraries and the saved channels: the `gone` ones, which
   // leave the searches and the videos table as well, and the `refused` ones,
   // which may not play here any more (refuseVideo). Not the saved states of the
