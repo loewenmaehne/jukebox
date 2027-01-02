@@ -1190,6 +1190,15 @@ function RoomBody() {
   // video ends half a rem above the card. Beside the video it stands in the
   // list's column. One size, requestsBottom, for all that follows.
   const belowVideo = previewTrack ? previewBarHeight : controlsHeight;
+  // Where the page itself scrolls, with the list under the video, that bar lies
+  // over its lower edge: what comes into sight (a question in an open song, the
+  // button a Tab goes to) stops above it.
+  useEffect(() => {
+    if (isPhoneLayout || isAnyPlaylistView) return undefined;
+    const root = document.documentElement;
+    root.style.scrollPaddingBottom = `${belowVideo}px`;
+    return () => root.style.removeProperty('scroll-padding-bottom');
+  }, [isPhoneLayout, isAnyPlaylistView, belowVideo]);
   // The suggest field opens under the header, an answer in it makes the header
   // higher still, and so does a line about the connection or the video. Where a
   // low window then has too little room for the header, the video's 200 px and

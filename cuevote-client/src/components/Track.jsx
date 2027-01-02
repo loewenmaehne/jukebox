@@ -179,8 +179,8 @@ export function Track({
   const actionRowRef = useRef(null);
   const safetyRowRef = useRef(null);
   const addRef = useCallback((el) => () => handOnFocus(el, actionRowRef, rowRef), []);
-  // In the narrow row the confirmation takes a line below Delete, which can
-  // lie past the edge of the list: it comes into sight.
+  // The confirmation can take a line below Delete, past the edge of the list:
+  // it comes into sight.
   const confirmDeleteRef = useCallback((el) => {
     el.scrollIntoView({ block: "nearest" });
     return () => handOnFocus(el, actionRowRef, rowRef);
