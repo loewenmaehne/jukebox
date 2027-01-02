@@ -1635,10 +1635,13 @@ function RoomBody() {
     const given = givenRef.current;
     const state = playerRef.current?.getPlayerState?.();
     const isOnItsWay = (state === YouTubeState.UNSTARTED || state === YouTubeState.BUFFERING) && Date.now() - given?.startedAt < ADVERTISING_MS;
+    // Whose pause it is shows in a moment (onStateChange), and until then
+    // nothing else loads: a pause of the viewer would be lost with it.
+    const isPaused = state === YouTubeState.PAUSED && !!viewerDidRef.current.timer;
     const waits = wentOnRef.current.byItself
       && (isPlayingRef.current || !track) && !isLocallyPausedRef.current
       && !!given?.startedAt && !given.isPreview && loadedEntryRef.current !== OVER && !loadRef.current?.failed
-      && (isOnItsWay || state === YouTubeState.PLAYING) && mayAdvertise() && Date.now() - since < ADVERTISING_MS
+      && (isOnItsWay || isPaused || state === YouTubeState.PLAYING) && mayAdvertise() && Date.now() - since < ADVERTISING_MS
       && !lacksConnection(loadRef.current?.since ?? Date.now());
     if (!waits) {
       wentOnRef.current.byItself = false;
@@ -1939,6 +1942,7 @@ function RoomBody() {
             const roomPlayed = tapped ? tappedInPauseRef.current === false : isPlayingRef.current;
             const at = Date.now();
             viewerDidRef.current.timer = setTimeout(() => {
+              viewerDidRef.current = {};
               // The viewer clicked on the video itself. It is not their pause
               // when something over the player stops it, or the tab is hidden:
               // the song goes on once they are back.
