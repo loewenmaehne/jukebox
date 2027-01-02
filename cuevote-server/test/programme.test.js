@@ -466,6 +466,8 @@ describe('Room with a programme', () => {
     const room = makeRoom();
     const stored = () => JSON.parse(db.getRoom(room.id).lobby_preview);
     const queued = queueTrack(room);
+    // YouTube was asked about it when it was suggested.
+    db.upsertVideo({ id: queued.videoId, title: queued.title, artist: queued.artist, thumbnail: null, duration: queued.duration, category_id: '10', language: null });
     room.persistLobbyPreview();
     await save(room, owner(), plan([item('aaaaaaaaaaa')]));
     assert.equal(stored().title, queued.title);

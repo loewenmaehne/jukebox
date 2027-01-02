@@ -26,12 +26,13 @@ const PROOFS = 'cuevote_consent_proofs';
 const OURS = /^cuevote_/;
 
 // A full store takes nothing more. What the visitor has said still holds in
-// this page then, and the next one asks again.
+// this page then, and the next one asks again. Whether it was taken.
 const keep = (store, key, value) => {
 	try {
 		store.setItem(key, value);
+		return true;
 	} catch {
-		/* full */
+		return false;
 	}
 };
 
@@ -48,14 +49,18 @@ const read = (key) => {
 // Each goes to our server under a random number of its own, without a word on
 // who it is, and stays here until the consent is withdrawn and the server knows
 // that as well. A new one, as after a change of our texts, leaves the one before
-// it as it was: a withdrawal ends them all.
+// it as it was: a withdrawal ends them all. What a full store does not take
+// stays with this page, which tells our server all the same.
+let unkept = [];
 const proofs = () => {
 	const list = read(PROOFS);
-	return Array.isArray(list) ? list : [];
+	const kept = Array.isArray(list) ? list : [];
+	return [...kept.filter(({ id }) => !unkept.some((proof) => proof.id === id)), ...unkept];
 };
 const keepProofs = (list) => {
-	if (list.length > 0) keep(localStorage, PROOFS, JSON.stringify(list.slice(-20)));
-	else localStorage.removeItem(PROOFS);
+	const latest = list.slice(-20);
+	if (latest.length === 0) localStorage.removeItem(PROOFS);
+	unkept = latest.length === 0 || keep(localStorage, PROOFS, JSON.stringify(latest)) ? [] : latest;
 };
 const GIVEN_TO = { [YOUTUBE_CONSENT]: 'youtube', [APPLE_CONSENT]: 'apple', [TIKTOK_CONSENT]: 'tiktok' };
 
@@ -112,6 +117,7 @@ export function withdrawConsent() {
 	for (const key of [...CONSENTS, TIKTOK_ANSWERED]) localStorage.removeItem(key);
 	dropAll(localStorage);
 	dropAll(sessionStorage);
+	if (unkept.length > 0) keepProofs(unkept); // A full store has room again.
 	for (const cookie of document.cookie.split('; ')) {
 		const name = cookie.split('=')[0];
 		if (!name || OURS.test(name)) continue;

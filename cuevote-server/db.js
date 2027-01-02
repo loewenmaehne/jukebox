@@ -729,17 +729,23 @@ module.exports = {
   `).pluck().all(JSON.stringify(ids), before),
   // YouTube does not have these videos today, or they may not play here. From
   // now on nobody plays them without asking it again. Returns those of which it
-  // said so at `before` (unix seconds) or earlier as well.
+  // said so at `before` (unix seconds) or earlier as well. A checked one counts
+  // as confirmed since: an older server does not know this note, and leaves it.
   noteUnavailable: (ids, before) => {
     const note = db.prepare(`
       INSERT INTO videos (id, checked, unavailable_since) VALUES (?, 0, unixepoch())
-      ON CONFLICT(id) DO UPDATE SET checked = 0, unavailable_since = COALESCE(unavailable_since, unixepoch())
+      ON CONFLICT(id) DO UPDATE SET checked = 0,
+        unavailable_since = CASE WHEN checked = 0 THEN COALESCE(unavailable_since, unixepoch()) ELSE unixepoch() END
       RETURNING unavailable_since
     `).pluck();
     return db.transaction(() => ids.filter((id) => note.get(id) <= before))();
   },
-  // Videos leave the libraries and the saved channels: the `gone` ones, which
-  // leave the searches and the videos table as well, and the `refused` ones,
+  // Those of `ids` that YouTube has not confirmed since (noteUnavailable).
+  unavailableVideos: (ids) => db.prepare(`
+    SELECT id FROM videos WHERE unavailable_since IS NOT NULL AND checked = 0 AND id IN (SELECT value FROM json_each(?))
+  `).pluck().all(JSON.stringify(ids)),
+  // Videos leave the libraries, the searches and the saved channels: the
+  // `gone` ones, which leave the videos table as well, and the `refused` ones,
   // which may not play here any more (refuseVideo). Not the saved states of the
   // channels in `loadedRoomIds`: what these have in memory counts, and they get
   // the same news (Room.takeRenewal). The lobby forgets a video as the last
@@ -750,13 +756,22 @@ module.exports = {
     db.transaction(() => {
       const fromLibraries = db.prepare('DELETE FROM room_history WHERE video_id = ? RETURNING room_id').pluck();
       const fromSearches = db.prepare('DELETE FROM search_cache WHERE video_id = ?');
+      // Words that found a refused video look for another one, once: not what
+      // was stored since YouTube first refused it, and not where the cache
+      // knows another version, or that there is none (Room.js, versionTerm).
+      const refusedFromSearches = db.prepare(`
+        DELETE FROM search_cache WHERE video_id = ?
+          AND created_at < (SELECT unavailable_since FROM videos WHERE id = search_cache.video_id)
+          AND NOT EXISTS (SELECT 1 FROM search_cache AS answer WHERE answer.term IN (
+            'https://www.youtube.com/watch?v=' || search_cache.video_id,
+            'https://www.youtube.com/watch?v=' || search_cache.video_id || ' ' || search_cache.term))
+      `);
       const fromVideos = db.prepare('DELETE FROM videos WHERE id = ?');
       noteLostLibraries(new Set([...leaving].flatMap((id) => fromLibraries.all(id))));
+      for (const id of gone) fromSearches.run(id);
+      for (const id of refused) refusedFromSearches.run(id);
       for (const id of refused) module.exports.refuseVideo(id);
-      for (const id of gone) {
-        fromSearches.run(id);
-        fromVideos.run(id);
-      }
+      for (const id of gone) fromVideos.run(id);
       const state = db.prepare('SELECT state_json FROM room_state WHERE room_id = ?').pluck();
       const update = db.prepare('UPDATE room_state SET state_json = ? WHERE room_id = ?');
       for (const roomId of db.prepare('SELECT room_id FROM room_state').pluck().all()) {

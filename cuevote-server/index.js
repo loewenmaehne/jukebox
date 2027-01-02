@@ -1277,10 +1277,12 @@ wss.on("connection", (ws, req) => {
                             let lobbyPreview = null;
                             if (dbr.lobby_preview) {
                                 try {
-                                    // Not shown once its title is too old. One from before it carried
+                                    // Not shown once its title is too old, nor while YouTube does not have
+                                    // the video: the room hides it then as well. One from before it carried
                                     // that date counts from when the room was last in use.
-                                    const { fetched_at = dbr.last_active_at, ...preview } = JSON.parse(dbr.lobby_preview);
-                                    if (Date.now() / 1000 - fetched_at <= MAX_METADATA_AGE_S) lobbyPreview = preview;
+                                    const { fetched_at = dbr.last_active_at, videoId, ...preview } = JSON.parse(dbr.lobby_preview);
+                                    const isRecent = Date.now() / 1000 - fetched_at <= MAX_METADATA_AGE_S;
+                                    if (isRecent && db.unavailableVideos([videoId]).length === 0) lobbyPreview = preview;
                                 } catch (e) { /* ignore */ }
                             }
                             roomList.push({
