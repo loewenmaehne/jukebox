@@ -109,8 +109,10 @@ describe('a channel without a library that nobody uses', () => {
   // Every way a library loses songs that are gone or may not play here.
   const LOSSES = {
     'the daily renewal found them gone or refused': () => db.removeVideos({ gone: [videoId(1)], refused: [videoId(2)] }, new Set()),
-    'the channel looked them up when somebody joined': (id) => load(id).rehydrateVisibleMetadata(),
-    'the Auto-DJ looked them up': (id) => load(id).populateQueueFromHistory(),
+    'the channel looked them up when somebody joined, a day after YouTube first said so': (id) => {
+      raw.prepare('UPDATE videos SET unavailable_since = ?').run(unixNow() - DAY_S);
+      return load(id).rehydrateVisibleMetadata();
+    },
   };
   for (const [what, lose] of Object.entries(LOSSES)) {
     it(`stays, however long, if ${what}`, async () => {
@@ -127,6 +129,17 @@ describe('a channel without a library that nobody uses', () => {
     const id = channel({ library: [song], provider: 'apple' });
     const room = load(id, { currentTrack: song, queue: [song], isPlaying: true });
     await room.handlePlaybackError(null, { videoId: song.videoId, errorCode: 'NOT_FOUND' });
+    assert.deepEqual(library(id), []);
+    assert.ok(outlives(id));
+  });
+
+  it('stays if Apple had none of the songs when the Auto-DJ looked them up', async () => {
+    const id = channel({ library: [1, 2].map((n) => track(n, { videoId: `am:song:${n}` })), provider: 'apple' });
+    const room = load(id);
+    room.metadata.apple_storefront = 'nl';
+    room.isApplePlayerReady = () => true;
+    room.checkVideoAvailability = async () => new Map();
+    await room.populateQueueFromHistory();
     assert.deepEqual(library(id), []);
     assert.ok(outlives(id));
   });

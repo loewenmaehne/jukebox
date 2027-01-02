@@ -702,7 +702,7 @@ describe('what a room keeps', () => {
       assert.deepEqual(room.state.pendingSuggestions, [waiting(31)]);
     });
 
-    it('and for the songs the library shows; one that is gone leaves it for good', async () => {
+    it('and for the songs the library shows; one that was gone yesterday as well leaves it for good', async () => {
       const played = (n, days) => nameless({ videoId: videoId(n), playedAt: NOW - days * DAY_MS });
       const [unseen, last, gone, moved] = [played(1, 28.1), played(2, 27.9), played(3, 5), played(4, 1)];
       const { room, asked } = wake({}, { [last.videoId]: fresh(2), [moved.videoId]: { ...fresh(4), videoId: 'am:song:4' } });
@@ -710,6 +710,7 @@ describe('what a room keeps', () => {
       room.clients.add(guest);
       room.state.history = [unseen, last, gone, moved];
       for (const track of room.state.history) db.addToRoomHistory(room.id, track);
+      raw.prepare('UPDATE videos SET checked = 0, unavailable_since = CASE id WHEN ? THEN unixepoch() - 86400 END').run(gone.videoId);
       await room.rehydrateVisibleMetadata();
 
       assert.deepEqual(asked, [[last, gone, moved].map((track) => track.videoId)], 'the library no longer shows the first one');
@@ -750,6 +751,8 @@ describe('what a room keeps', () => {
         room.apiKey = 'test-key';
         room.state.history = songs.slice(0, count);
         for (const song of room.state.history) db.addToRoomHistory(room.id, song);
+        // YouTube did not have them yesterday either.
+        raw.prepare('UPDATE videos SET unavailable_since = unixepoch() - 86400 WHERE checked = 0').run();
         t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => answer }));
         await room.rehydrateVisibleMetadata();
         assert.equal(db.getRoomHistory(room.id).length, room.state.history.length);

@@ -15,6 +15,11 @@ const ASKED_AT_ONCE = 50 - WITNESSES;
 // all about more videos than this is rather a faulty answer than the end of
 // them all.
 const MAY_ALL_BE_GONE = 3;
+// Also a sound answer may be wrong for a while: a video leaves the libraries
+// once YouTube says so on another day as well (db.noteUnavailable). So long
+// after the first time it is another day: a little less than a day, as the
+// daily renewal runs once in 24 hours, and much sooner after a start.
+const ANOTHER_DAY_S = 20 * 60 * 60;
 
 /**
  * Whether the videos missing from `items` (the answer, a map by id) are gone.
@@ -25,4 +30,4 @@ function isSound(items, witnesses, asked) {
     return witnesses.some((id) => items.has(id));
 }
 
-module.exports = { WITNESSES, ASKED_AT_ONCE, isSound };
+module.exports = { WITNESSES, ASKED_AT_ONCE, ANOTHER_DAY_S, isSound };

@@ -325,7 +325,7 @@ describe('a video that may not play here', () => {
     // Song 1 plays, 2 may not play here, 3 is gone.
     beforeEach(() => { youtube = { [videoId(1)]: PLAYS, [videoId(2)]: REFUSED.made_for_kids }; });
 
-    it('leaves the queue, the review list and the library with the next join', async () => {
+    it('leaves the queue and the review list with the next join, and the library if it was the same yesterday', async () => {
       lookedAt(20);
       // In each list one that plays, one that may not play here and one that is gone.
       const lists = { queue: [1, 2, 3], review: [4, 5, 6], library: [7, 8, 9], banned: [10, 11, 12] };
@@ -341,6 +341,7 @@ describe('a video that may not play here', () => {
       room.state.history = [{ ...track(21), playedAt: Date.now() - 29 * 24 * 60 * 60 * 1000 }, ...room.state.history];
       room.unchecked.add(videoId(21));
       room.clients.add(socket(GUEST));
+      raw.prepare('UPDATE videos SET unavailable_since = unixepoch() - 86400 WHERE id IN (?, ?)').run(...[8, 9].map(videoId));
       await room.rehydrateVisibleMetadata();
       assert.deepEqual(asked, [[...lists.queue, ...lists.review, ...lists.library, 20].map(videoId)], 'not about what the library no longer shows');
       assert.deepEqual(ids(room.state.queue), [20, 1].map(videoId));
@@ -427,7 +428,7 @@ describe('a video that may not play here', () => {
       assert.deepEqual([asked, ids(room.state.queue)], [[], [videoId(2)]]);
       room.state.autoRefill = false;
       await room.rehydrateVisibleMetadata();
-      assert.deepEqual([room.state.queue, room.state.history], [[], []]);
+      assert.deepEqual([room.state.queue, ids(room.state.history)], [[], [videoId(2)]], 'the library keeps it for another day');
     });
 
     it('needs no question when another room asked meanwhile', async () => {

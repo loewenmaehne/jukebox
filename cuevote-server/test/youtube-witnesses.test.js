@@ -100,6 +100,11 @@ describe('a question about stored videos', () => {
     return room;
   }
   const library = (room) => numbers(raw.prepare('SELECT video_id FROM room_history WHERE room_id = ? ORDER BY video_id').all(room.id));
+  // YouTube did not have the songs of this library yesterday either: what it
+  // says now is for good.
+  const missedYesterday = (room) => raw.prepare(`
+    UPDATE videos SET unavailable_since = unixepoch() - 86400 WHERE id IN (SELECT video_id FROM room_history WHERE room_id = ?)
+  `).run(room.id);
   // A minute later it asks again about what it got no answer for.
   const later = (room) => { for (const [id, at] of room.askAgainAt) room.askAgainAt.set(id, at - 60_000); };
 
@@ -128,6 +133,7 @@ describe('a question about stored videos', () => {
     for (const n of [91, 92, 93]) store(n);
     youtube = [93];
     const room = load({ queue: range(1, 6), library: range(7, 11) });
+    missedYesterday(room);
     await room.rehydrateVisibleMetadata();
     assert.deepEqual([asked.length, room.state.currentTrack, room.state.queue, room.state.history, library(room)], [1, null, [], [], []]);
   });
@@ -137,6 +143,7 @@ describe('a question about stored videos', () => {
     youtube = [1, 2, 7, 91, 92, 93];
     leftOut = [2, 91, 92, 93];
     const room = load({ queue: [1, 2, 3], library: [7, 8], title: null });
+    missedYesterday(room);
     await room.rehydrateVisibleMetadata();
     assert.deepEqual(room.state.queue.map((song) => song.title), ['New 1', null, null]);
     assert.deepEqual(library(room), [7, 8]);
@@ -158,9 +165,11 @@ describe('a question about stored videos', () => {
     await room.populateQueueFromHistory();
     assert.equal(asked.length, 2);
     assert.deepEqual([numbers(room.state.queue).slice(0, 3), library(room)], [[1, 2, 3], [4, 5, 6]]);
+    const unavailable = () => numbers(db.unavailableVideos(videoIds(4, 5, 6)));
+    assert.deepEqual(unavailable(), []);
     youtube = [91, 92, 93];
     await room.populateQueueFromHistory();
-    assert.deepEqual([numbers(room.state.history), library(room)], [[], []]);
+    assert.deepEqual([asked.length, unavailable(), library(room)], [3, [4, 5, 6], [4, 5, 6]], 'from today on it counts');
   });
 
   it('has none as long as YouTube has confirmed no video: nothing at all about more than three counts as no answer', async () => {
