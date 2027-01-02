@@ -22,7 +22,9 @@
 //                     and of ?apple=signin-failed (default NETWORK_ERROR)
 //   ?youtube          YouTube's real player with real videos, which loads them
 //                     from YouTube. The room's clock runs then, and in the
-//                     console cuevotePreview.next() goes to the next title and
+//                     console cuevotePreview.next() skips to the next title,
+//                     cuevotePreview.end() goes to the last two seconds of this
+//                     one, after which the channel goes on by itself, and
 //                     cuevotePreview.play(false) pauses the channel.
 //   ?stuck            the problem comes back on every retry
 //   ?auto=connect     press "Connect Apple Music" right away
@@ -88,6 +90,7 @@ import { Consent } from '../contexts/ConsentContext';
 import { LanguageContext } from '../contexts/LanguageContextValue';
 import { Language } from '../contexts/LanguageContext';
 import { DEVELOPER_TOKEN_URL } from '../utils/musicKit';
+import { useLatestRef } from '../hooks/useLatestRef';
 import { deviceDetection } from '../utils/deviceDetection';
 import { DATA, WORST_CHANNEL_NAME, WORST_SCORES, WORST_SONGS, WORST_SUGGESTERS, WORST_USER, withLongTexts } from './__previewData';
 import { DataToggle } from './__PreviewDataToggle';
@@ -471,6 +474,7 @@ export default function RoomPreview() {
 	const [locked, setLocked] = useState(CONNECTION === 'password');
 	const progressRef = useRef(room.queue.length > 0 ? 47 : 0);
 	const progressAtRef = useRef(Date.now());
+	const currentTrackRef = useLatestRef(room.currentTrack);
 	const added = useRef(0);
 	const listeners = useRef(new Set());
 	const subscribe = useCallback((listener) => {
@@ -621,11 +625,17 @@ export default function RoomPreview() {
 					return { ...current, programme, queue: queue.slice(1), currentTrack: queue[1] || null };
 				});
 			},
+			end: () => {
+				const track = currentTrackRef.current;
+				progressRef.current = (track.programmeId ? track.end : track.duration) - 2;
+				progressAtRef.current = Date.now();
+				setTimeout(() => window.cuevotePreview.next(), 2000);
+			},
 			play: (isPlaying) => setRoom((current) => ({ ...current, isPlaying })),
 			position: () => progressRef.current + (roomPlays ? (Date.now() - progressAtRef.current) / 1000 : 0),
 		};
 		return () => clearInterval(tell);
-	}, [roomPlays]);
+	}, [roomPlays, currentTrackRef]);
 
 	const socket = useMemo(() => ({
 		state: locked || (!connected && CONNECTION.startsWith('opening')) ? null : room,
