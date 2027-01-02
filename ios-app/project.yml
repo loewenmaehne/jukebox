@@ -10,7 +10,7 @@ options:
 settings:
   base:
     # The App Store identity. The bundle ID is permanent after the first
-    # upload; both targets read it from here.
+    # upload; every target reads it from here.
     CUEVOTE_BUNDLE_ID: com.cuevote.app
     DEVELOPMENT_TEAM: B6JB588HC3
     CODE_SIGN_STYLE: Automatic
@@ -32,6 +32,9 @@ targets:
           - CueVote.entitlements
       - path: CueVote/PrivacyInfo.xcprivacy
         buildPhase: resources
+      - path: Shared
+    dependencies:
+      - target: CueVoteShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(CUEVOTE_BUNDLE_ID)
@@ -44,6 +47,27 @@ targets:
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+  # CueVote in the share sheet of other apps, see README.
+  CueVoteShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CueVoteShare
+        excludes:
+          - Info.plist
+          - CueVoteShare.entitlements
+      - path: CueVoteShare/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(CUEVOTE_BUNDLE_ID).share
+        PRODUCT_NAME: CueVoteShare
+        INFOPLIST_FILE: CueVoteShare/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: CueVoteShare/CueVoteShare.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        APPLICATION_EXTENSION_API_ONLY: YES
   CueVoteTests:
     type: bundle.unit-test
     platform: iOS

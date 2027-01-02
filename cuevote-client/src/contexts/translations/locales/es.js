@@ -10,6 +10,7 @@ export default {
 		"madeForKids": "Este video está marcado como “creado para niños” en YouTube. CueVote es para personas de 16 años o más, por eso el video no se reproduce aquí.",
 		"ageRestricted": "Este video tiene límite de edad en YouTube, por eso no se reproduce aquí.",
 		"onlyOnYouTube": "Este video solo se reproduce en el propio YouTube.",
+		"linkNotSupported": "Esto no es un enlace a un video de YouTube.",
 		"noOtherVersion": "No se encontró otra versión que se reproduzca aquí.",
 		"sessionNotReady": "Tu sesión aún no está lista. Recarga la página.",
 		"appleMusicUnavailable": "Apple Music no está disponible en este servidor.",
@@ -215,6 +216,16 @@ export default {
 		"empty": "No se encontraron sugerencias.",
 		"title": "Videos relacionados",
 		"source": "De una búsqueda en YouTube del artista, en la categoría Música. CueVote deja fuera los videos que no se pueden reproducir aquí."
+	},
+	"share": {
+		"sending": "Añadiendo el video...",
+		"queued": "“{title}” ya está en el canal {channel}.",
+		"waiting": "“{title}” espera al anfitrión en el canal {channel}.",
+		"refused": "El canal {channel} no acepta este video.",
+		"offline": "Ahora no se puede conectar con CueVote. Vuelve a compartir el video en un momento.",
+		"noChannel": "Ahora no estás en ningún canal. Abre CueVote y elige uno. El video espera allí.",
+		"waits": "Tu video compartido está esperando. Elige un canal para él.",
+		"discard": "Descartar el video"
 	},
 	"app": {
 		"switching": "Cambiando canales...",

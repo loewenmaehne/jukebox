@@ -19,16 +19,22 @@ enum BridgeRequest: Equatable, Sendable {
     case share(url: URL, title: String?, anchor: CGRect?)
     case haptic
     case keepAwake(Bool)
+    /// The ticket for the channel the page shows, for the share extension.
+    /// Without one the app forgets the last: the channel was left, or the
+    /// person signed out.
+    case shareChannel(ShareTicket?, texts: ShareTexts)
+    /// Asks for the link that the share extension left here.
+    case takeShare
 
     /// What the app answers to, for the page to read before it asks.
-    static let features = ["googleIdToken", "appleSignIn", "qrButton", "share", "haptic", "keepAwake"]
+    static let features = ["googleIdToken", "appleSignIn", "qrButton", "share", "haptic", "keepAwake", "shareChannel", "takeShare"]
 
     /// Requests that put a sheet over the page need a tap first, as a
     /// browser asks for one before it opens a popup.
     var needsUserActivation: Bool {
         switch self {
         case .googleSignIn, .appleSignIn, .share: return true
-        case .qrButton, .haptic, .keepAwake: return false
+        case .qrButton, .haptic, .keepAwake, .shareChannel, .takeShare: return false
         }
     }
 
@@ -61,6 +67,15 @@ enum BridgeRequest: Equatable, Sendable {
             self = .haptic
         case "keepAwake":
             self = .keepAwake((message["on"] as? Bool) ?? false)
+        case "shareChannel":
+            guard let ticket = message["ticket"], !(ticket is NSNull) else {
+                self = .shareChannel(nil, texts: ShareTexts())
+                return
+            }
+            guard let ticket = ShareTicket(message: message, server: AppConfig.baseURL) else { throw .unknown }
+            self = .shareChannel(ticket, texts: ShareTexts(page: message["texts"] as? [String: Any] ?? [:]))
+        case "takeShare":
+            self = .takeShare
         default:
             throw .unknown
         }
