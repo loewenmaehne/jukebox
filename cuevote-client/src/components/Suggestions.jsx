@@ -3,6 +3,7 @@
 import React from 'react';
 import { Plus, Headphones, Check } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
+import { useWebSocketContext } from '../hooks/useWebSocketContext';
 import { VideoStill } from './VideoStill';
 import { RequestAction as Action } from './RequestParts';
 
@@ -16,20 +17,22 @@ import { RequestAction as Action } from './RequestParts';
 export function Suggestions({ suggestions, onAdd, onPreview, queueVideoIds }) {
 	const { t } = Language.useLanguage();
 
-	// Local state to track added videos to prevent duplicates/spam
-	const [addedIds, setAddedIds] = React.useState(new Set());
+	// The videos sent to the server, each of them once. One that it takes up
+	// loses its plus. One that it turns away (a guest's second song within a few
+	// seconds) can be sent again, so a refusal empties the list.
+	const { lastErrorTimestamp } = useWebSocketContext();
+	const sent = React.useRef(new Set());
+	React.useEffect(() => {
+		sent.current.clear();
+	}, [lastErrorTimestamp]);
 
 	if (!suggestions || suggestions.length === 0) return null;
 
 	const handleAdd = (e, videoId) => {
 		e.stopPropagation();
-		if (!onAdd || addedIds.has(videoId)) return;
-
-		const success = onAdd(videoId);
-		// If handler returns explicit false, do not mark as added
-		if (success !== false) {
-			setAddedIds(prev => new Set(prev).add(videoId));
-		}
+		if (!onAdd || sent.current.has(videoId)) return;
+		// False: nothing was sent, as before the rules are accepted.
+		if (onAdd(videoId) !== false) sent.current.add(videoId);
 	};
 
 	return (
