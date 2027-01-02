@@ -3,13 +3,9 @@
 import React from 'react';
 import { Plus, Headphones, Check } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
+import { useWebSocketContext } from '../hooks/useWebSocketContext';
 import { VideoStill } from './VideoStill';
 import { RequestAction as Action } from './RequestParts';
-
-// A second press on the same plus counts for nothing in this time. By then the
-// video is in the queue and its plus is gone, or the server has turned it away
-// (a guest's second song within a few seconds) and the plus works again.
-const ANSWER_MS = 2000;
 
 // Videos related to a title: a strip of stills with their titles. A still
 // from YouTube stays as it is (VideoStill.jsx): nothing lies on it, and a
@@ -21,16 +17,22 @@ const ANSWER_MS = 2000;
 export function Suggestions({ suggestions, onAdd, onPreview, queueVideoIds }) {
 	const { t } = Language.useLanguage();
 
-	// When each video was sent to the server, by its id.
-	const sentAt = React.useRef({});
+	// The videos sent to the server, each of them once. One that it takes up
+	// loses its plus. One that it turns away (a guest's second song within a few
+	// seconds) can be sent again, so a refusal empties the list.
+	const { lastErrorTimestamp } = useWebSocketContext();
+	const sent = React.useRef(new Set());
+	React.useEffect(() => {
+		sent.current.clear();
+	}, [lastErrorTimestamp]);
 
 	if (!suggestions || suggestions.length === 0) return null;
 
 	const handleAdd = (e, videoId) => {
 		e.stopPropagation();
-		if (!onAdd || Date.now() - sentAt.current[videoId] < ANSWER_MS) return;
+		if (!onAdd || sent.current.has(videoId)) return;
 		// False: nothing was sent, as before the rules are accepted.
-		if (onAdd(videoId) !== false) sentAt.current[videoId] = Date.now();
+		if (onAdd(videoId) !== false) sent.current.add(videoId);
 	};
 
 	return (
