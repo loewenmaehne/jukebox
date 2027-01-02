@@ -313,6 +313,7 @@ server {
     # gstatic for the player JS). Tighten further once you can confirm
     # nothing inline survives the build. In the iOS app YouTube's player
     # comes from youtube-nocookie.com (PRIVACY_PLAYER in utils/youtubePlayer.js).
+    # TikTok's player is a frame from www.tiktok.com.
     # Apple Music channels (section 5, "Apple Music") add: MusicKit from
     # js-cdn.music.apple.com, the catalog API, cover art from *.mzstatic.com,
     # streams, licences and play reports from *.itunes.apple.com, and blob:
@@ -320,7 +321,7 @@ server {
     # from audio-ssl and video-ssl.itunes.apple.com, hence that host in
     # media-src. Checked against music videos and songs in Chrome on macOS
     # (Nov. 2026).
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com https://apis.google.com https://www.youtube.com https://www.gstatic.com https://js-cdn.music.apple.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com; img-src 'self' data: https://*.ytimg.com https://*.googleusercontent.com https://*.mzstatic.com; media-src 'self' blob: https://*.itunes.apple.com; worker-src 'self' blob:; connect-src 'self' wss: https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://api.music.apple.com https://*.itunes.apple.com https://*.mzstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com https://apis.google.com https://www.youtube.com https://www.gstatic.com https://js-cdn.music.apple.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.tiktok.com https://accounts.google.com; img-src 'self' data: https://*.ytimg.com https://*.googleusercontent.com https://*.mzstatic.com; media-src 'self' blob: https://*.itunes.apple.com; worker-src 'self' blob:; connect-src 'self' wss: https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://api.music.apple.com https://*.itunes.apple.com https://*.mzstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
     # Permissions-Policy: deny everything CueVote does not use. QR
     # scanning runs in the native Android/iOS shells, not the web client.
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
@@ -423,6 +424,14 @@ curl -s -o /dev/null -w '%{http_code}\n' https://vm.tiktok.com/x/
 
 It prints a number such as `302` or `404` (`000`: TikTok is out of reach. Then
 short links are refused with "TikTok did not answer", full links go on working).
+
+The videos play in TikTok's own player, a frame from `https://www.tiktok.com`:
+the `frame-src` of the site's `Content-Security-Policy` has to name it. TikTok
+limits how often one website may load that player and does not say how often. It
+refuses `localhost` and plain IP addresses at once, with the error 2005. To see
+TikToks on a development machine, open `http://cuevote.localhost:5173`, a name
+that Chrome and Firefox resolve by themselves, and allow that origin in
+`ALLOWED_ORIGINS`.
 
 ### Connections for large events
 
@@ -849,6 +858,9 @@ shows a `Content-Security-Policy`, its `frame-src` has to name that address
 before the deploy, as in the example in section 5: the app shows the published
 page, and the player in it stays empty without it. A
 `Content-Security-Policy-Report-Only` blocks nothing.
+
+**TikTok's player needs its address too**: `https://www.tiktok.com` in the same
+`frame-src`, before the deploy of the first version whose channels take TikToks.
 
 **Reports need somebody who hears of them.** People can report from the day this
 version is live, and the app promises them a review. The server sends the
