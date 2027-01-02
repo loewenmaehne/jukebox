@@ -6,7 +6,7 @@ The Software bundles or links to the open-source components listed below, each g
 
 This file is generated from `npx license-checker --production`, the installed packages and the Android app's `build.gradle` by [`scripts/build-notices.mjs`](scripts/build-notices.mjs). Do not edit by hand — re-run the script after dependency changes.
 
-_Last generated: 2027-01-01_
+_Last generated: 2027-01-02_
 
 ---
 
