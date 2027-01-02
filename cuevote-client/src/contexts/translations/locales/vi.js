@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Bắt đầu với phụ đề",
 		"searchCountries": "Tìm quốc gia...",
 		"listedNote": "Mọi người đều thấy kênh này trong sảnh chờ.",
-		"showHost": "Hiển thị cả tên của tôi (“{line}”)"
+		"showHost": "Hiển thị cả tên của tôi (“{line}”)",
+		"deleteAccountYouTube": "Việc này không xóa dữ liệu mà YouTube hoặc Google lưu giữ về bạn. Bạn xóa dữ liệu đó trên YouTube hoặc trong Tài khoản Google của mình.",
+		"privacyPolicy": "Chính sách bảo mật"
 	},
 	"player": {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",
 		"errorNotFound": "Video này không khả dụng.",
-		"errorRestricted": "Video này không khả dụng ở quốc gia của bạn.",
-		"errorIPBlocked": "YouTube đang giới hạn phát lại trên mạng này.",
-		"ipBlockTitle": "Không thể phát trên mạng này",
-		"ipBlockMessage": "YouTube đang hạn chế phát video trên mạng hiện tại của bạn. Hãy thử chuyển sang dữ liệu di động hoặc kết nối Wi-Fi khác.",
-		"ipBlockYouTubeStatus": "youtube.com — Phát lại bị hạn chế",
-		"ipBlockRetry": "Tải lại",
-		"ipBlockDismiss": "Đóng"
+		"errorRestricted": "Không thể phát video này ở đây. YouTube hoặc chủ sở hữu video không cho phép phát trong trình phát này.",
+		"ipBlockMessage": "Video chưa bắt đầu ở đây. Nếu đang có quảng cáo, video sẽ bắt đầu sau quảng cáo đó. Nếu không, hãy tải lại trang, hoặc thử dữ liệu di động hay mạng Wi-Fi khác.",
+		"ipBlockRetry": "Tải lại"
 	},
 	"cookie": {
 		"title": "Tải YouTube?",
@@ -253,7 +251,6 @@ export default {
 		"versionEmbed": "Video âm nhạc của bài hát này chỉ phát được trên chính YouTube. Vì vậy, bài hát được phát ở đây bằng một phiên bản khác.",
 		"watchMusicVideo": "Xem video âm nhạc trên YouTube",
 		"watchVersion": "Xem phiên bản này trên YouTube",
-		"recommend": "Nhận gợi ý",
 		"guest": "Khách",
 		"voteUp": "Bỏ phiếu thuận",
 		"voteDown": "Bỏ phiếu chống"
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "trong thư viện",
 		"about": "Giới thiệu về thư viện",
 		"info1": "Thư viện hiển thị các bài hát không trùng lặp đã phát trong <strong>28 ngày</strong> qua.",
-		"info2": "Các bài cũ được ẩn để giữ dữ liệu mới, nhưng <strong>không bao giờ bị xóa</strong>. Tính năng <strong>Tự động điền</strong> vẫn nhớ toàn bộ lịch sử và sẽ tự động đưa bài cũ trở lại khi cần!",
+		"info2": "Các bài cũ được ẩn để thông tin luôn mới. Tính năng <strong>Tự động điền</strong> vẫn nhớ chúng và sẽ tự động đưa chúng trở lại hàng đợi (và danh sách này) khi cần, miễn là chúng vẫn còn.",
 		"empty": "Không tìm thấy bài hát"
 	},
 	"pending": {
@@ -302,9 +299,7 @@ export default {
 		"upNext": "Tiếp theo",
 		"queueEmpty": "Hàng đợi trống",
 		"errorNotFound": "Không tìm thấy video",
-		"errorRestricted": "Không khả dụng ở quốc gia của bạn",
 		"skippedRestricted": "Đã bỏ qua '{title}' (Không khả dụng)",
-		"skippedIPBlocked": "Đã bỏ qua '{title}' — YouTube giới hạn mạng này",
 		"backToNow": "Về hiện tại",
 		"addVideos": "Thêm video để bắt đầu phát"
 	},
@@ -340,7 +335,8 @@ export default {
 		"modalTitle": "Video liên quan",
 		"basedOn": "Dựa trên:",
 		"loading": "Đang tìm video tương tự...",
-		"empty": "Không tìm thấy gợi ý."
+		"empty": "Không tìm thấy gợi ý.",
+		"source": "Từ kết quả tìm kiếm nghệ sĩ trên YouTube, trong danh mục Âm nhạc. CueVote bỏ qua những video không phát được ở đây."
 	},
 	"banned": {
 		"title": "Video bị cấm",
@@ -374,6 +370,37 @@ export default {
 	"attribution": {
 		"youtube": "Phát triển với YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Lượt bình chọn, đề xuất và giờ của chương trình là của CueVote, không phải của YouTube.",
+		"votesSuggestions": "Lượt bình chọn và đề xuất là của CueVote, không phải của YouTube.",
+		"suggestionsProgramme": "Đề xuất và giờ của chương trình là của CueVote, không phải của YouTube.",
+		"suggestions": "Đề xuất là của CueVote, không phải của YouTube.",
+		"programme": "Giờ của chương trình là của CueVote, không phải của YouTube.",
+		"bans": "Lệnh cấm là của CueVote, không phải của YouTube.",
+		"devices": "Số thiết bị đang kết nối là của CueVote, không phải của YouTube."
+	},
+	"sync": {
+		"label": "Xem cùng nhau",
+		"lead": "Mọi người trong kênh này đều xem cùng một thời điểm của video.",
+		"speed": "Mọi người đều xem ở tốc độ bình thường.",
+		"host": "Chỉ người tổ chức mới có thể tua tới hoặc tua lại, bằng thanh riêng của CueVote, và không tua được trong lúc chương trình đang chạy.",
+		"own": "Đây là quy định của CueVote, không phải của YouTube.",
+		"watch": "Bạn có thể tự xem video trên YouTube: {link}.",
+		"programme": "Trong một chương trình, người tổ chức có thể chỉ phát một đoạn của video. Người tổ chức quyết định đoạn đó bắt đầu và kết thúc ở đâu."
+	},
+	"remote": {
+		"lead": "Thiết bị này hiển thị danh sách.",
+		"browser": "Trình duyệt trên điện thoại và máy tính bảng thường chặn video tự phát. Vì vậy, CueVote phát video của kênh trên máy tính, trên TV và trong ứng dụng của mình.",
+		"browserOwn": "Giới hạn này là của CueVote, không phải của YouTube.",
+		"host": "Video phát trên màn hình của người tổ chức.",
+		"hostOwn": "Đây là quy định của CueVote và người tổ chức, không phải của YouTube.",
+		"watch": "Bạn có thể xem video hiện tại trên YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video đã tạm dừng khi thẻ này bị ẩn. Hãy để thẻ hiển thị hoặc mở CueVote trong cửa sổ riêng để nghe tiếp.",
+		"outOfView": "Video sẽ phát khi trình phát hiển thị trên màn hình.",
+		"showPlayer": "Hiện trình phát"
+	},
 	"safety": {
 		"more": "Xem thêm",
 		"moreTitle": "An toàn và trợ giúp",
@@ -403,12 +430,12 @@ export default {
 		"reportSent": "Đã gửi báo cáo. Chúng tôi thường xem xét báo cáo trong vòng 24 giờ.",
 		"reportAlreadyReviewed": "Chúng tôi đã xem xét báo cáo của bạn về mục này với lý do này và không áp dụng biện pháp nào. Nếu có vấn đề khác, hãy chọn lý do phù hợp.",
 		"report": "Báo cáo",
-		"block": "Chặn",
+		"blockNamed": "Chặn {name}",
 		"blockLabel": "Chặn người đã thêm bài hát này",
 		"blockConfirm": "Chặn {name}? Các bài hát của người này sẽ biến mất khỏi hàng đợi của bạn. Bài đã phát và bài đang phát sẽ hiển thị không kèm tên của họ. Người này sẽ không được thông báo.",
 		"blockAction": "Chặn",
 		"blockedToast": "Đã chặn. Các bài hát của người này sẽ biến mất khỏi hàng đợi của bạn.",
-		"remove": "Mời ra",
+		"removeNamed": "Mời {name} ra khỏi kênh của bạn",
 		"removeLabel": "Mời người đã thêm bài hát này ra khỏi kênh của bạn",
 		"removeConfirm": "Mời {name} ra khỏi kênh của bạn? Người này sẽ rời kênh ngay và các bài hát sắp phát của họ sẽ bị bỏ. Tài khoản hoặc ID khách của họ không thể vào lại cho đến khi bạn cho phép.",
 		"removeAction": "Mời ra",
@@ -569,7 +596,7 @@ export default {
 		"agreeByAccepting": "Khi chấp nhận, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
 		"agreeBySigningIn": "Khi đăng nhập, bạn xác nhận mình từ 16 tuổi trở lên và đồng ý với {terms} và {policy} của chúng tôi.",
 		"terms": "Điều khoản dịch vụ",
-		"changed": "Chúng tôi đã thay đổi Điều khoản dịch vụ và Chính sách bảo mật của mình vào ngày {date}. Điểm mới: quy tắc về nội dung và chương trình, cách báo cáo một nội dung hoặc chặn một người, những gì chúng tôi lưu trữ cho việc đó, và phần bổ sung cho Hoa Kỳ, Canada và Brazil.",
+		"changed": "Chúng tôi đã thay đổi Điều khoản dịch vụ và Chính sách bảo mật của mình vào ngày {date}. Điểm mới: quy tắc về nội dung và chương trình, cách báo cáo một nội dung hoặc chặn một người, những gì chúng tôi lưu trữ cho việc đó, thông tin thêm về quảng cáo và dữ liệu tại YouTube, và phần bổ sung cho Hoa Kỳ, Canada và Brazil.",
 		"policy": "Chính sách bảo mật",
 		"autoplay": "Các video trong hàng đợi tự động bắt đầu phát."
 	}

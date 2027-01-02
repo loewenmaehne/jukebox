@@ -106,18 +106,16 @@ export default {
 		"videoLanguage": "Video language",
 		"international": "International",
 		"listedNote": "Everyone sees this channel in the lobby.",
-		"showHost": "Also show my name (“{line}”)"
+		"showHost": "Also show my name (“{line}”)",
+		"deleteAccountYouTube": "This does not delete data that YouTube or Google holds about you. You delete that on YouTube or in your Google Account.",
+		"privacyPolicy": "Privacy Policy"
 	},
 	"player": {
 		"errorGeneric": "An error occurred while playing this video.",
 		"errorNotFound": "This video is unavailable.",
-		"errorRestricted": "This video is not available in your country.",
-		"errorIPBlocked": "YouTube is limiting playback on this network.",
-		"ipBlockTitle": "Unable to play on this network",
-		"ipBlockMessage": "YouTube is restricting video playback on your current network. Try switching to mobile data or a different Wi-Fi connection.",
-		"ipBlockYouTubeStatus": "youtube.com — Playback restricted",
-		"ipBlockRetry": "Reload",
-		"ipBlockDismiss": "Dismiss"
+		"errorRestricted": "This video can't be played here. YouTube or the owner of the video does not allow it in this player.",
+		"ipBlockMessage": "The video has not started here yet. If an ad is on, the video starts after it. Otherwise, reload the page, or try mobile data or another Wi-Fi network.",
+		"ipBlockRetry": "Reload"
 	},
 	"cookie": {
 		"title": "Load YouTube?",
@@ -217,7 +215,8 @@ export default {
 		"modalTitle": "Related Videos",
 		"basedOn": "Based on:",
 		"loading": "Finding similar videos...",
-		"empty": "No suggestions found."
+		"empty": "No suggestions found.",
+		"source": "From a YouTube search for the artist, in the category Music. CueVote leaves out videos that cannot play here."
 	},
 	"app": {
 		"switching": "Switching Channels...",
@@ -260,7 +259,6 @@ export default {
 		"versionEmbed": "The music video plays only on YouTube itself. So the song plays here in another version.",
 		"watchMusicVideo": "Watch the music video on YouTube",
 		"watchVersion": "Watch this version on YouTube",
-		"recommend": "Get Suggestions",
 		"guest": "Guest",
 		"voteUp": "Vote up",
 		"voteDown": "Vote down"
@@ -274,7 +272,7 @@ export default {
 		"inLibrary": "in library",
 		"about": "About the library",
 		"info1": "This library displays unique videos played in the last <strong>28 days</strong>.",
-		"info2": "Older videos are hidden to ensure metadata freshness, but they are <strong>never deleted</strong>. The <strong>Auto Refill</strong> feature still remembers your entire history and will automatically bring older videos back into the queue (and this list) when needed!",
+		"info2": "Older videos are hidden to keep the details up to date. The <strong>Auto Refill</strong> feature still remembers them and automatically brings them back into the queue (and this list) when needed, as long as they are still available.",
 		"empty": "No videos found"
 	},
 	"pending": {
@@ -318,9 +316,7 @@ export default {
 		"upNext": "Up next",
 		"queueEmpty": "Queue empty",
 		"errorNotFound": "Video not found",
-		"errorRestricted": "Video not available in your country",
 		"skippedRestricted": "Skipped '{title}' (Unavailable)",
-		"skippedIPBlocked": "Skipped '{title}' — YouTube is limiting this network",
 		"backToNow": "Back to Now",
 		"addVideos": "Add videos to start playback"
 	},
@@ -376,6 +372,37 @@ export default {
 	"attribution": {
 		"youtube": "Developed with YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Votes, suggestions and programme times come from CueVote, not from YouTube.",
+		"votesSuggestions": "Votes and suggestions come from CueVote, not from YouTube.",
+		"suggestionsProgramme": "Suggestions and programme times come from CueVote, not from YouTube.",
+		"suggestions": "Suggestions come from CueVote, not from YouTube.",
+		"programme": "Programme times come from CueVote, not from YouTube.",
+		"bans": "Bans come from CueVote, not from YouTube.",
+		"devices": "The number of connected devices comes from CueVote, not from YouTube."
+	},
+	"sync": {
+		"label": "Watching together",
+		"lead": "Everyone in this channel watches the same moment of the video.",
+		"speed": "Everyone watches at normal speed.",
+		"host": "Only the host can skip ahead or back, with CueVote's own bar, and not during a programme.",
+		"own": "This comes from CueVote, not from YouTube.",
+		"watch": "You can watch the video on your own on YouTube: {link}.",
+		"programme": "In a programme, the host can play only part of a video. The host sets where that part starts and ends."
+	},
+	"remote": {
+		"lead": "This device shows the list.",
+		"browser": "Browsers on phones and tablets often block a video that starts by itself, so CueVote plays the channel's video on computers, on TVs and in its app.",
+		"browserOwn": "This limit comes from CueVote, not from YouTube.",
+		"host": "The host plays the video on their own screen.",
+		"hostOwn": "This comes from CueVote and the host, not from YouTube.",
+		"watch": "You can watch the current video on YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "The video paused while this tab was hidden. Keep the tab in view, or open CueVote in its own window, to keep listening.",
+		"outOfView": "The video plays when the player is in view.",
+		"showPlayer": "Show player"
+	},
 	"safety": {
 		"more": "More",
 		"moreTitle": "Safety and help",
@@ -405,12 +432,12 @@ export default {
 		"reportSent": "Report sent. We usually review reports within 24 hours.",
 		"reportAlreadyReviewed": "We already reviewed your report on this for this reason and took no action. If something else is wrong, pick the reason that fits it.",
 		"report": "Report",
-		"block": "Block",
+		"blockNamed": "Block {name}",
 		"blockLabel": "Block the person who added this",
 		"blockConfirm": "Block {name}? Their songs disappear from your queue. Played and current songs show without their name. They are not told.",
 		"blockAction": "Block",
 		"blockedToast": "Blocked. Their songs disappear from your queue.",
-		"remove": "Remove",
+		"removeNamed": "Remove {name} from your channel",
 		"removeLabel": "Remove the person who added this from your channel",
 		"removeConfirm": "Remove {name} from your channel? They leave now and their upcoming songs go. Their account or guest ID stays out until you let them in again.",
 		"removeAction": "Remove",
@@ -574,7 +601,7 @@ export default {
 		"agreeByAccepting": "By accepting, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"agreeBySigningIn": "By signing in, you confirm that you are 16 or older and agree to our {terms} and our {policy}.",
 		"terms": "Terms of Service",
-		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for content and programmes, how to report something or block someone, what we store for that, and additions for the USA, Canada and Brazil.",
+		"changed": "We changed our Terms of Service and our Privacy Policy on {date}. New: rules for content and programmes, how to report something or block someone, what we store for that, more about ads and data at YouTube, and additions for the USA, Canada and Brazil.",
 		"policy": "Privacy Policy",
 		"autoplay": "Videos in the queue start by themselves."
 	}

@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "启用字幕开始",
 		"searchCountries": "搜索国家...",
 		"listedNote": "所有人都能在大厅看到此频道。",
-		"showHost": "同时显示我的名字（“{line}”）"
+		"showHost": "同时显示我的名字（“{line}”）",
+		"deleteAccountYouTube": "这不会删除 YouTube 或 Google 保存的关于你的数据。你可以在 YouTube 或你的 Google 账号中删除这些数据。",
+		"privacyPolicy": "隐私政策"
 	},
 	"player": {
 		"errorGeneric": "播放此视频时发生错误。",
 		"errorNotFound": "此视频不可用。",
-		"errorRestricted": "此视频在你所在的国家/地区不可用。",
-		"errorIPBlocked": "YouTube 正在限制此网络上的播放。",
-		"ipBlockTitle": "无法在此网络上播放",
-		"ipBlockMessage": "YouTube 正在限制你当前网络上的视频播放。请尝试切换到移动数据或其他 Wi-Fi 连接。",
-		"ipBlockYouTubeStatus": "youtube.com — 播放受限",
-		"ipBlockRetry": "重新加载",
-		"ipBlockDismiss": "关闭"
+		"errorRestricted": "此视频无法在这里播放。YouTube 或视频所有者不允许在此播放器中播放。",
+		"ipBlockMessage": "视频在这里还没有开始。如果正在播放广告，视频会在广告之后开始。如果没有，请重新加载页面，或尝试使用移动数据或其他 Wi-Fi 网络。",
+		"ipBlockRetry": "重新加载"
 	},
 	"cookie": {
 		"title": "要加载 YouTube 吗？",
@@ -253,7 +251,6 @@ export default {
 		"versionEmbed": "这首歌的音乐视频只能在 YouTube 上播放，因此这里播放的是另一个版本。",
 		"watchMusicVideo": "在 YouTube 观看音乐视频",
 		"watchVersion": "在 YouTube 观看此版本",
-		"recommend": "获取推荐",
 		"guest": "访客",
 		"voteUp": "投赞成票",
 		"voteDown": "投反对票"
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "在库中",
 		"about": "关于媒体库",
 		"info1": "此库显示过去 <strong>28 天</strong> 内播放过的视频，不重复显示。",
-		"info2": "为了保持元数据新鲜度，较旧的视频会被隐藏，但<strong>绝不会被删除</strong>。<strong>自动填充</strong>功能仍会记住你的完整历史记录，并在需要时自动将旧视频带回队列（及此列表）！",
+		"info2": "为了保持信息新鲜，较旧的视频会被隐藏。<strong>自动填充</strong>功能仍会记住它们，只要视频仍然可用，就会在需要时自动将其带回队列（及此列表）。",
 		"empty": "未找到视频"
 	},
 	"pending": {
@@ -302,9 +299,7 @@ export default {
 		"upNext": "即将播放",
 		"queueEmpty": "队列为空",
 		"errorNotFound": "视频不存在",
-		"errorRestricted": "视频在你所在地区不可用",
 		"skippedRestricted": "已跳过'{title}'（不可用）",
-		"skippedIPBlocked": "已跳过'{title}' — YouTube 正在限制此网络",
 		"backToNow": "回到当前",
 		"addVideos": "添加视频以开始播放"
 	},
@@ -340,7 +335,8 @@ export default {
 		"modalTitle": "相关视频",
 		"basedOn": "基于:",
 		"loading": "正在查找相似视频...",
-		"empty": "未找到推荐。"
+		"empty": "未找到推荐。",
+		"source": "来自 YouTube 上对该艺人的搜索，类别为“音乐”。CueVote 会略去无法在此播放的视频。"
 	},
 	"banned": {
 		"title": "已禁视频",
@@ -374,6 +370,37 @@ export default {
 	"attribution": {
 		"youtube": "基于 YouTube 开发"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "投票、点歌和节目单时间来自 CueVote，而非 YouTube。",
+		"votesSuggestions": "投票和点歌来自 CueVote，而非 YouTube。",
+		"suggestionsProgramme": "点歌和节目单时间来自 CueVote，而非 YouTube。",
+		"suggestions": "点歌信息来自 CueVote，而非 YouTube。",
+		"programme": "节目单时间来自 CueVote，而非 YouTube。",
+		"bans": "禁播信息来自 CueVote，而非 YouTube。",
+		"devices": "已连接设备数来自 CueVote，而非 YouTube。"
+	},
+	"sync": {
+		"label": "一起观看",
+		"lead": "此频道里的所有人看到的都是视频的同一时刻。",
+		"speed": "所有人都以正常速度观看。",
+		"host": "只有主持人可以快进或快退，使用的是 CueVote 自己的进度条，节目单播放期间不可以。",
+		"own": "这是 CueVote 的规则，而非 YouTube 的规则。",
+		"watch": "你可以在 YouTube 上自行观看该视频：{link}。",
+		"programme": "在节目单中，主持人也可以只播放视频的一个片段。片段从哪里开始、到哪里结束，由主持人决定。"
+	},
+	"remote": {
+		"lead": "此设备显示列表。",
+		"browser": "手机和平板电脑上的浏览器常常会阻止自动开始播放的视频，因此 CueVote 在电脑、电视和自己的应用中播放频道的视频。",
+		"browserOwn": "这一限制来自 CueVote，而非 YouTube。",
+		"host": "视频在主持人的屏幕上播放。",
+		"hostOwn": "这来自 CueVote 和主持人，而非 YouTube。",
+		"watch": "你可以在 YouTube 上观看当前视频：{link}。"
+	},
+	"playerNote": {
+		"hiddenPause": "此标签页被隐藏时，视频已暂停。请让标签页保持可见，或在单独的窗口中打开 CueVote，以便继续收听。",
+		"outOfView": "播放器出现在画面中时，视频才会播放。",
+		"showPlayer": "显示播放器"
+	},
 	"safety": {
 		"more": "更多",
 		"moreTitle": "安全与帮助",
@@ -403,12 +430,12 @@ export default {
 		"reportSent": "举报已提交。我们通常会在 24 小时内审核你举报的内容。",
 		"reportAlreadyReviewed": "你以此理由提交的这项举报，我们已审核过，未采取措施。如果是其他问题，请选择相应的理由。",
 		"report": "举报",
-		"block": "屏蔽",
+		"blockNamed": "屏蔽 {name}",
 		"blockLabel": "屏蔽添加此歌曲的用户",
 		"blockConfirm": "要屏蔽 {name} 吗？对方的歌曲会从你的队列中消失。已播放和正在播放的歌曲不会显示对方的名字。对方不会收到通知。",
 		"blockAction": "屏蔽",
 		"blockedToast": "已屏蔽。对方的歌曲会从你的队列中消失。",
-		"remove": "移出",
+		"removeNamed": "将 {name} 移出你的频道",
 		"removeLabel": "将添加此歌曲的用户移出你的频道",
 		"removeConfirm": "要将 {name} 移出你的频道吗？对方会立即离开，待播放的歌曲也会一并移除。在你重新允许之前，对方的账号或访客 ID 都无法进入。",
 		"removeAction": "移出",
@@ -569,7 +596,7 @@ export default {
 		"agreeByAccepting": "接受即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"agreeBySigningIn": "登录即表示你确认已年满 16 岁，并同意我们的{terms}和{policy}。",
 		"terms": "服务条款",
-		"changed": "我们于{date}更改了服务条款和隐私政策。更新内容：新增有关内容和节目单的规则，并说明了如何提交举报、如何屏蔽他人，以及我们为此存储哪些信息；另外还增加了针对美国、加拿大和巴西的补充内容。",
+		"changed": "我们于{date}更改了服务条款和隐私政策。更新内容：新增有关内容和节目单的规则，并说明了如何提交举报、如何屏蔽他人，以及我们为此存储哪些信息；另外还增加了有关 YouTube 上的广告和数据的说明，以及针对美国、加拿大和巴西的补充内容。",
 		"policy": "隐私政策",
 		"autoplay": "队列中的视频会自动开始播放。"
 	}

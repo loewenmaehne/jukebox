@@ -13,6 +13,7 @@ const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const Database = require('better-sqlite3');
 const { makeWorkDir } = require('./helpers/server');
+const { atATerminal } = require('./helpers/terminal');
 
 const SCRIPT = path.join(__dirname, '..', 'scripts', 'operator.js');
 const LOCALES = path.join(__dirname, '..', '..', 'cuevote-client', 'src', 'contexts', 'translations', 'locales');
@@ -24,9 +25,9 @@ let db;
 let raw;
 
 // Like a person at the terminal: what they type goes in, what they read comes out.
-const run = (args, { typed = '', folder = dir } = {}) => {
+const run = (args, { typed = '', folder = dir, terminal = atATerminal() } = {}) => {
   const { status, stdout, stderr } = spawnSync(process.execPath, [SCRIPT, ...args], {
-    cwd: folder, input: typed, encoding: 'utf8', env: { PATH: process.env.PATH, NODE_ENV: 'production' },
+    cwd: folder, input: typed, encoding: 'utf8', env: { PATH: process.env.PATH, NODE_ENV: 'production', ...terminal },
   });
   return { status, stdout, stderr };
 };
@@ -76,6 +77,16 @@ You can no longer create channels, suggest or vote on CueVote, and your channels
 Je kunt op CueVote geen kanalen meer aanmaken, niets meer voorstellen en niet meer stemmen. Je kanalen staan niet meer in de lobby. Je voorstellen die nog niet waren afgespeeld en je stemmen op komende nummers zijn verwijderd. Had je een programma gepland, dan is dat gestopt. Nieuwe programma's plannen kan niet meer. Kijken en luisteren kan nog wel. Reden: Intimidatie of pesten. Wat we zagen: [een eigen zin]. Dat is in strijd met onze regels voor inhoud. Dit gebeurde na een melding. Een mens heeft dit op 2 januari 2026 besloten. Het geldt totdat we het opheffen. Ben je het er niet mee eens, schrijf dan naar abuse@cuevote.com. Dan kijkt een mens er opnieuw naar. Je kunt ook naar de rechter gaan.`);
     // Nothing of who reported.
     for (const trace of ['g-other', 'other@example.test', 'Person other', db.reporterKey('g-other'), 'R-']) assert.ok(!byTag.stdout.includes(trace), trace);
+  });
+
+  it('shows nothing to a program, which an AI may have started', () => {
+    for (const terminal of [{}, atATerminal('stdin'), atATerminal('stdout')]) {
+      for (const args of [['channel', 'late-1'], ['account']]) {
+        const { status, stdout, stderr } = run(args, { typed: 'owner@example.test\n', terminal });
+        assert.deepEqual([status, stdout], [1, '']);
+        assert.match(stderr, /^This shows names and mail addresses, and only to a person at a terminal .*\n$/);
+      }
+    }
   });
 
   it("keeps the operator's own words about a ban out of the mail", () => {

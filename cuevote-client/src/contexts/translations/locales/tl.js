@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Magsimula nang may Caption",
 		"searchCountries": "Maghanap ng bansa...",
 		"listedNote": "Nakikita ng lahat ang channel na ito sa lobby.",
-		"showHost": "Ipakita rin ang pangalan ko (“{line}”)"
+		"showHost": "Ipakita rin ang pangalan ko (“{line}”)",
+		"deleteAccountYouTube": "Hindi nito binubura ang data na hawak ng YouTube o Google tungkol sa iyo. Buburahin mo iyon sa YouTube o sa iyong Google Account.",
+		"privacyPolicy": "Patakaran sa Privacy"
 	},
 	"player": {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",
 		"errorNotFound": "Hindi available ang video na ito.",
-		"errorRestricted": "Hindi available ang video na ito sa iyong bansa.",
-		"errorIPBlocked": "Nililimitahan ng YouTube ang pag-play sa network na ito.",
-		"ipBlockTitle": "Hindi makapag-play sa network na ito",
-		"ipBlockMessage": "Nililimitahan ng YouTube ang pag-play ng video sa kasalukuyang network mo. Subukang lumipat sa mobile data o ibang koneksyon ng Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Limitado ang pag-play",
-		"ipBlockRetry": "I-reload",
-		"ipBlockDismiss": "I-dismiss"
+		"errorRestricted": "Hindi ma-play ang video na ito rito. Hindi ito pinapayagan ng YouTube o ng may-ari ng video sa player na ito.",
+		"ipBlockMessage": "Hindi pa nagsisimula ang video dito. Kung may tumatakbong ad, magsisimula ang video pagkatapos nito. Kung wala, i-reload ang page, o subukan ang mobile data o ibang Wi-Fi network.",
+		"ipBlockRetry": "I-reload"
 	},
 	"cookie": {
 		"title": "I-load ang YouTube?",
@@ -253,7 +251,6 @@ export default {
 		"versionEmbed": "Sa YouTube lang mismo nagpe-play ang music video. Kaya ibang bersyon ng kanta ang pine-play dito.",
 		"watchMusicVideo": "Panoorin ang music video sa YouTube",
 		"watchVersion": "Panoorin ang bersyong ito sa YouTube",
-		"recommend": "Kumuha ng mga mungkahi",
 		"guest": "Bisita",
 		"voteUp": "Bumoto pabor",
 		"voteDown": "Bumoto laban"
@@ -267,7 +264,7 @@ export default {
 		"inLibrary": "nasa library",
 		"about": "Tungkol sa library",
 		"info1": "Ipinapakita ng library na ito ang mga natatanging kanta na pinatugtog sa nakaraang <strong>28 araw</strong>.",
-		"info2": "Ang mga lumang kanta ay nakatago para sa pagiging bago ng metadata, ngunit <strong>hindi kailanman tatanggalin</strong>. Naaalala pa rin ng tampok na <strong>Auto Refill</strong> ang iyong buong kasaysayan at awtomatiko nitong ibabalik ang mga lumang kanta sa pila (at sa listahang ito) kapag kailangan!",
+		"info2": "Nakatago ang mga lumang kanta para manatiling bago ang datos. Naaalala pa rin ang mga ito ng tampok na <strong>Auto Refill</strong> at awtomatiko nitong ibinabalik sa pila (at sa listahang ito) kapag kailangan, hangga't available pa ang mga ito.",
 		"empty": "Walang kanta na nahanap"
 	},
 	"pending": {
@@ -303,9 +300,7 @@ export default {
 		"upNext": "Susunod",
 		"queueEmpty": "Walang laman ang pila",
 		"errorNotFound": "Hindi nahanap ang video",
-		"errorRestricted": "Hindi available sa iyong bansa",
 		"skippedRestricted": "'{title}' nilaktawan (Hindi available)",
-		"skippedIPBlocked": "'{title}' nilaktawan — Nililimitahan ng YouTube ang network na ito",
 		"backToNow": "Bumalik sa Ngayon",
 		"channelSuffix": "Channel",
 		"addVideos": "Magdagdag ng mga video upang magsimula"
@@ -315,7 +310,8 @@ export default {
 		"modalTitle": "Mga kaugnay na video",
 		"basedOn": "Batay sa:",
 		"loading": "Naghahanap ng mga katulad na video...",
-		"empty": "Walang nakitang mungkahi."
+		"empty": "Walang nakitang mungkahi.",
+		"source": "Mula sa paghahanap sa YouTube para sa artist, sa kategoryang Music. Hindi isinasama ng CueVote ang mga video na hindi mapapatugtog dito."
 	},
 	"banned": {
 		"title": "Mga ipinagbabawal na video",
@@ -376,6 +372,37 @@ export default {
 	"attribution": {
 		"youtube": "Binuo gamit ang YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Galing sa CueVote ang mga boto, mungkahi at oras ng programa, hindi sa YouTube.",
+		"votesSuggestions": "Galing sa CueVote ang mga boto at mungkahi, hindi sa YouTube.",
+		"suggestionsProgramme": "Galing sa CueVote ang mga mungkahi at oras ng programa, hindi sa YouTube.",
+		"suggestions": "Galing sa CueVote ang mga mungkahi, hindi sa YouTube.",
+		"programme": "Galing sa CueVote ang mga oras ng programa, hindi sa YouTube.",
+		"bans": "Galing sa CueVote ang mga pagbabawal, hindi sa YouTube.",
+		"devices": "Galing sa CueVote ang bilang ng mga nakakonektang device, hindi sa YouTube."
+	},
+	"sync": {
+		"label": "Sabay-sabay na panonood",
+		"lead": "Iisang sandali ng video ang pinapanood ng lahat sa channel na ito.",
+		"speed": "Sa normal na bilis nanonood ang lahat.",
+		"host": "Ang host lang ang makakapag-skip pasulong o pabalik, gamit ang sariling bar ng CueVote, at hindi habang may programa.",
+		"own": "Galing ito sa CueVote, hindi sa YouTube.",
+		"watch": "Mapapanood mo nang mag-isa ang video sa YouTube: {link}.",
+		"programme": "Sa isang programa, puwedeng bahagi lang ng video ang i-play ng host. Ang host ang nagtatakda kung saan magsisimula at matatapos ang bahaging iyon."
+	},
+	"remote": {
+		"lead": "Ang listahan ang ipinapakita ng device na ito.",
+		"browser": "Madalas harangin ng mga browser sa telepono at tablet ang video na kusang nagsisimula. Kaya pinapatugtog ng CueVote ang video ng channel sa mga computer, sa mga TV at sa app nito.",
+		"browserOwn": "Galing sa CueVote ang limitasyong ito, hindi sa YouTube.",
+		"host": "Tumutugtog ang video sa screen ng host.",
+		"hostOwn": "Galing ito sa CueVote at sa host, hindi sa YouTube.",
+		"watch": "Mapapanood mo ang kasalukuyang video sa YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Na-pause ang video habang nakatago ang tab na ito. Panatilihing nakikita ang tab, o buksan ang CueVote sa sarili nitong window, para tuloy ang pakikinig.",
+		"outOfView": "Magpe-play ang video kapag nakikita na ang player.",
+		"showPlayer": "Ipakita ang player"
+	},
 	"safety": {
 		"more": "Higit pa",
 		"moreTitle": "Kaligtasan at tulong",
@@ -405,12 +432,12 @@ export default {
 		"reportSent": "Naipadala ang report. Karaniwan naming sinusuri ang mga report sa loob ng 24 na oras.",
 		"reportAlreadyReviewed": "Nasuri na namin ang report mo tungkol dito para sa dahilang ito at wala kaming ginawang aksyon. Kung iba ang problema, piliin ang dahilang tugma rito.",
 		"report": "I-report",
-		"block": "I-block",
+		"blockNamed": "I-block si {name}",
 		"blockLabel": "I-block ang taong nagdagdag nito",
 		"blockConfirm": "I-block si {name}? Mawawala sa pila mo ang mga kanta niya. Makikita nang walang pangalan niya ang mga natugtog na kanta at ang kasalukuyang kanta. Hindi ito ipapaalam sa kanya.",
 		"blockAction": "I-block",
 		"blockedToast": "Na-block na. Mawawala sa pila mo ang mga kanta niya.",
-		"remove": "Alisin",
+		"removeNamed": "Alisin si {name} sa channel mo",
 		"removeLabel": "Alisin sa channel mo ang taong nagdagdag nito",
 		"removeConfirm": "Alisin si {name} sa channel mo? Aalis siya agad at mawawala ang mga susunod niyang kanta. Hindi makakapasok ang account niya o ang ID niya bilang bisita hangga't hindi mo siya pinapapasok muli.",
 		"removeAction": "Alisin",
@@ -574,7 +601,7 @@ export default {
 		"agreeByAccepting": "Sa pagtanggap, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"agreeBySigningIn": "Sa pag-sign in, kinukumpirma mong ikaw ay 16 taong gulang pataas at sumasang-ayon ka sa aming {terms} at sa aming {policy}.",
 		"terms": "Mga Tuntunin ng Serbisyo",
-		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mga panuntunan sa content at sa mga programa, kung paano mag-report ng isang bagay o mag-block ng isang tao, kung ano ang iniimbak namin para rito, at mga dagdag para sa Estados Unidos, Canada, at Brazil.",
+		"changed": "Binago namin ang aming Mga Tuntunin ng Serbisyo at ang aming Patakaran sa Privacy noong {date}. Ang bago: mga panuntunan sa content at sa mga programa, kung paano mag-report ng isang bagay o mag-block ng isang tao, kung ano ang iniimbak namin para rito, higit pa tungkol sa mga ad at data sa YouTube, at mga dagdag para sa Estados Unidos, Canada, at Brazil.",
 		"policy": "Patakaran sa Privacy",
 		"autoplay": "Kusang nagsisimula ang mga video sa pila."
 	}

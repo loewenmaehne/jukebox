@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Start med undertekster",
 		"searchCountries": "Søg lande...",
 		"listedNote": "Alle kan se denne kanal i lobbyen.",
-		"showHost": "Vis også mit navn (”{line}”)"
+		"showHost": "Vis også mit navn (”{line}”)",
+		"deleteAccountYouTube": "Dette sletter ikke data, som YouTube eller Google har om dig. Dem sletter du på YouTube eller i din Google-konto.",
+		"privacyPolicy": "Fortrolighedspolitik"
 	},
 	"player": {
 		"errorGeneric": "Der opstod en fejl under afspilning af denne video.",
 		"errorNotFound": "Denne video er ikke tilgængelig.",
-		"errorRestricted": "Denne video er ikke tilgængelig i dit land.",
-		"errorIPBlocked": "YouTube begrænser afspilning på dette netværk.",
-		"ipBlockTitle": "Kan ikke afspille på dette netværk",
-		"ipBlockMessage": "YouTube begrænser videoafspilning på dit nuværende netværk. Prøv at skifte til mobildata eller en anden Wi-Fi-forbindelse.",
-		"ipBlockYouTubeStatus": "youtube.com — Afspilning begrænset",
-		"ipBlockRetry": "Genindlæs",
-		"ipBlockDismiss": "Luk"
+		"errorRestricted": "Denne video kan ikke afspilles her. YouTube eller ejeren af videoen tillader det ikke i denne afspiller.",
+		"ipBlockMessage": "Videoen er ikke startet her endnu. Hvis der kører en annonce, starter videoen efter den. Ellers genindlæs siden, eller prøv mobildata eller et andet Wi-Fi-netværk.",
+		"ipBlockRetry": "Genindlæs"
 	},
 	"cookie": {
 		"title": "Vil du indlæse YouTube?",
@@ -253,7 +251,6 @@ export default {
 		"versionEmbed": "Musikvideoen afspilles kun på selve YouTube. Derfor afspilles sangen her i en anden version.",
 		"watchMusicVideo": "Se musikvideoen på YouTube",
 		"watchVersion": "Se denne version på YouTube",
-		"recommend": "Hent forslag",
 		"guest": "Gæst",
 		"voteUp": "Stem op",
 		"voteDown": "Stem ned"
@@ -267,7 +264,7 @@ export default {
 		"inLibrary": "i biblioteket",
 		"about": "Om biblioteket",
 		"info1": "Dette bibliotek viser unikke sange spillet i de sidste <strong>28 dage</strong>.",
-		"info2": "Ældre sange skjules for at holde metadata friske, men de <strong>slettes aldrig</strong>. Funktionen <strong>Autooppfyldning</strong> husker stadig hele din historik og vil automatisk bringe ældre sange tilbage i køen (og denne liste) når det er nødvendigt!",
+		"info2": "Ældre sange skjules, så oplysningerne er aktuelle. Funktionen <strong>Autooppfyldning</strong> husker dem stadig og henter dem automatisk tilbage til køen (og denne liste) ved behov, så længe de stadig er tilgængelige.",
 		"empty": "Ingen sange fundet"
 	},
 	"pending": {
@@ -303,9 +300,7 @@ export default {
 		"upNext": "Næste",
 		"queueEmpty": "Køen er tom",
 		"errorNotFound": "Video ikke fundet",
-		"errorRestricted": "Ikke tilgængelig i dit land",
 		"skippedRestricted": "'{title}' sprunget over (Ikke tilgængelig)",
-		"skippedIPBlocked": "'{title}' sprunget over — YouTube begrænser dette netværk",
 		"backToNow": "Tilbage til nu",
 		"addVideos": "Tilføj videoer for at starte afspilning",
 		"channelSuffix": "Kanal"
@@ -342,7 +337,8 @@ export default {
 		"modalTitle": "Relaterede videoer",
 		"basedOn": "Baseret på:",
 		"loading": "Søger efter lignende videoer...",
-		"empty": "Ingen forslag fundet."
+		"empty": "Ingen forslag fundet.",
+		"source": "Fra en YouTube-søgning på kunstneren, i kategorien Musik. CueVote udelader videoer, der ikke kan afspilles her."
 	},
 	"banned": {
 		"title": "Forbudte videoer",
@@ -376,6 +372,37 @@ export default {
 	"attribution": {
 		"youtube": "Udviklet med YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Stemmer, forslag og programtider kommer fra CueVote, ikke fra YouTube.",
+		"votesSuggestions": "Stemmer og forslag kommer fra CueVote, ikke fra YouTube.",
+		"suggestionsProgramme": "Forslag og programtider kommer fra CueVote, ikke fra YouTube.",
+		"suggestions": "Forslag kommer fra CueVote, ikke fra YouTube.",
+		"programme": "Programtider kommer fra CueVote, ikke fra YouTube.",
+		"bans": "Forbud kommer fra CueVote, ikke fra YouTube.",
+		"devices": "Antallet af tilsluttede enheder kommer fra CueVote, ikke fra YouTube."
+	},
+	"sync": {
+		"label": "Se sammen",
+		"lead": "Alle i denne kanal ser det samme øjeblik i videoen.",
+		"speed": "Alle ser med normal hastighed.",
+		"host": "Kun værten kan spole frem eller tilbage, med CueVotes egen tidslinje og ikke under et program.",
+		"own": "Det kommer fra CueVote, ikke fra YouTube.",
+		"watch": "Du kan se videoen for dig selv på YouTube: {link}.",
+		"programme": "I et program kan værten også afspille kun et udsnit af en video. Værten bestemmer, hvor udsnittet begynder og slutter."
+	},
+	"remote": {
+		"lead": "Denne enhed viser listen.",
+		"browser": "Browsere på telefoner og tablets blokerer ofte en video, der starter af sig selv. Derfor afspiller CueVote kanalens video på computere, på tv'er og i sin app.",
+		"browserOwn": "Den begrænsning kommer fra CueVote, ikke fra YouTube.",
+		"host": "Videoen afspilles på værtens skærm.",
+		"hostOwn": "Det kommer fra CueVote og værten, ikke fra YouTube.",
+		"watch": "Du kan se den aktuelle video på YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videoen blev sat på pause, mens denne fane var skjult. Hold fanen synlig, eller åbn CueVote i sit eget vindue for at blive ved med at lytte.",
+		"outOfView": "Videoen afspilles, når afspilleren er synlig.",
+		"showPlayer": "Vis afspilleren"
+	},
 	"safety": {
 		"more": "Mere",
 		"moreTitle": "Sikkerhed og hjælp",
@@ -405,12 +432,12 @@ export default {
 		"reportSent": "Rapporten er sendt. Vi gennemgår som regel det, du har rapporteret, inden for 24 timer.",
 		"reportAlreadyReviewed": "Du har allerede rapporteret dette af samme grund. Vi har gennemgået det og ikke foretaget os noget. Hvis der er noget andet galt, så vælg den grund, der passer.",
 		"report": "Rapportér",
-		"block": "Blokér",
+		"blockNamed": "Blokér {name}",
 		"blockLabel": "Blokér den person, der tilføjede dette",
 		"blockConfirm": "Blokér {name}? Personens sange forsvinder fra din kø. Spillede og aktuelle sange vises uden personens navn. Personen får ikke besked.",
 		"blockAction": "Blokér",
 		"blockedToast": "Blokeret. Personens sange forsvinder fra din kø.",
-		"remove": "Fjern",
+		"removeNamed": "Fjern {name} fra din kanal",
 		"removeLabel": "Fjern den person, der tilføjede dette, fra din kanal",
 		"removeConfirm": "Fjern {name} fra din kanal? Personen forlader kanalen med det samme, og personens kommende sange forsvinder. Kontoen eller gæste-id'et holdes ude, indtil du lukker personen ind igen.",
 		"removeAction": "Fjern",
@@ -574,7 +601,7 @@ export default {
 		"agreeByAccepting": "Ved at acceptere bekræfter du, at du er 16 år eller ældre, og godkender vores {terms} og vores {policy}.",
 		"agreeBySigningIn": "Ved at logge ind bekræfter du, at du er 16 år eller ældre, og godkender vores {terms} og vores {policy}.",
 		"terms": "servicevilkår",
-		"changed": "Den {date} ændrede vi vores servicevilkår og vores fortrolighedspolitik. Nyt: regler for indhold og programmer, hvordan du rapporterer noget eller blokerer nogen, hvad vi gemmer i den forbindelse, og tilføjelser for USA, Canada og Brasilien.",
+		"changed": "Den {date} ændrede vi vores servicevilkår og vores fortrolighedspolitik. Nyt: regler for indhold og programmer, hvordan du rapporterer noget eller blokerer nogen, hvad vi gemmer i den forbindelse, mere om annoncer og data hos YouTube, og tilføjelser for USA, Canada og Brasilien.",
 		"policy": "fortrolighedspolitik",
 		"autoplay": "Videoer i køen starter af sig selv."
 	}

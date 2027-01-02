@@ -61,7 +61,9 @@ export function DeleteAccountForm({ onCancel }) {
 	return (
 		<div className="text-center animate-in fade-in slide-in-from-bottom-2">
 			<h4 dir="auto" className="text-lg font-bold text-red-500 mb-2">{t("lobby.deleteAccountConfirm")}</h4>
-			<p dir="auto" className="text-sm text-ink-2 mb-4 leading-relaxed" dangerouslySetInnerHTML={dangerousHtml(t("lobby.deleteAccountWarning"))} />
+			<p dir="auto" className="text-sm text-ink-2 mb-3 leading-relaxed" dangerouslySetInnerHTML={dangerousHtml(t("lobby.deleteAccountWarning"))} />
+			{/* YouTube asks for this (Developer Policies III.E.4.g). */}
+			<p dir="auto" className="text-xs text-ink-2 mb-4 leading-relaxed">{t("lobby.deleteAccountYouTube")}</p>
 
 			<div className="mb-6">
 				<label htmlFor={inputId} dir="auto" className="block text-xs text-ink-2 mb-2 font-medium">

@@ -118,6 +118,21 @@ describe('moderation storage', () => {
       assert.equal(row(id).reason, 'spam');
     });
 
+    it('leaves only the number of one that counts no more, whatever it said', () => {
+      const own = (over) => about({ target_key: 'track:r1:swap-old', reporter: db.reporterKey('swapper-5'), ...over });
+      const { id } = db.insertReport(own({ reason: 'illegal', note: 'first note', video_id: 'swap', video_title: 'Old title', video_title_at: 5, target_user: 'user-c', target_name: 'C' }), LAW);
+      raw.prepare('UPDATE reports SET created_at = created_at - 1000 WHERE id = ?').run(id);
+      const before = row(id);
+      assert.equal(db.insertReport(own(), { ...LAW, countsFrom: before.created_at }).duplicate, true);
+      assert.deepEqual(row(id), before, 'it still counts');
+
+      assert.deepEqual(db.insertReport(own(), { ...LAW, countsFrom: before.created_at + 1 }), { id, duplicate: false, quiet: false, replaced: null, full: null });
+      const now = row(id);
+      const fresh = row(db.insertReport(own({ reporter: db.reporterKey('swapper-6') }), LAW).id);
+      assert.deepEqual(now, { ...fresh, id, reporter: before.reporter, created_at: now.created_at }, 'like one that is new');
+      assert.ok(now.created_at >= before.created_at + 1000);
+    });
+
     it('knows the reasons of the list, and one that nothing uses yet', () => {
       const insert = raw.prepare("INSERT INTO reports (kind, reason, target_key, reporter) VALUES ('room', ?, 'room:reasons', ?)");
       for (const reason of [...require('../moderation').REPORT_REASONS, 'mature']) insert.run(reason, reason);

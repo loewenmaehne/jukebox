@@ -63,6 +63,7 @@ describe("an AI assistant's keys", { skip }, () => {
       cwd: dir,
       env: {
         PATH: process.env.PATH,
+        CUEVOTE_PUBLIC_DJ: "on",
         CUEVOTE_HTTP_HOST: "127.0.0.1",
         CUEVOTE_HTTP_PORT: String(mcpPort),
         CUEVOTE_PUBLIC_URL: mcpUrl,

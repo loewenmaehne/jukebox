@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "啟用字幕開始",
 		"searchCountries": "搜尋國家...",
 		"listedNote": "所有人都能在大廳看到此頻道。",
-		"showHost": "同時顯示我的名字（「{line}」）"
+		"showHost": "同時顯示我的名字（「{line}」）",
+		"deleteAccountYouTube": "這不會刪除 YouTube 或 Google 保存的關於你的資料。你可以在 YouTube 或你的 Google 帳戶中刪除這些資料。",
+		"privacyPolicy": "隱私政策"
 	},
 	"player": {
 		"errorGeneric": "播放此影片時發生錯誤。",
 		"errorNotFound": "此影片無法使用。",
-		"errorRestricted": "此影片在你所在的國家/地區無法使用。",
-		"errorIPBlocked": "YouTube 正在限制此網路上的播放。",
-		"ipBlockTitle": "無法在此網路上播放",
-		"ipBlockMessage": "YouTube 正在限制你目前網路上的影片播放。請嘗試切換到行動數據或其他 Wi-Fi 連線。",
-		"ipBlockYouTubeStatus": "youtube.com — 播放受限",
-		"ipBlockRetry": "重新載入",
-		"ipBlockDismiss": "關閉"
+		"errorRestricted": "此影片無法在這裡播放。YouTube 或影片擁有者不允許在此播放器中播放。",
+		"ipBlockMessage": "影片在這裡還沒有開始。如果正在播放廣告，影片會在廣告之後開始。如果沒有，請重新載入頁面，或改用行動數據或其他 Wi-Fi 網路。",
+		"ipBlockRetry": "重新載入"
 	},
 	"cookie": {
 		"title": "要載入 YouTube 嗎？",
@@ -253,7 +251,6 @@ export default {
 		"versionEmbed": "這首歌的音樂影片只能在 YouTube 上播放，因此這裡播放的是另一個版本。",
 		"watchMusicVideo": "在 YouTube 觀看音樂影片",
 		"watchVersion": "在 YouTube 觀看此版本",
-		"recommend": "獲取推薦",
 		"guest": "訪客",
 		"voteUp": "投贊成票",
 		"voteDown": "投反對票"
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "在庫中",
 		"about": "關於媒體庫",
 		"info1": "此庫顯示過去 <strong>28 天</strong> 內播放過的影片，不重複顯示。",
-		"info2": "為了保持中繼資料的新鮮度，較舊的影片會被隱藏，但<strong>絕不會被刪除</strong>。<strong>自動填補</strong>功能仍會記住你的完整歷史記錄，並在需要時自動將舊影片帶回佇列（及此清單）！",
+		"info2": "為了保持資訊新鮮，較舊的影片會被隱藏。<strong>自動填補</strong>功能仍會記住它們，只要影片仍然可用，就會在需要時自動將其帶回佇列（及此清單）。",
 		"empty": "未找到影片"
 	},
 	"pending": {
@@ -302,9 +299,7 @@ export default {
 		"upNext": "即將播放",
 		"queueEmpty": "佇列為空",
 		"errorNotFound": "找不到影片",
-		"errorRestricted": "影片在你所在地區不可用",
 		"skippedRestricted": "已跳過'{title}'（不可用）",
-		"skippedIPBlocked": "已跳過'{title}' — YouTube 正在限制此網路",
 		"backToNow": "回到目前",
 		"addVideos": "新增影片以開始播放"
 	},
@@ -340,7 +335,8 @@ export default {
 		"modalTitle": "相關影片",
 		"basedOn": "基於:",
 		"loading": "正在尋找相似影片...",
-		"empty": "未找到推薦。"
+		"empty": "未找到推薦。",
+		"source": "來自 YouTube 上對該藝人的搜尋，類別為「音樂」。CueVote 會略過無法在此播放的影片。"
 	},
 	"banned": {
 		"title": "已封鎖影片",
@@ -374,6 +370,37 @@ export default {
 	"attribution": {
 		"youtube": "基於 YouTube 開發"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "投票、點歌和節目單時間來自 CueVote，而非 YouTube。",
+		"votesSuggestions": "投票和點歌來自 CueVote，而非 YouTube。",
+		"suggestionsProgramme": "點歌和節目單時間來自 CueVote，而非 YouTube。",
+		"suggestions": "點歌資訊來自 CueVote，而非 YouTube。",
+		"programme": "節目單時間來自 CueVote，而非 YouTube。",
+		"bans": "封鎖資訊來自 CueVote，而非 YouTube。",
+		"devices": "已連線裝置數來自 CueVote，而非 YouTube。"
+	},
+	"sync": {
+		"label": "一起觀看",
+		"lead": "此頻道裡的所有人看到的都是影片的同一時刻。",
+		"speed": "所有人都以正常速度觀看。",
+		"host": "只有主持人可以快轉或倒轉，使用的是 CueVote 自己的進度列，節目單播放期間不可以。",
+		"own": "這是 CueVote 的規則，而非 YouTube 的規則。",
+		"watch": "你可以在 YouTube 上自行觀看這部影片：{link}。",
+		"programme": "在節目單中，主持人也可以只播放影片的一個片段。片段從哪裡開始、到哪裡結束，由主持人決定。"
+	},
+	"remote": {
+		"lead": "此裝置顯示清單。",
+		"browser": "手機和平板電腦上的瀏覽器常會封鎖自動開始播放的影片，因此 CueVote 會在電腦、電視和自己的應用程式中播放頻道的影片。",
+		"browserOwn": "這項限制來自 CueVote，而非 YouTube。",
+		"host": "影片在主持人的螢幕上播放。",
+		"hostOwn": "這來自 CueVote 和主持人，而非 YouTube。",
+		"watch": "你可以在 YouTube 上觀看目前的影片：{link}。"
+	},
+	"playerNote": {
+		"hiddenPause": "此分頁被隱藏時，影片已暫停。請讓分頁保持可見，或在獨立視窗中開啟 CueVote，以便繼續收聽。",
+		"outOfView": "播放器出現在畫面中時，影片才會播放。",
+		"showPlayer": "顯示播放器"
+	},
 	"safety": {
 		"more": "更多",
 		"moreTitle": "安全與協助",
@@ -403,12 +430,12 @@ export default {
 		"reportSent": "檢舉已送出。我們通常會在 24 小時內審查你檢舉的內容。",
 		"reportAlreadyReviewed": "你以此理由送出的這項檢舉，我們已審查過，未採取任何行動。如果是其他問題，請選擇相符的理由。",
 		"report": "檢舉",
-		"block": "封鎖",
+		"blockNamed": "封鎖 {name}",
 		"blockLabel": "封鎖新增此歌曲的使用者",
 		"blockConfirm": "要封鎖 {name} 嗎？對方的歌曲會從你的佇列中消失。已播放和正在播放的歌曲不會顯示對方的名稱。對方不會收到通知。",
 		"blockAction": "封鎖",
 		"blockedToast": "已封鎖。對方的歌曲會從你的佇列中消失。",
-		"remove": "移除",
+		"removeNamed": "將 {name} 從你的頻道移除",
 		"removeLabel": "將新增此歌曲的使用者從你的頻道移除",
 		"removeConfirm": "要將 {name} 從你的頻道移除嗎？對方會立即離開，待播放的歌曲也會一併移除。在你重新允許之前，對方的帳號或訪客 ID 都無法進入。",
 		"removeAction": "移除",
@@ -569,7 +596,7 @@ export default {
 		"agreeByAccepting": "接受即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"agreeBySigningIn": "登入即表示你確認已年滿 16 歲，並同意我們的{terms}和{policy}。",
 		"terms": "服務條款",
-		"changed": "我們於{date}變更了服務條款和隱私政策。更新內容：新增有關內容和節目單的規則，並說明如何送出檢舉、如何封鎖他人，以及我們為此儲存哪些資訊；另外也增加了針對美國、加拿大和巴西的補充內容。",
+		"changed": "我們於{date}變更了服務條款和隱私政策。更新內容：新增有關內容和節目單的規則，並說明如何送出檢舉、如何封鎖他人，以及我們為此儲存哪些資訊；另外也增加了有關 YouTube 上的廣告和資料的說明，以及針對美國、加拿大和巴西的補充內容。",
 		"policy": "隱私政策",
 		"autoplay": "佇列中的影片會自動開始播放。"
 	}

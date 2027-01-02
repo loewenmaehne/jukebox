@@ -35,7 +35,7 @@ function WithLinks({ text, links }) {
  * What loading YouTube means for the visitor, a line for each thing: what
  * Google gets, that videos start by themselves, and how to take it back. The
  * iOS app loads less from Google, and the player without personalized ads
- * (PLAYER_HOST in RoomBody).
+ * (utils/youtubePlayer.js).
  */
 export function YouTubeDetails({ id, className = "" }) {
 	const { t } = Language.useLanguage();

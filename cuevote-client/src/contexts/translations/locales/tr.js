@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Altyazıyla başlat",
 		"searchCountries": "Ülke ara...",
 		"listedNote": "Bu kanalı lobide herkes görür.",
-		"showHost": "Adımı da göster (“{line}”)"
+		"showHost": "Adımı da göster (“{line}”)",
+		"deleteAccountYouTube": "Bu, YouTube veya Google'ın sizinle ilgili tuttuğu verileri silmez. Onları YouTube'da veya Google Hesabınızda silersiniz.",
+		"privacyPolicy": "Gizlilik Politikası"
 	},
 	"player": {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",
 		"errorNotFound": "Bu video kullanılamıyor.",
-		"errorRestricted": "Bu video ülkenizde kullanılamıyor.",
-		"errorIPBlocked": "YouTube bu ağda oynatmayı kısıtlıyor.",
-		"ipBlockTitle": "Bu ağda oynatılamıyor",
-		"ipBlockMessage": "YouTube mevcut ağınızda video oynatmayı kısıtlıyor. Mobil veriye veya farklı bir Wi-Fi bağlantısına geçmeyi deneyin.",
-		"ipBlockYouTubeStatus": "youtube.com — Oynatma kısıtlandı",
-		"ipBlockRetry": "Yenile",
-		"ipBlockDismiss": "Kapat"
+		"errorRestricted": "Bu video burada oynatılamıyor. YouTube veya videonun sahibi bu oynatıcıda buna izin vermiyor.",
+		"ipBlockMessage": "Video burada henüz başlamadı. Bir reklam gösteriliyorsa video ondan sonra başlar. Değilse sayfayı yenileyin ya da mobil veriyi veya başka bir Wi-Fi ağını deneyin.",
+		"ipBlockRetry": "Yenile"
 	},
 	"cookie": {
 		"title": "YouTube yüklensin mi?",
@@ -253,7 +251,6 @@ export default {
 		"versionEmbed": "Müzik videosu yalnızca doğrudan YouTube'da oynatılır. Bu yüzden burada şarkının başka bir sürümü çalar.",
 		"watchMusicVideo": "Müzik videosunu YouTube'da izle",
 		"watchVersion": "Bu sürümü YouTube'da izle",
-		"recommend": "Önerileri al",
 		"guest": "Misafir",
 		"voteUp": "Olumlu oy ver",
 		"voteDown": "Olumsuz oy ver"
@@ -267,7 +264,7 @@ export default {
 		"inLibrary": "kütüphanede",
 		"about": "Kütüphane hakkında",
 		"info1": "Bu kütüphane son <strong>28 gün</strong> içinde çalınan benzersiz videoları görüntüler.",
-		"info2": "Eski videolar meta veri tazeliği için gizlenir, ancak <strong>asla silinmezler</strong>. <strong>Otomatik Doldurma</strong> özelliği tüm geçmişinizi hatırlar ve gerektiğinde eski videoları kuyruğa (ve bu listeye) otomatik olarak geri getirir!",
+		"info2": "Eski videolar, bilgiler güncel kalsın diye gizlenir. <strong>Otomatik Doldurma</strong> özelliği onları hatırlamaya devam eder ve hâlâ erişilebilir oldukları sürece gerektiğinde otomatik olarak kuyruğa (ve bu listeye) geri getirir.",
 		"empty": "Video bulunamadı"
 	},
 	"pending": {
@@ -303,9 +300,7 @@ export default {
 		"upNext": "Sıradaki",
 		"queueEmpty": "Kuyruk boş",
 		"errorNotFound": "Video bulunamadı",
-		"errorRestricted": "Ülkenizde mevcut değil",
 		"skippedRestricted": "'{title}' atlandı (Mevcut değil)",
-		"skippedIPBlocked": "'{title}' atlandı — YouTube bu ağı kısıtlıyor",
 		"backToNow": "Şimdiye Dön",
 		"addVideos": "Başlamak için video ekle",
 		"channelSuffix": "Kanal"
@@ -342,7 +337,8 @@ export default {
 		"modalTitle": "İlgili videolar",
 		"basedOn": "Şuna dayanarak:",
 		"loading": "Benzer videolar aranıyor...",
-		"empty": "Öneri bulunamadı."
+		"empty": "Öneri bulunamadı.",
+		"source": "Sanatçı için yapılan bir YouTube aramasından, Müzik kategorisinde. CueVote burada oynatılamayan videoları göstermez."
 	},
 	"banned": {
 		"title": "Yasaklı videolar",
@@ -376,6 +372,37 @@ export default {
 	"attribution": {
 		"youtube": "YouTube ile geliştirildi"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Oylar, öneriler ve program saatleri YouTube'dan değil, CueVote'tan gelir.",
+		"votesSuggestions": "Oylar ve öneriler YouTube'dan değil, CueVote'tan gelir.",
+		"suggestionsProgramme": "Öneriler ve program saatleri YouTube'dan değil, CueVote'tan gelir.",
+		"suggestions": "Öneriler YouTube'dan değil, CueVote'tan gelir.",
+		"programme": "Program saatleri YouTube'dan değil, CueVote'tan gelir.",
+		"bans": "Yasaklar YouTube'dan değil, CueVote'tan gelir.",
+		"devices": "Bağlı cihaz sayısı YouTube'dan değil, CueVote'tan gelir."
+	},
+	"sync": {
+		"label": "Birlikte izleme",
+		"lead": "Bu kanaldaki herkes videonun aynı anını izler.",
+		"speed": "Herkes normal hızda izler.",
+		"host": "Yalnızca ev sahibi, CueVote'un kendi çubuğuyla ileri veya geri sarabilir; program sırasında saramaz.",
+		"own": "Bu, YouTube'dan değil, CueVote'tan gelir.",
+		"watch": "Videoyu YouTube'da kendi başınıza izleyebilirsiniz: {link}.",
+		"programme": "Bir programda ev sahibi bir videonun yalnızca bir kesitini de oynatabilir. Kesitin nerede başlayıp nerede biteceğini ev sahibi belirler."
+	},
+	"remote": {
+		"lead": "Bu cihaz listeyi gösterir.",
+		"browser": "Telefon ve tabletlerdeki tarayıcılar, kendiliğinden başlayan videoyu çoğu zaman engeller. Bu yüzden CueVote kanalın videosunu bilgisayarlarda, TV'lerde ve kendi uygulamasında oynatır.",
+		"browserOwn": "Bu sınırlama YouTube'dan değil, CueVote'tan gelir.",
+		"host": "Video, ev sahibinin ekranında oynar.",
+		"hostOwn": "Bu, YouTube'dan değil, CueVote'tan ve ev sahibinden gelir.",
+		"watch": "Şu anki videoyu YouTube'da izleyebilirsiniz: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Bu sekme gizliyken video duraklatıldı. Dinlemeye devam etmek için sekmeyi görünür tutun veya CueVote'u kendi penceresinde açın.",
+		"outOfView": "Video, oynatıcı görünür olduğunda oynatılır.",
+		"showPlayer": "Oynatıcıyı göster"
+	},
 	"safety": {
 		"more": "Daha fazla",
 		"moreTitle": "Güvenlik ve yardım",
@@ -405,12 +432,12 @@ export default {
 		"reportSent": "Şikâyet gönderildi. Şikâyetleri genellikle 24 saat içinde inceleriz.",
 		"reportAlreadyReviewed": "Bununla ilgili bu nedenle yaptığınız şikâyeti daha önce inceledik ve herhangi bir işlem yapmadık. Başka bir sorun varsa ona uygun nedeni seçin.",
 		"report": "Şikâyet et",
-		"block": "Engelle",
+		"blockNamed": "{name} adlı kişiyi engelle",
 		"blockLabel": "Bunu ekleyen kişiyi engelle",
 		"blockConfirm": "{name} engellensin mi? Bu kişinin şarkıları kuyruğunuzdan kaybolur. Çalınmış ve çalmakta olan şarkılar bu kişinin adı olmadan gösterilir. Kendisine haber verilmez.",
 		"blockAction": "Engelle",
 		"blockedToast": "Engellendi. Bu kişinin şarkıları kuyruğunuzdan kaybolur.",
-		"remove": "Çıkar",
+		"removeNamed": "{name} adlı kişiyi kanalınızdan çıkar",
 		"removeLabel": "Bunu ekleyen kişiyi kanalınızdan çıkar",
 		"removeConfirm": "{name} kanalınızdan çıkarılsın mı? Bu kişi kanaldan hemen ayrılır ve sıradaki şarkıları kaldırılır. Siz yeniden izin verene kadar hesabı veya misafir kimliği kanala giremez.",
 		"removeAction": "Çıkar",
@@ -574,7 +601,7 @@ export default {
 		"agreeByAccepting": "“Kabul et” düğmesine basarak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"agreeBySigningIn": "Giriş yaparak en az 16 yaşında olduğunuzu onaylar ve {terms} ile {policy} metinlerimizi kabul edersiniz.",
 		"terms": "Hizmet Şartları",
-		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: içerikler ve programlar için kurallar, bir şeyi nasıl şikâyet edeceğiniz veya birini nasıl engelleyeceğiniz, bunun için neleri sakladığımız ve ABD, Kanada ve Brezilya için eklemeler.",
+		"changed": "Hizmet Şartlarımızı ve Gizlilik Politikamızı {date} tarihinde değiştirdik. Yenilikler: içerikler ve programlar için kurallar, bir şeyi nasıl şikâyet edeceğiniz veya birini nasıl engelleyeceğiniz, bunun için neleri sakladığımız, YouTube'daki reklamlar ve veriler hakkında daha fazla bilgi ve ABD, Kanada ve Brezilya için eklemeler.",
 		"policy": "Gizlilik Politikası",
 		"autoplay": "Kuyruktaki videolar kendiliğinden başlar."
 	}

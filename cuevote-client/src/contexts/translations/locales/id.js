@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Mulai dengan teks",
 		"searchCountries": "Cari negara...",
 		"listedNote": "Semua orang dapat melihat kanal ini di lobi.",
-		"showHost": "Tampilkan juga nama saya (“{line}”)"
+		"showHost": "Tampilkan juga nama saya (“{line}”)",
+		"deleteAccountYouTube": "Ini tidak menghapus data yang dimiliki YouTube atau Google tentang Anda. Data itu Anda hapus di YouTube atau di Akun Google Anda.",
+		"privacyPolicy": "Kebijakan Privasi"
 	},
 	"player": {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
-		"errorRestricted": "Video ini tidak tersedia di negara Anda.",
-		"errorIPBlocked": "YouTube membatasi pemutaran di jaringan ini.",
-		"ipBlockTitle": "Tidak dapat memutar di jaringan ini",
-		"ipBlockMessage": "YouTube membatasi pemutaran video di jaringan Anda saat ini. Coba beralih ke data seluler atau koneksi Wi-Fi yang berbeda.",
-		"ipBlockYouTubeStatus": "youtube.com — Pemutaran dibatasi",
-		"ipBlockRetry": "Muat ulang",
-		"ipBlockDismiss": "Tutup"
+		"errorRestricted": "Video ini tidak dapat diputar di sini. YouTube atau pemilik video tidak mengizinkannya di pemutar ini.",
+		"ipBlockMessage": "Video belum mulai di sini. Jika ada iklan yang sedang tayang, video mulai setelah iklan itu. Jika tidak, muat ulang halaman, atau coba data seluler atau jaringan Wi-Fi lain.",
+		"ipBlockRetry": "Muat ulang"
 	},
 	"cookie": {
 		"title": "Muat YouTube?",
@@ -253,7 +251,6 @@ export default {
 		"versionEmbed": "Video musiknya hanya bisa diputar langsung di YouTube. Karena itu, lagu ini diputar di sini dalam versi lain.",
 		"watchMusicVideo": "Tonton video musiknya di YouTube",
 		"watchVersion": "Tonton versi ini di YouTube",
-		"recommend": "Dapatkan saran",
 		"guest": "Tamu",
 		"voteUp": "Beri suara setuju",
 		"voteDown": "Beri suara tidak setuju"
@@ -266,7 +263,7 @@ export default {
 		"inLibrary": "di pustaka",
 		"about": "Tentang pustaka",
 		"info1": "Pustaka ini menampilkan video unik yang diputar dalam <strong>28 hari</strong> terakhir.",
-		"info2": "Video lama disembunyikan agar data tetap segar, tapi <strong>tidak pernah dihapus</strong>. Fitur <strong>Isi Otomatis</strong> tetap mengingat seluruh riwayat Anda dan akan otomatis mengembalikan video lama saat dibutuhkan!",
+		"info2": "Video lama disembunyikan agar data tetap segar. Fitur <strong>Isi Otomatis</strong> tetap mengingatnya dan otomatis mengembalikannya ke antrean (dan daftar ini) saat dibutuhkan, selama masih tersedia.",
 		"empty": "Video tidak ditemukan"
 	},
 	"pending": {
@@ -302,9 +299,7 @@ export default {
 		"upNext": "Berikutnya",
 		"queueEmpty": "Antrean kosong",
 		"errorNotFound": "Video tidak ditemukan",
-		"errorRestricted": "Tidak tersedia di negara Anda",
 		"skippedRestricted": "'{title}' dilewati (Tidak tersedia)",
-		"skippedIPBlocked": "'{title}' dilewati — YouTube membatasi jaringan ini",
 		"backToNow": "Kembali ke Sekarang",
 		"addVideos": "Tambahkan video untuk mulai memutar"
 	},
@@ -340,7 +335,8 @@ export default {
 		"modalTitle": "Video terkait",
 		"basedOn": "Berdasarkan:",
 		"loading": "Mencari video serupa...",
-		"empty": "Tidak ada saran ditemukan."
+		"empty": "Tidak ada saran ditemukan.",
+		"source": "Dari pencarian YouTube untuk artis ini, dalam kategori Musik. CueVote tidak menampilkan video yang tidak dapat diputar di sini."
 	},
 	"banned": {
 		"title": "Video diblokir",
@@ -374,6 +370,37 @@ export default {
 	"attribution": {
 		"youtube": "Dikembangkan dengan YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Suara, saran, dan waktu acara berasal dari CueVote, bukan dari YouTube.",
+		"votesSuggestions": "Suara dan saran berasal dari CueVote, bukan dari YouTube.",
+		"suggestionsProgramme": "Saran dan waktu acara berasal dari CueVote, bukan dari YouTube.",
+		"suggestions": "Saran berasal dari CueVote, bukan dari YouTube.",
+		"programme": "Waktu acara berasal dari CueVote, bukan dari YouTube.",
+		"bans": "Pemblokiran berasal dari CueVote, bukan dari YouTube.",
+		"devices": "Jumlah perangkat yang terhubung berasal dari CueVote, bukan dari YouTube."
+	},
+	"sync": {
+		"label": "Menonton bersama",
+		"lead": "Semua orang di kanal ini menonton momen video yang sama.",
+		"speed": "Semua orang menonton dengan kecepatan normal.",
+		"host": "Hanya tuan rumah yang dapat maju atau mundur, dengan bilah milik CueVote, dan tidak selama acara berlangsung.",
+		"own": "Ini berasal dari CueVote, bukan dari YouTube.",
+		"watch": "Anda dapat menonton video ini sendiri di YouTube: {link}.",
+		"programme": "Dalam acara, tuan rumah dapat memutar sebagian saja dari sebuah video. Tuan rumah menentukan di mana bagian itu dimulai dan berakhir."
+	},
+	"remote": {
+		"lead": "Perangkat ini menampilkan daftar.",
+		"browser": "Browser di ponsel dan tablet sering memblokir video yang mulai sendiri. Karena itu, CueVote memutar video kanal di komputer, di TV, dan di aplikasinya.",
+		"browserOwn": "Batasan ini berasal dari CueVote, bukan dari YouTube.",
+		"host": "Video diputar di layar tuan rumah.",
+		"hostOwn": "Ini berasal dari CueVote dan tuan rumah, bukan dari YouTube.",
+		"watch": "Anda dapat menonton video saat ini di YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video dijeda saat tab ini tersembunyi. Biarkan tab tetap terlihat, atau buka CueVote di jendela tersendiri, agar tetap bisa mendengarkan.",
+		"outOfView": "Video diputar saat pemutar terlihat.",
+		"showPlayer": "Tampilkan pemutar"
+	},
 	"safety": {
 		"more": "Lainnya",
 		"moreTitle": "Keamanan dan bantuan",
@@ -403,12 +430,12 @@ export default {
 		"reportSent": "Laporan terkirim. Biasanya kami meninjau laporan dalam waktu 24 jam.",
 		"reportAlreadyReviewed": "Kami sudah meninjau laporan Anda tentang ini dengan alasan ini dan tidak mengambil tindakan. Jika ada masalah lain, pilih alasan yang sesuai.",
 		"report": "Laporkan",
-		"block": "Blokir",
+		"blockNamed": "Blokir {name}",
 		"blockLabel": "Blokir orang yang menambahkan ini",
 		"blockConfirm": "Blokir {name}? Lagu-lagunya akan hilang dari antrean Anda. Lagu yang sudah dan sedang diputar akan tampil tanpa nama orang ini. Orang ini tidak akan diberi tahu.",
 		"blockAction": "Blokir",
 		"blockedToast": "Diblokir. Lagu-lagunya akan hilang dari antrean Anda.",
-		"remove": "Keluarkan",
+		"removeNamed": "Keluarkan {name} dari kanal Anda",
 		"removeLabel": "Keluarkan orang yang menambahkan ini dari kanal Anda",
 		"removeConfirm": "Keluarkan {name} dari kanal Anda? Orang ini langsung keluar dan lagunya yang belum diputar akan dihapus. Akun atau ID tamunya tetap di luar sampai Anda mengizinkannya masuk lagi.",
 		"removeAction": "Keluarkan",
@@ -569,7 +596,7 @@ export default {
 		"agreeByAccepting": "Dengan memilih “Terima”, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
 		"agreeBySigningIn": "Dengan masuk, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
 		"terms": "Ketentuan Layanan",
-		"changed": "Kami mengubah Ketentuan Layanan dan Kebijakan Privasi kami pada {date}. Yang baru: aturan untuk konten dan acara, cara melaporkan sesuatu atau memblokir seseorang, apa yang kami simpan untuk keperluan itu, dan tambahan untuk Amerika Serikat, Kanada, dan Brasil.",
+		"changed": "Kami mengubah Ketentuan Layanan dan Kebijakan Privasi kami pada {date}. Yang baru: aturan untuk konten dan acara, cara melaporkan sesuatu atau memblokir seseorang, apa yang kami simpan untuk keperluan itu, informasi lebih lanjut tentang iklan dan data di YouTube, dan tambahan untuk Amerika Serikat, Kanada, dan Brasil.",
 		"policy": "Kebijakan Privasi",
 		"autoplay": "Video dalam antrean mulai diputar dengan sendirinya."
 	}

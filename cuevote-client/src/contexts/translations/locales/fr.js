@@ -106,18 +106,16 @@ export default {
 		"international": "International",
 		"searchCountries": "Rechercher des pays...",
 		"listedNote": "Tout le monde voit cette chaîne dans le lobby.",
-		"showHost": "Afficher aussi mon nom (« {line} »)"
+		"showHost": "Afficher aussi mon nom (« {line} »)",
+		"deleteAccountYouTube": "Cela ne supprime pas les données que YouTube ou Google détient à votre sujet. Vous les supprimez sur YouTube ou dans votre compte Google.",
+		"privacyPolicy": "Politique de confidentialité"
 	},
 	"player": {
 		"errorGeneric": "Une erreur est survenue lors de la lecture.",
 		"errorNotFound": "Cette vidéo n'est pas disponible.",
-		"errorRestricted": "Cette vidéo n'est pas disponible dans votre pays.",
-		"errorIPBlocked": "YouTube limite la lecture sur ce réseau.",
-		"ipBlockTitle": "Impossible de lire sur ce réseau",
-		"ipBlockMessage": "YouTube restreint la lecture vidéo sur votre réseau actuel. Essayez de passer aux données mobiles ou à une autre connexion Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Lecture restreinte",
-		"ipBlockRetry": "Recharger",
-		"ipBlockDismiss": "Fermer"
+		"errorRestricted": "Cette vidéo ne peut pas être lue ici. YouTube ou le propriétaire de la vidéo ne l'autorise pas dans ce lecteur.",
+		"ipBlockMessage": "La vidéo n'a pas encore démarré ici. Si une publicité est en cours, la vidéo démarre après. Sinon, rechargez la page, ou essayez les données mobiles ou un autre réseau Wi-Fi.",
+		"ipBlockRetry": "Recharger"
 	},
 	"cookie": {
 		"title": "Charger YouTube ?",
@@ -217,7 +215,8 @@ export default {
 		"modalTitle": "Vidéos similaires",
 		"basedOn": "Basé sur :",
 		"loading": "Recherche de vidéos similaires...",
-		"empty": "Aucune suggestion trouvée."
+		"empty": "Aucune suggestion trouvée.",
+		"source": "D'après une recherche YouTube sur l'artiste, dans la catégorie Musique. CueVote écarte les vidéos qui ne peuvent pas être lues ici."
 	},
 	"app": {
 		"switching": "Changement de chaîne...",
@@ -260,7 +259,6 @@ export default {
 		"versionEmbed": "Le clip n'est lu que sur YouTube. Une autre version du titre est donc lue ici.",
 		"watchMusicVideo": "Voir le clip sur YouTube",
 		"watchVersion": "Voir cette version sur YouTube",
-		"recommend": "Obtenir des suggestions",
 		"guest": "Invité",
 		"voteUp": "Voter pour",
 		"voteDown": "Voter contre"
@@ -275,7 +273,7 @@ export default {
 		"inLibrary": "dans la bibliothèque",
 		"about": "À propos de la bibliothèque",
 		"info1": "Cette bibliothèque affiche les vidéos uniques jouées au cours des <strong>28 derniers jours</strong>.",
-		"info2": "Les anciennes vidéos sont masquées pour garantir la fraîcheur des métadonnées, mais elles ne sont <strong>jamais supprimées</strong>. La fonction <strong>Remplissage Auto</strong> se souvient de tout votre historique et ramènera automatiquement les anciennes vidéos dans la file d'attente (et cette liste) si nécessaire !",
+		"info2": "Les anciennes vidéos sont masquées pour garantir la fraîcheur des métadonnées. La fonction <strong>Remplissage Auto</strong> s'en souvient et les ramène automatiquement dans la file d'attente (et dans cette liste) si nécessaire, tant qu'elles sont encore disponibles.",
 		"empty": "Aucune vidéo trouvée"
 	},
 	"pending": {
@@ -313,9 +311,7 @@ export default {
 		"upNext": "À suivre",
 		"queueEmpty": "File d'attente vide",
 		"errorNotFound": "Vidéo introuvable",
-		"errorRestricted": "Vidéo indisponible dans votre pays",
 		"skippedRestricted": "'{title}' passé (indisponible)",
-		"skippedIPBlocked": "'{title}' passé — YouTube limite ce réseau",
 		"backToNow": "Retour au direct",
 		"addVideos": "Ajoutez des vidéos pour commencer"
 	},
@@ -378,6 +374,37 @@ export default {
 	"attribution": {
 		"youtube": "Développé avec YouTube"
 	},
+	"origin": {
+		"votesSuggestionsProgramme": "Les votes, les suggestions et les horaires du programme viennent de CueVote, pas de YouTube.",
+		"votesSuggestions": "Les votes et les suggestions viennent de CueVote, pas de YouTube.",
+		"suggestionsProgramme": "Les suggestions et les horaires du programme viennent de CueVote, pas de YouTube.",
+		"suggestions": "Les suggestions viennent de CueVote, pas de YouTube.",
+		"programme": "Les horaires du programme viennent de CueVote, pas de YouTube.",
+		"bans": "Les bannissements viennent de CueVote, pas de YouTube.",
+		"devices": "Le nombre d'appareils connectés vient de CueVote, pas de YouTube."
+	},
+	"sync": {
+		"label": "Regarder ensemble",
+		"lead": "Tout le monde dans cette chaîne voit le même moment de la vidéo.",
+		"speed": "Tout le monde regarde à vitesse normale.",
+		"host": "Seul l'hôte peut avancer ou reculer, avec la barre de CueVote, et pas pendant un programme.",
+		"own": "Cela vient de CueVote, pas de YouTube.",
+		"watch": "Vous pouvez regarder la vidéo de votre côté sur YouTube : {link}.",
+		"programme": "Dans un programme, l'hôte peut ne faire lire qu'un extrait d'une vidéo. L'hôte choisit où cet extrait commence et se termine."
+	},
+	"remote": {
+		"lead": "Cet appareil affiche la liste.",
+		"browser": "Les navigateurs des téléphones et des tablettes bloquent souvent une vidéo qui démarre toute seule. CueVote lit donc la vidéo de la chaîne sur les ordinateurs, sur les téléviseurs et dans son app.",
+		"browserOwn": "Cette limite vient de CueVote, pas de YouTube.",
+		"host": "La vidéo est lue sur l'écran de l'hôte.",
+		"hostOwn": "Cela vient de CueVote et de l'hôte, pas de YouTube.",
+		"watch": "Vous pouvez regarder la vidéo en cours sur YouTube : {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "La vidéo s'est mise en pause pendant que cet onglet était masqué. Gardez l'onglet visible ou ouvrez CueVote dans sa propre fenêtre pour continuer à écouter.",
+		"outOfView": "La vidéo est lue quand le lecteur est visible.",
+		"showPlayer": "Afficher le lecteur"
+	},
 	"safety": {
 		"more": "Plus",
 		"moreTitle": "Sécurité et aide",
@@ -407,12 +434,12 @@ export default {
 		"reportSent": "Signalement envoyé. En général, nous examinons les signalements dans les 24 heures.",
 		"reportAlreadyReviewed": "Nous avons déjà examiné votre signalement à ce sujet pour ce motif et n'avons pris aucune mesure. Si le problème est différent, choisissez le motif qui correspond.",
 		"report": "Signaler",
-		"block": "Bloquer",
+		"blockNamed": "Bloquer {name}",
 		"blockLabel": "Bloquer la personne qui a ajouté ce titre",
 		"blockConfirm": "Bloquer {name} ? Ses titres disparaissent de votre file. Les titres déjà joués et le titre en cours s'affichent sans son nom. Cette personne n'est pas prévenue.",
 		"blockAction": "Bloquer",
 		"blockedToast": "Bloqué. Les titres de cette personne disparaissent de votre file.",
-		"remove": "Retirer",
+		"removeNamed": "Retirer {name} de votre chaîne",
 		"removeLabel": "Retirer de votre chaîne la personne qui a ajouté ce titre",
 		"removeConfirm": "Retirer {name} de votre chaîne ? Le départ est immédiat et ses prochains titres disparaissent. Son compte ou son identifiant d'invité reste exclu jusqu'à ce que vous réadmettiez cette personne.",
 		"removeAction": "Retirer",
@@ -579,7 +606,7 @@ export default {
 		"agreeByAccepting": "En acceptant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"agreeBySigningIn": "En vous connectant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"terms": "conditions d'utilisation",
-		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, ce que nous conservons pour cela et des compléments pour les États-Unis, le Canada et le Brésil.",
+		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, ce que nous conservons pour cela, des précisions sur les publicités et les données chez YouTube et des compléments pour les États-Unis, le Canada et le Brésil.",
 		"policy": "politique de confidentialité",
 		"autoplay": "Les vidéos de la file d'attente démarrent toutes seules."
 	}

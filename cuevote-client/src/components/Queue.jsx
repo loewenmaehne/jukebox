@@ -7,6 +7,8 @@ import { Language } from '../contexts/LanguageContext';
 import { ReorderList } from './ReorderList';
 import { BlockGroup, BlockLine, ListHeading } from './ProgrammeList';
 import { LegalLinks } from './LegalLinks';
+import { OwnDataNote } from './OwnDataNote';
+import { isAppleKey } from '../utils/trackKeys';
 
 // The room's list: the block of the programme, if there is one for this
 // viewer, then the titles of the queue that wait. `block` is programmeBlock()
@@ -14,7 +16,8 @@ import { LegalLinks } from './LegalLinks';
 // a computer's list under the video, names it in one line; "beside", the list
 // in a column next to the video, has a phone's rows and the same words in two
 // short lines. `forShow`: the column on a TV, which shows what comes and how
-// many votes it has, and nothing to press.
+// many votes it has, and nothing to press. `provider`: what the channel plays
+// ('youtube' or 'apple'); without it the titles say so themselves.
 export function Queue({
   tracks,
   currentTrack,
@@ -38,6 +41,7 @@ export function Queue({
   onEditProgramme,
   layout = "below",
   forShow = false,
+  provider,
 }) {
   const { t } = Language.useLanguage();
   // The current track is in the player bar, not in the list.
@@ -66,6 +70,11 @@ export function Queue({
     list.current.querySelectorAll('[data-reorder-id]').forEach((row) => observer.observe(row));
     return () => observer.disconnect();
   }, [forShow, order]);
+  // The votes, who suggested a title and the times of a programme stand here
+  // next to titles and pictures from YouTube: the list says first that they
+  // are CueVote's (OwnDataNote). Not in an Apple Music channel.
+  const fromYouTube = provider ? provider !== "apple" : ![currentTrack, ...tracks].some(track => isAppleKey(track?.videoId));
+  const ownDataNote = !isMinimized && fromYouTube && (visibleTracks.length > 0 || !!block);
 
   return (
     // data-room-list: where the programme editor hands the focus back when the
@@ -79,6 +88,8 @@ export function Queue({
         : `translate-y-0 px-3 py-4 opacity-100 ${column ? "" : "sm:px-4"} ${phone ? "space-y-6" : "space-y-3"}`
         }`}
     >
+      {ownDataNote && <OwnDataNote votes={votesEnabled} programme={!!block} className="px-3" />}
+
       {!isMinimized && block && (phone
         ? <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} />
         : <BlockLine programme={programme} block={block} onEdit={onEditProgramme} stacked={column} />)}
@@ -122,8 +133,9 @@ export function Queue({
 
       {/* The last line of the list, also of an empty one: the terms, and the
           way to withdraw a consent. Here and not in a menu of the header,
-          which would lie over the player. */}
-      {!isMinimized && !forShow && <LegalLinks newTab className="!mt-6" />}
+          which would lie over the player. The browser does not hold on to
+          this line: it would push a row up that grows above it. */}
+      {!isMinimized && !forShow && <LegalLinks newTab className="!mt-6 [overflow-anchor:none]" />}
     </div>
   );
 }
@@ -150,4 +162,5 @@ Queue.propTypes = {
   onEditProgramme: PropTypes.func,
   layout: PropTypes.oneOf(["phone", "below", "beside"]),
   forShow: PropTypes.bool,
+  provider: PropTypes.oneOf(["youtube", "apple"]),
 };

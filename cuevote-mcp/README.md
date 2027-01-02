@@ -96,9 +96,11 @@ over `ssh` as a stdio command from your dev machine.
 tools (never the ops/admin tools), authenticates each user via OAuth 2.1
 ("Connect with CueVote" → Google login on the `/connect-ai` consent page), and
 acts as that user. It binds localhost and sits behind nginx + Cloudflare at
-`mcp.cuevote.com`. Stand it up with **`DEPLOYMENT.md` §9** — the public exposure
-is gated on the YouTube quota review. Users then add
-`https://mcp.cuevote.com/mcp` to their MCP client and sign in.
+`mcp.cuevote.com`. Stand it up with **`DEPLOYMENT.md` §9**. It is **switched off**
+unless `CUEVOTE_PUBLIC_DJ=on`: YouTube's policies forbid an API service of one's own
+for its data (III.I.15), and only YouTube can say whether this is one. Once it has
+agreed in writing and the switch is on, users add `https://mcp.cuevote.com/mcp` to
+their MCP client and sign in.
 
 ## Security notes
 
@@ -112,8 +114,8 @@ is gated on the YouTube quota review. Users then add
   operator tools name nobody: no names, no Google ids, no mail addresses, and
   nothing people wrote in a report. Channels and videos appear by id (a
   channel's id begins with its name in short), people under a pseudonym. The
-  rest is on the server: `node scripts/operator.js` in `cuevote-server`
-  (section 10 of `DEPLOYMENT.md`).
+  rest is on the server, for a person at a terminal: `node scripts/operator.js`
+  in `cuevote-server` (section 10 of `DEPLOYMENT.md`).
 - Destructive tools require `confirm: true` and are written to the audit log.
 - Channel ids and the titles in a live channel are still text that other people
   chose, and a model that reads them can be steered by them. Keep a human

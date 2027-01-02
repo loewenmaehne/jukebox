@@ -259,6 +259,17 @@ const RemovalIdPayload = z.object({
   removalId: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 });
 
+// A browser allowed YouTube or Apple, or took that back (migrations/020).
+const ConsentPayload = z.object({
+  id: z.string().uuid(),
+  to: z.enum(['youtube', 'apple']),
+  version: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  // In seconds before this message. A device's clock can be wrong, and our
+  // server was perhaps away at that moment.
+  givenAgo: z.number().int().nonnegative(),
+  withdrawnAgo: z.number().int().nonnegative().optional(),
+});
+
 // The version of the terms the person was shown (moderation.TERMS_VERSION).
 const AcceptTermsPayload = z.object({
   version: z.number().int().positive().max(1000),
@@ -300,5 +311,6 @@ module.exports = {
   BlocksSyncPayload,
   RemovalIdPayload,
   AcceptTermsPayload,
+  ConsentPayload,
   WebSocketMessage,
 };

@@ -1,40 +1,88 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import PropTypes from "prop-types";
-import { ThumbsUp, ThumbsDown, Headphones, Trash2, Loader2, UserRound, Flag, UserX, UserMinus } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Headphones, Trash2, Loader2, UserRound, Flag, UserX, UserMinus, ChevronDown, ExternalLink, Plus, X } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
 import { Suggestions } from "./Suggestions";
 import { Skeleton } from "./Skeleton";
 import { CoverImage } from "./CoverImage";
+import { ROW_STILL, VideoStill } from "./VideoStill";
 import { VersionNote } from "./VersionNote";
 import { suggesterLabel } from "../utils/participation";
 import { formatCount } from "../utils/numbers";
 import { isAppleKey } from "../utils/trackKeys";
 import { useSafety } from "../hooks/useSafety";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
+import { MOMENT_MS } from "../hooks/useTooSoon";
 import { TextWithName } from "./TextWithName";
+import { textDirection } from "./programmeFormat";
 
 const buildWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
 
-// Report, block, remove and the confirmation: in one row while the labels
-// fit, else on more rows (the confirmation stacks with Cancel at the
-// bottom). Long labels and large text wrap instead of being cut off.
-const safetyButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto px-2 py-2";
+// What the open row offers comes in one look: a button with an icon and a
+// label, 44 px high at least for a fingertip. In a row narrower than 40rem
+// (a phone, a narrow column, large text) the buttons share its width in
+// equal columns, the icon above the label: three or four stand in one line
+// from edge to edge, where buttons as wide as their words would leave the
+// last one alone on a second line. If their words do not fit side by side,
+// the row wraps and each line is filled. From 40rem on a button is as wide as
+// its words, the icon before the label, and all stand in one line where they
+// fit; what does not fit goes to the next line, no word is split. The focus
+// ring is drawn inside the button: the panel cuts off what reaches over its
+// lower edge.
+const actionBase = "cv-btn min-h-11 max-w-full gap-1.5 py-2 focus-visible:-outline-offset-2";
+const roomy = "[@container(min-width:40rem)]:min-w-0 [@container(min-width:40rem)]:flex-initial [@container(min-width:40rem)]:flex-row [@container(min-width:40rem)]:px-3 [@container(min-width:40rem)]:text-[13px]";
+const rowButton = `${actionBase} flex-1 flex-col justify-start px-1 text-xs ${roomy}`;
+// A button that takes a whole line of the narrow row.
+const lineButton = `${actionBase} basis-full px-3 text-[13px] ${roomy}`;
+const rowLabel = "min-w-0 leading-snug break-words";
+// Report, block and remove are rare: the same button without a frame, so
+// that they do not compete with the row above. Their row is pulled out by
+// their padding: the first icon stands on the panel's edge, under the cover
+// and the stills. A label of several lines starts at that edge too.
+const safetyButton = `${actionBase} min-w-0 px-2 text-start text-[13px] text-ink hover:bg-ink/10`;
+// Block and Remove say whom they concern: the person who suggested the song
+// stands in their words by name ("Block Anna"). A long name is cut short, the
+// words around it never: they go to a second line. 200px is the room a phone
+// of 320 px has for the name at twice the text size.
+const namedLabel = `${rowLabel} cv-bidi [&>bdi]:inline-block [&>bdi]:max-w-[min(9rem,200px)] [&>bdi]:truncate [&>bdi]:align-bottom`;
+// The confirmation of a block or a removal stacks with Cancel at the bottom
+// when its labels do not fit in one row.
 const confirmButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto py-2 text-center leading-snug [overflow-wrap:anywhere]";
-const buildThumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
-// A button that leaves the page while it holds the focus (Block after the
-// block) hands the focus to the first button left in its row, else to the
-// row's opener. Called before the button leaves, so it still has the focus.
+// A button that leaves the page while it holds the focus (Add once the song
+// is in the queue, Block after the block) hands the focus to the first button
+// left in its row, else to the row's opener: a row that has closed takes no
+// focus inside. Called before the button leaves, so it still has the focus.
+// The list stays where it is: the button may leave minutes after the press
+// (a song that waits for approval), while the person reads elsewhere.
 function handOnFocus(button, buttonsRef, rowRef) {
   if (!button || document.activeElement !== button) return;
   setTimeout(() => {
     if (document.activeElement && document.activeElement !== document.body) return;
-    const rest = buttonsRef.current?.querySelector("button");
-    (rest || rowRef.current?.querySelector("[data-track-opener]"))?.focus();
+    const buttons = buttonsRef.current;
+    const rest = buttons?.closest("[inert]") ? null : buttons?.querySelector("button");
+    (rest || rowRef.current?.querySelector("[data-track-opener]"))?.focus({ preventScroll: true });
   }, 0);
+}
+
+// A double press counts once. Its first press can change what lies under the
+// finger: a question opens or closes, a button leaves, the next row moves up.
+// For a moment a second press on that spot reaches nothing, in this row or
+// around it. A press by keyboard has no place, and no detail.
+function dropSecondPress(first) {
+  if (first.detail === 0) return;
+  const drop = (next) => {
+    if (next.detail === 0 || next.timeStamp - first.timeStamp > MOMENT_MS) return;
+    if (Math.hypot(next.clientX - first.clientX, next.clientY - first.clientY) > 24) return;
+    next.preventDefault();
+    next.stopPropagation();
+  };
+  window.addEventListener("click", drop, true);
+  setTimeout(() => window.removeEventListener("click", drop, true), MOMENT_MS + 500);
 }
 
 // One row of a list: the cover, the title over the artist, who suggested it,
@@ -43,7 +91,9 @@ function handOnFocus(button, buttonsRef, rowRef) {
 // the open row says why. `narrow`: the row stands in a column as narrow as a
 // phone (the room's list beside the video) and is laid out as on a phone,
 // whatever the window's width. `forShow`: the row is only looked at (on a TV)
-// and has the number of its votes where the buttons are.
+// and has the number of its votes where the buttons are. `dimmed`: a title that
+// was played. Its words and its surface step back; its picture stays as it is
+// (VideoStill.jsx).
 export function Track({
   track,
   isActive,
@@ -66,11 +116,12 @@ export function Track({
   // reported, and the person behind it blocked or, by the owner, removed.
   safetyActions = false,
   isOwner = false,
-  // Told when the row starts or stops asking to confirm a block or a
-  // removal (PlaylistView hides its floating button meanwhile).
+  // Told when the row starts or stops asking to confirm a deletion, a block
+  // or a removal (PlaylistView hides its floating button meanwhile).
   onConfirmingChange,
   narrow = false,
   forShow = false,
+  dimmed = false,
 }) {
   // Check prioritized status
   const isPriority = track.isOwnerPriority;
@@ -78,7 +129,8 @@ export function Track({
   // 'block' or 'remove' while the row asks to confirm it.
   const [confirming, setConfirming] = useState(null);
   if (!isExpanded && confirming) setConfirming(null);
-  const asking = !!confirming;
+  if (!isExpanded && showDeleteConfirm) setShowDeleteConfirm(false);
+  const asking = !!confirming || showDeleteConfirm;
   useEffect(() => {
     if (!asking || !onConfirmingChange) return undefined;
     onConfirmingChange(true);
@@ -106,13 +158,36 @@ export function Track({
     if (opener && (!document.activeElement || document.activeElement === document.body)) opener.focus();
   }, [confirming]);
 
+  // Deleting asks in the row of buttons: Cancel takes the focus, and Delete
+  // gets it back after a no.
+  const deleteRef = useRef(null);
+  const askDelete = (asks) => {
+    flushSync(() => setShowDeleteConfirm(asks));
+    deleteRef.current?.focus({ preventScroll: true });
+  };
+
+  // A press on what the open row offers stays there. Between two buttons it
+  // missed one of them: it does not close the row.
+  const onPanelPress = (event) => {
+    event.stopPropagation();
+    if (event.target.closest("button, a")) dropSecondPress(event.nativeEvent);
+  };
+
   // After a block or a removal the person's songs leave the list, or stay
   // without the person (the song playing now, the ones played) and so
   // without Block and Remove. Focus on them must not fall back to the page:
   // it goes to what is left of the row, else to the next row, else to the
   // field for suggestions.
   const rowRef = useRef(null);
+  const actionRowRef = useRef(null);
   const safetyRowRef = useRef(null);
+  const addRef = useCallback((el) => () => handOnFocus(el, actionRowRef, rowRef), []);
+  // The confirmation can take a line below Delete, past the edge of the list:
+  // it comes into sight.
+  const confirmDeleteRef = useCallback((el) => {
+    el.scrollIntoView({ block: "nearest" });
+    return () => handOnFocus(el, actionRowRef, rowRef);
+  }, []);
   const blockRef = useCallback((el) => {
     blockButtonRef.current = el;
     return () => {
@@ -133,13 +208,12 @@ export function Track({
 
 
   const { t, language } = Language.useLanguage();
-  const { hasConsent, hasAppleConsent } = Consent.useConsent();
+  const { hasAppleConsent } = Consent.useConsent();
 
   // Apple Music artwork may appear with playback or playlists (current track,
-  // queue, history, library), never on its own like in the lobby. Apple items
-  // have no YouTube thumbnail or watch page to fall back to.
+  // queue, history, library), never on its own like in the lobby. A video
+  // from YouTube has its still, in YouTube's shape (VideoStill.jsx).
   const isApple = isAppleKey(track.videoId);
-  const thumbnailSrc = track.thumbnail ?? (isApple ? null : buildThumbnailUrl(track.videoId));
 
   const score = track.score || 0;
   // The count ticks when it changes, not when the row first shows: up from
@@ -174,11 +248,25 @@ export function Track({
   const voteButton = "group/vote flex h-11 w-11 items-center justify-center rounded-full sm:h-9 sm:w-9";
   const voteDisc = "flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 ease-cv group-active/vote:scale-90";
   const voteGiven = "scale-110 text-white shadow-[0_4px_10px_-2px_rgb(0_0_0/0.55)]";
-  const actionButton = "cv-btn min-h-11 w-full";
+  const canAdd = onAdd && !queueVideoIds?.has(track.videoId);
+  const canPreview = onPreview && !isActive;
+  // With all five, adding takes a line of its own in the narrow row: a
+  // phone has room for four columns. So does deleting where it is the only
+  // one (a channel with Apple Music).
+  const actionCount = [canAdd, onRecommend, canPreview, !isApple, onDelete].filter(Boolean).length;
+  const addAlone = actionCount > 4;
+  const deleteButton = actionCount > 1 ? rowButton : lineButton;
+  const showSafety = safety && safetyActions && !track.mine;
+  // The button for the similar videos and their strip name each other.
+  const similarId = useId();
   // A narrow row gives the cover's room to the title and the artist: with
   // less than 19.5rem inside the row (a phone narrower than 360 px, or large
-  // text) the cover goes. Without the buttons there is room for both.
+  // text) the cover goes, unless the row is without buttons. So does a video's
+  // still (ROW_STILL).
   const coverBox = `h-12 w-12 flex-shrink-0 rounded-lg ${forShow ? "" : "[@container(max-width:19.49rem)]:hidden"}`;
+  // A played title: one step quieter, and back in full under the pointer.
+  const titleInk = dimmed && !isExpanded ? "text-ink-2 transition-colors duration-150 group-hover/played:text-ink" : "text-ink";
+  const artistInk = dimmed && !isExpanded ? "text-ink-3 transition-colors duration-150 group-hover/played:text-ink-2" : "text-ink-2";
 
   return (
     <div
@@ -188,7 +276,9 @@ export function Track({
         ? "bg-raised"
         : isActive
           ? "bg-card"
-          : "bg-card hover:bg-raised"
+          : dimmed
+            ? "bg-card/60 hover:bg-raised"
+            : "bg-card hover:bg-raised"
         } ${isActive
           // What plays now: a green outline with a little light around it.
           ? "ring-1 ring-inset ring-green-500 shadow-[0_0_14px_rgb(34_197_94/0.3)]"
@@ -201,8 +291,9 @@ export function Track({
     >
       {/* With less than 13.75rem inside the row (very large text) the
           title would get a few letters next to the votes: the votes move to
-          a line of their own below it. */}
-      <div className="flex items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap">
+          a line of their own below it. 44 px at least: a row with votes and
+          one without are the same height, whatever picture they have. */}
+      <div className="flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap">
         {/* The cover and the title are the button that opens the row: a
             keyboard, a screen reader and a TV remote reach it. A click
             anywhere else in the row does the same. */}
@@ -216,14 +307,15 @@ export function Track({
           }}
           className="-my-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:-outline-offset-2 [@container(max-width:13.74rem)]:basis-full"
         >
-        {!track.title ? (
-          // Metadata still loading — cleared by the 28-day cleanup, refilled on
-          // join. Don't show YouTube imagery until we have fresh metadata.
+        {!isApple ? (
+          // Without a title the data from YouTube is on its way: the server's
+          // daily clean-up removed it with age. No picture until it is fresh.
+          <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={ROW_STILL} />
+        ) : !track.title ? (
           <div className={`skeleton bg-raised ${coverBox}`} aria-hidden="true" />
-        ) : (isApple ? hasAppleConsent : hasConsent) && thumbnailSrc ? (
+        ) : hasAppleConsent && track.thumbnail ? (
           <CoverImage
-            src={thumbnailSrc}
-            fallbackSrc={isApple ? undefined : buildThumbnailUrl(track.videoId)}
+            src={track.thumbnail}
             alt={track.title}
             className={coverBox}
             loading="lazy"
@@ -237,16 +329,15 @@ export function Track({
         <span className="block min-w-0 flex-1">
           {track.title ? (
             // One line in the list; the whole title once the row is open.
-            <span dir="auto" className={`cv-bidi block text-[15px] font-medium leading-5 text-ink ${isExpanded ? "break-words" : "truncate"}`}>
+            <span dir="auto" className={`cv-bidi block text-[15px] font-medium leading-5 ${titleInk} ${isExpanded ? "break-words" : "truncate"}`}>
               {track.title}
             </span>
           ) : (
-            // Title cleared after YouTube's 28-day metadata limit — re-fetched
-            // on join. Skeleton bridges the brief gap instead of showing "null".
+            // On its way, as the picture is: no "null" meanwhile.
             <Skeleton className="h-4 w-40 max-w-full" />
           )}
           {track.artist ? (
-            <span className={`mt-0.5 flex min-w-0 items-center gap-x-2 text-[13px] leading-5 text-ink-2 ${isExpanded ? "flex-wrap" : ""}`}>
+            <span className={`mt-0.5 flex min-w-0 items-center gap-x-2 text-[13px] leading-5 ${artistInk} ${isExpanded ? "flex-wrap" : ""}`}>
               <span dir="auto" className={`cv-bidi min-w-0 ${isExpanded ? "break-words" : "truncate"}`}>{track.artist}</span>
               {/* Phones and narrow columns: who suggested it sits here, where a
                   row with votes has no room for it on the right; so does every
@@ -345,23 +436,127 @@ export function Track({
       </div>
 
       {/* What can be done with the track opens under it: the row grows to
-          its panel's height (an accordion) instead of snapping open. */}
+          its panel's height (an accordion) instead of snapping open. The
+          panel reaches over the row's padding at its sides: the ground of a
+          button that is pulled out to its edge is not cut off. */}
       <div className={`grid transition-[grid-template-rows] duration-200 ease-cv motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-      <div className="min-h-0 overflow-hidden" inert={!isExpanded}>
+      <div className="-mx-3 min-h-0 overflow-hidden px-3" inert={!isExpanded}>
       {panelShown && (
         <div className="mt-3 space-y-3 border-t border-line pt-3 text-ink">
 
           {/* First, as the answer to the words above: why this version, and
               where the music video is. */}
-          {track.versionOf && <VersionNote versionOf={track.versionOf} className="px-1" />}
+          {track.versionOf && <VersionNote versionOf={track.versionOf} />}
 
-          {/* Inline Suggestions Accordion (Moved to Top) */}
+          {/* What is done every day stands in one row, in one look, from the
+              panel's one edge to the other. Adding is the one button that
+              stands out; deleting stands at the end, in red. */}
+          {actionCount > 0 && (
+            <div ref={actionRowRef} onClick={onPanelPress} className="flex cursor-default flex-wrap gap-2">
+              {canAdd && (
+                <button
+                  ref={addRef}
+                  onClick={() => onAdd(track.videoId)}
+                  className={`${addAlone ? lineButton : rowButton} cv-btn-accent font-semibold focus-visible:outline-accent-ink`}
+                >
+                  <Plus size={16} className="flex-none" aria-hidden="true" />
+                  <span className={rowLabel}>{t('track.add')}</span>
+                </button>
+              )}
+              {onRecommend && (
+                // Opens and closes the strip under the row and keeps its
+                // place. Open, it lies lower and its arrow points up.
+                <button
+                  id={`${similarId}-button`}
+                  aria-expanded={isActiveSuggestion}
+                  aria-controls={similarId}
+                  onClick={() => onRecommend(track)}
+                  className={`${rowButton} ${isActiveSuggestion ? "border border-line bg-page text-ink" : "cv-btn-quiet"}`}
+                >
+                  <ChevronDown size={16} className={`flex-none text-ink-2 transition-transform duration-150 motion-reduce:transition-none ${isActiveSuggestion ? "rotate-180" : ""}`} aria-hidden="true" />
+                  <span className={rowLabel}>{t('suggestions.title', 'Similar Songs')}</span>
+                </button>
+              )}
+              {canPreview && (
+                <button
+                  onClick={() => onPreview(track)}
+                  className={`${rowButton} cv-btn-quiet`}
+                >
+                  <Headphones size={16} className="flex-none text-ink-2" aria-hidden="true" />
+                  <span className={rowLabel}>{t('track.preview')}</span>
+                </button>
+              )}
+              {!isApple && (
+                <a
+                  href={buildWatchUrl(track.videoId)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${rowButton} cv-btn-quiet`}
+                >
+                  <ExternalLink size={16} className="flex-none text-ink-2" aria-hidden="true" />
+                  {/* Beside the link to the music video, this one names what it
+                      opens: the version that plays here. */}
+                  <span dir={textDirection(language)} className={rowLabel}>{track.versionOf ? t('track.watchVersion') : t('track.watch')}</span>
+                </a>
+              )}
+              {onDelete && (
+                showDeleteConfirm ? (
+                  // Cancel takes the place Delete had at the end of the row,
+                  // and the confirmation stands before it. In the narrow row
+                  // the confirmation takes the line below. Where the words do
+                  // not fit the line Delete stood in, the row breaks anew.
+                  <div
+                    role="alertdialog"
+                    aria-label={t('track.delete')}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Escape") return;
+                      e.stopPropagation();
+                      askDelete(false);
+                    }}
+                    className="contents animate-fadeIn [@container(min-width:40rem)]:ms-auto [@container(min-width:40rem)]:flex [@container(min-width:40rem)]:min-w-0 [@container(min-width:40rem)]:flex-row-reverse [@container(min-width:40rem)]:gap-2"
+                  >
+                    <button
+                      ref={deleteRef}
+                      onClick={() => askDelete(false)}
+                      className={`${deleteButton} cv-btn-quiet`}
+                    >
+                      <X size={16} className="flex-none text-ink-2" aria-hidden="true" />
+                      <span className={rowLabel}>{t('track.cancel')}</span>
+                    </button>
+                    <button
+                      ref={confirmDeleteRef}
+                      onClick={() => onDelete(track.id)}
+                      className={`${lineButton} scroll-my-3 border border-red-500/50 bg-red-500/10 text-red-400 hover:bg-red-500/20`}
+                    >
+                      <Trash2 size={16} className="flex-none" aria-hidden="true" />
+                      <span className={rowLabel}>{t('track.confirmDelete')}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    ref={deleteRef}
+                    onClick={() => askDelete(true)}
+                    className={`${deleteButton} border border-line text-red-400 hover:border-red-500/50 hover:bg-red-500/10 [@container(min-width:40rem)]:ms-auto`}
+                  >
+                    <Trash2 size={16} className="flex-none" aria-hidden="true" />
+                    <span className={rowLabel}>{t('track.delete')}</span>
+                  </button>
+                )
+              )}
+            </div>
+          )}
+
+          {/* The similar videos open under the row, so the button that
+              opened them stays under the finger. It is their name: they
+              need no heading of their own. A line closes them where the row
+              for reporting follows. */}
           {isActiveSuggestion && (
-            <div className="animate-fadeIn border-b border-line pb-3">
-              <h4 className="mb-2 px-1 text-[13px] font-medium text-ink-2">
-                {t('suggestions.title', 'Similar Songs')}
-              </h4>
-
+            <div
+              id={similarId}
+              role="group"
+              aria-labelledby={`${similarId}-button`}
+              className={`animate-fadeIn ${showSafety ? "border-b border-line" : ""}`}
+            >
               {isFetchingSuggestions ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-8 text-ink-2">
                   <Loader2 className="animate-spin text-ink-2" size={22} />
@@ -374,177 +569,103 @@ export function Track({
                   {t('suggestions.empty', 'No suggestions found.')}
                 </div>
               )}
+
+              {/* Where these videos come from, and that some are left out:
+                  YouTube's Developer Policies allow no filter that a viewer
+                  does not know of. Under the videos, as a source stands under
+                  what it is the source of. Where the line above the row for
+                  reporting follows, the note keeps the distance to it that the
+                  videos keep to the note. */}
+              {!isFetchingSuggestions && !isApple && (
+                <p
+                  dir={textDirection(language)}
+                  className={`text-balance text-xs leading-[18px] text-ink-2 ${suggestions && suggestions.length > 0 ? "" : "text-center"} ${showSafety ? "pb-3" : ""}`}
+                >
+                  {t('suggestions.source')}
+                </p>
+              )}
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
-            {onAdd && !queueVideoIds?.has(track.videoId) && (
-              <button
-                onClick={(e) => {
+          {/* Rare and serious, so last and without a frame: always in sight,
+              and out of the way of the row above. Report asks next whether
+              it is about the song or the person, so it carries no name. Block
+              and Remove concern the person who suggested the song and name
+              them; where no name is shown, they say in full whom they mean. */}
+          {showSafety && (
+            confirming ? (
+              <div
+                role="alertdialog"
+                aria-labelledby={confirmTextId}
+                onClick={onPanelPress}
+                onKeyDown={(e) => {
+                  if (e.key !== "Escape") return;
                   e.stopPropagation();
-                  onAdd(track.videoId);
+                  setConfirming(null);
                 }}
-                className={`${actionButton} cv-btn-accent font-semibold`}
+                className="animate-fadeIn cursor-default rounded-xl border border-line bg-page p-3"
               >
-                {t('track.add')}
-              </button>
-            )}
-            {onRecommend && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRecommend(track);
-                }}
-                className={`${actionButton} cv-btn-quiet`}
-              >
-                {t('track.recommend', 'Get Suggestions')}
-              </button>
-            )}
-            {onPreview && !isActive && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onPreview(track);
-                }}
-                className={`${actionButton} cv-btn-quiet`}
-              >
-                <Headphones size={18} className="text-ink-2" />
-                {t('track.preview')}
-              </button>
-            )}
-            {safety && safetyActions && !track.mine && (
-              confirming ? (
-                <div
-                  role="alertdialog"
-                  aria-labelledby={confirmTextId}
-                  onKeyDown={(e) => {
-                    if (e.key !== "Escape") return;
-                    e.stopPropagation();
-                    setConfirming(null);
-                  }}
-                  className="animate-fadeIn rounded-xl border border-line bg-page p-3"
-                >
-                  <p id={confirmTextId} dir="auto" className="cv-bidi mb-3 text-sm leading-relaxed text-ink-2">
-                    <TextWithName
-                      text={t(confirming === "block" ? "safety.blockConfirm" : "safety.removeConfirm")}
-                      name={suggester || t("safety.thisPerson")}
-                    />
-                  </p>
-                  <div className="flex flex-wrap-reverse gap-2">
-                    <button
-                      ref={confirmCancelRef}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirming(null);
-                      }}
-                      className={confirmButton}
-                    >
-                      {t("track.cancel")}
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (confirming === "block") safety.block(track);
-                        else safety.removeParticipant(track);
-                        setConfirming(null);
-                      }}
-                      className={`${confirmButton} font-semibold`}
-                    >
-                      {t(confirming === "block" ? "safety.blockAction" : "safety.removeAction")}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div ref={safetyRowRef} className="flex flex-wrap gap-2">
+                <p id={confirmTextId} dir="auto" className="cv-bidi mb-3 text-sm leading-relaxed text-ink-2">
+                  <TextWithName
+                    text={t(confirming === "block" ? "safety.blockConfirm" : "safety.removeConfirm")}
+                    name={suggester || t("safety.thisPerson")}
+                  />
+                </p>
+                <div className="flex flex-wrap-reverse gap-2">
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      safety.openReport({ kind: "entry", track });
+                    ref={confirmCancelRef}
+                    onClick={() => setConfirming(null)}
+                    className={confirmButton}
+                  >
+                    {t("track.cancel")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirming === "block") safety.block(track);
+                      else safety.removeParticipant(track);
+                      setConfirming(null);
                     }}
+                    className={`${confirmButton} font-semibold`}
+                  >
+                    {t(confirming === "block" ? "safety.blockAction" : "safety.removeAction")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div ref={safetyRowRef} onClick={onPanelPress} className="-mx-2 flex cursor-default flex-wrap gap-x-2">
+                <button
+                  onClick={() => safety.openReport({ kind: "entry", track })}
+                  className={safetyButton}
+                >
+                  <Flag size={16} className="flex-none text-ink-2" aria-hidden="true" />
+                  <span className={rowLabel}>{t("safety.report")}</span>
+                </button>
+                {track.byPerson && (
+                  <button
+                    ref={blockRef}
+                    onClick={() => setConfirming("block")}
                     className={safetyButton}
                   >
-                    <Flag size={16} className="flex-none text-ink-2" aria-hidden="true" />
-                    <span className="min-w-0 text-center leading-snug [overflow-wrap:anywhere]">{t("safety.report")}</span>
+                    <UserX size={16} className="flex-none text-ink-2" aria-hidden="true" />
+                    <span dir="auto" className={namedLabel}>
+                      {suggester ? <TextWithName text={t("safety.blockNamed")} name={suggester} /> : t("safety.blockLabel")}
+                    </span>
                   </button>
-                  {track.byPerson && (
-                    <button
-                      ref={blockRef}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirming("block");
-                      }}
-                      aria-label={t("safety.blockLabel")}
-                      className={safetyButton}
-                    >
-                      <UserX size={16} className="flex-none text-ink-2" aria-hidden="true" />
-                      <span className="min-w-0 text-center leading-snug [overflow-wrap:anywhere]">{t("safety.block")}</span>
-                    </button>
-                  )}
-                  {track.byPerson && isOwner && (
-                    <button
-                      ref={removeRef}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirming("remove");
-                      }}
-                      aria-label={t("safety.removeLabel")}
-                      className={safetyButton}
-                    >
-                      <UserMinus size={16} className="flex-none text-ink-2" aria-hidden="true" />
-                      <span className="min-w-0 text-center leading-snug [overflow-wrap:anywhere]">{t("safety.remove")}</span>
-                    </button>
-                  )}
-                </div>
-              )
-            )}
-            {onDelete && (
-              showDeleteConfirm ? (
-                <div className="flex animate-fadeIn flex-wrap gap-2">
+                )}
+                {track.byPerson && isOwner && (
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowDeleteConfirm(false);
-                    }}
-                    className="cv-btn cv-btn-quiet min-h-11 flex-1"
+                    ref={removeRef}
+                    onClick={() => setConfirming("remove")}
+                    className={safetyButton}
                   >
-                    {t('track.cancel')}
+                    <UserMinus size={16} className="flex-none text-ink-2" aria-hidden="true" />
+                    <span dir="auto" className={namedLabel}>
+                      {suggester ? <TextWithName text={t("safety.removeNamed")} name={suggester} /> : t("safety.removeLabel")}
+                    </span>
                   </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDelete(track.id);
-                    }}
-                    className="cv-btn min-h-11 flex-1 border border-red-500/50 bg-red-500/10 text-red-400 hover:bg-red-500/20"
-                  >
-                    {t('track.confirmDelete')}
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowDeleteConfirm(true);
-                  }}
-                  className={`${actionButton} text-red-400 hover:bg-red-500/10`}
-                >
-                  <Trash2 size={18} />
-                  {t('track.delete')}
-                </button>
-              )
-            )}
-          </div>
-          {!isApple && (
-            <a
-              href={buildWatchUrl(track.videoId)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-2 px-1 text-sm text-ink-2 underline decoration-ink-3 underline-offset-4 transition-colors duration-150 hover:text-ink"
-            >
-              {/* Beside the link to the music video, this one names what it
-                  opens: the version that plays here. */}
-              {track.versionOf ? t('track.watchVersion') : t('track.watch')}
-            </a>
+                )}
+              </div>
+            )
           )}
         </div>
       )}
@@ -577,4 +698,5 @@ Track.propTypes = {
   onConfirmingChange: PropTypes.func,
   narrow: PropTypes.bool,
   forShow: PropTypes.bool,
+  dimmed: PropTypes.bool,
 };

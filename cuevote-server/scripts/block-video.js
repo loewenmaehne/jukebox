@@ -10,10 +10,10 @@
 //
 // It asks, because a link holds characters that the shell obeys. The running
 // server does the work (admin.js), with the key from the .env, which appears
-// nowhere. Then it prints the mail to whoever had the video (operator.js), or,
-// with the id on the command line, only the command for it: an AI may have
-// called it, which must not read names and addresses (DEPLOYMENT.md, section
-// 10). To run it twice does no harm.
+// nowhere. Then it prints the mail to whoever had the video (operator.js), but
+// only to somebody who typed the link at a terminal. Otherwise it prints the
+// command for that mail: an AI may have called it, which must not read names
+// and addresses (DEPLOYMENT.md, section 10). To run it twice does no harm.
 
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -133,15 +133,16 @@ async function main(args) {
     `To allow it again: node ${__filename} --undo ${video}`,
   );
   if (people.length === 0) return;
-  say('', `${people.length === 1 ? 'One person' : `${people.length} people`} had it. Write to them why it is gone:`, '');
+  const had = `${people.length === 1 ? 'One person' : `${people.length} people`} had it. Write to them why it is gone`;
   const mail = ['video', video, ...people];
   const command = `cd ${SERVER} && node scripts/operator.js ${mail.join(' ')}`;
-  if (link !== undefined) {
-    say(command);
+  if (link !== undefined || !process.stdin.isTTY || !process.stdout.isTTY) {
+    say('', `${had}. This shows the mail, with names and addresses, and only to a person at a terminal:`, '', command);
     return;
   }
-  const { status, stdout } = spawnSync(process.execPath, [path.join(__dirname, 'operator.js'), ...mail], { cwd: SERVER, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  say(status === 0 ? stdout.trimEnd() : command);
+  say('', `${had}:`, '');
+  const { status } = spawnSync(process.execPath, [path.join(__dirname, 'operator.js'), ...mail], { cwd: SERVER, stdio: 'inherit' });
+  if (status !== 0) say(command);
 }
 
 main(process.argv.slice(2)).catch((err) => {
