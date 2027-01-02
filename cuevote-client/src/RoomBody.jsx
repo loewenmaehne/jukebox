@@ -20,7 +20,7 @@ import { useAppleMusicHost } from "./hooks/useAppleMusicHost";
 import { AWAY_AT_START_S, AWAY_S, NEW_DEVICE, placeInRoom, roomPositionNow, sentTo, wasMovedHere } from "./utils/roomPosition";
 import { isKeyboardUp, isTyping } from "./utils/keyboard";
 import { remToPx } from "./utils/remToPx";
-import { buildPlayer, destroyPlayer, heldVideoId, YouTubeState } from "./utils/youtubePlayer";
+import { askYouTube, buildPlayer, destroyPlayer, heldVideoId, YouTubeState } from "./utils/youtubePlayer";
 import { entrySeekPosition, isProgrammeEntry, programmeBlock, programmeErrorKey } from "./utils/programme";
 import { programmeMoment, textDirection } from "./components/programmeFormat";
 import { useQueueWindow } from "./hooks/useQueueWindow";
@@ -144,6 +144,10 @@ const SEEK_AFTER_CHANGE_MS = 2000;
 // a word the connection is down or this device was asleep: nobody knows then
 // whether the song still plays.
 const NO_NEWS_MS = 10 * 1000;
+// Whether YouTube can be reached then: how often the page asks, and how long an
+// answer may take.
+const ASK_AGAIN_MS = 10 * 1000;
+const ANSWERS_WITHIN_MS = 8 * 1000;
 
 // A computer's list stands in a column beside the video when the window is
 // wide enough for both and the video loses nothing by it: beside the column it
@@ -1302,14 +1306,21 @@ function RoomBody() {
   const loadRef = useRef(null);
   const stallRetriesRef = useRef(0); // Tries since the song last played for a few seconds
   // Whether what has been on its way since then can lack a connection: this
-  // device had none for a moment since, or heard nothing from the server while
-  // somebody looked. To be asked every few seconds.
+  // device had none for a moment since. Where only our server is gone, as in a
+  // restart, or says nothing, YouTube is asked: its video may be on its way all
+  // the same, with an advertisement before it. To be asked every few seconds.
   const isConnectedRef = useLatestRef(isConnected);
   const outageAtRef = useRef(0);
+  const askedYouTubeAtRef = useRef(0);
   const shownSinceRef = useRef(Date.now()); // A page in the background hears late.
   const lacksConnection = useCallback((since) => {
-    const silent = Date.now() - Math.max(progressAtRef.current, shownSinceRef.current) > NO_NEWS_MS;
-    if (silent || !isConnectedRef.current || !navigator.onLine) outageAtRef.current = Date.now();
+    const now = Date.now();
+    const silent = now - Math.max(progressAtRef.current, shownSinceRef.current) > NO_NEWS_MS;
+    if (!navigator.onLine) outageAtRef.current = now;
+    else if ((silent || !isConnectedRef.current) && now - askedYouTubeAtRef.current > ASK_AGAIN_MS) {
+      askedYouTubeAtRef.current = now;
+      askYouTube(now, () => { outageAtRef.current = Date.now(); }, ANSWERS_WITHIN_MS);
+    }
     return outageAtRef.current >= since;
   }, [progressAtRef, isConnectedRef]);
   // The player answers late, and part of what it says is nobody's doing: a
@@ -1865,14 +1876,8 @@ function RoomBody() {
       // The frame has loaded. If no player answers from it now, it holds the
       // browser's error page.
       playerRef.current.getIframe?.()?.addEventListener('load', failed);
-      // Safari says nothing of a frame that gets no page. So the page asks for
-      // YouTube's small script once more. It is a script because the content
-      // security policy lets the page fetch nothing else from there.
-      const probe = document.createElement('script');
-      probe.src = `https://www.youtube.com/iframe_api?${initId}`;
-      probe.onload = () => probe.remove();
-      probe.onerror = () => { probe.remove(); failed(); };
-      document.head.appendChild(probe);
+      // Safari says nothing of a frame that gets no page.
+      askYouTube(initId, failed);
     }, failed);
   }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap, stopClock, mayAdvertise]);
 
@@ -3054,7 +3059,8 @@ function RoomBody() {
 
   // No video starts here. The page does not know why, and says so in a line
   // beside the player: nothing may lie over it, and the video may still come.
-  const networkBar = doesNotStart && !throttleDismissed && !connectionBar ? (
+  // Not while nothing is to play, in a paused channel or with an empty list.
+  const networkBar = doesNotStart && wantsPlay && !previewTrack && !throttleDismissed && !connectionBar ? (
     <StatusBar
       icon={WifiOff}
       action={<StatusBarButton onClick={() => window.location.reload()}>{t('player.ipBlockRetry')}</StatusBarButton>}

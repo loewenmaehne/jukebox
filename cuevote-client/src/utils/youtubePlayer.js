@@ -60,6 +60,32 @@ export function buildPlayer(YT, container, { playerVars, events }) {
 	return new YT.Player(frame, { events });
 }
 
+/**
+ * Finds out whether YouTube can be reached, by asking for its small script once
+ * more. It is a script because the content security policy lets the page fetch
+ * nothing else from there. Where the player is there already, it does nothing.
+ *
+ * @param {number} number makes the address a new one, so that no cache answers
+ * @param {() => void} failed called once if it cannot
+ * @param {number} [within] how long the answer may take, in milliseconds
+ */
+export function askYouTube(number, failed, within) {
+	const probe = document.createElement("script");
+	let timer;
+	const end = (then) => () => {
+		clearTimeout(timer);
+		probe.onload = null;
+		probe.onerror = null;
+		probe.remove();
+		then?.();
+	};
+	probe.src = `https://www.youtube.com/iframe_api?${number}`;
+	probe.onload = end();
+	probe.onerror = end(failed);
+	if (within) timer = setTimeout(end(failed), within);
+	document.head.appendChild(probe);
+}
+
 /** Takes a player off the page. YouTube puts its own frame's place back as it
  *  was; a frame the page wrote goes as well. */
 export function destroyPlayer(player) {
