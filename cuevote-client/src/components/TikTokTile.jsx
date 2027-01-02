@@ -15,13 +15,14 @@ const PLACE = 'rounded-lg bg-raised ring-1 ring-inset ring-line';
 /**
  * Holds the place of a picture: TikTok gives none of a video. `className` sets
  * the width a still from YouTube has there (VideoStill.jsx), and the sign
- * stands in its middle: a square, as a cover that is missing. Not the shape of
- * a still, which a play sign turns into the look of YouTube's logo.
+ * stands in its middle: a square, as a cover that is missing, no higher than
+ * the row is anyway. Not the shape of a still, which a play sign turns into the
+ * look of YouTube's logo.
  */
 export function TikTokSign({ className = '' }) {
 	return (
 		<span className={`flex flex-none justify-center ${className}`} aria-hidden="true">
-			<span className={`flex h-12 w-12 items-center justify-center ${PLACE}`}>
+			<span className={`flex h-11 w-11 items-center justify-center ${PLACE}`}>
 				<Play size={18} className="text-ink-2" />
 			</span>
 		</span>
