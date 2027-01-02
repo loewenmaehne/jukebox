@@ -277,8 +277,13 @@ export function Track({
   // text) the cover goes. So does a video's still (ROW_STILL).
   const coverBox = "h-12 w-12 flex-shrink-0 rounded-lg [@container(max-width:19.49rem)]:hidden";
   // A TikTok is upright and as wide as a narrow still: it stands in the middle
-  // of a still's width, so that all titles of a list start in one line.
-  const tileBox = `flex flex-none justify-center ${ROW_STILL}`;
+  // of a still's width, so that all titles of a list start in one line. It is
+  // all that tells two TikToks of one account apart, so it stays in a row too
+  // narrow for a still. There the votes stand under the name (`stacks`), at
+  // the end of the row as in every other row.
+  const hasTile = isTikTok && showsTikTok;
+  const stacks = hasTile && showVotes;
+  const tileBox = `w-12 flex-none [@container(min-width:22rem)]:mx-2 ${stacks ? "[@container(max-width:19.49rem)]:row-span-2" : ""}`;
   // A played title: one step quieter, and back in full under the pointer.
   const titleInk = dimmed && !isExpanded ? "text-ink-2 transition-colors duration-150 group-hover/played:text-ink" : "text-ink";
   const artistInk = dimmed && !isExpanded ? "text-ink-3 transition-colors duration-150 group-hover/played:text-ink-2" : "text-ink-2";
@@ -308,8 +313,12 @@ export function Track({
           title would get a few letters next to the votes: the votes move to
           a line of their own below it. 44 px at least: a row with votes and
           one without are the same height, whatever picture they have. */}
-      <div className="flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap">
-        {picturePlays && (
+      <div className={`flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap ${stacks ? "[@container(max-width:19.49rem)]:grid [@container(max-width:19.49rem)]:grid-cols-[auto_minmax(0,1fr)] [@container(max-width:19.49rem)]:gap-y-0" : ""}`}>
+        {/* The tile stands before the button that opens the row, not in it:
+            so the votes can stand beside it. A press on it plays the preview,
+            or opens the row as a press anywhere else does. The orange outline
+            under the pointer is the frame a preview has. */}
+        {hasTile && (picturePlays ? (
           <button
             type="button"
             aria-label={`${t('track.preview')}: ${track.title}`}
@@ -318,11 +327,13 @@ export function Track({
               event.stopPropagation();
               onPreview(track);
             }}
-            className={`rounded-lg transition-transform duration-150 ease-cv active:scale-95 ${tileBox}`}
+            className={`rounded-lg transition-[transform,box-shadow] duration-150 ease-cv active:scale-95 [@media(hover:hover)]:hover:ring-2 [@media(hover:hover)]:hover:ring-accent/70 ${tileBox}`}
           >
             <TikTokTile videoId={track.videoId} onGone={noteGone} />
           </button>
-        )}
+        ) : (
+          <span className={tileBox}><TikTokTile videoId={track.videoId} onGone={noteGone} /></span>
+        ))}
         {/* The cover and the title are the button that opens the row: a
             keyboard, a screen reader and a TV remote reach it. A click
             anywhere else in the row does the same. */}
@@ -334,12 +345,10 @@ export function Track({
             event.stopPropagation();
             onToggleExpand(track.id);
           }}
-          className="-my-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:-outline-offset-2 [@container(max-width:13.74rem)]:basis-full"
+          className={`-my-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:-outline-offset-2 ${hasTile ? "" : "[@container(max-width:13.74rem)]:basis-full"}`}
         >
-        {picturePlays ? null : isTikTok ? (
-          showsTikTok
-            ? <span className={tileBox}><TikTokTile videoId={track.videoId} onGone={noteGone} /></span>
-            : <TikTokSign className={ROW_STILL} />
+        {hasTile ? null : isTikTok ? (
+          <TikTokSign className={ROW_STILL} />
         ) : !isApple ? (
           // Without a title the data from YouTube is on its way: the server's
           // daily clean-up removed it with age. No picture until it is fresh.
@@ -397,7 +406,7 @@ export function Track({
           )}
           {saysSource && (source || suggester) && (
             <span className={`mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] leading-5 ${artistInk}`}>
-              {source && <span className="flex-none">{source}</span>}
+              {source && <span className="flex-none font-medium">{source}</span>}
               {source && suggester && <span className="flex-none text-ink-3" aria-hidden="true">·</span>}
               {suggester && (
                 <span className="flex min-w-0 items-center gap-1 text-ink-3">
@@ -427,7 +436,7 @@ export function Track({
         </button>
 
         {showVotes && (
-          <div className="flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto">
+          <div className={`flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto ${stacks ? "[@container(max-width:19.49rem)]:justify-self-end" : ""}`}>
             <button
               onClick={(event) => {
                 event.stopPropagation();

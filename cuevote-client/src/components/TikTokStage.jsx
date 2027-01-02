@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, VideoOff } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
 import { Consent } from '../contexts/ConsentContext';
 import { ConsentPlace } from './ConsentPlace';
@@ -59,11 +59,13 @@ function TikTokPlayer({ track, ref, isSeen, ...options }) {
 
 	if (problem) {
 		return (
-			<div role="status" className="flex h-full w-full flex-col items-center justify-center gap-4 bg-card p-6 text-center">
-				<p className="max-w-sm text-[15px] leading-snug text-ink">{t(PROBLEMS[problem])}</p>
+			<div role="status" className="flex h-full w-full flex-col items-center justify-center gap-3 bg-card p-6 text-center">
+				{/* Set as a video from YouTube that cannot play (PrelistenOverlay). */}
+				<VideoOff size={24} className="text-ink-2" aria-hidden="true" />
+				<p className="max-w-sm text-balance text-[15px] font-medium leading-snug text-ink">{t(PROBLEMS[problem])}</p>
 				{/* A TV has no browser that could open it. */}
 				{!deviceDetection.isTV() && (
-					<a href={tikTokUrl(track)} target="_blank" rel="noopener noreferrer" className="cv-btn cv-btn-quiet cv-hit">
+					<a href={tikTokUrl(track)} target="_blank" rel="noopener noreferrer" className="cv-btn cv-btn-quiet cv-hit mt-1">
 						{t('tikTok.watch')}
 						<ExternalLink size={16} className="text-ink-2" aria-hidden="true" />
 					</a>

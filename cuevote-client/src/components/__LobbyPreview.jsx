@@ -113,6 +113,8 @@ const DEMO_CHANNELS = [
 	channel('yt-rooftop', 'Rooftop Saturday', { listeners: 14, thumb: thumbnail('#1a0b2e', '#ff6a3d', '#6b2bd9'), flag: 'de', host: 'Mia', track: ['Blinding Lights', 'The Weeknd'] }),
 	channel('am-late', 'Late Night Vibes', { provider: 'apple', listeners: 6, mine: true }),
 	channel('yt-kitchen', 'WG-Party Küche', { listeners: 9, thumb: thumbnail('#120d0a', '#ef4444', '#f97316', true), flag: 'at', mine: true, track: ['As It Was', 'Harry Styles'] }),
+	// Plays a TikTok: no still, and TikTok in the place of the video's channel.
+	channel('yt-hall', 'Flurparty', { listeners: 5, thumb: false, flag: 'de', track: ['@pfannkuchenpilot', 'TikTok'] }),
 	channel('yt-indie', 'Indie Dinner Party', { listeners: 3, thumb: thumbnail('#0b1d2e', '#2dd4bf', '#1e3a8a'), flag: 'fr', track: ['Dance Monkey', 'Tones and I'] }),
 	channel('yt-lofi', 'Lo-fi Study Session with Friends', { listeners: 2, thumb: thumbnail('#10151f', '#f59e0b', '#be185d'), flag: 'nl', host: 'Noor', track: ['Sunflower', 'Post Malone & Swae Lee'] }),
 	channel('am-brunch', 'Sunday Brunch Jazz', { provider: 'apple', listeners: 1, flag: 'it' }),
