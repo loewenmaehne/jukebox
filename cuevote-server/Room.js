@@ -7,7 +7,7 @@ const dbAsync = require("./db-async");
 const logger = require("./logger");
 const schemas = require("./schemas");
 const { sortUpcoming, sortDuringBlock, withoutParticipants, AUTO_DJ } = require("./queue-order");
-const { MAX_METADATA_AGE_S, scrubPersonFromTrack } = require("./cleanup-helpers");
+const { MAX_METADATA_AGE_S, isTooOld, withoutTitle, withoutOldTitle, withoutOldVersion, scrubPersonFromTrack } = require("./cleanup-helpers");
 const { keptSettings } = require("./room-settings");
 const { MAX_WAITING, withOneMore, MAX_PER_PERSON, stillWaits } = require("./review-list");
 const { HOLD_BACK_BYTES } = require("./unread");
@@ -20,7 +20,8 @@ const { BUDGETS, createTokenBuckets } = require("./limits");
 const moderation = require("./moderation");
 const { isObjectionable, publicName } = require("./content-filter");
 const { createYouTubeQuota, isQuotaExceeded } = require("./youtube-quota");
-const { isBlocked, parseDuration, refusalOf } = require("./video-rules");
+const { isBlocked, isGone, parseDuration, refusalOf, thumbnailOf } = require("./video-rules");
+const { WITNESSES, ASKED_AT_ONCE, isSound } = require("./youtube-witnesses");
 const { MUSIC, mayHaveOther, otherVersion, songSearch } = require("./other-version");
 const programmes = require("./programme");
 
@@ -218,6 +219,9 @@ function unanswered(check) {
 // The saved lists. An entry of theirs names who suggested it, or is a decision
 // of the owner.
 const SAVED_LISTS = ['queue', 'pendingSuggestions', 'bannedVideos'];
+// An owner's ban holds when the operator blocks the video everywhere, but its
+// title and its picture are not for the owner any more either.
+const withoutBlockedTitle = (ban) => (isBlocked(ban.videoId) ? withoutTitle(ban) : ban);
 // Whether an entry of `before` is no longer in `after`.
 function hasLostEntry(before, after) {
     const idOf = (entry) => entry.id ?? entry.videoId; // a ban has no id of its own
@@ -240,6 +244,17 @@ function videoWithTitle(videoId) {
     return video && video.title && video.checked && unixNow() - video.fetched_at <= MAX_METADATA_AGE_S ? video : null;
 }
 
+// A track with what the videos table has of it now, or null without that
+// (videoWithTitle). How long the current one is, its player has said
+// (UPDATE_DURATION): that stays.
+function withStoredTitle(track, isCurrent) {
+    const video = videoWithTitle(track.videoId);
+    if (!video) return null;
+    const { title, artist, thumbnail, category_id, language, fetched_at } = video;
+    const duration = (isCurrent && track.duration) || video.duration;
+    return { ...track, title, artist, thumbnail, duration, category_id, language, fetched_at };
+}
+
 // One question to the YouTube Data API: the body of its answer.
 async function askYouTube(apiKey, method, params, signal) {
     const response = await fetch(`https://www.googleapis.com/youtube/v3/${method}?${new URLSearchParams({ ...params, key: apiKey })}`, {
@@ -247,6 +262,12 @@ async function askYouTube(apiKey, method, params, signal) {
         signal,
     });
     return response.json();
+}
+
+// The answer to a lookup that YouTube refused. If the units of the day are
+// spent, no room asks again until the reset.
+function noteRefusedLookup(body) {
+    if (isQuotaExceeded(body)) youtubeQuota.lookupsRanOut();
 }
 
 const videoLink = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
@@ -507,6 +528,7 @@ class Room {
         this.destroyed = false;
         this.isRehydrating = false;        // Guards the on-join metadata re-fetch from concurrent duplicate runs
         this.askAgainAt = new Map();       // videoId -> when a join may ask YouTube about it again
+        this.refilledFor = null;           // The one of these times for which the Auto-DJ has looked in the library (tickWaiting)
         this.unchecked = new Set();        // Saved videos nobody looked up under the rules yet (video-rules.js)
         // Apple rooms: the owner socket that plays the room { ws, state, lastSeen },
         // and since when no player has been able to play while the room plays.
@@ -638,6 +660,13 @@ class Room {
             if (!this.state.pendingSuggestions.every(stillWaits)) {
                 this.updateState({ pendingSuggestions: this.state.pendingSuggestions.filter(stillWaits) });
             }
+            // An error in a timer ends the server (index.js).
+            try {
+                this.renewOldTitles();
+                this.renewOldProgrammeData();
+            } catch (err) {
+                logger.error({ err }, `[Room ${this.id}] Renewing what is too old failed`);
+            }
         }, 10 * 60 * 1000);
 
         const mayPlay = (track) => !isBlocked(track.videoId);
@@ -648,7 +677,7 @@ class Room {
             if (saved) {
                 Object.assign(this.state, keptSettings(saved));
                 if (Array.isArray(saved.pendingSuggestions)) this.state.pendingSuggestions = saved.pendingSuggestions.filter(stillWaits);
-                if (Array.isArray(saved.bannedVideos)) this.state.bannedVideos = saved.bannedVideos;
+                if (Array.isArray(saved.bannedVideos)) this.state.bannedVideos = saved.bannedVideos.map(withoutBlockedTitle);
                 if (Array.isArray(saved.knownVideos)) this.knownVideos = new Set(saved.knownVideos);
                 if (saved.queue && saved.queue.length > 0) this.state.queue = saved.queue;
                 if (saved.currentTrack) this.state.currentTrack = saved.currentTrack;
@@ -697,12 +726,11 @@ class Room {
         }
 
         // Clear stale lobby preview for long-dormant rooms (YouTube metadata
-        // in the preview may be > 28 days old). Playback state is preserved
+        // in the preview may be too old to keep). Playback state is preserved
         // so the room resumes exactly where it left off.
-        const TWENTY_EIGHT_DAYS_S = 28 * 24 * 60 * 60;
         if (metadata.last_active_at) {
             const dormantSeconds = Math.floor(Date.now() / 1000) - metadata.last_active_at;
-            if (dormantSeconds > TWENTY_EIGHT_DAYS_S) {
+            if (dormantSeconds > MAX_METADATA_AGE_S) {
                 logger.info(`[Room ${this.id}] Dormant for ${Math.floor(dormantSeconds / 86400)} days. Clearing stale lobby preview.`);
                 try { db.updateLobbyPreview(this.id, null); } catch (e) { /* ignore */ }
             }
@@ -816,30 +844,33 @@ class Room {
         }
 
         // Heal the tracks and bans whose cached title/artist were cleared by the
-        // 28-day TOS cleanup, so this viewer sees real metadata instead of
-        // loading skeletons. No-op (no API call) when nothing is missing.
+        // TOS cleanup, so this viewer sees real metadata instead of loading
+        // skeletons. No-op (no API call) when nothing is missing.
         this.rehydrateVisibleMetadata().catch(err =>
             logger.error(`[Rehydrate] Room ${this.id} failed:`, err));
     }
 
     // Re-fetch metadata for the currently-playing track and for whatever is in
     // the queue, the review list, the library or among the bans and had its
-    // cached title nulled by the 28-day cleanup. Keyed on "title is missing",
+    // cached title nulled by the daily cleanup. Keyed on "title is missing",
     // not age, so it reliably fills gaps and skips work otherwise. Also asks
     // about what nobody looked up under the rules for videos yet (unchecked).
-    // Cheap: one batched YouTube call per 50 ids the videos table cannot tell,
+    // Cheap: one batched YouTube call per 47 ids the videos table cannot tell,
     // and only the first viewer after a dormant gap pays for it — once healed,
-    // later joins find nothing missing and return immediately.
+    // later joins find nothing missing and return immediately. A current track
+    // that waits for the answer (waitsForCheck) begins with it.
     async rehydrateVisibleMetadata() {
-        if (this.isRehydrating) return;
+        // What else there is to ask waits with the current track, until
+        // tickWaiting asks again.
+        if (this.isRehydrating || this.waitsWithoutAnswer()) return;
 
         const ids = [];
         const seen = new Set();
         const collect = (track) => {
             // A programme entry gets its title from the programme's check, and
             // its duration is its end point, not the video's length. Of a TikTok
-            // YouTube knows nothing.
-            if (track && (track.programmeId || isTikTokKey(track.videoId))) return;
+            // YouTube knows nothing, and what the operator blocked gets none.
+            if (track && (track.programmeId || isTikTokKey(track.videoId) || isBlocked(track.videoId))) return;
             if (track && track.videoId && (!track.title || this.unchecked.has(track.videoId)) && !seen.has(track.videoId)
                 && Date.now() >= (this.askAgainAt.get(track.videoId) || 0)) {
                 seen.add(track.videoId);
@@ -852,6 +883,11 @@ class Room {
         for (const track of this.state.history) if (Date.now() - track.playedAt < LIBRARY_SHOWS_MS) collect(track);
         for (const ban of this.state.bannedVideos) collect(ban);
         if (ids.length === 0) return;
+        // What waits to play is not to wait for all of them: the first question
+        // is about it and what comes next, and the rest follows once that one
+        // is answered (see the end).
+        const later = this.waitsForCheck() ? ids.splice(ASKED_AT_ONCE) : [];
+        for (const id of later) seen.delete(id);
 
         this.isRehydrating = true;
         try {
@@ -860,7 +896,6 @@ class Room {
             for (const id of ids) {
                 const video = videoWithTitle(id);
                 if (!video) continue;
-                this.unchecked.delete(id);
                 const { title, artist, thumbnail, duration, fetched_at } = video;
                 fresh.set(id, { title, artist, thumbnail, duration, fetched_at });
             }
@@ -880,7 +915,7 @@ class Room {
             const resolved = ids.filter(id => fresh.get(id)).length;
 
             const apply = (track) => {
-                if (!track || !track.videoId || track.title || track.programmeId) return track;
+                if (!track || !track.videoId || track.title || track.programmeId || isBlocked(track.videoId)) return track;
                 const meta = fresh.get(track.videoId);
                 return meta ? { ...track, ...meta } : track;
             };
@@ -903,8 +938,9 @@ class Room {
             //   • index 0 — it mirrors the now-playing currentTrack, and tick()/skip
             //     logic assumes queue[0] is current; removing it would desync playback.
             //     The playing copy is left in place too (PLAYBACK_ERROR handles that),
-            //     unless it may not play here: see the end. While a programme block
-            //     plays, it is only the track the block interrupted, and it goes.
+            //     unless it may not play here or has waited for this answer: see the
+            //     end. While a programme block plays, it is only the track the block
+            //     interrupted, and it goes.
             const isConfirmedGone = (track) =>
                 !!track && (!track.title || neverAsked.has(track.videoId)) && seen.has(track.videoId) && !fresh.has(track.videoId);
 
@@ -936,9 +972,11 @@ class Room {
             replace('history', this.state.history.filter((track) => !isConfirmedGone(track)).map(applyUnderItsId));
             replace('bannedVideos', this.state.bannedVideos.map(applyUnderItsId));
 
+            this.noteChecked(ids.filter((id) => fresh.get(id)));
             // A video that may not play here gives no error in the player.
             const playing = this.state.currentTrack;
-            if (playing && !playing.programmeId && refused.has(playing.videoId)) this.dropCurrentTrack();
+            if (playing && !playing.programmeId
+                && (refused.has(playing.videoId) || (this.waitsForCheck() && isConfirmedGone(playing)))) this.dropCurrentTrack();
 
             if (resolved < ids.length) {
                 logger.warn(`[Rehydrate] Room ${this.id}: filled ${resolved}/${ids.length} — ${ids.length - resolved} unresolved (YOUTUBE_API_KEY missing/quota, or videos unavailable).`);
@@ -948,6 +986,99 @@ class Room {
         } finally {
             this.isRehydrating = false;
         }
+        if (later.length > 0) await this.rehydrateVisibleMetadata();
+    }
+
+    // ---- A current track that nobody has looked at yet (video-rules.js) ----
+
+    // Whether the current track waits for YouTube to say that it may play here.
+    // Until then it plays for nobody. In an Apple Music room there is none
+    // (unchecked), an entry of the programme has its own check, and without a
+    // key there is nobody to ask.
+    waitsForCheck() {
+        const { currentTrack } = this.state;
+        return !!this.apiKey && !!currentTrack && !currentTrack.programmeId && this.unchecked.has(currentTrack.videoId);
+    }
+
+    // Whether it waits although YouTube was asked about it a moment ago: there
+    // was no answer. In a minute it is asked again (UNANSWERED_ASK_AGAIN_MS).
+    waitsWithoutAnswer() {
+        return this.waitsForCheck() && Date.now() < (this.askAgainAt.get(this.state.currentTrack.videoId) || 0);
+    }
+
+    // The state as everybody is told of it: while the current track waits,
+    // there is none. It is still the first one in the queue.
+    shownState() {
+        return this.waitsForCheck() ? { ...this.state, currentTrack: null, isPlaying: false, progress: 0 } : this.state;
+    }
+
+    // Another track comes up. Whether it has to wait, the videos table says,
+    // however the track got here: while nobody is here the Auto-DJ takes songs
+    // unasked, and another channel may have heard since that a video may not
+    // play.
+    noteWhetherChecked(track) {
+        if (!track || track.programmeId || this.metadata.provider === 'apple') return;
+        if (this.uncheckedAmong([track]).has(track.videoId)) this.unchecked.add(track.videoId);
+        else this.unchecked.delete(track.videoId);
+    }
+
+    // The ids of these tracks that YouTube has to be asked about, as the videos
+    // table says now. If that cannot be read: as far as the room knows.
+    uncheckedAmong(tracks) {
+        const ids = tracks.map((track) => track.videoId);
+        try {
+            return new Set(db.uncheckedVideos(ids));
+        } catch (err) {
+            logger.error({ err }, `[Room ${this.id}] Could not read which videos were checked`);
+            return new Set(ids.filter((id) => this.unchecked.has(id)));
+        }
+    }
+
+    // These videos may play here. A current track that has waited to hear that
+    // begins where it stands, or stands there if the room is paused.
+    noteChecked(videoIds) {
+        const waited = this.waitsForCheck();
+        for (const id of videoIds) this.unchecked.delete(id);
+        if (!waited || this.waitsForCheck()) return;
+        this.setTrackPosition(this.state.progress || 0);
+        const { currentTrack, isPlaying, progress } = this.state;
+        this.broadcastDelta({ currentTrack, isPlaying, progress });
+    }
+
+    // Once a second while the current track waits (tick). Its clock stands
+    // still until the videos table knows it, whoever asked YouTube. When that
+    // gave no answer, the next one the table knows goes first, and this one
+    // after it. With none the Auto-DJ adds one from the library. Without that
+    // the room waits, and asks again in a minute.
+    tickWaiting() {
+        this.setTrackPosition(this.state.progress || 0);
+        const { startedAt, ...waiting } = this.state.currentTrack;
+        const upcoming = this.state.queue.slice(1);
+        const unchecked = this.uncheckedAmong([waiting, ...upcoming]);
+        if (!unchecked.has(waiting.videoId)) {
+            this.noteChecked([waiting.videoId]);
+            return;
+        }
+        if (!this.hasViewers()) return;
+        if (!this.waitsWithoutAnswer()) {
+            this.rehydrateVisibleMetadata().catch((err) => logger.error({ err }, `[Room ${this.id}] Asking about the current track failed`));
+            return;
+        }
+        const next = upcoming.find((track) => !unchecked.has(track.videoId));
+        if (!next) {
+            // It looks once. If the library has none either, it looks again
+            // after the next question.
+            const { autoRefill, history, isRefilling } = this.state;
+            const question = this.askAgainAt.get(waiting.videoId);
+            if (!autoRefill || history.length === 0 || isRefilling || this.refilledFor === question) return;
+            this.refilledFor = question;
+            this.populateQueueFromHistory({ checkedOnly: true });
+            return;
+        }
+        this.refilledFor = null;
+        logger.info(`[Room ${this.id}] No answer about ${waiting.videoId}. ${next.videoId} goes first.`);
+        const currentTrack = { ...next, startedAt: Date.now() };
+        this.updateState({ currentTrack, queue: [currentTrack, waiting, ...upcoming.filter((track) => track !== next)], progress: 0 });
     }
 
     // A socket leaves this channel, whatever comes next: a join that fails, a
@@ -1093,12 +1224,14 @@ class Room {
     // viewer who may see nothing of them: an empty one would tell that
     // something waits for approval.
     changesMessage({ whole, keys }, viewer) {
+        const state = this.shownState();
         const payload = {};
-        if (!whole) for (const key of keys) payload[key] = this.state[key];
+        if (!whole) for (const key of keys) payload[key] = state[key];
         // When a programme block starts or ends, the queue stays as it is, but
         // whoever blocks people may see another one (projectTrack).
         if ('currentTrack' in payload && (viewer.blocks || viewer.blockedTags)) payload.queue = this.state.queue;
-        const seen = projectState(whole ? this.state : payload, viewer, this.metadata.owner_id, !this.isProgrammePlaying());
+        const headPlays = !this.isProgrammePlaying() && !this.waitsForCheck();
+        const seen = projectState(whole ? state : payload, viewer, this.metadata.owner_id, headPlays);
         if (Object.keys(seen).length === 0) return null;
         return JSON.stringify({ type: whole ? "state" : "state_delta", payload: seen });
     }
@@ -1200,13 +1333,20 @@ class Room {
     setTrackPosition(seconds) {
         const track = this.state.currentTrack;
         if (!track) return;
-        this.state.currentTrack = { ...track, startedAt: Date.now() - (seconds * 1000) };
-        if (this.state.queue[0] && this.state.queue[0].id === track.id) {
-            this.state.queue = [this.state.currentTrack, ...this.state.queue.slice(1)];
+        const startedAt = Date.now() - (seconds * 1000);
+        const [head, ...upcoming] = this.state.queue;
+        if (!head || head.id !== track.id) {
+            this.state.currentTrack = { ...track, startedAt };
+            return;
         }
+        // The votes are in the queue: that is where people see it while it
+        // waits for YouTube (shownState), and this runs every second then.
+        this.state.currentTrack = { ...track, score: head.score, voters: head.voters, startedAt };
+        this.state.queue = [this.state.currentTrack, ...upcoming];
     }
 
     updateState(newState) {
+        const waited = this.waitsForCheck();
         // A pause stops the clock of the current track, play starts it again
         // where it stopped. The clock is startedAt: left alone, a pause counted
         // as played time, and a long one skipped the track on play (14.11.2026).
@@ -1232,12 +1372,16 @@ class Room {
             // Who plays it is told anew: a queue track that a block
             // interrupted comes back after the block with the same id.
             this.playingOn = { trackId: null, sockets: new Set(), reports: 0, by: new Map() };
+            this.noteWhetherChecked(newState.currentTrack);
         }
         if (newState.isPlaying || newState.currentTrack) this.nextTrackWaits = false;
         const before = this.state;
         this.state = { ...before, ...newState };
         if (trackChanged) this.persistLobbyPreview();
-        this.broadcastDelta(newState);
+        // One begins or ends to wait for YouTube: that changes all three for
+        // those who are told (shownState).
+        const { currentTrack, isPlaying, progress } = this.state;
+        this.broadcastDelta(waited === this.waitsForCheck() ? newState : { ...newState, currentTrack, isPlaying, progress });
         // What leaves a list leaves the disk at once: after a crash it would be
         // back, and with it the name of whoever suggested it.
         if (SAVED_LISTS.some((list) => list in newState && hasLostEntry(before[list], newState[list]))) this.saveState();
@@ -1371,6 +1515,10 @@ class Room {
         }
         // While a block of the programme runs, it says what plays, not the queue.
         if (this.tickProgramme()) return;
+        if (this.waitsForCheck()) {
+            this.tickWaiting();
+            return;
+        }
         // An Apple room holds still while no host player can play.
         this.followApplePlayer();
         if (this.state.waitingForHost) return;
@@ -1444,7 +1592,9 @@ class Room {
         }
     }
 
-    async populateQueueFromHistory() {
+    // checkedOnly: one song that may play without asking YouTube, for a room
+    // that gets no answer from it (tickWaiting).
+    async populateQueueFromHistory({ checkedOnly = false } = {}) {
         if (this.state.isRefilling) {
             logger.info(`[AutoRefill] Already refilling, skip.`);
             return;
@@ -1485,16 +1635,17 @@ class Room {
 
             // User: "Fill the playlist with half of its queue size."
             const targetFillSize = Math.floor((maxQueueSize > 0 ? maxQueueSize : 50) / 2); // Default to 25 if unlimited
-            let needed = targetFillSize;
+            const needed = checkedOnly ? 1 : targetFillSize;
 
             // 2. Filter Candidates (Repetition, Duration)
 
             // Deduplicate history for the candidate pool to avoid frequency bias
             const uniqueHistoryMap = new Map();
             history.forEach(track => uniqueHistoryMap.set(track.videoId, track));
-            // A TikTok comes back only where nothing else has played: whether it
+            const unchecked = checkedOnly ? this.uncheckedAmong(history) : new Set();
+            const played = Array.from(uniqueHistoryMap.values()).filter((track) => !unchecked.has(track.videoId));
+            // A TikTok comes back only where there is nothing else: whether it
             // is still there shows no sooner than in its player.
-            const played = Array.from(uniqueHistoryMap.values());
             const songs = played.filter((track) => !isTikTokKey(track.videoId));
             const uniqueHistory = songs.length > 0 ? songs : this.state.allowTikTok && !musicOnly ? played : [];
 
@@ -1502,7 +1653,11 @@ class Room {
             // If unique history is small, we might just re-add same songs?
             // "If there is less than half of the queue size in history, add the total amount of songs"
 
-            const shuffledHistory = shuffleArray([...uniqueHistory]);
+            // One at a time, chance would bring back what has just played: then
+            // the song that was played longest ago.
+            const shuffledHistory = checkedOnly
+                ? uniqueHistory.sort((a, b) => (a.playedAt || 0) - (b.playedAt || 0))
+                : shuffleArray([...uniqueHistory]);
 
             const candidates = [];
 
@@ -1584,9 +1739,9 @@ class Room {
             }
 
             // 3. Check Video Availability
-            // Skip API validation when no viewers to save quota. Note: the 28-day
-            // cleanup only NULLs the videos table (rows/IDs persist), so candidates
-            // here may carry null title/artist. That's fine — when no one is watching
+            // Skip API validation when no viewers to save quota. Note: the daily
+            // cleanup NULLs the titles that are too old, so candidates here may
+            // carry null title/artist. That's fine — when no one is watching
             // we don't re-fetch, and the next viewer's rehydrateVisibleMetadata() fills
             // the gaps on join. Full API validation also runs here when viewers are present.
             // Apple's catalog has no daily quota, and an Apple pick that the
@@ -1595,7 +1750,7 @@ class Room {
             // either: the Auto-DJ would ask about the same few songs all day
             // (see handlePlaybackError).
             const hostFailing = this.failedTrackStreak >= REQUEUE_FROM_STREAK;
-            const validVideos = ((this.hasViewers() && !hostFailing) || this.metadata.provider === 'apple')
+            const validVideos = (!checkedOnly && this.hasViewers() && !hostFailing) || this.metadata.provider === 'apple'
                 ? await this.checkVideoAvailability(videoIdsToCheck)
                 : new Map(videoIdsToCheck.map(id => [id, null]));
             if (this.destroyed) return;
@@ -1639,7 +1794,7 @@ class Room {
                 const cleanedHistory = this.state.history.filter(t => !invalidVideoIds.has(t.videoId));
                 this.updateState({ history: cleanedHistory });
                 // From the stored library too, or they come back when the room loads again.
-                this.forgetInHistoryDb(invalidVideoIds);
+                this.forgetInHistoryDb([...invalidVideoIds]);
                 logger.info(`[AutoRefill] Removed ${invalidVideoIds.size} invalid videos from history.`);
             }
 
@@ -1782,19 +1937,20 @@ class Room {
         // YouTube cannot be asked about a TikTok.
         const validVideos = new Map(mayPlay.filter(isTikTokKey).map((id) => [id, null]));
 
-        const chunkSize = 50;
-        for (let i = 0; i < videoIds.length; i += chunkSize) {
+        for (let i = 0; i < videoIds.length; i += ASKED_AT_ONCE) {
             // A room destroyed meanwhile asks no more and caches nothing.
             if (this.destroyed) return unchecked();
-            const chunk = videoIds.slice(i, i + chunkSize);
-            youtubeQuota.noteLookup();
+            const chunk = videoIds.slice(i, i + ASKED_AT_ONCE);
             try {
-                const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${chunk.join(',')}&part=status,snippet,contentDetails&key=${this.apiKey}`;
+                const witnesses = db.lastConfirmedVideos(chunk, WITNESSES);
+                youtubeQuota.startLookup();
+                const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${[...chunk, ...witnesses].join(',')}&part=status,snippet,contentDetails&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, { signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS) });
 
                 if (!response.ok) {
                     const errorBody = await response.text().catch(() => '');
                     logger.error(`[AutoRefill] API returned HTTP ${response.status}: ${errorBody.slice(0, 200)}`);
+                    noteRefusedLookup(errorBody);
                     for (const id of chunk) validVideos.set(id, null);
                     continue;
                 }
@@ -1802,51 +1958,49 @@ class Room {
                 const data = await response.json();
                 if (this.destroyed) return unchecked();
 
-                // What YouTube does not return counts as gone and is deleted
-                // for good. Nothing at all for several videos is rather a
-                // faulty answer: they count as not checked.
-                if (!data.items || (data.items.length === 0 && chunk.length > 3)) {
-                    logger.warn(`[AutoRefill] API returned none of ${chunk.length} video(s).`);
-                    for (const id of chunk) validVideos.set(id, null);
-                } else {
-                    for (const item of data.items) {
-                        const status = item.status;
-                        if (status) {
-                            if (status.privacyStatus === 'private') continue;
-                            if (status.uploadStatus === 'rejected') continue;
-                            if (refusalOf(item)) {
-                                refused.add(item.id);
-                                db.refuseVideo(item.id);
-                                continue;
-                            }
-
-                            const snippet = item.snippet;
-                            const freshData = snippet ? {
-                                thumbnail: snippet.thumbnails?.high?.url || snippet.thumbnails?.default?.url,
-                                title: snippet.title,
-                                artist: snippet.channelTitle,
-                                duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
-                                fetched_at: unixNow(),
-                            } : null;
-
-                            validVideos.set(item.id, freshData);
-
-                            if (snippet) {
-                                try {
-                                    db.upsertVideo({
-                                        id: item.id,
-                                        title: snippet.title,
-                                        artist: snippet.channelTitle,
-                                        thumbnail: freshData.thumbnail,
-                                        duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
-                                        category_id: snippet.categoryId || null,
-                                        language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
-                                    });
-                                } catch (e) { /* ignore cache refresh errors */ }
-                            }
+                const items = new Map((data.items || []).map((item) => [item.id, item]));
+                const found = chunk.map((id) => items.get(id)).filter(Boolean);
+                // What YouTube does not return is gone, and stays out of
+                // validVideos: it is deleted for good. Missing from a faulty
+                // answer it counts as not checked.
+                if (!data.items || !isSound(items, witnesses, videoIds.length)) {
+                    logger.warn(`[AutoRefill] A faulty answer with ${found.length} of ${chunk.length} video(s).`);
+                    for (const id of chunk) if (!items.has(id)) validVideos.set(id, null);
+                }
+                for (const item of found) {
+                    const { status, snippet } = item;
+                    if (status) {
+                        if (isGone(item)) continue;
+                        if (refusalOf(item)) {
+                            refused.add(item.id);
+                            db.refuseVideo(item.id);
+                            continue;
                         }
                     }
-                    // IDs not returned by the API are genuinely deleted/private — leave them out of validVideos
+                    if (!status || !snippet) { // It does not say enough.
+                        validVideos.set(item.id, null);
+                        continue;
+                    }
+
+                    const freshData = {
+                        thumbnail: thumbnailOf(snippet),
+                        title: snippet.title,
+                        artist: snippet.channelTitle,
+                        duration: item.contentDetails ? parseDuration(item.contentDetails.duration) : null,
+                        fetched_at: unixNow(),
+                    };
+                    validVideos.set(item.id, freshData);
+                    try {
+                        db.upsertVideo({
+                            id: item.id,
+                            title: snippet.title,
+                            artist: snippet.channelTitle,
+                            thumbnail: freshData.thumbnail,
+                            duration: freshData.duration,
+                            category_id: snippet.categoryId || null,
+                            language: snippet.defaultAudioLanguage || snippet.defaultLanguage || null,
+                        });
+                    } catch (e) { /* ignore cache refresh errors */ }
                 }
             } catch (e) {
                 logger.error("[AutoRefill] API Check Failed:", e);
@@ -2165,8 +2319,8 @@ class Room {
         if (!programme) return;
         this.programme = programme;
         this.leaveOutBlocked();
-        // Past the 28 days the block is long over, and its lengths and the
-        // host's country are cleared: nothing to ask YouTube about.
+        // That long after its start the block is long over, and its lengths and
+        // the host's country are cleared: nothing to ask YouTube about.
         if (Date.now() - programme.startsAt >= programmes.KEEP_MS) {
             this.programmeChecked = true;
             this.publishProgramme();
@@ -2258,7 +2412,7 @@ class Room {
     // Asks YouTube about the programme's videos: one videos.list call per 50,
     // one quota unit each. Only videos without a recent answer, or all of them
     // shortly before the start (`fresh`). Titles also go to the videos cache,
-    // which the 28-day cleanup covers. `follows`: a check for an earlier state
+    // which the daily cleanup covers. `follows`: a check for an earlier state
     // of the list has just ended (below).
     async refreshProgrammeChecks({ fresh = false, follows = false } = {}) {
         const programme = this.programme;
@@ -2389,12 +2543,15 @@ class Room {
             const askedAt = Date.now();
             try {
                 const url = `https://www.googleapis.com/youtube/v3/videos?id=${chunk.join(',')}&part=snippet,status,contentDetails&key=${this.apiKey}`;
-                youtubeQuota.noteLookup();
+                youtubeQuota.startLookup();
                 const response = await fetch(url, {
                     headers: { 'Referer': process.env.URL || 'https://cuevote.com' },
                     signal: AbortSignal.timeout(PROGRAMME_CHECK_TIMEOUT_MS),
                 });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                if (!response.ok) {
+                    noteRefusedLookup(await response.text());
+                    throw new Error(`HTTP ${response.status}`);
+                }
                 const data = await response.json();
                 if (this.destroyed) break;
                 const found = new Map((data.items || []).map(item => [item.id, item]));
@@ -2436,7 +2593,7 @@ class Room {
     }
 
     // Without an answer from YouTube (no key, no answer, no call left): the
-    // videos cache, if YouTube was asked within the last 28 days whether the
+    // videos cache, if YouTube was asked lately (MAX_METADATA_AGE_S) whether the
     // video may play here (video-rules.js) and it knows the length. If YouTube
     // refuses it since, the player's error skips it.
     cachedProgrammeCheck(id) {
@@ -2504,7 +2661,7 @@ class Room {
         // From the start on the lengths are fixed (schedule()), also when no
         // entry has one: a block that could not be checked by then stays
         // over, and a check after a restart does not start it halfway through.
-        // Not past the 28 days, after which the cleanup clears them.
+        // Not once it is so long ago that the cleanup clears them.
         if (!programme.lengths && programme.endedAt == null && now >= programme.startsAt
             && now - programme.startsAt < programmes.KEEP_MS) {
             const held = this.programmeCheckHeld();
@@ -2887,11 +3044,11 @@ class Room {
         // Title and artist come from the server, never from the payload. The
         // client used to supply both the cache key AND the search term, which
         // let anyone write an arbitrary result list under a popular track's id —
-        // platform-wide, for the 30 days the cache lives, and from there into
+        // platform-wide, for as long as the cache lives, and from there into
         // real queues via autoRefill. Resolving against the room's own tracks
         // (falling back to the videos table for one that just rotated out) pins
         // the search to metadata we already hold for that exact id.
-        // Either may be without its title (28-day cleanup, cacheSearchTerm).
+        // Either may be without its title (daily cleanup, cacheSearchTerm).
         const known = [this.findRoomTrack(videoId), db.getVideo(videoId)].find((video) => video && video.title);
         if (!known) {
             ws.send(JSON.stringify({ type: "error", message: "Unknown video." }));
@@ -2904,7 +3061,7 @@ class Room {
             const cached = db.getRelatedVideos(videoId);
             if (cached) {
                 const age = Math.floor(Date.now() / 1000) - cached.fetched_at;
-                if (age < 2592000) {
+                if (age <= MAX_METADATA_AGE_S) {
                     const suggestions = await this.thatMayPlay(videoId, cached.data);
                     if (this.destroyed) return;
                     ws.send(JSON.stringify({ type: "SUGGESTION_RESULT", payload: { sourceVideoId: videoId, suggestions } }));
@@ -2934,7 +3091,7 @@ class Room {
             }
 
             const apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&videoCategoryId=10&maxResults=6&key=${this.apiKey}`;
-            logger.info("[Suggestions] Fetching Search for query:", encodeURIComponent(query));
+            logger.info(`[Suggestions] Searching for videos like ${videoId}.`);
 
             const response = await fetch(apiUrl, {
                 headers: { 'Referer': process.env.URL || 'https://cuevote.com' },
@@ -2956,7 +3113,7 @@ class Room {
                         videoId: item.id.videoId,
                         title: item.snippet.title,
                         artist: item.snippet.channelTitle,
-                        thumbnail: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.default?.url
+                        thumbnail: thumbnailOf(item.snippet)
                     }));
 
                 // Save to Cache
@@ -3236,11 +3393,11 @@ class Room {
             };
 
         } else if (this.apiKey) {
-            youtubeQuota.noteLookup();
             // Words that were just searched for are kept, unless the first hit may
             // not play here and nobody has looked at the others.
             let isLeftOpen = false;
             try {
+                youtubeQuota.startLookup();
                 const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=contentDetails,snippet,status&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, {
                     headers: {
@@ -3249,6 +3406,7 @@ class Room {
                     signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS),
                 });
                 const data = await response.json();
+                noteRefusedLookup(data);
                 let [videoData] = data.items || [];
                 // Videos that play in no channel (video-rules.js)
                 const refusal = videoData && refusalOf(videoData);
@@ -3317,7 +3475,7 @@ class Room {
                         videoId: videoId,
                         title: videoData.snippet.title,
                         artist: videoData.snippet.channelTitle,
-                        thumbnail: videoData.snippet.thumbnails.high?.url || videoData.snippet.thumbnails.default?.url,
+                        thumbnail: thumbnailOf(videoData.snippet),
                         duration: durationInSeconds,
                         score: 0,
                         voters: {},
@@ -3368,8 +3526,9 @@ class Room {
 
     // What YouTube says about these videos: items of videos.list, in this order.
     async askAboutVideos(videoIds, signal) {
-        youtubeQuota.noteLookup();
+        youtubeQuota.startLookup();
         const { items, error } = await askYouTube(this.apiKey, 'videos', { id: videoIds.join(','), part: 'contentDetails,snippet,status' }, signal);
+        noteRefusedLookup({ error });
         if (!items) throw new Error(error?.message || 'no items');
         return items.sort((a, b) => videoIds.indexOf(a.id) - videoIds.indexOf(b.id));
     }
@@ -3454,7 +3613,8 @@ class Room {
             const other = await this.otherVersionAmong(video, found.items.map(item => item.id.videoId), signal);
             // An answer without any video says nothing about this one. "None" is kept
             // for a week: the sound may come later, or was missing from the answer.
-            if (found.items.length > 0) db.cacheSearchTerm(videoLink(videoId), other ? other.id : videoId, other ? 28 : 7);
+            if (other) db.cacheSearchTerm(videoLink(videoId), other.id);
+            else if (found.items.length > 0) db.cacheSearchTerm(videoLink(videoId), videoId, 7);
             if (!listens()) return null;
             return other ? { videoId: other.id, code: codeOf(video) } : none;
         } catch (err) {
@@ -3657,7 +3817,7 @@ class Room {
             const titleToCheck = track.title.toLowerCase().trim();
 
             // Check Queue + recent History. Skip entries whose title was cleared by
-            // the 28-day metadata cleanup (null) — t.title.toLowerCase() would throw.
+            // the metadata cleanup (null) — t.title.toLowerCase() would throw.
             const queueTitles = this.state.queue.filter(t => t.title);
             const historyToCheck = this.state.history.slice(-cooldown).filter(t => t.title);
 
@@ -3690,7 +3850,7 @@ class Room {
             const isKnown = this.knownVideos.has(track.videoId);
             if (this.state.autoApproveKnown && isKnown) {
                 // Auto-approve: Skip adding to pending, proceed to queue
-                logger.info(`[Auto-Approve] Video ${track.title} (${track.videoId}) is known. Bypassing review.`);
+                logger.info(`[Auto-Approve] Video ${track.videoId} is known. Bypassing review.`);
                 // Fallthrough to add to queue and send success at the end
             } else {
                 // Others of theirs may have come in during the lookup.
@@ -3791,9 +3951,10 @@ class Room {
     // ended last can still be reported, blocked or removed: somebody may be
     // writing a report just then, and a host's first step with a bad song is to
     // take it off. When the next one ends, only the guest's tag is left. One
-    // that could not play does not count: nobody heard it.
+    // that could not play, or still waits for YouTube to say whether it may,
+    // does not count: nobody heard it.
     libraryAfter(track) {
-        if (!track) return this.state.history;
+        if (!track || this.waitsForCheck()) return this.state.history;
         const played = forLibrary(track);
         dbAsync.addToRoomHistory(this.id, played); // in the worker thread
         return [...this.state.history.map(withoutGuest), played].slice(-200);
@@ -3817,10 +3978,13 @@ class Room {
 
     // The operator blocked this video or song everywhere (video-rules.js): it
     // leaves what plays and what is still to come, the review list and the
-    // library, and the programme skips it. Returns whether the channel had it.
-    // The database keeps it: a room leaves it out when it loads.
+    // library, and the programme skips it. An owner's ban on it stays, without
+    // the title. Returns whether the channel had it. The database keeps it: a
+    // room leaves it out when it loads.
     dropBlocked(videoId) {
         const stays = (track) => !track || track.videoId !== videoId;
+        const bannedVideos = this.state.bannedVideos.map(withoutBlockedTitle);
+        if (bannedVideos.some((ban, i) => ban !== this.state.bannedVideos[i])) this.updateState({ bannedVideos });
         const { currentTrack, queue, pendingSuggestions, history } = this.state;
         const tracks = [currentTrack, ...queue, ...pendingSuggestions, ...history];
         // Another version of its song stays, without the link to it (projectTrack).
@@ -3843,6 +4007,96 @@ class Room {
             this.tickProgramme();
         }
         return true;
+    }
+
+    // Every track here as `change` returns it, or null for one that leaves its
+    // list. Everybody hears once what is new. `isCurrent`: it is the current
+    // track, or the copy of it at the head of the queue.
+    changeTracks(change) {
+        const news = {};
+        const { currentTrack } = this.state;
+        const headPlays = !this.isProgrammePlaying();
+        const current = currentTrack && change(currentTrack, { list: 'currentTrack', isCurrent: true });
+        if (current !== currentTrack) news.currentTrack = current;
+        for (const list of TRACK_COLLECTIONS) {
+            const before = this.state[list];
+            const after = before.map((track, i) => change(track, { list, isCurrent: headPlays && list === 'queue' && i === 0 }))
+                .filter(Boolean);
+            if (after.length < before.length || after.some((track, i) => track !== before[i])) news[list] = after;
+        }
+        if (Object.keys(news).length > 0) this.updateState(news);
+    }
+
+    // YouTube was asked again about the stored videos (youtube-renewal.js).
+    // `renewed` may play and have a new title in the videos table. `leaving`
+    // are gone or may not play here any more: they leave the queue, the review
+    // list, the library and what the owner approved before. A ban stays. What
+    // somebody is watching plays on: if it cannot, the player says so
+    // (handlePlaybackError). An entry of the programme has its own check.
+    // What YouTube did not have today for the first time is in neither of the
+    // two. When such a track comes up, the videos table says that it has to
+    // wait. A current one that nobody is watching waits from now on.
+    takeRenewal(renewed, leaving) {
+        for (const id of this.knownVideos) if (leaving.has(id)) this.knownVideos.delete(id);
+        this.changeTracks((track, { list, isCurrent }) => {
+            if (track.programmeId) return track;
+            if (leaving.has(track.videoId)) return isCurrent || list === 'bannedVideos' ? track : null;
+            return (renewed.has(track.videoId) && withStoredTitle(track, isCurrent)) || track;
+        });
+        const { currentTrack, isPlaying, progress } = this.state;
+        if (!currentTrack || currentTrack.programmeId || this.isWatched()) return;
+        if (leaving.has(currentTrack.videoId)) {
+            this.dropCurrentTrack();
+        } else if (!this.waitsForCheck()) {
+            this.noteWhetherChecked(currentTrack);
+            if (this.waitsForCheck()) this.broadcastDelta({ currentTrack, isPlaying, progress });
+        }
+    }
+
+    // Whether somebody is watching the current track. In an empty channel only
+    // its clock goes on.
+    isWatched() {
+        return !!this.state.currentTrack && this.state.isPlaying && this.hasViewers() && !this.waitsForCheck();
+    }
+
+    // What YouTube or Apple told goes here as soon as on the disk
+    // (cleanup-helpers.js), also in a channel that never empties. A title that
+    // is too old gives way to the one in the videos table. Without one there
+    // the track counts as never looked at, and they are asked again while
+    // somebody is here. What somebody is watching keeps its title to its end.
+    renewOldTitles() {
+        const watched = this.isWatched() ? this.state.currentTrack.videoId : null;
+        this.changeTracks((entry, { isCurrent }) => {
+            if (entry.programmeId) return entry;
+            const track = withoutOldVersion(entry);
+            const kept = withoutOldTitle(track, unixNow());
+            if (kept === track) return track;
+            const fresh = withStoredTitle(track, isCurrent);
+            if (fresh) return fresh;
+            if (track.videoId === watched) return track;
+            if (this.metadata.provider !== 'apple') this.unchecked.add(track.videoId);
+            return kept;
+        });
+        if (!this.hasViewers()) return;
+        this.rehydrateVisibleMetadata().catch((err) => logger.error({ err }, `[Room ${this.id}] Fetching the titles again failed`));
+    }
+
+    // The same for what YouTube told about the programme. Once the block is
+    // that long over, nobody asks again, and its lengths and the host's country
+    // go as well.
+    renewOldProgrammeData() {
+        const programme = this.programme;
+        if (!programme || this.programmeChecking) return;
+        if (Date.now() - programme.startsAt >= programmes.KEEP_MS) {
+            this.programmeChecks.clear();
+            if (programme.lengths || programme.region) this.programme = { ...programme, lengths: null, region: null };
+            this.publishProgramme();
+            return;
+        }
+        const old = [...this.programmeChecks].filter(([, check]) => isTooOld(check.fetched_at));
+        if (old.length === 0) return;
+        for (const [id] of old) this.programmeChecks.delete(id);
+        this.refreshProgrammeChecks().catch((err) => logger.error({ err }, `[Room ${this.id}] Programme check failed`));
     }
 
     // saveToHistory: false for a track that never played (an Apple item the
@@ -4001,14 +4255,12 @@ class Room {
     }
 
     // Removes these items from the stored library as well, which the room
-    // reads back the next time it loads.
+    // reads back the next time it loads. They are gone, or cannot play here.
     forgetInHistoryDb(videoIds) {
-        for (const videoId of videoIds) {
-            try {
-                db.removeFromRoomHistory(this.id, videoId);
-            } catch (err) {
-                logger.error(`[Room ${this.id}] Failed to remove ${videoId} from the stored history: ${err && err.message}`);
-            }
+        try {
+            db.loseFromRoomHistory(this.id, videoIds);
+        } catch (err) {
+            logger.error(`[Room ${this.id}] Failed to remove ${videoIds.length} video(s) from the stored history: ${err && err.message}`);
         }
     }
 
@@ -4072,14 +4324,15 @@ class Room {
             // parts of it in a row): it has a turn, and a check, of its own.
             if (this.videoStatusChecksInFlight.has(turn)) return;
             this.videoStatusChecksInFlight.add(turn);
-            youtubeQuota.noteLookup();
             try {
+                youtubeQuota.startLookup();
                 const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=status,contentDetails&key=${this.apiKey}`;
                 const response = await fetch(apiUrl, { signal: AbortSignal.timeout(YOUTUBE_TIMEOUT_MS) });
                 const data = await response.json();
 
                 if (!response.ok || data.error) {
                     logger.error("[PlaybackError] YouTube API returned error:", data.error?.message || `HTTP ${response.status}`);
+                    noteRefusedLookup(data);
                     isGenuinelyUnavailable = false;
                     reason = 'check_failed';
                 } else if (data.items && data.items.length > 0) {

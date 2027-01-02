@@ -110,18 +110,16 @@ export default {
 		"startWithCaptions": "Spustiť s titulkami",
 		"searchCountries": "Hľadať krajiny...",
 		"listedNote": "Tento kanál vidia v lobby všetci.",
-		"showHost": "Zobraziť aj moje meno („{line}“)"
+		"showHost": "Zobraziť aj moje meno („{line}“)",
+		"deleteAccountYouTube": "Tým sa nezmažú údaje, ktoré o vás má YouTube alebo Google. Tie zmažete na YouTube alebo vo svojom účte Google.",
+		"privacyPolicy": "Zásady ochrany osobných údajov"
 	},
 	"player": {
 		"errorGeneric": "Pri prehrávaní tohto videa sa vyskytla chyba.",
 		"errorNotFound": "Toto video nie je k dispozícii.",
-		"errorRestricted": "Toto video nie je k dispozícii vo vašej krajine.",
-		"errorIPBlocked": "YouTube obmedzuje prehrávanie v tejto sieti.",
-		"ipBlockTitle": "Nie je možné prehrávať v tejto sieti",
-		"ipBlockMessage": "YouTube obmedzuje prehrávanie videa vo vašej aktuálnej sieti. Skúste prepnúť na mobilné dáta alebo iné Wi-Fi pripojenie.",
-		"ipBlockYouTubeStatus": "youtube.com — Prehrávanie obmedzené",
-		"ipBlockRetry": "Znova načítať",
-		"ipBlockDismiss": "Zavrieť"
+		"errorRestricted": "Toto video tu nie je možné prehrať. YouTube alebo vlastník videa to v tomto prehrávači nepovoľuje.",
+		"ipBlockMessage": "Video sa tu ešte nespustilo. Ak beží reklama, video sa spustí po nej. Ak nie, načítajte stránku znova alebo skúste mobilné dáta či inú sieť Wi-Fi.",
+		"ipBlockRetry": "Znova načítať"
 	},
 	"cookie": {
 		"title": "Načítať YouTube?",
@@ -281,7 +279,7 @@ export default {
 		"inLibrary": "v knižnici",
 		"about": "O knižnici",
 		"info1": "Táto knižnica zobrazuje unikátne skladby prehrané za posledných <strong>28 dní</strong>.",
-		"info2": "Staršie skladby sú skryté pre čerstvosť metadát, ale <strong>nikdy nie sú zmazané</strong>. Funkcia <strong>Automatické Doplnenie</strong> si pamätá celú vašu históriu a automaticky vráti staršie skladby do fronty (a tohto zoznamu), keď je potrebné!",
+		"info2": "Staršie skladby sú skryté, aby údaje zostali aktuálne. Funkcia <strong>Automatické Doplnenie</strong> si ich stále pamätá a v prípade potreby ich automaticky vráti do fronty (a do tohto zoznamu), ak sú stále dostupné.",
 		"empty": "Neboli nájdené žiadne skladby"
 	},
 	"pending": {
@@ -319,9 +317,7 @@ export default {
 		"upNext": "Ďalšie",
 		"queueEmpty": "Fronta je prázdna",
 		"errorNotFound": "Video sa nenašlo",
-		"errorRestricted": "Nedostupné vo vašej krajine",
 		"skippedRestricted": "'{title}' preskočené (nedostupné)",
-		"skippedIPBlocked": "'{title}' preskočené — YouTube obmedzuje túto sieť",
 		"backToNow": "Späť na teraz",
 		"addVideos": "Pridajte videá pre začiatok",
 		"channelSuffix": "Kanál"
@@ -358,7 +354,8 @@ export default {
 		"modalTitle": "Súvisiace videá",
 		"basedOn": "Na základe:",
 		"loading": "Hľadanie podobných videí...",
-		"empty": "Neboli nájdené žiadne návrhy."
+		"empty": "Neboli nájdené žiadne návrhy.",
+		"source": "Z vyhľadávania interpreta na YouTube, v kategórii Hudba. CueVote vynecháva videá, ktoré sa tu nedajú prehrať."
 	},
 	"banned": {
 		"title": "Zakázané videá",
@@ -391,6 +388,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Vyvinuté s YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Hlasy, návrhy a časy programu pochádzajú z CueVote, nie z YouTube.",
+		"votesSuggestions": "Hlasy a návrhy pochádzajú z CueVote, nie z YouTube.",
+		"suggestionsProgramme": "Návrhy a časy programu pochádzajú z CueVote, nie z YouTube.",
+		"suggestions": "Návrhy pochádzajú z CueVote, nie z YouTube.",
+		"programme": "Časy programu pochádzajú z CueVote, nie z YouTube.",
+		"bans": "Zákazy pochádzajú z CueVote, nie z YouTube.",
+		"devices": "Počet pripojených zariadení pochádza z CueVote, nie z YouTube."
+	},
+	"sync": {
+		"label": "Spoločné sledovanie",
+		"lead": "Všetci v tomto kanáli vidia rovnaký okamih videa.",
+		"speed": "Všetci sledujú normálnou rýchlosťou.",
+		"host": "Pretáčať dopredu alebo dozadu môže iba hostiteľ, a to lištou CueVote a nie počas programu.",
+		"own": "Takto to určuje CueVote, nie YouTube.",
+		"watch": "Video si môžete pustiť sami na YouTube: {link}.",
+		"programme": "V programe môže hostiteľ prehrať aj len úsek videa. Hostiteľ určuje, kde sa tento úsek začína a končí."
+	},
+	"remote": {
+		"lead": "Toto zariadenie zobrazuje zoznam.",
+		"browser": "Prehliadače v telefónoch a tabletoch často blokujú video, ktoré sa spustí samo. Preto CueVote prehráva video kanála na počítačoch, na televízoroch a vo svojej aplikácii.",
+		"browserOwn": "Toto obmedzenie určuje CueVote, nie YouTube.",
+		"host": "Video sa prehráva na obrazovke hostiteľa.",
+		"hostOwn": "Takto to určuje CueVote a hostiteľ, nie YouTube.",
+		"watch": "Aktuálne video si môžete pustiť na YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video sa pozastavilo, keď táto karta nebola viditeľná. Nechajte kartu viditeľnú alebo otvorte CueVote vo vlastnom okne, aby ste mohli počúvať ďalej.",
+		"outOfView": "Video pobeží, keď bude prehrávač viditeľný.",
+		"showPlayer": "Zobraziť prehrávač"
 	},
 	"safety": {
 		"more": "Viac",
@@ -613,7 +641,7 @@ export default {
 		"agreeByAccepting": "Prijatím potvrdzujete, že máte aspoň 16 rokov, a súhlasíte s našimi {terms} a s našimi {policy}.",
 		"agreeBySigningIn": "Prihlásením potvrdzujete, že máte aspoň 16 rokov, a súhlasíte s našimi {terms} a s našimi {policy}.",
 		"terms": "podmienkami používania",
-		"changed": "Dňa {date} sme zmenili svoje podmienky používania a zásady ochrany osobných údajov. Novinky: pravidlá pre obsah a programy, ako niečo nahlásiť alebo niekoho zablokovať, čo kvôli tomu ukladáme a doplnenia pre USA, Kanadu a Brazíliu.",
+		"changed": "Dňa {date} sme zmenili svoje podmienky používania a zásady ochrany osobných údajov. Novinky: pravidlá pre obsah a programy, ako niečo nahlásiť alebo niekoho zablokovať, čo kvôli tomu ukladáme, viac o reklame a údajoch na YouTube a doplnenia pre USA, Kanadu a Brazíliu.",
 		"policy": "zásadami ochrany osobných údajov",
 		"autoplay": "Videá vo fronte sa spúšťajú samy."
 	}

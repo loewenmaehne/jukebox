@@ -27,9 +27,11 @@ describe("the operator's command to block a video everywhere", () => {
   let db;
   const said = [];
 
-  // Like a person at the terminal: what they type goes in, what they read comes out.
-  const run = (args = [], { typed = '', env = {} } = {}) => new Promise((resolve) => {
-    const child = execFile(process.execPath, [path.join(dir, 'scripts', 'block-video.js'), ...args], {
+  // What somebody types goes in, and what they read comes out: a person at the
+  // terminal, or, without one, maybe an AI.
+  const TERMINAL = ['--import', 'data:text/javascript,process.stdin.isTTY=process.stdout.isTTY=true'];
+  const run = (args = [], { typed = '', env = {}, terminal = true } = {}) => new Promise((resolve) => {
+    const child = execFile(process.execPath, [...(terminal ? TERMINAL : []), path.join(dir, 'scripts', 'block-video.js'), ...args], {
       cwd: os.tmpdir(), env: { PATH: process.env.PATH, ...env },
     }, (_err, stdout, stderr) => {
       said.push(stdout, stderr);
@@ -107,16 +109,19 @@ describe("the operator's command to block a video everywhere", () => {
     assert.equal((await run(['--undo'], { typed: `${LINK}\n` })).stdout, `Link or id of the video: It was not blocked: https://youtu.be/${VIDEO}\n`);
   });
 
-  it('shows no address when the id came with the call, which an AI can make: only the command that does', async () => {
+  it('shows no address where an AI may have called it, with the id or through a pipe: only the command that does', async () => {
     const played = 'vid00000004'; // it is in no queue any more, but a report says whose it was
     db.insertReport({ kind: 'track', reason: 'spam', target_key: `track:awake:${played}`, room_id: 'awake', video_id: played, target_user: 'g-dancer', reporter: 'somebody' });
-    const { status, stdout, stderr } = await run([played, 'spam']);
-    const command = stdout.trimEnd().split('\n').at(-1);
-    const mail = await new Promise((resolve) => execFile('/bin/sh', ['-c', command], { env: { PATH: `${path.dirname(process.execPath)}:${process.env.PATH}` } }, (_err, out) => resolve(out)));
+    const calls = [await run([played, 'spam']), await run([played, 'spam'], { terminal: false }), await run([], { typed: `${played}\nspam\n`, terminal: false })];
+    const commands = calls.map(({ status, stdout, stderr }) => {
+      assert.deepEqual([status, stderr], [0, '']);
+      assert.match(stdout, /\nOne person had it\. Write to them why it is gone:\n\n.*\n$/);
+      assert.ok(!/@|dancer/.test(stdout), stdout);
+      return stdout.trimEnd().split('\n').at(-1);
+    });
+    assert.equal(new Set(commands).size, 1);
+    const mail = await new Promise((resolve) => execFile('/bin/sh', ['-c', commands[0]], { env: { PATH: `${path.dirname(process.execPath)}:${process.env.PATH}` } }, (_err, out) => resolve(out)));
     await run(['--undo', played]);
-    assert.deepEqual([status, stderr], [0, '']);
-    assert.match(stdout, /\nOne person had it\. Write to them why it is gone:\n\n.*\n$/);
-    assert.ok(!/@|dancer/.test(stdout), stdout);
     assert.match(mail, /\nAdded by somebody whom report #\d+ is about\n/);
     assert.match(mail, /\nMail address: dancer@example\.test\n/);
   });

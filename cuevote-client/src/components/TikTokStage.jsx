@@ -72,7 +72,8 @@ function TikTokPlayer({ track, ref, ...options }) {
 			allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
 			// TikTok wants to know which website shows its player, and no more.
 			referrerPolicy="origin"
-			className="block h-full w-full border-0 bg-black"
+			// Hidden while something lies over it, as YouTube's (index.css).
+			className="cv-player block h-full w-full border-0 bg-black"
 		/>
 	);
 }

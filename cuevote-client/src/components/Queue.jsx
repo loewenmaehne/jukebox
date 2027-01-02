@@ -7,14 +7,16 @@ import { Language } from '../contexts/LanguageContext';
 import { ReorderList } from './ReorderList';
 import { BlockGroup, BlockLine, ListHeading } from './ProgrammeList';
 import { LegalLinks } from './LegalLinks';
-import { hasTikToks } from '../utils/trackKeys';
+import { OwnDataNote } from './OwnDataNote';
+import { hasTikToks, hasYouTubeVideos, isAppleKey } from '../utils/trackKeys';
 
 // The room's list: the block of the programme, if there is one for this
 // viewer, then the titles of the queue that wait. `block` is programmeBlock()
 // (utils/programme.js). `layout`: "phone" has the block as a group; "below",
 // a computer's list under the video, names it in one line; "beside", the list
 // in a column next to the video, has a phone's rows and the same words in two
-// short lines.
+// short lines. `provider`: what the channel plays ('youtube' or 'apple');
+// without it the titles say so themselves.
 export function Queue({
   tracks,
   currentTrack,
@@ -24,7 +26,6 @@ export function Queue({
   onToggleExpand,
   isMinimized,
   onPreview,
-  onPreviewTikTok,
   votesEnabled = true,
   onDelete,
   isOwner = false,
@@ -38,6 +39,7 @@ export function Queue({
   block = null,
   onEditProgramme,
   layout = "below",
+  provider,
 }) {
   const { t } = Language.useLanguage();
   // The current track is in the player bar, not in the list.
@@ -47,6 +49,11 @@ export function Queue({
   const phone = layout === "phone";
   const column = layout === "beside";
   const isMixed = hasTikToks(tracks);
+  // The votes, who suggested a title and the times of a programme stand here
+  // next to titles and pictures from YouTube: the list says first that they
+  // are CueVote's (OwnDataNote). Not in an Apple Music channel.
+  const fromYouTube = provider ? provider !== "apple" : ![currentTrack, ...tracks].some(track => isAppleKey(track?.videoId));
+  const ownDataNote = !isMinimized && fromYouTube && (hasYouTubeVideos(visibleTracks) || !!block);
 
   return (
     // data-room-list: where the programme editor hands the focus back when the
@@ -59,6 +66,8 @@ export function Queue({
         : `translate-y-0 px-3 py-4 opacity-100 ${column ? "" : "sm:px-4"} ${phone ? "space-y-6" : "space-y-3"}`
         }`}
     >
+      {ownDataNote && <OwnDataNote votes={votesEnabled} programme={!!block} className="px-3" />}
+
       {!isMinimized && block && (phone
         ? <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} />
         : <BlockLine programme={programme} block={block} onEdit={onEditProgramme} stacked={column} />)}
@@ -79,7 +88,6 @@ export function Queue({
               onVote={onVote}
               onToggleExpand={onToggleExpand}
               onPreview={onPreview}
-              onPreviewTikTok={onPreviewTikTok}
               showsSource={isMixed}
               showsTikTok
               votesEnabled={votesEnabled}
@@ -119,7 +127,6 @@ Queue.propTypes = {
   onToggleExpand: PropTypes.func.isRequired,
   isMinimized: PropTypes.bool.isRequired,
   onPreview: PropTypes.func,
-  onPreviewTikTok: PropTypes.func,
   votesEnabled: PropTypes.bool,
   onDelete: PropTypes.func,
   isOwner: PropTypes.bool,
@@ -132,4 +139,5 @@ Queue.propTypes = {
   block: PropTypes.object,
   onEditProgramme: PropTypes.func,
   layout: PropTypes.oneOf(["phone", "below", "beside"]),
+  provider: PropTypes.oneOf(["youtube", "apple"]),
 };

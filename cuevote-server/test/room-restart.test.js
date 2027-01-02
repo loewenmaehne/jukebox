@@ -5,6 +5,7 @@
 // and what may not stay in there: whoever deleted their account, and a
 // suggestion that waited for 28 days. For the titles see title-age.test.js.
 
+require('./helpers/no-network');
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -666,8 +667,8 @@ describe('what a room keeps', () => {
       const store = raw.prepare('INSERT INTO videos (id, title, artist, thumbnail, duration, category_id, fetched_at, checked) VALUES (?, ?, ?, ?, ?, ?, ?, 1)');
       const daysAgo = (days) => Math.floor(NOW / 1000 - days * 24 * 60 * 60);
       const [known, old, nothing] = [21, 22, 23].map(videoId);
-      store.run(known, 'Known', 'Artist', 'https://i.ytimg.com/known.jpg', 180, '10', daysAgo(27.9));
-      store.run(old, 'Old', 'Artist', '', 180, '10', daysAgo(28.1));
+      store.run(known, 'Known', 'Artist', 'https://i.ytimg.com/known.jpg', 180, '10', daysAgo(12.9));
+      store.run(old, 'Old', 'Artist', '', 180, '10', daysAgo(13.1));
       store.run(nothing, null, null, null, null, null, daysAgo(1));
 
       const { room, asked } = wake({ bannedVideos: [21, 22, 23, 24].map((n) => nameless(ban(n, 1234))) }, {
@@ -675,7 +676,7 @@ describe('what a room keeps', () => {
       });
       await room.rehydrateVisibleMetadata();
       assert.deepEqual(asked, [[old, nothing, videoId(24)]]);
-      const inTable = { title: 'Known', artist: 'Artist', thumbnail: 'https://i.ytimg.com/known.jpg', duration: 180, fetched_at: daysAgo(27.9) };
+      const inTable = { title: 'Known', artist: 'Artist', thumbnail: 'https://i.ytimg.com/known.jpg', duration: 180, fetched_at: daysAgo(12.9) };
       const metadata = [inTable, fresh(22), fresh(23), fresh(24)];
       assert.deepEqual(room.state.bannedVideos, metadata.map((data, i) => ({ ...ban(21 + i, 1234), ...data })));
     });
@@ -754,8 +755,11 @@ describe('what a room keeps', () => {
         assert.equal(db.getRoomHistory(room.id).length, room.state.history.length);
         return room.state.history.length;
       };
+      db.upsertVideo({ ...fresh(9), id: videoId(9), category_id: '10', language: null });
+      assert.equal(await left(3, { items: [] }), 3, 'not even the one it confirmed last is there (youtube-witnesses.js)');
+      raw.prepare('UPDATE videos SET checked = 0').run();
       assert.equal(await left(4, { items: [] }), 4);
-      assert.equal(await left(3, { items: [] }), 0, 'so few may all be gone');
+      assert.equal(await left(3, { items: [] }), 0, 'so few may all be gone, with none to compare');
       assert.equal(await left(1, {}), 1, 'an answer without a list says nothing');
     });
 

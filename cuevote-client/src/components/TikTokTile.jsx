@@ -8,10 +8,13 @@ import { parseTrackKey } from '../utils/trackKeys';
 import { TIKTOK_ERROR, tikTokPlayerSrc, tikTokSays } from '../utils/tikTokPlayer';
 import { askForTile, dropTile, restTiles, tileLoaded } from '../utils/tikTokTiles';
 
-/** Holds the place of a picture: TikTok gives none of a video. */
+/**
+ * Holds the place of a picture: TikTok gives none of a video. `className` sets
+ * the width, and the shape is that of a still from YouTube (VideoStill.jsx).
+ */
 export function TikTokSign({ className = '' }) {
 	return (
-		<span className={`flex flex-none items-center justify-center rounded-lg bg-raised ${className}`} aria-hidden="true">
+		<span className={`flex aspect-video flex-none items-center justify-center rounded-lg bg-raised ${className}`} aria-hidden="true">
 			<Play size={18} className="text-ink-2" />
 		</span>
 	);

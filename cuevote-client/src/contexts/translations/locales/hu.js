@@ -110,18 +110,16 @@ export default {
 		"startWithCaptions": "Indítás felirattal",
 		"searchCountries": "Országok keresése...",
 		"listedNote": "Ezt a csatornát mindenki látja a lobbyban.",
-		"showHost": "A nevem is jelenjen meg („{line}”)"
+		"showHost": "A nevem is jelenjen meg („{line}”)",
+		"deleteAccountYouTube": "Ez nem törli azokat az adatokat, amelyeket a YouTube vagy a Google tárol rólad. Azokat a YouTube-on vagy a Google-fiókodban törölheted.",
+		"privacyPolicy": "Adatvédelmi irányelvek"
 	},
 	"player": {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",
 		"errorNotFound": "Ez a videó nem érhető el.",
-		"errorRestricted": "Ez a videó nem érhető el az országodban.",
-		"errorIPBlocked": "A YouTube korlátozza a lejátszást ezen a hálózaton.",
-		"ipBlockTitle": "Nem lehet lejátszani ezen a hálózaton",
-		"ipBlockMessage": "A YouTube korlátozza a videólejátszást az aktuális hálózaton. Próbálj átváltani mobiladatra vagy másik Wi-Fi kapcsolatra.",
-		"ipBlockYouTubeStatus": "youtube.com — Lejátszás korlátozva",
-		"ipBlockRetry": "Újratöltés",
-		"ipBlockDismiss": "Bezárás"
+		"errorRestricted": "Ez a videó itt nem játszható le. A YouTube vagy a videó tulajdonosa nem engedélyezi ebben a lejátszóban.",
+		"ipBlockMessage": "A videó itt még nem indult el. Ha hirdetés megy, a videó utána indul. Ha nem, töltsd újra az oldalt, vagy próbáld mobiladattal vagy másik Wi-Fi hálózattal.",
+		"ipBlockRetry": "Újratöltés"
 	},
 	"cookie": {
 		"title": "Betöltöd a YouTube-ot?",
@@ -279,7 +277,7 @@ export default {
 		"inLibrary": "a könyvtárban",
 		"about": "A könyvtárról",
 		"info1": "Ez a könyvtár az elmúlt <strong>28 napban</strong> lejátszott egyedi dalokat jeleníti meg.",
-		"info2": "A régebbi dalok el vannak rejtve az adatok frissessége érdekében, de <strong>soha nem törlődnek</strong>. Az <strong>Automatikus Újratöltés</strong> funkció emlékszik a teljes előzményekre, és szükség esetén automatikusan visszahozza a régebbi dalokat a sorba (és ebbe a listába)!",
+		"info2": "A régebbi dalok el vannak rejtve, hogy az adatok frissek maradjanak. Az <strong>Automatikus Újratöltés</strong> funkció továbbra is emlékszik rájuk, és szükség esetén automatikusan visszahozza őket a sorba (és ebbe a listába), amíg még elérhetők.",
 		"empty": "Nem található dal"
 	},
 	"pending": {
@@ -315,9 +313,7 @@ export default {
 		"upNext": "Következő",
 		"queueEmpty": "A sor üres",
 		"errorNotFound": "A videó nem található",
-		"errorRestricted": "Nem elérhető az országodban",
 		"skippedRestricted": "'{title}' kihagyva (Nem elérhető)",
-		"skippedIPBlocked": "'{title}' kihagyva — A YouTube korlátozza ezt a hálózatot",
 		"backToNow": "Vissza a jelenbe",
 		"addVideos": "Adj hozzá videókat a kezdéshez",
 		"channelSuffix": "Csatorna"
@@ -354,7 +350,8 @@ export default {
 		"modalTitle": "Kapcsolódó videók",
 		"basedOn": "Alapja:",
 		"loading": "Hasonló videók keresése...",
-		"empty": "Nem találhatók javaslatok."
+		"empty": "Nem találhatók javaslatok.",
+		"source": "Az előadóra indított YouTube-keresésből, a Zene kategóriában. A CueVote kihagyja azokat a videókat, amelyek itt nem játszhatók le."
 	},
 	"banned": {
 		"title": "Tiltott videók",
@@ -387,6 +384,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "YouTube-bal fejlesztve"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "A szavazatok, a javaslatok és a műsor időpontjai a CueVote-tól származnak, nem a YouTube-tól.",
+		"votesSuggestions": "A szavazatok és a javaslatok a CueVote-tól származnak, nem a YouTube-tól.",
+		"suggestionsProgramme": "A javaslatok és a műsor időpontjai a CueVote-tól származnak, nem a YouTube-tól.",
+		"suggestions": "A javaslatok a CueVote-tól származnak, nem a YouTube-tól.",
+		"programme": "A műsor időpontjai a CueVote-tól származnak, nem a YouTube-tól.",
+		"bans": "A tiltások a CueVote-tól származnak, nem a YouTube-tól.",
+		"devices": "A csatlakoztatott eszközök száma a CueVote-tól származik, nem a YouTube-tól."
+	},
+	"sync": {
+		"label": "Közös nézés",
+		"lead": "Ezen a csatornán mindenki a videó ugyanazon pillanatát látja.",
+		"speed": "Mindenki normál sebességgel nézi.",
+		"host": "Csak a házigazda tekerhet előre vagy vissza, a CueVote saját sávjával, és műsor közben nem.",
+		"own": "Ez a CueVote-tól ered, nem a YouTube-tól.",
+		"watch": "A videót a YouTube-on egyedül is megnézheted: {link}.",
+		"programme": "Műsorban a házigazda egy videónak csak egy részletét is lejátszhatja. A házigazda dönti el, hol kezdődik és hol ér véget a részlet."
+	},
+	"remote": {
+		"lead": "Ez az eszköz a listát mutatja.",
+		"browser": "A telefonok és táblagépek böngészői gyakran letiltják a magától induló videót. Ezért a CueVote a csatorna videóját számítógépeken, tévéken és a saját alkalmazásában játssza le.",
+		"browserOwn": "Ez a korlátozás a CueVote-tól ered, nem a YouTube-tól.",
+		"host": "A videó a házigazda képernyőjén megy.",
+		"hostOwn": "Ez a CueVote-tól és a házigazdától ered, nem a YouTube-tól.",
+		"watch": "Az aktuális videót a YouTube-on megnézheted: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "A videó szünetelt, amíg ez a lap nem volt látható. Hagyd a lapot látható helyen, vagy nyisd meg a CueVote-ot saját ablakban, hogy tovább hallgathasd.",
+		"outOfView": "A videó akkor játszódik le, amikor a lejátszó látható.",
+		"showPlayer": "Lejátszó megjelenítése"
 	},
 	"safety": {
 		"more": "Továbbiak",
@@ -603,7 +631,7 @@ export default {
 		"agreeByAccepting": "Az „Elfogadom” gombbal megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
 		"agreeBySigningIn": "A bejelentkezéssel megerősíted, hogy legalább 16 éves vagy, és elfogadod a CueVote {terms} és {policy}.",
 		"terms": "Felhasználási feltételeit",
-		"changed": "{date} napján módosítottuk a Felhasználási feltételeinket és az Adatvédelmi irányelveinket. Újdonságok: a tartalomra és a műsorokra vonatkozó szabályok, hogyan jelenthetsz valamit vagy tilthatsz le valakit, mit tárolunk ezzel kapcsolatban, valamint kiegészítések az Egyesült Államokra, Kanadára és Brazíliára vonatkozóan.",
+		"changed": "{date} napján módosítottuk a Felhasználási feltételeinket és az Adatvédelmi irányelveinket. Újdonságok: a tartalomra és a műsorokra vonatkozó szabályok, hogyan jelenthetsz valamit vagy tilthatsz le valakit, mit tárolunk ezzel kapcsolatban, bővebb tájékoztatás a YouTube hirdetéseiről és a YouTube-nál tárolt adatokról, valamint kiegészítések az Egyesült Államokra, Kanadára és Brazíliára vonatkozóan.",
 		"policy": "Adatvédelmi irányelveit",
 		"autoplay": "A sorban lévő videók maguktól elindulnak."
 	}

@@ -10,13 +10,7 @@ import { isAppleKey, isTikTokKey } from "../utils/trackKeys";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { CoverImage } from "./CoverImage";
 import { TikTokSign } from "./TikTokTile";
-
-const buildThumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-// Apple Music artwork may appear with playback or playlists, and reviewing what
-// enters the queue is managing the playlist. Apple items have no YouTube
-// thumbnail to fall back to.
-const artworkFor = (track) => track.thumbnail ?? (isAppleKey(track.videoId) ? null : buildThumbnailUrl(track.videoId));
-const youTubeFallback = (track) => (isAppleKey(track.videoId) ? undefined : buildThumbnailUrl(track.videoId));
+import { VideoStill } from "./VideoStill";
 
 // One thing the host can do with a request: a round button with a line icon.
 // Accepting is the one that stands out, in orange; the others stay quiet and
@@ -69,17 +63,21 @@ RequestRow.propTypes = {
 // like a row of the playlist. One for another version than the music video
 // says so: the host decides about what will play, a still cover as a rule. As
 // in the playlist, the row opens what else can be done about the song and the
-// person (onOpen); the three dots say so.
-export function RequestSummary({ track, t, coverClass, onOpen }) {
+// person (onOpen); the three dots say so. `stillClass`: how wide the still of
+// a video from YouTube is (VideoStill.jsx); `coverClass`: the size of a cover
+// from Apple Music, which may appear with playback or playlists, and
+// reviewing what enters the queue is managing the playlist.
+export function RequestSummary({ track, t, coverClass, stillClass, onOpen }) {
 	const suggester = suggesterLabel(track, t) || t('pending.unknown');
 	const summary = (
 		<>
 			{isTikTokKey(track.videoId) ? (
-				<TikTokSign className={coverClass} />
-			) : artworkFor(track) ? (
+				<TikTokSign className={stillClass} />
+			) : !isAppleKey(track.videoId) ? (
+				<VideoStill src={track.thumbnail || undefined} className={stillClass} />
+			) : track.thumbnail ? (
 				<CoverImage
-					src={artworkFor(track)}
-					fallbackSrc={youTubeFallback(track)}
+					src={track.thumbnail}
 					alt={track.title}
 					className={`${coverClass} flex-shrink-0 rounded-lg`}
 				/>
@@ -116,5 +114,6 @@ RequestSummary.propTypes = {
 	track: PropTypes.object.isRequired,
 	t: PropTypes.func.isRequired,
 	coverClass: PropTypes.string.isRequired,
+	stillClass: PropTypes.string.isRequired,
 	onOpen: PropTypes.func,
 };

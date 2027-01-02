@@ -110,18 +110,16 @@ export default {
 		"startWithCaptions": "Aloita tekstityksellä",
 		"searchCountries": "Hae maita...",
 		"listedNote": "Kaikki näkevät tämän kanavan aulassa.",
-		"showHost": "Näytä myös nimeni (”{line}”)"
+		"showHost": "Näytä myös nimeni (”{line}”)",
+		"deleteAccountYouTube": "Tämä ei poista tietoja, joita YouTubella tai Googlella on sinusta. Ne poistat YouTubessa tai Google-tililläsi.",
+		"privacyPolicy": "Tietosuojakäytäntö"
 	},
 	"player": {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",
 		"errorNotFound": "Tämä video ei ole saatavilla.",
-		"errorRestricted": "Tämä video ei ole saatavilla maassasi.",
-		"errorIPBlocked": "YouTube rajoittaa toistoa tässä verkossa.",
-		"ipBlockTitle": "Ei voi toistaa tässä verkossa",
-		"ipBlockMessage": "YouTube rajoittaa videon toistoa nykyisessä verkossasi. Kokeile vaihtaa mobiilidataan tai toiseen Wi-Fi-yhteyteen.",
-		"ipBlockYouTubeStatus": "youtube.com — Toisto rajoitettu",
-		"ipBlockRetry": "Lataa uudelleen",
-		"ipBlockDismiss": "Sulje"
+		"errorRestricted": "Tätä videota ei voi toistaa täällä. YouTube tai videon omistaja ei salli sitä tässä soittimessa.",
+		"ipBlockMessage": "Video ei ole vielä käynnistynyt täällä. Jos mainos on käynnissä, video alkaa sen jälkeen. Muussa tapauksessa lataa sivu uudelleen tai kokeile mobiilidataa tai toista Wi-Fi-verkkoa.",
+		"ipBlockRetry": "Lataa uudelleen"
 	},
 	"cookie": {
 		"title": "Ladataanko YouTube?",
@@ -279,7 +277,7 @@ export default {
 		"inLibrary": "kirjastossa",
 		"about": "Tietoja kirjastosta",
 		"info1": "Tämä kirjasto näyttää viimeisen <strong>28 päivän</strong> aikana soitetut ainutlaatuiset kappaleet.",
-		"info2": "Vanhemmat kappaleet piilotetaan tietojen tuoreuden vuoksi, mutta niitä <strong>ei koskaan poisteta</strong>. <strong>Automaattitäyttö</strong> muistaa koko historiasi ja palauttaa vanhemmat kappaleet automaattisesti jonoon (ja tähän listaan) tarvittaessa!",
+		"info2": "Vanhemmat kappaleet piilotetaan, jotta tiedot pysyvät tuoreina. <strong>Automaattitäyttö</strong> muistaa ne edelleen ja palauttaa ne tarvittaessa automaattisesti jonoon (ja tähän listaan), niin kauan kuin ne ovat vielä saatavilla.",
 		"empty": "Kappaleita ei löytynyt"
 	},
 	"pending": {
@@ -315,9 +313,7 @@ export default {
 		"upNext": "Seuraava",
 		"queueEmpty": "Jono tyhjä",
 		"errorNotFound": "Videota ei löydy",
-		"errorRestricted": "Ei saatavilla maassasi",
 		"skippedRestricted": "'{title}' ohitettu (Ei saatavilla)",
-		"skippedIPBlocked": "'{title}' ohitettu — YouTube rajoittaa tätä verkkoa",
 		"backToNow": "Takaisin nykyiseen",
 		"addVideos": "Lisää videoita aloittaaksesi",
 		"channelSuffix": "Kanava"
@@ -354,7 +350,8 @@ export default {
 		"modalTitle": "Liittyvät videot",
 		"basedOn": "Perustuu:",
 		"loading": "Etsitään samankaltaisia videoita...",
-		"empty": "Ehdotuksia ei löytynyt."
+		"empty": "Ehdotuksia ei löytynyt.",
+		"source": "YouTube-hausta artistin nimellä, luokassa Musiikki. CueVote jättää pois videot, joita ei voi toistaa täällä."
 	},
 	"banned": {
 		"title": "Estetyt videot",
@@ -387,6 +384,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Kehitetty YouTuben kanssa"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Äänet, ehdotukset ja ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"votesSuggestions": "Äänet ja ehdotukset tulevat CueVotesta, eivät YouTubesta.",
+		"suggestionsProgramme": "Ehdotukset ja ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"suggestions": "Ehdotukset tulevat CueVotesta, eivät YouTubesta.",
+		"programme": "Ohjelman ajat tulevat CueVotesta, eivät YouTubesta.",
+		"bans": "Estot tulevat CueVotesta, eivät YouTubesta.",
+		"devices": "Yhdistettyjen laitteiden määrä tulee CueVotesta, ei YouTubesta."
+	},
+	"sync": {
+		"label": "Yhteiskatselu",
+		"lead": "Kaikki tällä kanavalla näkevät saman kohdan videosta.",
+		"speed": "Kaikki katsovat normaalilla nopeudella.",
+		"host": "Vain isäntä voi kelata eteen- tai taaksepäin CueVoten omalla kelauspalkilla, eikä ohjelman aikana.",
+		"own": "Tämä tulee CueVotesta, ei YouTubesta.",
+		"watch": "Voit katsoa videon itse YouTubessa: {link}.",
+		"programme": "Ohjelmassa isäntä voi toistaa videosta myös vain katkelman. Isäntä päättää, mistä katkelma alkaa ja mihin se päättyy."
+	},
+	"remote": {
+		"lead": "Tämä laite näyttää listan.",
+		"browser": "Puhelinten ja tablettien selaimet estävät usein videon, joka käynnistyy itsestään. Siksi CueVote toistaa kanavan videon tietokoneilla, televisioissa ja omassa sovelluksessaan.",
+		"browserOwn": "Tämä rajoitus tulee CueVotesta, ei YouTubesta.",
+		"host": "Video toistetaan isännän näytöllä.",
+		"hostOwn": "Tämä tulee CueVotesta ja isännältä, ei YouTubesta.",
+		"watch": "Voit katsoa nykyisen videon YouTubessa: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video keskeytyi, kun tämä välilehti oli piilossa. Pidä välilehti näkyvissä tai avaa CueVote omaan ikkunaansa, jotta kuuntelu jatkuu.",
+		"outOfView": "Video toistetaan, kun soitin on näkyvissä.",
+		"showPlayer": "Näytä soitin"
 	},
 	"safety": {
 		"more": "Valikko",
@@ -603,7 +631,7 @@ export default {
 		"agreeByAccepting": "Painamalla ”Hyväksy” vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"agreeBySigningIn": "Kirjautumalla sisään vahvistat, että olet vähintään 16-vuotias, ja hyväksyt CueVoten {terms} ja {policy}.",
 		"terms": "käyttöehdot",
-		"changed": "Muutimme käyttöehtojamme ja tietosuojakäytäntöämme {date}. Uutta: säännöt sisällölle ja ohjelmille, tietoa siitä, miten voit ilmiantaa jotain tai estää jonkun ja mitä tallennamme sitä varten, sekä täydennyksiä Yhdysvaltoja, Kanadaa ja Brasiliaa varten.",
+		"changed": "Muutimme käyttöehtojamme ja tietosuojakäytäntöämme {date}. Uutta: säännöt sisällölle ja ohjelmille, tietoa siitä, miten voit ilmiantaa jotain tai estää jonkun ja mitä tallennamme sitä varten, lisätietoa YouTuben mainoksista ja tiedoista sekä täydennyksiä Yhdysvaltoja, Kanadaa ja Brasiliaa varten.",
 		"policy": "tietosuojakäytännön",
 		"autoplay": "Jonossa olevat videot käynnistyvät itsestään."
 	}

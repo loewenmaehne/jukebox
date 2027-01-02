@@ -110,18 +110,16 @@ export default {
 		"startWithCaptions": "자막과 함께 시작",
 		"searchCountries": "국가 검색...",
 		"listedNote": "이 채널은 로비에서 모두에게 보입니다.",
-		"showHost": "내 이름도 표시(“{line}”)"
+		"showHost": "내 이름도 표시(“{line}”)",
+		"deleteAccountYouTube": "이 작업으로 YouTube나 Google이 보유한 데이터는 삭제되지 않습니다. 해당 데이터는 YouTube 또는 Google 계정에서 삭제할 수 있습니다.",
+		"privacyPolicy": "개인정보 처리방침"
 	},
 	"player": {
 		"errorGeneric": "이 동영상을 재생하는 중 오류가 발생했습니다.",
 		"errorNotFound": "이 동영상은 사용할 수 없습니다.",
-		"errorRestricted": "이 동영상은 해당 국가에서 사용할 수 없습니다.",
-		"errorIPBlocked": "YouTube가 이 네트워크에서 재생을 제한하고 있습니다.",
-		"ipBlockTitle": "이 네트워크에서 재생할 수 없습니다",
-		"ipBlockMessage": "YouTube가 현재 네트워크에서 동영상 재생을 제한하고 있습니다. 모바일 데이터 또는 다른 Wi-Fi 연결로 전환해 보세요.",
-		"ipBlockYouTubeStatus": "youtube.com — 재생 제한됨",
-		"ipBlockRetry": "새로고침",
-		"ipBlockDismiss": "닫기"
+		"errorRestricted": "이 동영상은 여기에서 재생할 수 없습니다. YouTube 또는 동영상 소유자가 이 플레이어에서의 재생을 허용하지 않습니다.",
+		"ipBlockMessage": "동영상이 아직 여기에서 시작되지 않았습니다. 광고가 재생 중이면 광고가 끝난 뒤 동영상이 시작됩니다. 그렇지 않으면 페이지를 새로고침하거나 모바일 데이터 또는 다른 Wi-Fi 네트워크를 사용해 보세요.",
+		"ipBlockRetry": "새로고침"
 	},
 	"cookie": {
 		"title": "YouTube를 불러오시겠습니까?",
@@ -278,7 +276,7 @@ export default {
 		"inLibrary": "라이브러리에",
 		"about": "라이브러리 정보",
 		"info1": "이 라이브러리는 최근 <strong>28일</strong> 동안 재생된 고유한 동영상을 표시합니다.",
-		"info2": "메타데이터 최신화를 위해 오래된 동영상은 숨겨지지만, <strong>절대 삭제되지 않습니다</strong>. <strong>자동 리필</strong> 기능은 전체 기록을 기억하며 필요할 때 오래된 동영상을 대기열(및 이 목록)로 다시 가져옵니다!",
+		"info2": "정보를 최신으로 유지하기 위해 오래된 동영상은 숨겨집니다. <strong>자동 리필</strong> 기능은 이를 계속 기억하며, 아직 이용할 수 있는 동영상은 필요할 때 자동으로 대기열(및 이 목록)로 다시 가져옵니다.",
 		"empty": "동영상을 찾을 수 없음"
 	},
 	"pending": {
@@ -314,9 +312,7 @@ export default {
 		"upNext": "다음 동영상",
 		"queueEmpty": "대기열 비었음",
 		"errorNotFound": "동영상을 찾을 수 없음",
-		"errorRestricted": "해당 국가에서 사용 불가",
 		"skippedRestricted": "'{title}' 건너뜀 (사용 불가)",
-		"skippedIPBlocked": "'{title}' 건너뜀 — YouTube가 이 네트워크를 제한 중",
 		"backToNow": "현재로 이동",
 		"addVideos": "동영상을 추가하여 재생 시작"
 	},
@@ -352,7 +348,8 @@ export default {
 		"modalTitle": "관련 동영상",
 		"basedOn": "기반:",
 		"loading": "유사 동영상 검색 중...",
-		"empty": "추천을 찾을 수 없습니다."
+		"empty": "추천을 찾을 수 없습니다.",
+		"source": "YouTube에서 아티스트를 '음악' 카테고리로 검색한 결과입니다. 여기서 재생할 수 없는 동영상은 CueVote가 제외합니다."
 	},
 	"banned": {
 		"title": "차단된 동영상",
@@ -385,6 +382,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "YouTube로 개발됨"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "투표, 신청, 프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"votesSuggestions": "투표와 신청은 YouTube가 아닌 CueVote의 정보입니다.",
+		"suggestionsProgramme": "신청과 프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"suggestions": "신청은 YouTube가 아닌 CueVote의 정보입니다.",
+		"programme": "프로그램 시간은 YouTube가 아닌 CueVote의 정보입니다.",
+		"bans": "차단은 YouTube가 아닌 CueVote의 정보입니다.",
+		"devices": "연결된 기기 수는 YouTube가 아닌 CueVote의 정보입니다."
+	},
+	"sync": {
+		"label": "함께 보기",
+		"lead": "이 채널의 모든 사람이 동영상의 같은 순간을 봅니다.",
+		"speed": "모든 사람이 보통 속도로 시청합니다.",
+		"host": "앞이나 뒤로 이동하는 것은 주최자만 할 수 있으며, CueVote 자체 막대를 사용합니다. 프로그램 중에는 할 수 없습니다.",
+		"own": "이는 YouTube가 아닌 CueVote의 방식입니다.",
+		"watch": "동영상은 YouTube에서 직접 시청할 수 있습니다: {link}.",
+		"programme": "프로그램에서는 주최자가 동영상의 한 구간만 재생할 수도 있습니다. 그 구간이 어디서 시작하고 끝나는지는 주최자가 정합니다."
+	},
+	"remote": {
+		"lead": "이 기기에는 목록이 표시됩니다.",
+		"browser": "휴대폰과 태블릿의 브라우저는 저절로 시작되는 동영상을 차단하는 경우가 많습니다. 그래서 CueVote는 채널의 동영상을 컴퓨터, TV, CueVote 앱에서 재생합니다.",
+		"browserOwn": "이 제한은 YouTube가 아닌 CueVote의 방식입니다.",
+		"host": "동영상은 주최자의 화면에서 재생됩니다.",
+		"hostOwn": "이는 YouTube가 아닌 CueVote와 주최자의 방식입니다.",
+		"watch": "현재 동영상은 YouTube에서 시청할 수 있습니다: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "이 탭이 가려진 동안 동영상이 일시 정지되었습니다. 계속 들으려면 탭을 화면에 보이게 두거나 CueVote를 별도의 창에서 열어 주세요.",
+		"outOfView": "동영상은 플레이어가 화면에 보일 때 재생됩니다.",
+		"showPlayer": "플레이어 보기"
 	},
 	"safety": {
 		"more": "더보기",
@@ -598,7 +626,7 @@ export default {
 		"agreeByAccepting": "“동의”를 누르면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"agreeBySigningIn": "로그인하면 만 16세 이상임을 확인하고 CueVote의 {terms}과 {policy}에 동의하는 것으로 간주됩니다.",
 		"terms": "서비스 약관",
-		"changed": "{date}에 CueVote의 서비스 약관과 개인정보 처리방침을 변경했습니다. 달라진 점: 콘텐츠와 프로그램에 관한 규칙을 추가하고, 무언가를 신고하거나 누군가를 차단하는 방법과 이를 위해 저장하는 정보를 설명했습니다. 미국, 캐나다, 브라질에 관한 내용도 추가했습니다.",
+		"changed": "{date}에 CueVote의 서비스 약관과 개인정보 처리방침을 변경했습니다. 달라진 점: 콘텐츠와 프로그램에 관한 규칙을 추가하고, 무언가를 신고하거나 누군가를 차단하는 방법과 이를 위해 저장하는 정보를 설명했습니다. YouTube의 광고와 데이터에 관한 자세한 설명과 미국, 캐나다, 브라질에 관한 내용도 추가했습니다.",
 		"policy": "개인정보 처리방침",
 		"autoplay": "대기열의 동영상은 자동으로 시작됩니다."
 	}

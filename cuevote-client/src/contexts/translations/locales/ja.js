@@ -110,18 +110,16 @@ export default {
 		"startWithCaptions": "字幕付きで開始",
 		"searchCountries": "国を検索...",
 		"listedNote": "このチャンネルはロビーで全員に表示されます。",
-		"showHost": "自分の名前も表示する（「{line}」）"
+		"showHost": "自分の名前も表示する（「{line}」）",
+		"deleteAccountYouTube": "この操作では、YouTubeやGoogleが保有しているあなたのデータは削除されません。それらはYouTubeまたはGoogleアカウントで削除できます。",
+		"privacyPolicy": "プライバシーポリシー"
 	},
 	"player": {
 		"errorGeneric": "この動画の再生中にエラーが発生しました。",
 		"errorNotFound": "この動画は再生できません。",
-		"errorRestricted": "この動画はお住まいの国では視聴できません。",
-		"errorIPBlocked": "YouTubeがこのネットワークで再生を制限しています。",
-		"ipBlockTitle": "このネットワークでは再生できません",
-		"ipBlockMessage": "YouTubeが現在のネットワークでの動画再生を制限しています。モバイルデータや別のWi-Fi接続に切り替えてみてください。",
-		"ipBlockYouTubeStatus": "youtube.com — 再生が制限されています",
-		"ipBlockRetry": "再読み込み",
-		"ipBlockDismiss": "閉じる"
+		"errorRestricted": "この動画はここでは再生できません。YouTubeまたは動画の所有者が、このプレーヤーでの再生を許可していません。",
+		"ipBlockMessage": "動画はまだここで始まっていません。広告が再生中の場合は、その後に動画が始まります。そうでない場合は、ページを再読み込みするか、モバイルデータや別のWi-Fiネットワークをお試しください。",
+		"ipBlockRetry": "再読み込み"
 	},
 	"cookie": {
 		"title": "YouTube を読み込みますか？",
@@ -278,7 +276,7 @@ export default {
 		"inLibrary": "ライブラリ内",
 		"about": "ライブラリについて",
 		"info1": "このライブラリは過去 <strong>28日間</strong> に再生されたユニークな動画を表示します。",
-		"info2": "メタデータを最新に保つため古い動画は非表示になりますが、<strong>削除されることはありません</strong>。<strong>自動補充</strong>機能は全履歴を記憶しており、必要な時に自動的に古い動画をキュー（およびこのリスト）に戻します！",
+		"info2": "情報を最新に保つため、古い動画は非表示になります。<strong>自動補充</strong>機能は引き続きそれらを記憶しており、まだ視聴できるものは、必要なときに自動的にキュー（およびこのリスト）に戻します。",
 		"empty": "動画が見つかりません"
 	},
 	"pending": {
@@ -314,9 +312,7 @@ export default {
 		"upNext": "次に再生",
 		"queueEmpty": "キューは空です",
 		"errorNotFound": "動画が見つかりません",
-		"errorRestricted": "お住まいの国では視聴できません",
 		"skippedRestricted": "'{title}'をスキップしました（利用不可）",
-		"skippedIPBlocked": "'{title}'をスキップ — YouTubeがこのネットワークを制限中",
 		"backToNow": "現在へ戻る",
 		"addVideos": "動画を追加して再生を開始"
 	},
@@ -352,7 +348,8 @@ export default {
 		"modalTitle": "関連動画",
 		"basedOn": "基準:",
 		"loading": "類似動画を検索中...",
-		"empty": "おすすめが見つかりません。"
+		"empty": "おすすめが見つかりません。",
+		"source": "YouTubeでアーティスト名を「音楽」カテゴリで検索した結果です。ここで再生できない動画は、CueVoteが除外しています。"
 	},
 	"banned": {
 		"title": "禁止された動画",
@@ -385,6 +382,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "YouTube と共に開発"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "投票、リクエスト、プログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"votesSuggestions": "投票とリクエストはCueVoteのもので、YouTubeのものではありません。",
+		"suggestionsProgramme": "リクエストとプログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"suggestions": "リクエストはCueVoteのもので、YouTubeのものではありません。",
+		"programme": "プログラムの時刻はCueVoteのもので、YouTubeのものではありません。",
+		"bans": "禁止の設定はCueVoteのもので、YouTubeのものではありません。",
+		"devices": "接続中のデバイス数はCueVoteのもので、YouTubeのものではありません。"
+	},
+	"sync": {
+		"label": "一緒に視聴",
+		"lead": "このチャンネルでは、全員が動画の同じ場面を見ています。",
+		"speed": "全員が標準の速度で視聴します。",
+		"host": "早送りや巻き戻しができるのは主催者だけで、CueVote独自のバーを使います。プログラム中はできません。",
+		"own": "これはCueVoteによるもので、YouTubeによるものではありません。",
+		"watch": "この動画は、YouTubeで個別に視聴できます：{link}。",
+		"programme": "プログラムでは、主催者が動画の一部の区間だけを再生することもあります。その区間の開始位置と終了位置は主催者が決めます。"
+	},
+	"remote": {
+		"lead": "このデバイスにはリストが表示されます。",
+		"browser": "スマートフォンやタブレットのブラウザは、自動的に始まる動画をブロックすることがよくあります。そのためCueVoteは、チャンネルの動画をコンピュータ、テレビ、CueVoteのアプリで再生します。",
+		"browserOwn": "この制限はCueVoteによるもので、YouTubeによるものではありません。",
+		"host": "動画は主催者の画面で再生されます。",
+		"hostOwn": "これはCueVoteと主催者によるもので、YouTubeによるものではありません。",
+		"watch": "現在の動画はYouTubeで視聴できます：{link}。"
+	},
+	"playerNote": {
+		"hiddenPause": "このタブが表示されていない間に、動画が一時停止しました。聴き続けるには、タブを表示したままにするか、CueVoteを専用のウィンドウで開いてください。",
+		"outOfView": "動画は、プレーヤーが画面に表示されると再生されます。",
+		"showPlayer": "プレーヤーを表示"
 	},
 	"safety": {
 		"more": "その他",
@@ -598,7 +626,7 @@ export default {
 		"agreeByAccepting": "「同意する」を押すと、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
 		"agreeBySigningIn": "ログインすると、16歳以上であることを確認し、CueVote の{terms}と{policy}に同意したことになります。",
 		"terms": "利用規約",
-		"changed": "{date}に、CueVote の利用規約とプライバシーポリシーを変更しました。変更点：コンテンツとプログラムに関するルールを加え、何かを報告したり誰かをブロックしたりする方法と、そのために保存する情報を説明しています。アメリカ、カナダ、ブラジル向けの内容も追加しました。",
+		"changed": "{date}に、CueVote の利用規約とプライバシーポリシーを変更しました。変更点：コンテンツとプログラムに関するルールを加え、何かを報告したり誰かをブロックしたりする方法と、そのために保存する情報を説明しています。YouTube の広告とデータについての詳しい説明と、アメリカ、カナダ、ブラジル向けの内容も追加しました。",
 		"policy": "プライバシーポリシー",
 		"autoplay": "キューの動画は自動で再生されます。"
 	}

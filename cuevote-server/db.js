@@ -5,10 +5,13 @@ const fs = require('fs');
 const Database = require('better-sqlite3');
 const logger = require('./logger');
 const {
-  tracksOf, fetchedAt, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState, purgeParticipantsFromState,
-  forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS,
+  METADATA_DAYS, MAX_METADATA_AGE_S,
+  tracksOf, fetchedAt, withoutTitle, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState, purgeParticipantsFromState,
+  videosInState, takeVideosOutOfState,
+  forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS, purgeConsents,
 } = require('./cleanup-helpers');
 const { keptSettings } = require('./room-settings');
+const { isTikTokKey } = require('./track-keys');
 const { KEY_NAME: REPORT_KEY, pseudonym, addressHash } = require('./pseudonyms');
 const db = new Database('cuevote.db'); // Creates the file if missing
 
@@ -168,11 +171,22 @@ runMigrations(db);
 const { blocked } = require('./video-rules');
 for (const id of db.prepare('SELECT id FROM blocked_videos').pluck().all()) blocked.add(id);
 
+// These channels have just lost videos that are gone or may not play here. One
+// that has none left notes why its library is empty (migrations/019).
+function noteLostLibraries(roomIds) {
+  const note = db.prepare(`
+    UPDATE rooms SET library_lost = 1
+    WHERE id = ? AND NOT EXISTS (SELECT 1 FROM room_history WHERE room_id = rooms.id)
+  `);
+  for (const roomId of roomIds) note.run(roomId);
+}
+
 // How long a ban, a block or a channel removal outlives the deleted account at
 // most, as a marker. The policy says two years; the cleanup runs once a day.
 const BAN_MARKER_DAYS = 729;
 
 const DAY_S = 24 * 60 * 60;
+
 
 // The key that turns a reporter's id into the hash a report keeps (see
 // reporterKey). Stored, not configured: it has to outlive a restart, or a
@@ -560,7 +574,8 @@ module.exports = {
   },
 
   // Video Caching, with what YouTube or Apple has just told. A title that is
-  // older goes in with its date (storePlayedVideo).
+  // older goes in with its date (storePlayedVideo). What the operator blocked
+  // gets none: the daily renewal still asks about it where a library has it.
   upsertVideo: (video) => {
     const stmt = db.prepare(`
       INSERT INTO videos (id, title, artist, thumbnail, duration, category_id, language, fetched_at, checked)
@@ -573,16 +588,22 @@ module.exports = {
         category_id = @category_id,
         language = @language,
         fetched_at = unixepoch(),
-        checked = 1
+        checked = 1,
+        unavailable_since = NULL
     `);
-    stmt.run(video);
+    stmt.run(blocked.has(video.id) ? withoutTitle(video) : video);
+  },
+  upsertVideos: (videos) => {
+    db.transaction(() => videos.forEach(module.exports.upsertVideo))();
   },
   getVideo: (id) => {
     return db.prepare('SELECT * FROM videos WHERE id = ?').get(id);
   },
   // The operator blocks a video or song everywhere (video-rules.js). Again, for
   // another reason: the date stays. The lobby forgets it as the last track of
-  // a channel that sleeps; the channels leave it out themselves (Room.js).
+  // a channel that sleeps; the channels leave it out themselves (Room.js). Its
+  // title waits for the clean-up: the mail about the block names it
+  // (operator.js).
   blockVideo: (id, reason) => {
     db.transaction(() => {
       db.prepare('INSERT INTO blocked_videos (id, reason) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET reason = excluded.reason').run(id, reason);
@@ -610,16 +631,23 @@ module.exports = {
   refuseVideo: (id) => {
     db.prepare('UPDATE videos SET checked = 0 WHERE id = ?').run(id);
   },
-  // Those of `ids` that nobody asked YouTube about in the last 28 days with
-  // its rules in mind (migrations/015).
+  // Those of `ids` that nobody asked YouTube about lately (MAX_METADATA_AGE_S)
+  // with its rules in mind (migrations/015). Of a TikTok it knows nothing.
   uncheckedVideos: (ids) => {
     const checked = db.prepare('SELECT 1 FROM videos WHERE id = ? AND checked = 1').pluck();
-    return ids.filter((id) => !checked.get(id));
+    return ids.filter((id) => !isTikTokKey(id) && !checked.get(id));
   },
-  // The first hit for these words, kept for 28 days or fewer: the cleanup goes
-  // by its age. It has a row in the videos table from now on, without a title
-  // until YouTube was asked about it.
-  cacheSearchTerm: (term, videoId, days = 28) => {
+  // The videos that YouTube confirmed last, at most `count` and none of `ids`:
+  // a question about `ids` names them as well (youtube-witnesses.js).
+  lastConfirmedVideos: (ids, count) => db.prepare(`
+    SELECT id FROM videos
+    WHERE checked = 1 AND id NOT LIKE 'am:%' AND id NOT IN (SELECT value FROM json_each(?))
+    ORDER BY fetched_at DESC LIMIT ?
+  `).pluck().all(JSON.stringify(ids), count),
+  // The first hit for these words, kept as long as anything from YouTube, or
+  // for fewer days: the cleanup goes by its age. It has a row in the videos
+  // table from now on, without a title until YouTube was asked about it.
+  cacheSearchTerm: (term, videoId, days = METADATA_DAYS) => {
     db.prepare('INSERT OR IGNORE INTO videos (id) VALUES (?)').run(videoId);
     db.prepare(`
       INSERT INTO search_cache (term, video_id, created_at)
@@ -627,7 +655,7 @@ module.exports = {
       ON CONFLICT(term) DO UPDATE SET
         video_id = excluded.video_id,
         created_at = excluded.created_at
-    `).run(term, videoId, (28 - days) * 24 * 60 * 60);
+    `).run(term, videoId, (METADATA_DAYS - days) * 24 * 60 * 60);
   },
   forgetSearchTerm: (term) => {
     db.prepare('DELETE FROM search_cache WHERE term = ?').run(term);
@@ -665,6 +693,81 @@ module.exports = {
       return null;
     }
   },
+
+  // ---- The daily renewal of the stored videos (youtube-renewal.js) ----
+
+  // Every video and song that may play again: in a library, as what a search
+  // found, or in a saved channel (videosInState). Channel by channel, so that
+  // no more than one state is in memory.
+  storedVideoIds: () => {
+    const ids = new Set(db.prepare('SELECT video_id FROM room_history UNION SELECT video_id FROM search_cache').pluck().all());
+    const state = db.prepare('SELECT state_json FROM room_state WHERE room_id = ?').pluck();
+    for (const roomId of db.prepare('SELECT room_id FROM room_state').pluck().all()) {
+      for (const id of videosInState(state.get(roomId))) ids.add(id);
+    }
+    return [...ids];
+  },
+  // Deletes the rows of the videos table that are not among `ids` and too old
+  // to keep. The worker may add a song to a library in between: the first two
+  // conditions see it, and the foreign keys hold.
+  deleteUnusedVideos: (ids) => db.prepare(`
+    DELETE FROM videos
+    WHERE fetched_at < ?
+      AND NOT EXISTS (SELECT 1 FROM room_history WHERE video_id = videos.id)
+      AND NOT EXISTS (SELECT 1 FROM search_cache WHERE video_id = videos.id)
+      AND id NOT IN (SELECT value FROM json_each(?))
+  `).run(Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S, JSON.stringify(ids)).changes,
+  // Those of `ids` that YouTube has to be asked about, the oldest first: it
+  // last told about them before `before` (unix seconds), or never, or not
+  // whether they may play here. Also those with a picture from before CueVote
+  // took the one in the shape of the video (thumbnailOf): it is 4:3.
+  videosToRenew: (ids, before) => db.prepare(`
+    SELECT stored.value FROM json_each(?) AS stored LEFT JOIN videos AS v ON v.id = stored.value
+    WHERE v.id IS NULL OR v.checked = 0 OR v.fetched_at < ?
+      OR v.thumbnail LIKE '%/hqdefault%' OR v.thumbnail LIKE '%/default%'
+    ORDER BY COALESCE(v.fetched_at, 0)
+  `).pluck().all(JSON.stringify(ids), before),
+  // YouTube does not have these videos today, or they may not play here. From
+  // now on nobody plays them without asking it again. Returns those of which it
+  // said so at `before` (unix seconds) or earlier as well.
+  noteUnavailable: (ids, before) => {
+    const note = db.prepare(`
+      INSERT INTO videos (id, checked, unavailable_since) VALUES (?, 0, unixepoch())
+      ON CONFLICT(id) DO UPDATE SET checked = 0, unavailable_since = COALESCE(unavailable_since, unixepoch())
+      RETURNING unavailable_since
+    `).pluck();
+    return db.transaction(() => ids.filter((id) => note.get(id) <= before))();
+  },
+  // Videos leave the libraries and the saved channels: the `gone` ones, which
+  // leave the searches and the videos table as well, and the `refused` ones,
+  // which may not play here any more (refuseVideo). Not the saved states of the
+  // channels in `loadedRoomIds`: what these have in memory counts, and they get
+  // the same news (Room.takeRenewal). The lobby forgets a video as the last
+  // track of a channel that sleeps.
+  removeVideos: ({ gone, refused }, loadedRoomIds) => {
+    const leaving = new Set([...gone, ...refused]);
+    if (leaving.size === 0) return;
+    db.transaction(() => {
+      const fromLibraries = db.prepare('DELETE FROM room_history WHERE video_id = ? RETURNING room_id').pluck();
+      const fromSearches = db.prepare('DELETE FROM search_cache WHERE video_id = ?');
+      const fromVideos = db.prepare('DELETE FROM videos WHERE id = ?');
+      noteLostLibraries(new Set([...leaving].flatMap((id) => fromLibraries.all(id))));
+      for (const id of refused) module.exports.refuseVideo(id);
+      for (const id of gone) {
+        fromSearches.run(id);
+        fromVideos.run(id);
+      }
+      const state = db.prepare('SELECT state_json FROM room_state WHERE room_id = ?').pluck();
+      const update = db.prepare('UPDATE room_state SET state_json = ? WHERE room_id = ?');
+      for (const roomId of db.prepare('SELECT room_id FROM room_state').pluck().all()) {
+        if (loadedRoomIds.has(roomId)) continue;
+        const { json, changed, trackLeft } = takeVideosOutOfState(state.get(roomId), leaving);
+        if (changed) update.run(json, roomId);
+        if (trackLeft) module.exports.updateLobbyPreview(roomId, null);
+      }
+    }).immediate();
+  },
+
   // Erases an account and what is about it or written by it. Returns what went,
   // per kind, and whether the account's row existed (`user`), so a caller can
   // tell an id that was never there from a deletion (admin.js answers 404).
@@ -853,8 +956,19 @@ module.exports = {
     }));
   },
 
+  // The owner takes a video out of the library by hand.
   removeFromRoomHistory: (roomId, videoId) => {
     db.prepare('DELETE FROM room_history WHERE room_id = ? AND video_id = ?').run(roomId, videoId);
+  },
+
+  // The library loses videos that are gone or may not play here. A channel that
+  // has none left for that reason is no empty one (noteLostLibraries).
+  loseFromRoomHistory: (roomId, videoIds) => {
+    db.transaction(() => {
+      const remove = db.prepare('DELETE FROM room_history WHERE room_id = ? AND video_id = ?');
+      const lost = videoIds.filter((id) => remove.run(roomId, id).changes > 0);
+      if (lost.length > 0) noteLostLibraries([roomId]);
+    })();
   },
 
   // Sessions cleanup
@@ -941,10 +1055,10 @@ module.exports = {
 
   // A block's lengths are fixed when it starts, and an entry without an end
   // runs as long as YouTube says the video is (YouTube API TOS); the region
-  // is the country of the host's connection. Both go 28 days after the
-  // start; the block is long over by then.
+  // is the country of the host's connection. Both go MAX_METADATA_AGE_S after
+  // the start; the block is long over by then.
   cleanupPastProgrammes: () => {
-    const threshold = Date.now() - (28 * 24 * 60 * 60 * 1000);
+    const threshold = Date.now() - MAX_METADATA_AGE_S * 1000;
     const result = db.prepare(CLEAR_PAST_PROGRAMME_DATA_SQL).run(threshold);
     if (result.changes > 0) {
       logger.info(`[DB Cleanup] Cleared the lengths and countries of ${result.changes} past programme(s).`);
@@ -955,19 +1069,22 @@ module.exports = {
   cleanupRoomHistory: () => {
     // No-op: room_history stores room-video associations (application data),
     // not cached YouTube metadata. TOS compliance is handled by
-    // cleanupStaleVideoMetadata which clears the videos table fields.
+    // cleanupStaleVideoMetadata which clears the videos table fields, and by
+    // the daily renewal (youtube-renewal.js), which takes out what is gone.
     // CASCADE deletion handles cleanup when rooms are deleted.
     return 0;
   },
 
-  // YouTube API TOS: clear stale metadata but preserve video IDs for Auto-DJ history references
+  // YouTube API TOS: clear stale metadata. The video IDs stay for the
+  // libraries that name them, and YouTube is asked about them again
+  // (youtube-renewal.js). A TikTok keeps its name (withoutOldTitle).
   cleanupStaleVideoMetadata: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare(`
       UPDATE videos
       SET title = NULL, artist = NULL, thumbnail = NULL,
           duration = NULL, category_id = NULL, language = NULL, checked = 0
-      WHERE fetched_at < ? AND title IS NOT NULL
+      WHERE fetched_at < ? AND title IS NOT NULL AND id NOT LIKE 'tt:%'
     `).run(threshold);
     logger.info(`[DB Cleanup] Cleared metadata from ${result.changes} stale video entries.`);
     return result.changes;
@@ -984,28 +1101,28 @@ module.exports = {
   },
 
   cleanupSearchCache: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare('DELETE FROM search_cache WHERE created_at < ?').run(threshold);
     logger.info(`[DB Cleanup] Removed ${result.changes} stale search cache entries.`);
     return result.changes;
   },
 
   cleanupRelatedVideosCache: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare('DELETE FROM related_videos_cache WHERE fetched_at < ?').run(threshold);
     logger.info(`[DB Cleanup] Removed ${result.changes} stale related videos cache entries.`);
     return result.changes;
   },
 
   // YouTube API TOS: lobby_preview embeds cached metadata (title/artist/
-  // thumbnail) for the lobby cards. LIST_ROOMS already stops *showing*
-  // previews of rooms dormant for 28+ days — delete them too, so the cached
-  // data doesn't outlive its display window in rooms that are never reloaded.
+  // thumbnail) for the lobby cards. LIST_ROOMS already stops *showing* those of
+  // rooms dormant for MAX_METADATA_AGE_S — delete them too, so the cached data
+  // doesn't outlive its display window in rooms that are never reloaded.
   // The title may be older than that: a preview tells when it was fetched.
   // A room with a password shows none (Room.hidesTrackInLobby), so one from
   // before that rule goes at once.
   cleanupStaleLobbyPreviews: () => {
-    const threshold = Math.floor(Date.now() / 1000) - (28 * 24 * 60 * 60);
+    const threshold = Math.floor(Date.now() / 1000) - MAX_METADATA_AGE_S;
     const result = db.prepare(`
       UPDATE rooms SET lobby_preview = NULL
       WHERE lobby_preview IS NOT NULL
@@ -1052,11 +1169,14 @@ module.exports = {
   // that has another: the row gets what was reported now and keeps its time,
   // so that the 72 hours of a channel out of the lobby do not start again, and
   // its note when there is no new one.
+  // An open report from before `countsFrom` (unix seconds) counts no more
+  // toward the lobby. A new one takes its place, too, and that counts from now.
+  // The reason `replacing` stays.
   // Returns { id, duplicate, quiet, replaced, full }; `replaced` is the reason
   // the row had. The caps (moderation.js REPORT_CAPS) bound what stays open;
   // `full` names the one that kept the report out: 'reporter' (this person's
   // open reports) or 'unverified' (those of all guests and new accounts).
-  insertReport: (report, { perReporter = Infinity, unverified = Infinity, replacing = null } = {}) => {
+  insertReport: (report, { perReporter = Infinity, unverified = Infinity, replacing = null, countsFrom = 0 } = {}) => {
     const count = (where, ...args) => db.prepare(`SELECT COUNT(*) AS n FROM reports WHERE status = 'open' AND ${where}`).get(...args).n;
     const answer = (over) => ({ id: null, duplicate: false, quiet: false, replaced: null, full: null, ...over });
     const row = {
@@ -1065,21 +1185,24 @@ module.exports = {
     };
     const tx = db.transaction(() => {
       const existing = db.prepare(
-        "SELECT id, reason FROM reports WHERE reporter = ? AND target_key = ? AND status = 'open' AND expires_at IS NULL",
+        "SELECT id, reason, created_at FROM reports WHERE reporter = ? AND target_key = ? AND status = 'open' AND expires_at IS NULL",
       ).get(row.reporter, row.target_key);
-      if (existing && (row.reason !== replacing || existing.reason === replacing)) return answer({ id: existing.id, duplicate: true });
+      const countsNoMore = !!existing && existing.created_at < countsFrom;
+      if (existing && !countsNoMore && (row.reason !== replacing || existing.reason === replacing)) return answer({ id: existing.id, duplicate: true });
       const quiet = db.prepare(
         'SELECT 1 FROM report_dismissals WHERE reporter = ? AND target_key = ? AND reason = ? AND until > unixepoch()',
       ).get(row.reporter, row.target_key, row.reason);
       if (quiet) return answer({ duplicate: true, quiet: true });
       if (existing) {
+        const reason = existing.reason === replacing ? replacing : row.reason;
         db.prepare(`
           UPDATE reports SET reason = @reason, note = COALESCE(@note, note), room_id = @room_id, room_name = @room_name,
             video_id = @video_id, video_title = @video_title, video_title_at = @video_title_at,
-            target_user = @target_user, target_name = @target_name, reporter_established = @reporter_established
+            target_user = @target_user, target_name = @target_name, reporter_established = @reporter_established,
+            created_at = CASE WHEN @countsNoMore THEN unixepoch() ELSE created_at END
           WHERE reporter = @reporter AND target_key = @target_key AND status = 'open' AND expires_at IS NULL
-        `).run(row);
-        return answer({ id: existing.id, replaced: existing.reason });
+        `).run({ ...row, reason, countsNoMore: countsNoMore ? 1 : 0 });
+        return answer({ id: existing.id, replaced: existing.reason === reason ? null : existing.reason });
       }
       if (count('reporter = ?', row.reporter) >= perReporter) return answer({ full: 'reporter' });
       if (!row.reporter_established && count('reporter_established = 0') >= unverified) return answer({ full: 'unverified' });
@@ -1530,6 +1653,23 @@ module.exports = {
     return module.exports.getUser(userId);
   },
 
+  // Proof that a browser allowed YouTube, Apple or TikTok, and withdrew that
+  // again (migrations 020 and 021). How long ago is what the browser says, and its clock may
+  // have jumped in between, as a TV's does once it is online: nobody agreed
+  // before these texts were there, or withdrew before they agreed.
+  keepConsent: ({ id, to, version, givenAgo, withdrawnAgo }) => {
+    const now = Math.floor(Date.now() / 1000);
+    const givenAt = now - givenAgo >= Date.parse(version) / 1000 - DAY_S ? now - givenAgo : now;
+    db.prepare('INSERT INTO consents (id, given_to, texts_version, given_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING')
+      .run(id, to, version, givenAt);
+    if (withdrawnAgo === undefined) return;
+    db.prepare('UPDATE consents SET withdrawn_at = MAX(given_at, ?) WHERE id = ? AND withdrawn_at IS NULL').run(now - withdrawnAgo, id);
+  },
+
+  cleanupConsents: () => {
+    logger.info(`[DB Cleanup] Removed ${purgeConsents(db)} old proofs of a consent.`);
+  },
+
   cleanupModerationData: () => {
     const removed = purgeModerationData(db);
     logger.info(`[DB Cleanup] Moderation retention - decided reports: ${removed.decided}, stale open reports: ${removed.open}, reports about deleted accounts: ${removed.deletedTargets}, guest bans: ${removed.guestBans}, expired ban markers: ${removed.banMarkers}, expired block markers: ${removed.blockMarkers}, expired removal markers: ${removed.removalMarkers}, ended dismissal quiet times: ${removed.dismissals}, old video titles in reports: ${removed.titles}.`);
@@ -1548,6 +1688,7 @@ module.exports = {
       module.exports.cleanupPastProgrammes();
       module.exports.cleanupEmptyRooms();
       module.exports.cleanupModerationData();
+      module.exports.cleanupConsents();
     });
     transaction();
     module.exports.cleanupRoomStates();

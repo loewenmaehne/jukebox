@@ -101,7 +101,7 @@ export function useTikTokPlayer({ ref, plays, isMuted, volume, roomPosition, isN
 		latest.current.onProblem(errorCode);
 	}, [latest]);
 
-	useImperativeHandle(ref, () => ({ seekTo: jumpTo, tell }), [jumpTo, tell]);
+	useImperativeHandle(ref, () => ({ seekTo: jumpTo, tell, isPlaying: () => said.current.state === PLAYING }), [jumpTo, tell]);
 
 	useEffect(() => {
 		const player = { isReady: false, state: null, position: 0, duration: 0, isTold: false, hasStarted: false, toldAt: 0, jumpedAt: 0, soundAt: 0 };

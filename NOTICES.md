@@ -6,7 +6,7 @@ The Software bundles or links to the open-source components listed below, each g
 
 This file is generated from `npx license-checker --production`, the installed packages and the Android app's `build.gradle` by [`scripts/build-notices.mjs`](scripts/build-notices.mjs). Do not edit by hand — re-run the script after dependency changes.
 
-_Last generated: 2027-01-01_
+_Last generated: 2027-01-02_
 
 ---
 
@@ -300,6 +300,16 @@ The following packages offer a choice of licenses. CueVote elects the indicated 
 - `dompurify@3.4.17` — offered as `(MPL-2.0 OR Apache-2.0)`, used under **Apache-2.0**
 - `expand-template@2.0.3` — offered as `(MIT OR WTFPL)`, used under **MIT**
 - `rc@1.2.8` — offered as `(BSD-2-Clause OR MIT OR Apache-2.0)`, used under **MIT**
+
+## Third-Party Branding
+
+The frontend shows YouTube's "Developed with YouTube" logo next to content from YouTube. The logo is not open source and is not covered by this project's license.
+
+| File | Source | Fetched | Terms |
+| --- | --- | --- | --- |
+| `cuevote-client/public/developed-with-youtube-sentence-case-light.png` | <https://developers.google.com/static/youtube/images/developed-with-youtube-sentence-case-light.png> | 2027-01-01 | YouTube branding, used under the YouTube API Services Branding Guidelines, not covered by this project's license |
+
+The file is YouTube's own, unchanged (SHA-256 `b0a3ef7015b44b4ecb579248409a6435692d0e01848b8da35e1b6e0462548794`).
 
 ---
 

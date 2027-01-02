@@ -110,18 +110,16 @@ export default {
 		"international": "International",
 		"searchCountries": "Länder suchen",
 		"listedNote": "Alle sehen diesen Kanal in der Lobby.",
-		"showHost": "Auch meinen Namen anzeigen („{line}“)"
+		"showHost": "Auch meinen Namen anzeigen („{line}“)",
+		"deleteAccountYouTube": "Damit löschst du keine Daten, die YouTube oder Google über dich haben. Die löschst du bei YouTube oder in deinem Google-Konto.",
+		"privacyPolicy": "Datenschutzerklärung"
 	},
 	"player": {
 		"errorGeneric": "Ein Fehler ist bei der Wiedergabe aufgetreten.",
 		"errorNotFound": "Dieses Video ist nicht verfügbar.",
-		"errorRestricted": "Dieses Video ist in deinem Land nicht verfügbar.",
-		"errorIPBlocked": "YouTube beschränkt die Wiedergabe in diesem Netzwerk.",
-		"ipBlockTitle": "Wiedergabe in diesem Netzwerk nicht möglich",
-		"ipBlockMessage": "YouTube beschränkt die Videowiedergabe in deinem aktuellen Netzwerk. Versuche, zu mobilen Daten oder einer anderen WLAN-Verbindung zu wechseln.",
-		"ipBlockYouTubeStatus": "youtube.com — Wiedergabe eingeschränkt",
-		"ipBlockRetry": "Neu laden",
-		"ipBlockDismiss": "Schließen"
+		"errorRestricted": "Dieses Video kann hier nicht abgespielt werden. YouTube oder der Inhaber des Videos erlaubt das in diesem Player nicht.",
+		"ipBlockMessage": "Das Video ist hier noch nicht gestartet. Läuft gerade Werbung, startet es danach. Wenn nicht, lade die Seite neu oder versuche es mit mobilen Daten oder einem anderen WLAN.",
+		"ipBlockRetry": "Neu laden"
 	},
 	"cookie": {
 		"title": "YouTube laden?",
@@ -219,7 +217,8 @@ export default {
 		"modalTitle": "Ähnliche Videos",
 		"basedOn": "Basierend auf:",
 		"loading": "Suche ähnliche Videos...",
-		"empty": "Keine Vorschläge gefunden."
+		"empty": "Keine Vorschläge gefunden.",
+		"source": "Aus einer YouTube-Suche nach dem Interpreten, in der Kategorie Musik. CueVote lässt Videos weg, die sich hier nicht abspielen lassen."
 	},
 	"share": {
 		"sending": "Video wird hinzugefügt...",
@@ -286,7 +285,7 @@ export default {
 		"inLibrary": "in der Bibliothek",
 		"about": "Über die Bibliothek",
 		"info1": "Diese Bibliothek zeigt alle Videos, die in den letzten <strong>28 Tagen</strong> gespielt wurden, jedes nur einmal.",
-		"info2": "Ältere Videos werden ausgeblendet, um die Aktualität der Metadaten zu gewährleisten, aber sie werden <strong>niemals gelöscht</strong>. Die <strong>Auto-Fill</strong>-Funktion merkt sich weiterhin deinen gesamten Verlauf und bringt ältere Videos bei Bedarf automatisch zurück in die Warteschlange (und diese Liste)!",
+		"info2": "Ältere Videos werden ausgeblendet, damit die Angaben aktuell bleiben. Die <strong>Auto-Fill</strong>-Funktion merkt sie sich weiterhin und bringt sie bei Bedarf automatisch zurück in die Warteschlange (und in diese Liste), solange es sie noch gibt.",
 		"empty": "Keine Videos gefunden"
 	},
 	"pending": {
@@ -323,9 +322,7 @@ export default {
 		"upNext": "Als Nächstes",
 		"queueEmpty": "Warteschlange leer",
 		"errorNotFound": "Video nicht gefunden",
-		"errorRestricted": "Video in deinem Land nicht verfügbar",
 		"skippedRestricted": "'{title}' übersprungen (Nicht verfügbar)",
-		"skippedIPBlocked": "'{title}' übersprungen — YouTube beschränkt dieses Netzwerk",
 		"backToNow": "Zurück zum Aktuellen",
 		"addVideos": "Füge Videos hinzu, um zu starten"
 	},
@@ -387,6 +384,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Entwickelt mit YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Stimmen, Vorschläge und Programmzeiten stammen von CueVote, nicht von YouTube.",
+		"votesSuggestions": "Stimmen und Vorschläge stammen von CueVote, nicht von YouTube.",
+		"suggestionsProgramme": "Vorschläge und Programmzeiten stammen von CueVote, nicht von YouTube.",
+		"suggestions": "Vorschläge stammen von CueVote, nicht von YouTube.",
+		"programme": "Programmzeiten stammen von CueVote, nicht von YouTube.",
+		"bans": "Sperren stammen von CueVote, nicht von YouTube.",
+		"devices": "Die Zahl der verbundenen Geräte stammt von CueVote, nicht von YouTube."
+	},
+	"sync": {
+		"label": "Gemeinsam schauen",
+		"lead": "Alle in diesem Kanal sehen dieselbe Stelle des Videos.",
+		"speed": "Alle schauen in normaler Geschwindigkeit.",
+		"host": "Nur der Host kann vor- oder zurückspringen, mit der Leiste von CueVote und nicht während eines Programms.",
+		"own": "Das liegt an CueVote, nicht an YouTube.",
+		"watch": "Auf YouTube kannst du das Video für dich ansehen: {link}.",
+		"programme": "In einem Programm kann der Host auch nur einen Ausschnitt eines Videos abspielen. Der Host legt fest, wo der Ausschnitt beginnt und endet."
+	},
+	"remote": {
+		"lead": "Dieses Gerät zeigt die Liste.",
+		"browser": "Browser auf Handys und Tablets blockieren oft ein Video, das von selbst startet. Deshalb spielt CueVote das Video des Kanals auf Computern, auf Fernsehern und in seiner App.",
+		"browserOwn": "Diese Grenze setzt CueVote, nicht YouTube.",
+		"host": "Das Video läuft auf dem Bildschirm des Hosts.",
+		"hostOwn": "Das liegt an CueVote und am Host, nicht an YouTube.",
+		"watch": "Das aktuelle Video kannst du auf YouTube ansehen: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Das Video wurde pausiert, während dieser Tab nicht sichtbar war. Lass den Tab sichtbar oder öffne CueVote in einem eigenen Fenster, um weiterzuhören.",
+		"outOfView": "Das Video läuft, sobald der Player sichtbar ist.",
+		"showPlayer": "Player anzeigen"
 	},
 	"safety": {
 		"more": "Mehr",
@@ -603,7 +631,7 @@ export default {
 		"agreeByAccepting": "Mit dem Akzeptieren bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"agreeBySigningIn": "Mit der Anmeldung bestätigst du, dass du mindestens 16 Jahre alt bist, und stimmst unseren {terms} und unserer {policy} zu.",
 		"terms": "Nutzungsbedingungen",
-		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: Regeln für Inhalte und Programme, wie man etwas meldet oder jemanden blockiert, was wir dafür speichern, und Ergänzungen für die USA, Kanada und Brasilien.",
+		"changed": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung am {date} geändert. Neu: Regeln für Inhalte und Programme, wie man etwas meldet oder jemanden blockiert, was wir dafür speichern, mehr über Werbung und Daten bei YouTube und Ergänzungen für die USA, Kanada und Brasilien.",
 		"policy": "Datenschutzerklärung",
 		"autoplay": "Videos in der Warteschlange starten von selbst."
 	}

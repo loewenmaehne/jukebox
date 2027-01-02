@@ -14,7 +14,9 @@ const { LanguageSwitcher, languages } = LanguageSwitcherExports;
 import { SignInButton } from './SignInButton';
 import { useSignIn } from '../hooks/useSignIn';
 import { GoogleGIcon } from './GoogleGIcon';
-import { YouTubeBrandSubtitle } from './YouTubeBrandSubtitle';
+import { YouTubeLogo } from './YouTubeLogo';
+import { OwnDataNote } from './OwnDataNote';
+import { VideoStill } from './VideoStill';
 import { channelLanguages, getFlagEmoji, hasFlag } from '../constants/channelLanguages';
 import { formatCount } from '../utils/numbers';
 import { Avatar } from './Avatar';
@@ -63,11 +65,13 @@ const WINDOW = "fixed inset-0 z-50 flex items-center justify-center overflow-y-a
 const WINDOW_CARD = "my-auto min-w-0 w-full bg-card border border-line rounded-2xl p-[min(1.5rem,7.5vw)] shadow-2xl scale-100 animate-in zoom-in-95 duration-200";
 
 // Where the arrow keys can stand below the grid (see focusedIndex): on the
-// two entries of the footer, and under them on the note that the consent is
+// entries of the footer, and under them on the note that the consent is
 // withdrawn, while it is open.
 const INDEX_TERMS = -20;
-const INDEX_WITHDRAW = -21;
-const INDEX_NOTE = -22;
+const INDEX_PRIVACY = -21;
+const INDEX_WITHDRAW = -22;
+const INDEX_NOTE = -23;
+const FOOTER_ENTRIES = { [INDEX_TERMS]: 'terms', [INDEX_PRIVACY]: 'privacy', [INDEX_WITHDRAW]: 'withdraw' };
 
 export function Lobby() {
     const navigate = useNavigate();
@@ -257,6 +261,7 @@ export function Lobby() {
     // looks, and nothing is ringed before anyone has pointed at anything.
     const [keyboardFocus, setKeyboardFocus] = useState(() => deviceDetection.isTV());
     const [columns, setColumns] = useState(4);
+    const [grid, setGrid] = useState(null);
     const isScrolling = useRef(false);
     // Default to 4 for lg screens
     const [searchQuery, setSearchQuery] = useState("");
@@ -370,18 +375,28 @@ export function Lobby() {
     }, [state, passwordRoomId, showPasswordModal, navigate]);
 
 
-    // Handle column resize
+    // How many columns the cards stand in, for the arrow keys. The stylesheet
+    // decides it (.cv-lobby-grid): as many as the design has, and fewer where
+    // a card would get too narrow for its still. So the grid itself is asked;
+    // before it is there, the design's number for this window stands in.
     useEffect(() => {
         const updateColumns = () => {
-            if (window.innerWidth >= 1024) setColumns(4);
+            const tracks = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter((track) => parseFloat(track) > 0).length : 0;
+            if (tracks) setColumns(tracks);
+            else if (window.innerWidth >= 1024) setColumns(4);
             else if (window.innerWidth >= 768) setColumns(3);
             else setColumns(2);
         };
 
         updateColumns();
         window.addEventListener('resize', updateColumns);
-        return () => window.removeEventListener('resize', updateColumns);
-    }, []);
+        const watch = grid && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateColumns) : null;
+        watch?.observe(grid);
+        return () => {
+            window.removeEventListener('resize', updateColumns);
+            watch?.disconnect();
+        };
+    }, [grid]);
 
     // Filter rooms based on search and language flag
     const filteredRooms = useMemo(() => {
@@ -570,8 +585,9 @@ export function Lobby() {
                     document.getElementById('channel-search')?.focus();
                     setFocusedIndex(-3);
                 }
-                // Footer: Terms -> Withdraw (only while there is a consent)
-                else if (focusedIndex === INDEX_TERMS && canWithdraw) setFocusedIndex(INDEX_WITHDRAW);
+                // Footer: Terms -> Privacy -> Withdraw (only while there is a consent)
+                else if (focusedIndex === INDEX_TERMS) setFocusedIndex(INDEX_PRIVACY);
+                else if (focusedIndex === INDEX_PRIVACY && canWithdraw) setFocusedIndex(INDEX_WITHDRAW);
                 else if (focusedIndex >= 0) setFocusedIndex(prev => Math.min(prev + 1, totalItems - 1));
             } else if (e.key === 'ArrowLeft') {
                 e.preventDefault();
@@ -579,8 +595,9 @@ export function Lobby() {
                 if (focusedIndex === INDEX_PROFILE) setFocusedIndex(INDEX_LANGUAGE);
                 else if (focusedIndex === INDEX_LANGUAGE) { /* Stop at Language (Leftmost) */ }
 
-                // Footer: Withdraw -> Terms
-                else if (focusedIndex === INDEX_WITHDRAW) setFocusedIndex(INDEX_TERMS);
+                // Footer: Withdraw -> Privacy -> Terms
+                else if (focusedIndex === INDEX_WITHDRAW) setFocusedIndex(INDEX_PRIVACY);
+                else if (focusedIndex === INDEX_PRIVACY) setFocusedIndex(INDEX_TERMS);
 
                 // Filter Navigation
                 else if (focusedIndex === -1) setFocusedIndex(-2); // Private -> Public
@@ -598,7 +615,7 @@ export function Lobby() {
                     setFocusedIndex(-1);
                 }
                 // Footer -> Note, the last stop
-                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+                else if (FOOTER_ENTRIES[focusedIndex]) {
                     if (noteOpen) setFocusedIndex(INDEX_NOTE);
                 }
                 else if (focusedIndex === INDEX_NOTE) { /* stay */ }
@@ -617,7 +634,7 @@ export function Lobby() {
 
                 // Note -> Footer -> Grid End
                 else if (focusedIndex === INDEX_NOTE) setFocusedIndex(INDEX_TERMS);
-                else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) setFocusedIndex(Math.max(totalItems - 1, 0));
+                else if (FOOTER_ENTRIES[focusedIndex]) setFocusedIndex(Math.max(totalItems - 1, 0));
 
                 // Filters -> Search
                 else if (focusedIndex === -1 || focusedIndex === -2 || focusedIndex === -4) {
@@ -656,6 +673,7 @@ export function Lobby() {
                 else if (focusedIndex === -1) setChannelType('private');
                 else if (focusedIndex === -4) setChannelType('my_channels');
                 else if (focusedIndex === INDEX_TERMS) navigate('/legal');
+                else if (focusedIndex === INDEX_PRIVACY) navigate('/legal?tab=privacy');
                 else if (focusedIndex === INDEX_WITHDRAW) { if (canWithdraw) withdrawConsent(); }
                 else if (focusedIndex === INDEX_NOTE) closeWithdrawn();
                 else if (focusedIndex >= 0 && focusedIndex < totalItems) {
@@ -740,7 +758,7 @@ export function Lobby() {
             document.getElementById('lobby-language-switcher')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else if (focusedIndex === INDEX_PROFILE) {
             document.getElementById('lobby-profile-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } else if (focusedIndex === INDEX_TERMS || focusedIndex === INDEX_WITHDRAW) {
+        } else if (FOOTER_ENTRIES[focusedIndex]) {
             document.getElementById('lobby-footer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -925,12 +943,9 @@ export function Lobby() {
 
             <header className={`relative z-50 mb-8 flex w-full max-w-5xl items-center justify-between gap-2 sm:mb-10 sm:gap-4 flex-wrap gap-y-3 ${isSignedIn(user) ? 'sm:flex-nowrap' : ''}`}>
                 <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-4">
-                    <div className="flex flex-col">
-                        <h1 className="text-[1.75rem] font-bold leading-8 tracking-tight text-accent">
-                            CueVote
-                        </h1>
-                        <YouTubeBrandSubtitle className="mt-0.5 sm:whitespace-nowrap" />
-                    </div>
+                    <h1 className="text-[1.75rem] font-bold leading-8 tracking-tight text-accent">
+                        CueVote
+                    </h1>
 
                     {/* Language Switcher */}
                     <LanguageSwitcher
@@ -1107,7 +1122,17 @@ export function Lobby() {
                     {/* Filters: three equal tabs on a phone, as wide as their words
                         above that. Words that do not fit beside each other (large
                         text) take a second row: a page wider than the screen would
-                        push the windows out of it. */}
+                        push the windows out of it. YouTube's logo stands at the end
+                        of their row, right above the channels and away from the
+                        wordmark; on a phone it takes the next row. It ends where
+                        the channels end: its free room on that side is the page's.
+                        That next row is what the logo fits into: on a window
+                        narrower than the logo (a phone at 200 % zoom) it is as
+                        wide as the channels, down to the smallest YouTube
+                        allows, and its free room on both sides is the page's.
+                        What still has no room sticks out at the start, where it
+                        makes no page wider. */}
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <div className="flex w-full flex-wrap gap-1 rounded-xl border border-line bg-card p-1 sm:w-fit">
                         <button onClick={() => setChannelType('public')} className={tabClass(channelType === 'public', -2)}>
                             <Globe size={16} className="max-sm:hidden" /> {t('lobby.public')}
@@ -1121,6 +1146,10 @@ export function Lobby() {
                             </button>
                         )}
                     </div>
+                    <div className="flex justify-end max-sm:w-full max-sm:[container-type:inline-size] sm:ms-auto">
+                        <YouTubeLogo fit className="-my-1 me-[calc(var(--word)*-0.6)]" />
+                    </div>
+                    </div>
                 </div>
 
                 {/* Why others do not find one of these channels. */}
@@ -1130,8 +1159,12 @@ export function Lobby() {
 
                 {showConnectingOverlay || !hasList ? (
                     <LoadingScreen embedded isOnline={isOnline} message={t('lobby.connecting')} reconnectAttempt={reconnectAttempt} onForceReconnect={forceReconnect} />
-                ) : (
-                    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                ) : (<>
+                    {/* How many devices are connected stands on the cards, next
+                        to titles and pictures from YouTube: the list says first
+                        that this number is CueVote's. */}
+                    {visibleRooms.length > 0 && <OwnDataNote about="devices" className="mb-3" />}
+                    <div ref={setGrid} className="cv-lobby-grid">
                         {/* Create Room Button - Only on First Page */}
                         {showCreateButton && (
                             <button
@@ -1142,7 +1175,7 @@ export function Lobby() {
                                 }}
                                 onMouseEnter={() => pointAt(0)}
                                 onMouseMove={() => pointAt(0)}
-                                className={`group order-first relative flex aspect-[4/3] w-full flex-col self-stretch items-center justify-center gap-3 scroll-mb-24 scroll-mt-56 rounded-2xl border border-accent bg-card px-2 py-2 sm:gap-4 sm:p-5 transition-[background-color,box-shadow,transform] duration-150 ease-cv active:scale-[0.98] ${isFocused(0) ? "ring-4 ring-accent" : "ring-2 ring-accent/50"} ${isSignedIn(user) ? "cursor-pointer hover:bg-raised" : "cursor-not-allowed"}`}
+                                className={`cv-lobby-create group order-first relative flex aspect-[4/3] w-full flex-col self-stretch items-center justify-center gap-3 scroll-mb-24 scroll-mt-56 rounded-2xl border border-accent bg-card px-2 py-2 sm:gap-4 sm:p-5 transition-[background-color,box-shadow,transform] duration-150 ease-cv active:scale-[0.98] ${isFocused(0) ? "ring-4 ring-accent" : "ring-2 ring-accent/50"} ${isSignedIn(user) ? "cursor-pointer hover:bg-raised" : "cursor-not-allowed"}`}
                                 title={createLabel}
                             >
                                 {/* The lobby's one lit tile: an orange outline, the icon in
@@ -1171,8 +1204,42 @@ export function Lobby() {
                             // If create button is shown, first room is index 1.
                             // If not, first room is index 0.
                             const actualIndex = showCreateButton ? i + 1 : i;
-                            const hasThumbnail = channel.currentTrack?.thumbnail && hasConsent && !failedThumbnails.has(channel.currentTrack.thumbnail);
+                            // The video that plays: its still as YouTube made it
+                            // (VideoStill.jsx), with its title and its channel on
+                            // YouTube under it. Not without the consent to load from
+                            // YouTube, and not a picture that did not load: such a
+                            // card is plain, as one without a video is.
+                            const playing = channel.currentTrack;
+                            const hasThumbnail = !!playing?.thumbnail && hasConsent && !failedThumbnails.has(playing.thumbnail);
                             const hosted = hostLine(channel.description);
+                            // Every card names where its channel's videos come from,
+                            // YouTube's as Apple's, in the same words and the same
+                            // look: the lobby shows both side by side, and each
+                            // card that shows something of YouTube's says so itself
+                            // (YouTube's Developer Policies, III.F.2.b). Plain
+                            // words, never translated; the logo with its link
+                            // stands once, at the filters.
+                            // A TikTok has no still, and the server names TikTok in
+                            // the place of the video's channel.
+                            const playsTikTok = playing?.artist === 'TikTok' && !playing.thumbnail;
+                            const source = channel.provider === 'apple' ? 'Apple Music' : playsTikTok ? 'TikTok' : 'YouTube';
+                            const sourceLook = "flex-none font-semibold text-orange-400";
+                            // Report this channel: shown on a touch screen, on hover
+                            // or focus with a mouse. Not on one's own channels.
+                            const reportButton = channelType !== 'my_channels' && !channel.isMine ? (place) => (
+                                <button
+                                    type="button"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        safety.openReport({ kind: 'room', roomId: channel.id, name: channel.name });
+                                    }}
+                                    aria-label={t('safety.reportChannelNamed', { name: channel.name })}
+                                    title={t('safety.reportChannelNamed', { name: channel.name })}
+                                    className={`cv-hit flex items-center justify-center rounded-lg transition-[opacity,background-color,color] duration-150 ease-cv focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 ${place}`}
+                                >
+                                    <Flag size={15} aria-hidden="true" />
+                                </button>
+                            ) : null;
 
                             return (
                                 <div
@@ -1184,57 +1251,62 @@ export function Lobby() {
                                     }}
                                     onMouseEnter={() => pointAt(actualIndex)}
                                     onMouseMove={() => pointAt(actualIndex)}
-                                    className={`group relative flex aspect-[4/3] w-full cursor-pointer flex-col self-stretch scroll-mb-24 scroll-mt-56 rounded-2xl border bg-card text-left transition-[border-color,transform] duration-150 ease-cv active:scale-[0.98] ${isFocused(actualIndex)
+                                    // A card with a still is as high as the still and its
+                                    // words need; the plain cards of its row grow with it.
+                                    className={`group relative flex w-full cursor-pointer flex-col self-stretch scroll-mb-24 scroll-mt-56 rounded-2xl border bg-card text-left transition-[border-color,transform] duration-150 ease-cv active:scale-[0.98] ${hasThumbnail ? "" : "aspect-[4/3]"} ${isFocused(actualIndex)
                                         ? "z-10 border-transparent ring-2 ring-accent"
                                         : "border-line hover:border-ink/25"
                                         }`}
                                 >
-                                    <div className="absolute inset-0 overflow-hidden rounded-[15px]">
-                                        {hasThumbnail ? (
-                                            <>
-                                                <img
-                                                    src={channel.currentTrack.thumbnail}
-                                                    alt=""
-                                                    className="h-full w-full object-cover"
-                                                    onError={() => setFailedThumbnails(prev => new Set(prev).add(channel.currentTrack.thumbnail))}
-                                                />
-                                                {/* The words sit at the bottom: darker there, the picture clearer above. */}
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30 transition-opacity duration-150 group-hover:opacity-90" />
-                                            </>
-                                        ) : null}
-                                        {/* Apple channels never send a thumbnail, so a warm glow
-                                            from the label's corner fills the card instead. */}
-                                        {channel.provider === 'apple' && (
+                                    {/* Apple channels never send a thumbnail, so a warm glow
+                                        from the label's corner fills the card instead. */}
+                                    {channel.provider === 'apple' && (
+                                        <div className="absolute inset-0 overflow-hidden rounded-[15px]">
                                             <div className="absolute inset-0 bg-[radial-gradient(130%_100%_at_0%_0%,rgba(249,115,22,0.22),transparent_60%)]" />
-                                        )}
-                                    </div>
-
-                                    {/* Report this channel: shown on a touch screen, on hover
-                                        or focus with a mouse. Not on one's own channels. */}
-                                    {channelType !== 'my_channels' && !channel.isMine && (
-                                        <button
-                                            type="button"
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                safety.openReport({ kind: 'room', roomId: channel.id, name: channel.name });
-                                            }}
-                                            aria-label={t('safety.reportChannelNamed', { name: channel.name })}
-                                            title={t('safety.reportChannelNamed', { name: channel.name })}
-                                            className="cv-hit absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-lg bg-black/35 text-white/75 backdrop-blur-sm transition-[opacity,background-color,color] duration-150 ease-cv hover:bg-black/55 hover:text-white focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
-                                        >
-                                            <Flag size={15} aria-hidden="true" />
-                                        </button>
+                                        </div>
                                     )}
 
+                                    {/* On a plain card the report button has the corner. */}
+                                    {!hasThumbnail && reportButton?.("absolute right-2 top-2 z-20 h-8 w-8 bg-black/35 text-white/75 backdrop-blur-sm hover:bg-black/55 hover:text-white")}
+
                                     <div className="relative z-10 flex flex-1 flex-col p-3 sm:p-5">
-                                        {/* The source in words, set like the rest of the card: Apple
-                                            allows its badges and icon only as links to Apple Music,
-                                            and the name stays "Apple Music" in every language. The
-                                            line is there in every card: it keeps a long name from
-                                            under the report button. */}
-                                        <span className="min-h-6 flex-none text-xs font-semibold text-orange-400">
-                                            {channel.provider === 'apple' ? 'Apple Music' : ''}
-                                        </span>
+                                        {hasThumbnail ? (
+                                            // The still stands in the card as in a frame, as far
+                                            // from its edge as the words are. Nothing lies on it:
+                                            // no shade, no label, no button.
+                                            <div className="min-w-0 pb-3 sm:pb-4">
+                                                <VideoStill
+                                                    src={playing.thumbnail}
+                                                    className="w-full"
+                                                    onFail={() => setFailedThumbnails(prev => new Set(prev).add(playing.thumbnail))}
+                                                />
+                                                {playing.title && (
+                                                    <p dir="auto" title={playing.title} className="cv-bidi mt-2 line-clamp-2 break-words text-[13px] font-medium leading-[18px] text-ink">
+                                                        {playing.title}
+                                                    </p>
+                                                )}
+                                                {/* The source leads the line and keeps its place;
+                                                    a long name of the video's channel is what
+                                                    gets cut. */}
+                                                <p className="mt-0.5 flex min-w-0 items-baseline text-xs leading-4">
+                                                    <span className={sourceLook}>{source}</span>
+                                                    {playing.artist && (
+                                                        <>
+                                                            <span aria-hidden="true" className="flex-none whitespace-pre text-ink-3">{' · '}</span>
+                                                            <span dir="auto" className="cv-bidi min-w-0 truncate text-ink-2">{playing.artist}</span>
+                                                        </>
+                                                    )}
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            // The source in words, set like the rest of the card: Apple
+                                            // allows its badges and icon only as links to Apple Music,
+                                            // and the name stays "Apple Music" in every language. The
+                                            // line also keeps a long name from under the report button.
+                                            <span className={`min-h-6 text-xs ${sourceLook}`}>
+                                                {source}
+                                            </span>
+                                        )}
 
                                         <div className="mt-auto min-w-0">
                                             {/* The whole name, on up to two lines. */}
@@ -1255,6 +1327,9 @@ export function Lobby() {
                                                     <Users size={14} className="text-ink-3" /> <span>{formatCount(channel.listeners, language)} {t('lobby.live')}</span>
                                                 </div>
                                                 <div className="ms-auto flex items-center gap-2">
+                                                    {/* Beside a still the report button stands here, with
+                                                        the card's other small signs. */}
+                                                    {hasThumbnail && reportButton?.("-my-2 h-7 w-7 text-ink-3 hover:bg-raised hover:text-ink")}
                                                     {channel.is_protected && <Lock size={14} className="text-ink-2" />}
                                                     <span className="flex h-4 items-center text-sm leading-none" title={localizedCountries.find(l => l.code === channel.language_flag)?.label || t('lobby.international')}>
                                                         {/* The globe also for a country the lobby has no flag for. */}
@@ -1270,7 +1345,7 @@ export function Lobby() {
                             );
                         })}
                     </div>
-                )
+                </>)
                 }
 
                 {/* Pagination Controls */}
@@ -1601,7 +1676,7 @@ export function Lobby() {
 
             <footer id="lobby-footer" className="mt-12 w-full max-w-5xl">
                 <LegalLinks
-                    marked={isFocused(INDEX_TERMS) ? 'terms' : isFocused(INDEX_WITHDRAW) ? 'withdraw' : null}
+                    marked={isFocused(focusedIndex) ? FOOTER_ENTRIES[focusedIndex] ?? null : null}
                 />
             </footer>
 

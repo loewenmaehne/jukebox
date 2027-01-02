@@ -3,6 +3,7 @@
 //
 // The rules in moderation.js, against a real database and real rooms.
 
+require('./helpers/no-network');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -1457,6 +1458,40 @@ describe('moderation', () => {
       }
       assert.equal(db.openReportCount('room:undecided-hide').reports, 9);
       assert.equal(hidden(), false);
+    });
+
+    it('takes a report as a new one after the 30 days when the same person reports it again', () => {
+      openRoom('renewed-hide', 'owner');
+      const report = (id, reason = 'spam', note) => moderation.fileReport(socket(oldAccount(id)), { kind: 'room', roomId: 'renewed-hide', reason, note });
+      const hidden = () => moderation.isHiddenFromLobby('renewed-hide');
+      for (const id of ['renewed-1', 'renewed-2', 'renewed-3']) report(id);
+      later('renewed-hide', 10 * 24);
+      for (const id of ['renewed-4', 'renewed-5']) report(id, 'illegal', 'what I saw');
+      assert.equal(report('renewed-4').duplicate, true, 'within the 30 days it is a repeat');
+      later('renewed-hide', 21 * 24);
+
+      // One who took it out before, one who reported it since then, and one more.
+      assert.deepEqual([report('renewed-1'), hidden()], [{ ok: true, duplicate: false, reviewed: false }, false], 'the open ones from before do not count');
+      assert.deepEqual([report('renewed-1').duplicate, report('renewed-4').duplicate, hidden()], [true, false, false], 'each counts once');
+      assert.equal(report('renewed-6', 'hateful').duplicate, false);
+      assert.deepEqual([hidden(), moderation.lobbyNotice(db.getRoom('renewed-hide')).reasons], [true, ['illegal', 'hateful', 'spam']]);
+
+      const stored = db.listReports({ status: 'open', limit: 200 }).filter((r) => r.target_key === 'room:renewed-hide');
+      assert.equal(stored.length, 6, 'there is one open report per person');
+      assert.deepEqual(stored.slice(-3).map(({ reason, note }) => [reason, note]), [['spam', null], ['illegal', 'what I saw'], ['hateful', null]], 'these three are the newest');
+    });
+
+    it('does not count two from before with a new one after the 30 days', () => {
+      openRoom('two-left', 'owner');
+      const report = (id) => assert.equal(moderation.fileReport(socket(oldAccount(id)), { kind: 'room', roomId: 'two-left', reason: 'spam' }).ok, true);
+      for (const id of ['left-1', 'left-2', 'left-3']) report(id);
+      db.deleteUser('left-1');
+      moderation.forgetUser('left-1');
+      later('two-left', 31 * 24);
+      report('left-4');
+      assert.equal(moderation.isHiddenFromLobby('two-left'), false);
+      for (const id of ['left-5', 'left-6']) report(id);
+      assert.equal(moderation.isHiddenFromLobby('two-left'), true);
     });
 
     // What ended it does not matter: three others could else take it out right

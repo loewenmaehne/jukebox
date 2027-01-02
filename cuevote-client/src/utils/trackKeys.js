@@ -53,3 +53,5 @@ export function tikTokUrl({ videoId, title }) {
 
 /** A list with TikToks says of every title where it comes from. */
 export const hasTikToks = (tracks) => tracks.some((track) => isTikTokKey(track?.videoId));
+/** A list with videos from YouTube says what in it is CueVote's (OwnDataNote). */
+export const hasYouTubeVideos = (tracks) => tracks.some((track) => isYouTubeKey(track?.videoId));

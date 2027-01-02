@@ -4,6 +4,7 @@
 // TikToks in a channel that plays YouTube videos. Room by room, with a made-up
 // TikTok that answers short links.
 
+require('./helpers/no-network');
 const { describe, it, before, beforeEach, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -111,6 +112,13 @@ describe('TikToks in a channel', () => {
       assert.deepEqual(asked, []);
     });
 
+    it('plays at once: YouTube is asked about its own videos only', async () => {
+      const room = load();
+      await suggest(room, person(), linkTo(POST));
+      assert.equal(room.shownState().currentTrack?.videoId, KEY);
+      assert.deepEqual(db.uncheckedVideos([KEY, 'aaaaaaaaaaa']), ['aaaaaaaaaaa']);
+    });
+
     it('may be the short one from the app, which is looked up once', async () => {
       forwards = { ShortOne1: `https://www.tiktok.com/@some.body/video/${POST}?_r=1&share_user=secret`, NoName11: `https://www.tiktok.com/@/video/${OTHER_POST}?_r=1` };
       for (let i = 0; i < 2; i++) {
@@ -176,8 +184,10 @@ describe('TikToks in a channel', () => {
 
   describe('what the channel takes', () => {
     it('is the owner\'s to say, and no TikTok unless they do', async () => {
+      const plain = new Room('plain', 'Plain', null, { owner_id: OWNER.id });
+      rooms.push(plain);
+      assert.equal(plain.state.allowTikTok, false);
       const room = load();
-      assert.equal(new Room('plain', 'Plain', null, { owner_id: OWNER.id }).state.allowTikTok, false);
       room.state.allowTikTok = false;
       for (const query of [linkTo(POST), 'https://vm.tiktok.com/ShortOne2/']) assert.equal((await suggest(room, person(), query)).code, 'TIKTOK_OFF');
       assert.deepEqual(asked, [], 'a short link is not even looked up');
@@ -379,6 +389,13 @@ describe('TikToks in a channel', () => {
         await room.populateQueueFromHistory();
         assert.deepEqual(queued(room), expected, JSON.stringify(state));
       }
+    });
+
+    it('brings one back when YouTube does not answer about the other videos', async () => {
+      const room = load();
+      room.state.history = library(song('b'), post('a'));
+      await room.populateQueueFromHistory({ checkedOnly: true });
+      assert.deepEqual(queued(room), [KEY]);
     });
 
     it('asks YouTube about its own videos only', async () => {

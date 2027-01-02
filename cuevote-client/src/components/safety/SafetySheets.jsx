@@ -6,7 +6,7 @@
 // owner's removed people.
 import React, { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Flag, UserX, UserMinus, Scale, ChevronRight, Mail } from "lucide-react";
+import { Flag, UserX, UserMinus, Scale, Shield, ChevronRight, Mail } from "lucide-react";
 import { Language } from "../../contexts/LanguageContext";
 import { Sheet } from "../Sheet";
 import { SegmentedControl } from "../SegmentedControl";
@@ -294,6 +294,9 @@ export function RoomMenuSheet({ open, isOwner, onReport, onBlocked, onClose, onR
 				{!isOwner && <MenuRow icon={Flag} label={t("safety.reportChannel")} onClick={onReport} />}
 				<MenuRow icon={UserX} label={t("safety.blockedPeople")} onClick={onBlocked} />
 				<MenuRow icon={Scale} label={t("safety.rulesContact")} href={CONTENT_RULES} />
+				{/* The header with this menu shows at any time, the last line of
+				    the list (LegalLinks) only while the list is open. */}
+				<MenuRow icon={Shield} label={t("lobby.privacyPolicy")} href="/legal?tab=privacy" />
 			</div>
 			<p className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-xs leading-relaxed text-ink-3">
 				<Mail size={14} className="mt-0.5 flex-none" aria-hidden="true" />

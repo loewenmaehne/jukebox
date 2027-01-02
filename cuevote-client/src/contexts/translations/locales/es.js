@@ -110,18 +110,16 @@ export default {
 		"international": "Internacional",
 		"searchCountries": "Buscar países...",
 		"listedNote": "Todos ven este canal en el lobby.",
-		"showHost": "Mostrar también mi nombre (“{line}”)"
+		"showHost": "Mostrar también mi nombre (“{line}”)",
+		"deleteAccountYouTube": "Esto no elimina los datos que YouTube o Google tiene sobre ti. Esos los eliminas en YouTube o en tu cuenta de Google.",
+		"privacyPolicy": "Política de privacidad"
 	},
 	"player": {
 		"errorGeneric": "Ocurrió un error al reproducir este video.",
 		"errorNotFound": "Este video no está disponible.",
-		"errorRestricted": "Este video no está disponible en tu país.",
-		"errorIPBlocked": "YouTube está limitando la reproducción en esta red.",
-		"ipBlockTitle": "No se puede reproducir en esta red",
-		"ipBlockMessage": "YouTube está restringiendo la reproducción de video en tu red actual. Intenta cambiar a datos móviles o a otra conexión Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Reproducción restringida",
-		"ipBlockRetry": "Recargar",
-		"ipBlockDismiss": "Cerrar"
+		"errorRestricted": "Este video no se puede reproducir aquí. YouTube o el propietario del video no lo permite en este reproductor.",
+		"ipBlockMessage": "El video aún no se ha iniciado aquí. Si hay un anuncio, el video empieza después. Si no, recarga la página o prueba con datos móviles u otra red Wi-Fi.",
+		"ipBlockRetry": "Recargar"
 	},
 	"cookie": {
 		"title": "¿Cargar YouTube?",
@@ -219,7 +217,8 @@ export default {
 		"basedOn": "Basado en:",
 		"loading": "Buscando videos similares...",
 		"empty": "No se encontraron sugerencias.",
-		"title": "Videos relacionados"
+		"title": "Videos relacionados",
+		"source": "De una búsqueda en YouTube del artista, en la categoría Música. CueVote deja fuera los videos que no se pueden reproducir aquí."
 	},
 	"share": {
 		"sending": "Añadiendo el video...",
@@ -287,7 +286,7 @@ export default {
 		"inLibrary": "en la biblioteca",
 		"about": "Acerca de la biblioteca",
 		"info1": "Esta biblioteca muestra videos únicos reproducidos en los últimos <strong>28 días</strong>.",
-		"info2": "Los videos más antiguos se ocultan para garantizar la frescura de los metadatos, pero <strong>nunca se eliminan</strong>. ¡La función de <strong>Relleno Automático</strong> recuerda todo tu historial y traerá automáticamente los videos antiguos a la cola (y a esta lista) cuando sea necesario!",
+		"info2": "Los videos más antiguos se ocultan para garantizar la frescura de los metadatos. La función de <strong>Relleno Automático</strong> los recuerda y los devuelve automáticamente a la cola (y a esta lista) cuando hace falta, mientras sigan disponibles.",
 		"empty": "No se encontraron videos"
 	},
 	"pending": {
@@ -325,9 +324,7 @@ export default {
 		"upNext": "A continuación",
 		"queueEmpty": "Cola vacía",
 		"errorNotFound": "Video no encontrado",
-		"errorRestricted": "Video no disponible en tu país",
 		"skippedRestricted": "'{title}' saltada (No disponible)",
-		"skippedIPBlocked": "'{title}' saltada — YouTube está limitando esta red",
 		"backToNow": "Volver al actual",
 		"addVideos": "Añade videos para empezar"
 	},
@@ -389,6 +386,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Desarrollado con YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Los votos, las sugerencias y los horarios del programa provienen de CueVote, no de YouTube.",
+		"votesSuggestions": "Los votos y las sugerencias provienen de CueVote, no de YouTube.",
+		"suggestionsProgramme": "Las sugerencias y los horarios del programa provienen de CueVote, no de YouTube.",
+		"suggestions": "Las sugerencias provienen de CueVote, no de YouTube.",
+		"programme": "Los horarios del programa provienen de CueVote, no de YouTube.",
+		"bans": "Los bloqueos provienen de CueVote, no de YouTube.",
+		"devices": "El número de dispositivos conectados proviene de CueVote, no de YouTube."
+	},
+	"sync": {
+		"label": "Ver juntos",
+		"lead": "Todos en este canal ven el mismo momento del video.",
+		"speed": "Todos ven el video a velocidad normal.",
+		"host": "Solo el anfitrión puede adelantar o retroceder, con la barra de CueVote, y no durante un programa.",
+		"own": "Esto viene de CueVote, no de YouTube.",
+		"watch": "Puedes ver el video por tu cuenta en YouTube: {link}.",
+		"programme": "En un programa, el anfitrión puede reproducir solo un fragmento de un video. El anfitrión decide dónde empieza y dónde termina ese fragmento."
+	},
+	"remote": {
+		"lead": "Este dispositivo muestra la lista.",
+		"browser": "Los navegadores de teléfonos y tabletas suelen bloquear un video que empieza solo. Por eso CueVote reproduce el video del canal en computadoras, en televisores y en su app.",
+		"browserOwn": "Este límite viene de CueVote, no de YouTube.",
+		"host": "El video se reproduce en la pantalla del anfitrión.",
+		"hostOwn": "Esto viene de CueVote y del anfitrión, no de YouTube.",
+		"watch": "Puedes ver el video actual en YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "El video se pausó mientras esta pestaña estaba oculta. Mantén la pestaña a la vista o abre CueVote en su propia ventana para seguir escuchando.",
+		"outOfView": "El video se reproduce cuando el reproductor está a la vista.",
+		"showPlayer": "Mostrar reproductor"
 	},
 	"safety": {
 		"more": "Más",
@@ -608,7 +636,7 @@ export default {
 		"agreeByAccepting": "Al aceptar, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"agreeBySigningIn": "Al iniciar sesión, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"terms": "condiciones del servicio",
-		"changed": "El {date} cambiamos nuestras condiciones del servicio y nuestra política de privacidad. Novedades: normas para el contenido y los programas, cómo denunciar algo o bloquear a alguien, qué guardamos para ello y añadidos para Estados Unidos, Canadá y Brasil.",
+		"changed": "El {date} cambiamos nuestras condiciones del servicio y nuestra política de privacidad. Novedades: normas para el contenido y los programas, cómo denunciar algo o bloquear a alguien, qué guardamos para ello, más información sobre los anuncios y los datos en YouTube y añadidos para Estados Unidos, Canadá y Brasil.",
 		"policy": "política de privacidad",
 		"autoplay": "Los videos de la cola empiezan por sí solos."
 	}

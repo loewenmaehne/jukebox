@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 import React, { useCallback, useContext, useState, useEffect, useRef } from 'react';
 import { ConsentContext } from './ConsentContextValue.js';
-import { AGREEMENT, APPLE_CONSENT, TIKTOK_CONSENT, YOUTUBE_CONSENT, askLater, asksLater, forgetWithdrawn, hasAnsweredTikTok, isOnRecord, isWithdrawal, justWithdrawn, keepTikTokAnswer, knowsOlderTexts, putOnRecord, withdrawConsent } from '../utils/consent';
+import { AGREEMENT, APPLE_CONSENT, TIKTOK_CONSENT, YOUTUBE_CONSENT, askLater, asksLater, forgetWithdrawn, hasAnsweredTikTok, isAnswer, isOnRecord, isWithdrawal, justWithdrawn, keepTikTokAnswer, knowsOlderTexts, putOnRecord, withdrawConsent } from '../utils/consent';
 import { asksForCookies } from '../utils/tikTokPlayer';
 
 // Single export with inline functions so bundler cannot reorder and cause TDZ.
@@ -82,9 +82,25 @@ export const Consent = {
 			// Withdrawn in another tab, or before "Back" brought this page out of
 			// the browser's memory just as it was left. A page that has loaded
 			// nothing of theirs stays, with what somebody writes in it.
-			const onStorage = (event) => { if (isWithdrawal(event) && loadedFor.current.size > 0) loadAnew(); };
+			// What was said in another tab holds for this browser: nobody is
+			// asked twice.
+			const takeOver = () => {
+				if (isOnRecord(AGREEMENT)) setHasAgreed(true);
+				if (isOnRecord(APPLE_CONSENT)) setHasAppleConsent(true);
+				if (isOnRecord(TIKTOK_CONSENT)) setHasTikTokConsent(true);
+				if (hasAnsweredTikTok()) setTikTokAnswered(true);
+				if (!isOnRecord(YOUTUBE_CONSENT)) return;
+				setHasConsent(true);
+				setShowBanner(false);
+			};
+			const onStorage = (event) => {
+				if (isAnswer(event)) takeOver();
+				else if (isWithdrawal(event) && loadedFor.current.size > 0) loadAnew();
+			};
 			const onPageShow = ({ persisted }) => {
-				if (persisted && [...loadedFor.current].some((key) => !isOnRecord(key))) loadAnew();
+				if (!persisted) return;
+				if ([...loadedFor.current].some((key) => !isOnRecord(key))) loadAnew();
+				else takeOver();
 			};
 			window.addEventListener('storage', onStorage);
 			window.addEventListener('pageshow', onPageShow);

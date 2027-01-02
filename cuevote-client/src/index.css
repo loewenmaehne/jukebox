@@ -115,6 +115,70 @@ button,
     text-align: match-parent;
   }
 
+  /* YouTube's logo in a row that may be narrower than the logo
+     (YouTubeLogo.jsx, `fit`). --word is the height of the word "YouTube" in
+     it: 20 px, as everywhere. The logo is 9.5385 times as wide and 1.1731
+     times as tall, so at 10.4839 % of the row's width it is as wide as the
+     row, and at 17.0492 px it is 20 px tall, which is YouTube's minimum. A
+     browser that does not know the row's width keeps the 20 px. */
+  .cv-logo-fit {
+    --word: 20px;
+  }
+
+  @supports (width: 1cqw) {
+    .cv-logo-fit {
+      --word: clamp(17.0492px, 10.4839cqw, 20px);
+    }
+  }
+
+  /* The lobby's cards (Lobby.jsx): as many columns as the design has (two,
+     three from 768 px, four from 1024 px), and fewer wherever a card would
+     get too narrow for its still. YouTube's Required Minimum Functionality
+     asks that a still which starts a video is at least 120 × 70 px. At 16:9
+     that is 125 px of width, and a card is wider than its still by its
+     padding (--pad, the card's p-3 and sm:p-5) and its border. Padding and
+     gap grow with the text, so this holds at every text size. */
+  .cv-lobby-grid {
+    --cols: 2;
+    --gap: 0.75rem;
+    --pad: 0.75rem;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, max(calc(127px + 2 * var(--pad)), calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px))), 1fr)
+    );
+    container-type: inline-size;
+  }
+
+  @media (min-width: 640px) {
+    .cv-lobby-grid {
+      --gap: 1.25rem;
+      --pad: 1.25rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cv-lobby-grid {
+      --cols: 3;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cv-lobby-grid {
+      --cols: 4;
+    }
+  }
+
+  /* Where two cards do not fit side by side, the tile that creates a channel
+     is a low row as wide as the cards, not a picture of four to three. */
+  @container (max-width: calc(253.9px + 3.75rem)) {
+    .cv-lobby-grid > .cv-lobby-create {
+      aspect-ratio: auto;
+      min-height: 6rem;
+    }
+  }
+
   /* A message (Toast.jsx). In a channel it lies over the header, or, where
      that does not show, over the bar at the lower edge, and is never taller
      than that: YouTube allows nothing over its player, which begins right
@@ -155,6 +219,12 @@ button,
     top: auto;
     bottom: calc(100% - var(--vv-top, 0px) - var(--vv-height, 100%) + var(--edge) + 0.25rem);
     max-height: calc(var(--message-room) - var(--edge) - 0.5rem);
+  }
+
+  /* YouTube allows nothing in front of its player. While a page or a window
+     of the app lies over it, it is hidden (RoomBody.jsx, isCovered). */
+  .cv-covered .cv-player {
+    visibility: hidden;
   }
 
   /* A window too low for the header, the player's 200 px and this bar with an

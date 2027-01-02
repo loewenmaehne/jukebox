@@ -20,6 +20,7 @@ import { useLatestRef } from "../hooks/useLatestRef";
 import { Toast } from "../components/Toast";
 import { ReportSheet, BlockedSheet, TermsSheet, RoomMenuSheet, EntrySheet, RemovedSheet } from "../components/safety/SafetySheets";
 import { TERMS_VERSION, TERMS_KEY, BLOCKS_KEY, MAX_BLOCKS } from "../constants/safety";
+import { isProven, unprovenConsents } from "../utils/consent";
 
 function readLocal(key, fallback) {
 	try {
@@ -79,10 +80,17 @@ function useLastValue(value) {
 
 export function SafetyProvider({ children }) {
 	const { t } = Language.useLanguage();
-	const { sendMessage, subscribe, isConnected, user } = useWebSocketContext();
+	const { sendMessage, subscribe, isConnected, user, serverFeatures } = useWebSocketContext();
 	const userRef = useLatestRef(user);
-	const { hasAgreed, agreedAt } = Consent.useConsent();
+	const { hasAgreed, agreedAt, hasConsent, hasAppleConsent, hasTikTokConsent } = Consent.useConsent();
 	const hasAgreedRef = useLatestRef(hasAgreed);
+
+	// The server names its features once on every connection: what it has not
+	// confirmed yet goes again with each of them.
+	useEffect(() => {
+		if (!serverFeatures?.consentProof) return;
+		for (const payload of unprovenConsents()) sendMessage({ type: "CONSENT", payload });
+	}, [serverFeatures, hasConsent, hasAppleConsent, hasTikTokConsent, sendMessage]);
 
 	// One sheet at a time: { type: 'report' | 'blocked' | 'terms' | 'room' | 'entry' | 'removed', ... }.
 	const [sheet, setSheet] = useState(null);
@@ -257,6 +265,9 @@ export function SafetyProvider({ children }) {
 				// In the channel, also again after the connection was gone: only
 				// then does the server tell the owner whom they removed.
 				if (sheetRef.current?.type === "removed") sendMessage({ type: "LIST_REMOVED" });
+				break;
+			case "CONSENT_KEPT":
+				isProven(payload);
 				break;
 			case "TERMS_ACCEPTED":
 				if (pendingRef.current === "terms") pendingRef.current = null;

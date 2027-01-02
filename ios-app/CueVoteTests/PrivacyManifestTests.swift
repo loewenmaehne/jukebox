@@ -25,6 +25,7 @@ struct PrivacyManifestTests {
         }
         #expect(linked["NSPrivacyCollectedDataTypeCoarseLocation"] == true)
         #expect(linked["NSPrivacyCollectedDataTypeSearchHistory"] == false)
+        #expect(linked["NSPrivacyCollectedDataTypeOtherDataTypes"] == false)
         #expect(linked["NSPrivacyCollectedDataTypeEmailAddress"] == true)
         // The ads in YouTube's player; nothing CueVote stores about a person.
         #expect(forAds == Set(["ProductInteraction", "DeviceID", "AdvertisingData", "CoarseLocation"].map { "NSPrivacyCollectedDataType\($0)" }))
