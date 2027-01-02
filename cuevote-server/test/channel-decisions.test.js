@@ -130,8 +130,8 @@ describe('why a channel is not in the lobby', () => {
       moderation.refresh();
     }), [[null], [], []]);
     // Whoever joins later gets it with the state. (Reports take a channel out
-    // once in 30 days, so these come later.)
-    raw.prepare("UPDATE rooms SET reports_hid_at = reports_hid_at - 30 * 86400 WHERE id = 'live'").run();
+    // once in 30 days, and only those after that count: these come later.)
+    raw.prepare("UPDATE rooms SET reports_hid_at = reports_hid_at - 31 * 86400 WHERE id = 'live'").run();
     report('live', ['spam', 'spam', 'spam'], { from: 'again' });
     room.flushBroadcast();
     const second = socket('owner');

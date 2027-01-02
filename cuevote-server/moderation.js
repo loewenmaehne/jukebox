@@ -45,7 +45,8 @@ const REPORT_NOTE_MAX = 300;
 // Once it is back, reports do not take the channel out again for 30 days,
 // counted from when they did: also when it was back sooner, because the operator
 // dismissed them or a deleted account took its report along. Until then the
-// operator decides.
+// operator decides. After that only new ones count. Somebody whose report from
+// before is still open can report the channel again, and that is a new one.
 const LOBBY_HIDE_WEIGHT = 3;
 const LOBBY_MAX_DISMISSED = 3;
 const LOBBY_REPORTER_MIN_AGE_S = 7 * 24 * 60 * 60;
@@ -101,6 +102,10 @@ let banned = null;
 // decided it.
 let hidden = null;
 
+// Since when (seconds) the reports about a channel count, by when reports took
+// it out the last time (db.roomsHidByReports).
+const countsFrom = ({ since, from }, nowSeconds) => (since + LOBBY_HIDE_AGAIN_S <= nowSeconds ? since + LOBBY_HIDE_AGAIN_S : from ?? 0);
+
 /**
  * Channels the reports take out of the lobby, with the time they come back.
  * `lastHidden` says when they did the last time (roomId -> { since, until,
@@ -113,7 +118,7 @@ let hidden = null;
  */
 function hiddenByReports(rows, nowSeconds, lastHidden) {
     const reasons = new Map(); // roomId -> reporter -> reason
-    const countFrom = new Map([...lastHidden].map(([roomId, { from }]) => [roomId, from])); // roomId -> since when its reports count
+    const countFrom = new Map([...lastHidden].map(([roomId, time]) => [roomId, countsFrom(time, nowSeconds)])); // roomId -> since when its reports count
     const out = new Map();
     for (const row of rows) {
         const from = countFrom.get(row.room_id) ?? 0;
@@ -686,6 +691,7 @@ function fileReport(ws, data) {
     }
 
     const established = isEstablishedAccount(ws.user);
+    const lastHidden = target.row.kind === 'room' && db.roomsHidByReports().get(target.row.room_id);
     const result = db.insertReport({
         ...target.row,
         reason: data.reason,
@@ -693,7 +699,7 @@ function fileReport(ws, data) {
         reporter: db.reporterKey(reporterId),
         reporter_is_guest: ws.user.isGuest ? 1 : 0,
         reporter_established: established ? 1 : 0,
-    }, { ...REPORT_CAPS, replacing: REPLACING_REASON });
+    }, { ...REPORT_CAPS, replacing: REPLACING_REASON, countsFrom: lastHidden ? countsFrom(lastHidden, Math.floor(Date.now() / 1000)) : 0 });
     // A repeat, or a report the operator dismissed less than 30 days ago
     // raised again for the same reason: counted nowhere. The reporter learns
     // the second case, so that they report something else under its reason.
