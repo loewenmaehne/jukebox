@@ -1530,7 +1530,7 @@ function RoomBody() {
   // comes a moment before the title itself: a look between the two takes the end
   // for far away. And whether the room went on to its title by itself: { id,
   // byItself }, until the player is given something. No id stands for an empty
-  // queue.
+  // queue: what follows it goes on with its answer.
   const roomEndsRef = useRef(null);
   const wentOnRef = useRef(null);
   const giveVideo = useCallback((method, video, start, tries = 2) => {
@@ -1625,9 +1625,12 @@ function RoomBody() {
     const id = track?.id ?? null;
     const since = afterAdRef.current?.since ?? Date.now();
     const ends = roomEndsRef.current;
-    if (wentOnRef.current?.id !== id) {
-      const isDue = Math.min(ends?.at, ends?.atBefore) - Date.now() < AWAY_S * 1000 || (isProgrammeEntry(track) && !ends?.isEntry);
-      wentOnRef.current = { id, byItself: !!ends && ends.id !== id && isDue };
+    const before = wentOnRef.current;
+    if (before?.id !== id) {
+      // No look since the title before came: somebody has skipped that one.
+      const isOver = ends?.id === before?.id && Math.min(ends?.at, ends?.atBefore) - Date.now() < AWAY_S * 1000;
+      const blockBegins = isProgrammeEntry(track) && !!ends && !ends.isEntry;
+      wentOnRef.current = { id, byItself: before?.id === null ? before.byItself : isOver || blockBegins };
     }
     const given = givenRef.current;
     const state = playerRef.current?.getPlayerState?.();
