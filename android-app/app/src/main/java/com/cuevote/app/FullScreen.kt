@@ -42,6 +42,7 @@ internal class FullScreen(private val activity: ComponentActivity) {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
+        setPageReadable(false)
         back.isEnabled = true
     }
 
@@ -52,8 +53,16 @@ internal class FullScreen(private val activity: ComponentActivity) {
         back.isEnabled = false
         window().removeView(view)
         bars().show(WindowInsetsCompat.Type.systemBars())
+        setPageReadable(true)
         callback?.onCustomViewHidden()
         callback = null
+    }
+
+    // What lies underneath, such as the button that scans a QR code, cannot be
+    // seen then, so TalkBack must not find it either.
+    private fun setPageReadable(readable: Boolean) {
+        activity.findViewById<View>(android.R.id.content).importantForAccessibility =
+            if (readable) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
     private fun window() = activity.window.decorView as ViewGroup
