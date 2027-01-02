@@ -1122,7 +1122,7 @@ export function Lobby() {
                         )}
                     </div>
                     <div className="flex justify-end max-sm:w-full max-sm:[container-type:inline-size] sm:ms-auto">
-                        <YouTubeLogo fit className="-my-1 me-[-0.6em]" />
+                        <YouTubeLogo fit className="-my-1 me-[calc(var(--word)*-0.6)]" />
                     </div>
                     </div>
                 </div>

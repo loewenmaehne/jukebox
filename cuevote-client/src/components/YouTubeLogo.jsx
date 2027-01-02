@@ -29,10 +29,11 @@ import { Language } from '../contexts/LanguageContext';
 
 // YouTube's file is 700 × 250 px, most of it empty. The logo covers the
 // columns 104–599 and the rows 94–154; the word "YouTube" in it the rows
-// 94–145. Everything below is measured in the height of that word (52 px in
-// the file), which is this component's font size: one em.
+// 94–145. Everything below is measured in the height of that word: 52 px in
+// the file, --word on the page. Not in em, which a larger text size could
+// stretch until the logo no longer fits its row.
 const WORD = 52;
-const em = (pixels) => `${(pixels / WORD).toFixed(4)}em`;
+const words = (pixels) => `calc(var(--word) * ${(pixels / WORD).toFixed(4)})`;
 const FILE = { width: 700, height: 250 };
 const MARK = { left: 104, top: 94, width: 496, height: 61 };
 // The free room on every side. The guidelines ask for the size of the
@@ -65,10 +66,10 @@ export function YouTubeLogo({ size = 20, fit = false, className = '', ref }) {
 			// what it stands in, so its box has no edge of its own.
 			className={`relative block flex-none select-none overflow-hidden bg-page bg-clip-content ${fit ? 'cv-logo-fit' : ''} ${className}`}
 			style={{
-				...(!fit && { fontSize: `${Math.max(20, size)}px` }),
-				width: em(MARK.width + 2 * CLEAR),
-				height: em(MARK.height + 2 * CLEAR),
-				padding: em(CLEAR),
+				...(!fit && { '--word': `${Math.max(20, size)}px` }),
+				width: words(MARK.width + 2 * CLEAR),
+				height: words(MARK.height + 2 * CLEAR),
+				padding: words(CLEAR),
 			}}
 		>
 			<img
@@ -77,10 +78,10 @@ export function YouTubeLogo({ size = 20, fit = false, className = '', ref }) {
 				draggable={false}
 				className="absolute max-w-none"
 				style={{
-					left: em(CLEAR - MARK.left),
-					top: em(CLEAR - MARK.top),
-					width: em(FILE.width),
-					height: em(FILE.height),
+					left: words(CLEAR - MARK.left),
+					top: words(CLEAR - MARK.top),
+					width: words(FILE.width),
+					height: words(FILE.height),
 				}}
 			/>
 		</a>

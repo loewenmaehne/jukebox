@@ -116,18 +116,18 @@ button,
   }
 
   /* YouTube's logo in a row that may be narrower than the logo
-     (YouTubeLogo.jsx, `fit`). One em is the height of the word "YouTube" in
-     it: 20 px, as everywhere. The logo is 9.5385 em wide and 1.1731 em tall,
-     so at 10.4839 % of the row's width it is as wide as the row, and at
-     17.0492 px it is 20 px tall, which is YouTube's minimum. A browser that
-     does not know the row's width keeps the 20 px. */
+     (YouTubeLogo.jsx, `fit`). --word is the height of the word "YouTube" in
+     it: 20 px, as everywhere. The logo is 9.5385 times as wide and 1.1731
+     times as tall, so at 10.4839 % of the row's width it is as wide as the
+     row, and at 17.0492 px it is 20 px tall, which is YouTube's minimum. A
+     browser that does not know the row's width keeps the 20 px. */
   .cv-logo-fit {
-    font-size: 20px;
+    --word: 20px;
   }
 
   @supports (width: 1cqw) {
     .cv-logo-fit {
-      font-size: clamp(17.0492px, 10.4839cqw, 20px);
+      --word: clamp(17.0492px, 10.4839cqw, 20px);
     }
   }
 
