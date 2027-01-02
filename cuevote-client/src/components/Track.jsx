@@ -273,6 +273,11 @@ export function Track({
     <div
       ref={rowRef}
       onClick={() => onToggleExpand(track.id)}
+      // A key that is held presses once. Its first press can move the focus on
+      // (a question opens, Add leaves), and it would press there as well.
+      onKeyDown={(e) => {
+        if (e.repeat && e.key === "Enter") e.preventDefault();
+      }}
       className={`cursor-pointer overflow-hidden rounded-xl px-3 py-2 transition-colors duration-150 [container-type:inline-size] ${isExpanded
         ? "bg-raised"
         : isActive
