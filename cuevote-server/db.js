@@ -6,7 +6,7 @@ const Database = require('better-sqlite3');
 const logger = require('./logger');
 const {
   METADATA_DAYS, MAX_METADATA_AGE_S,
-  tracksOf, fetchedAt, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState, purgeParticipantsFromState,
+  tracksOf, fetchedAt, withoutTitle, cleanState, cleanRoomStates, storePlayedVideo, scrubUserFromState, purgeParticipantsFromState,
   videosInState, takeVideosOutOfState,
   forgetRoomInModeration, deleteRooms, deleteEmptyRooms, CLEAR_PAST_PROGRAMME_DATA_SQL, purgeModerationData, MODERATION_RETENTION_DAYS, purgeConsents,
 } = require('./cleanup-helpers');
@@ -573,7 +573,8 @@ module.exports = {
   },
 
   // Video Caching, with what YouTube or Apple has just told. A title that is
-  // older goes in with its date (storePlayedVideo).
+  // older goes in with its date (storePlayedVideo). What the operator blocked
+  // gets none: the daily renewal still asks about it where a library has it.
   upsertVideo: (video) => {
     const stmt = db.prepare(`
       INSERT INTO videos (id, title, artist, thumbnail, duration, category_id, language, fetched_at, checked)
@@ -589,7 +590,7 @@ module.exports = {
         checked = 1,
         unavailable_since = NULL
     `);
-    stmt.run(video);
+    stmt.run(blocked.has(video.id) ? withoutTitle(video) : video);
   },
   upsertVideos: (videos) => {
     db.transaction(() => videos.forEach(module.exports.upsertVideo))();
@@ -599,7 +600,9 @@ module.exports = {
   },
   // The operator blocks a video or song everywhere (video-rules.js). Again, for
   // another reason: the date stays. The lobby forgets it as the last track of
-  // a channel that sleeps; the channels leave it out themselves (Room.js).
+  // a channel that sleeps; the channels leave it out themselves (Room.js). Its
+  // title waits for the clean-up: the mail about the block names it
+  // (operator.js).
   blockVideo: (id, reason) => {
     db.transaction(() => {
       db.prepare('INSERT INTO blocked_videos (id, reason) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET reason = excluded.reason').run(id, reason);

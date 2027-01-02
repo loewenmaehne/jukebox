@@ -24,8 +24,10 @@
 // What YouTube does not answer for stays as it is, until the next day. The
 // channels in memory hear at the end what came of it (Room.takeRenewal).
 //
-// Apple's songs are not asked about, and neither are an owner's bans, what the
-// operator blocked, reports, and the entries of a programme.
+// Apple's songs are not asked about, and neither are an owner's bans, reports,
+// and the entries of a programme. What the operator blocked is, where a library
+// still has it, for when it is allowed again. Its title is not stored
+// (db.upsertVideo).
 
 const db = require('./db');
 const logger = require('./logger');

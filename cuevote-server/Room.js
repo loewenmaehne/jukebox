@@ -7,7 +7,7 @@ const dbAsync = require("./db-async");
 const logger = require("./logger");
 const schemas = require("./schemas");
 const { sortUpcoming, sortDuringBlock, withoutParticipants, AUTO_DJ } = require("./queue-order");
-const { MAX_METADATA_AGE_S, isTooOld, withoutOldTitle, withoutOldVersion, scrubPersonFromTrack } = require("./cleanup-helpers");
+const { MAX_METADATA_AGE_S, isTooOld, withoutTitle, withoutOldTitle, withoutOldVersion, scrubPersonFromTrack } = require("./cleanup-helpers");
 const { keptSettings } = require("./room-settings");
 const { MAX_WAITING, withOneMore, MAX_PER_PERSON, stillWaits } = require("./review-list");
 const { HOLD_BACK_BYTES } = require("./unread");
@@ -203,6 +203,9 @@ function unanswered(check) {
 // The saved lists. An entry of theirs names who suggested it, or is a decision
 // of the owner.
 const SAVED_LISTS = ['queue', 'pendingSuggestions', 'bannedVideos'];
+// An owner's ban holds when the operator blocks the video everywhere, but its
+// title and its picture are not for the owner any more either.
+const withoutBlockedTitle = (ban) => (isBlocked(ban.videoId) ? withoutTitle(ban) : ban);
 // Whether an entry of `before` is no longer in `after`.
 function hasLostEntry(before, after) {
     const idOf = (entry) => entry.id ?? entry.videoId; // a ban has no id of its own
@@ -654,7 +657,7 @@ class Room {
             if (saved) {
                 Object.assign(this.state, keptSettings(saved));
                 if (Array.isArray(saved.pendingSuggestions)) this.state.pendingSuggestions = saved.pendingSuggestions.filter(stillWaits);
-                if (Array.isArray(saved.bannedVideos)) this.state.bannedVideos = saved.bannedVideos;
+                if (Array.isArray(saved.bannedVideos)) this.state.bannedVideos = saved.bannedVideos.map(withoutBlockedTitle);
                 if (Array.isArray(saved.knownVideos)) this.knownVideos = new Set(saved.knownVideos);
                 if (saved.queue && saved.queue.length > 0) this.state.queue = saved.queue;
                 if (saved.currentTrack) this.state.currentTrack = saved.currentTrack;
@@ -845,8 +848,9 @@ class Room {
         const seen = new Set();
         const collect = (track) => {
             // A programme entry gets its title from the programme's check, and
-            // its duration is its end point, not the video's length.
-            if (track && track.programmeId) return;
+            // its duration is its end point, not the video's length. What the
+            // operator blocked gets none.
+            if (track && (track.programmeId || isBlocked(track.videoId))) return;
             if (track && track.videoId && (!track.title || this.unchecked.has(track.videoId)) && !seen.has(track.videoId)
                 && Date.now() >= (this.askAgainAt.get(track.videoId) || 0)) {
                 seen.add(track.videoId);
@@ -891,7 +895,7 @@ class Room {
             const resolved = ids.filter(id => fresh.get(id)).length;
 
             const apply = (track) => {
-                if (!track || !track.videoId || track.title || track.programmeId) return track;
+                if (!track || !track.videoId || track.title || track.programmeId || isBlocked(track.videoId)) return track;
                 const meta = fresh.get(track.videoId);
                 return meta ? { ...track, ...meta } : track;
             };
@@ -3869,10 +3873,13 @@ class Room {
 
     // The operator blocked this video or song everywhere (video-rules.js): it
     // leaves what plays and what is still to come, the review list and the
-    // library, and the programme skips it. Returns whether the channel had it.
-    // The database keeps it: a room leaves it out when it loads.
+    // library, and the programme skips it. An owner's ban on it stays, without
+    // the title. Returns whether the channel had it. The database keeps it: a
+    // room leaves it out when it loads.
     dropBlocked(videoId) {
         const stays = (track) => !track || track.videoId !== videoId;
+        const bannedVideos = this.state.bannedVideos.map(withoutBlockedTitle);
+        if (bannedVideos.some((ban, i) => ban !== this.state.bannedVideos[i])) this.updateState({ bannedVideos });
         const { currentTrack, queue, pendingSuggestions, history } = this.state;
         const tracks = [currentTrack, ...queue, ...pendingSuggestions, ...history];
         // Another version of its song stays, without the link to it (projectTrack).

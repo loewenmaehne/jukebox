@@ -42,15 +42,20 @@ function fetchedAt(track, savedAt) {
 const isTooOld = (seconds) => Date.now() / 1000 - seconds > MAX_METADATA_AGE_S;
 
 /**
- * A track without what YouTube or Apple told about it (title, artist,
- * thumbnail, …), once that is too old: the same track if it is not. Its video
- * ID and all application data stay, so that the Auto-DJ and the on-join
- * rehydrate can refill the metadata.
+ * A track, or a row of the videos table, without what YouTube or Apple told
+ * about it (title, artist, thumbnail, …): the same one if it has none of that.
  */
-function withoutOldTitle(track, savedAt) {
-  const old = isTooOld(fetchedAt(track, savedAt)) ? YT_METADATA_FIELDS.filter((field) => track[field] != null) : [];
-  return old.length === 0 ? track : { ...track, ...Object.fromEntries(old.map((field) => [field, null])) };
+function withoutTitle(track) {
+  const told = YT_METADATA_FIELDS.filter((field) => track[field] != null);
+  return told.length === 0 ? track : { ...track, ...Object.fromEntries(told.map((field) => [field, null])) };
 }
+
+/**
+ * The same once that is too old: the same track if it is not. Its video ID and
+ * all application data stay, so that the Auto-DJ and the on-join rehydrate can
+ * refill the metadata.
+ */
+const withoutOldTitle = (track, savedAt) => (isTooOld(fetchedAt(track, savedAt)) ? withoutTitle(track) : track);
 
 /**
  * The same for why another version plays (`versionOf` in Room.js). It goes by
@@ -415,6 +420,7 @@ module.exports = {
   tracksOf,
   fetchedAt,
   isTooOld,
+  withoutTitle,
   withoutOldTitle,
   withoutOldVersion,
   cleanState,

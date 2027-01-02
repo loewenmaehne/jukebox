@@ -263,6 +263,54 @@ describe('a video that the operator blocked', () => {
     assert.deepEqual(ids(again.state.queue), [videoId(2)]);
   });
 
+  describe('and that an owner had banned from the channel', () => {
+    const ban = (n, more) => ({ videoId: videoId(n), title: `Song ${n}`, artist: 'Artist', thumbnail: `https://i.ytimg.com/vi/${videoId(n)}/mqdefault.jpg`, fetched_at: Math.floor(Date.now() / 1000), bannedAt: 1000 + n, ...more });
+    const withoutTitle = { title: null, artist: null, thumbnail: null };
+    // What the owner is shown of the bans: on coming in, or as news.
+    const shown = (ws) => ws.sent.map(({ payload }) => payload?.bannedVideos).filter(Boolean).at(-1)
+      ?.map(({ videoId: id, title, artist, thumbnail }) => ({ id, title, artist, thumbnail }));
+    const entry = (n, more) => ({ id: videoId(n), title: `Song ${n}`, artist: 'Artist', thumbnail: ban(n).thumbnail, ...more });
+
+    it('stays banned, and its title and picture go, also in a channel that sleeps', async () => {
+      const saved = { bannedVideos: [ban(1), ban(2)] };
+      const [room, asleep] = [load({ saved }), create({ saved })];
+      const owner = socket(OWNER);
+      room.addClient(owner);
+      assert.deepEqual(shown(owner), [entry(1), entry(2)]);
+      owner.sent.length = 0;
+      assert.equal(moderation.blockVideo(videoId(1), 'sexual').channels, 0);
+      room.flushBroadcast();
+      assert.deepEqual(shown(owner), [entry(1, withoutTitle), entry(2)]);
+
+      const later = socket(OWNER);
+      const woken = wake(asleep);
+      woken.addClient(later);
+      assert.deepEqual(shown(later), [entry(1, withoutTitle), entry(2)]);
+      assert.equal(woken.state.bannedVideos[0].bannedAt, 1001);
+
+      // Nobody asks YouTube for the title, until the video is allowed again.
+      await woken.rehydrateVisibleMetadata();
+      assert.deepEqual(asked, []);
+      moderation.unblockVideo(videoId(1));
+      await woken.rehydrateVisibleMetadata();
+      assert.deepEqual(asked, [[videoId(1)]]);
+      assert.deepEqual(woken.state.bannedVideos.map(({ title }) => title), [`Title ${videoId(1)}`, 'Song 2']);
+    });
+
+    it('gets no title from an answer that was on its way', async () => {
+      db.upsertVideo({ id: videoId(1), title: 'Song 1', artist: 'Artist', thumbnail: null, duration: 200, category_id: '10', language: null });
+      const room = load({ saved: { bannedVideos: [ban(1, withoutTitle), ban(2, withoutTitle)] } });
+      const answering = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        moderation.blockVideo(videoId(1), 'sexual');
+        return answering(url);
+      };
+      await room.rehydrateVisibleMetadata();
+      assert.deepEqual(asked.map((question) => question[0]), [videoId(2)]);
+      assert.deepEqual(room.state.bannedVideos.map(({ title }) => title), [null, `Title ${videoId(2)}`]);
+    });
+  });
+
   it('is left out by the Auto-DJ, also when it is blocked while YouTube is asked', async () => {
     const room = load({ library: [1, 2, 3] });
     room.clients.add(socket());

@@ -255,13 +255,17 @@ describe('the daily renewal of the stored videos', () => {
       assert.deepEqual(library(id), videoIds(1));
     });
 
-    it('stays when the operator has blocked it, for when it is allowed again', async () => {
+    it('stays when the operator has blocked it, without a title, for when it is allowed again', async () => {
       const id = sleeping({ library: [1], queue: [track(1)], currentTrack: track(1) });
       db.blockVideo(videoId(1), 'illegal');
       plays(1);
       try {
         const { renewed } = await run();
         assert.deepEqual([renewed, library(id), idsOf(savedState(id).queue)], [1, videoIds(1), videoIds(1)]);
+        const { title, artist, thumbnail, fetched_at } = row(1);
+        assert.deepEqual([title, artist, thumbnail, unixNow() - fetched_at < 10], [null, null, null, true]);
+        await run();
+        assert.equal(asked.length, 1, 'it is not asked about again the next day');
       } finally {
         db.unblockVideo(videoId(1));
       }
