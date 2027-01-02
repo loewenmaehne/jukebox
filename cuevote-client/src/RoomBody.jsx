@@ -1635,7 +1635,8 @@ function RoomBody() {
     }
     const given = givenRef.current;
     const state = playerRef.current?.getPlayerState?.();
-    const isOnItsWay = (state === YouTubeState.UNSTARTED || state === YouTubeState.BUFFERING) && Date.now() - given?.startedAt < ADVERTISING_MS;
+    const startsSince = Math.max(given?.startedAt, loadRef.current?.since ?? 0); // Anew after a pause.
+    const isOnItsWay = (state === YouTubeState.UNSTARTED || state === YouTubeState.BUFFERING) && Date.now() - startsSince < ADVERTISING_MS;
     // Whose pause it is shows in a moment (onStateChange), and until then
     // nothing else loads: a pause of the viewer would be lost with it.
     const isPaused = state === YouTubeState.PAUSED && !!viewerDidRef.current.timer;
