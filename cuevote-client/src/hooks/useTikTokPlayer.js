@@ -139,7 +139,9 @@ export function useTikTokPlayer({ ref, plays, isMuted, volume, roomPosition, isN
 					// Paused while it still loaded.
 					if (startsByItself || Date.now() - player.toldAt < ANSWER_MS) say('pause');
 					else viewerDid(true);
-				} else if (value === PAUSED && latest.current.plays) {
+				} else if (value === PAUSED) {
+					player.toldAt = 0; // That was the answer: a start from here on is somebody's press.
+					if (!latest.current.plays) return;
 					// The browser lets a page have no sound that nobody has
 					// pressed on yet, and stops the video for the try.
 					if (!latest.current.isMuted && Date.now() - player.soundAt < CERTAIN_MS) {
@@ -174,11 +176,14 @@ export function useTikTokPlayer({ ref, plays, isMuted, volume, roomPosition, isN
 	useEffect(() => {
 		const player = said.current;
 		if (!player.isReady) return;
-		player.toldAt = Date.now();
 		if (plays) {
 			followRoom();
 			say('play');
-		} else say('pause');
+			return;
+		}
+		// It may still start, as an answer to what it was told before.
+		if (player.state !== PAUSED) player.toldAt = Date.now();
+		say('pause');
 	}, [plays, followRoom, say]);
 
 	useEffect(() => {
