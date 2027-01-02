@@ -66,7 +66,9 @@ export function Queue({
         else fits.add(target.dataset.reorderId);
       }
       setWhole(new Set(fits));
-    }, { threshold: 0.99 });
+      // The last one keeps the distance to the list's edge that a row's
+      // picture keeps to the row's.
+    }, { root: list.current.parentElement, rootMargin: '0px 0px -8px 0px', threshold: 0.99 });
     list.current.querySelectorAll('[data-reorder-id]').forEach((row) => observer.observe(row));
     return () => observer.disconnect();
   }, [forShow, order]);
