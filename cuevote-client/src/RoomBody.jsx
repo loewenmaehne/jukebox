@@ -132,6 +132,8 @@ const HIDDEN_NOTE_STAYS_MS = 30 * 1000;
 // them back is this strip at the window's lower edge, in pixels: the video
 // ends above it, as nothing may lie over YouTube's player.
 const CINEMA_EDGE = 16;
+// YouTube's logo with its free room at the foot of the column beside the video.
+const LOGO_LINE = 52;
 
 // For this long after a press on Play, what starts here is what the press
 // asked for, not a start by script: a slow connection brings it late.
@@ -1178,6 +1180,9 @@ function RoomBody() {
   const messageShown = useMessageShown();
   // Where the video and the column beside it end in full screen.
   const cinemaFloor = controlsVisible || messageShown || previewTrack ? cinemaBarHeight : CINEMA_EDGE;
+  // YouTube's logo stands next to what comes from YouTube: in the bar, and at
+  // the foot of the column whenever that bar is not there.
+  const logoInColumn = listInCinema && !isAppleRoom && (!controlsVisible || !!previewTrack);
   // Nor may the header lie over it where the page scrolls: it scrolls along,
   // and stays at the top once all of the player is out of the window. A
   // message goes to the bar at the lower edge meanwhile.
@@ -3610,7 +3615,7 @@ function RoomBody() {
               ? (isQueueMinimized ? "hidden" : "custom-scrollbar flex-none overflow-y-auto overscroll-contain border-l border-line")
               : isQueueMinimized ? "flex-none" : isPhoneLayout ? "flex-[0_1_auto] overflow-y-auto overscroll-contain pb-4" : "flex-none pb-4"}`}
           style={isCinemaMode
-            ? { top: `${cinemaLineHeight}px`, bottom: `${cinemaFloor}px`, width: `${cinemaColumn}px` }
+            ? { top: `${cinemaLineHeight}px`, bottom: `${cinemaFloor + (logoInColumn ? LOGO_LINE : 0)}px`, width: `${cinemaColumn}px` }
             : isBeside ? { width: `${columnWidth(windowWidth)}px` } : undefined}
           // The remote stays with the playback controls.
           inert={listForShow}
@@ -3640,6 +3645,15 @@ function RoomBody() {
             forShow={listForShow}
             provider={isAppleRoom ? "apple" : "youtube"}
           />
+        </div>
+      )}
+      {logoInColumn && (
+        <div
+          className="fixed right-0 z-40 flex items-center border-l border-t border-line bg-page ps-3"
+          style={{ bottom: `${cinemaFloor}px`, height: `${LOGO_LINE}px`, width: `${cinemaColumn}px` }}
+          inert={listForShow}
+        >
+          <YouTubeLogo />
         </div>
       )}
       </div>

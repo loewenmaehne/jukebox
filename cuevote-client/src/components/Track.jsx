@@ -310,7 +310,7 @@ export function Track({
         {!isApple ? (
           // Without a title the data from YouTube is on its way: the server's
           // daily clean-up removed it with age. No picture until it is fresh.
-          <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={ROW_STILL} />
+          <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={forShow ? "w-16" : ROW_STILL} />
         ) : !track.title ? (
           <div className={`skeleton bg-raised ${coverBox}`} aria-hidden="true" />
         ) : hasAppleConsent && track.thumbnail ? (
