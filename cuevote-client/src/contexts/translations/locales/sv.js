@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Starta med undertexter",
 		"searchCountries": "Sök länder...",
 		"listedNote": "Alla ser den här kanalen i lobbyn.",
-		"showHost": "Visa också mitt namn (”{line}”)"
+		"showHost": "Visa också mitt namn (”{line}”)",
+		"deleteAccountYouTube": "Detta raderar inte uppgifter som YouTube eller Google har om dig. Dem raderar du på YouTube eller i ditt Google-konto.",
+		"privacyPolicy": "Integritetspolicy"
 	},
 	"player": {
 		"errorGeneric": "Ett fel uppstod när videon spelades upp.",
 		"errorNotFound": "Den här videon är inte tillgänglig.",
-		"errorRestricted": "Den här videon är inte tillgänglig i ditt land.",
-		"errorIPBlocked": "YouTube begränsar uppspelning i det här nätverket.",
-		"ipBlockTitle": "Kan inte spela upp i detta nätverk",
-		"ipBlockMessage": "YouTube begränsar videouppspelning på ditt nuvarande nätverk. Prova att byta till mobildata eller en annan Wi-Fi-anslutning.",
-		"ipBlockYouTubeStatus": "youtube.com — Uppspelning begränsad",
-		"ipBlockRetry": "Ladda om",
-		"ipBlockDismiss": "Stäng"
+		"errorRestricted": "Den här videon kan inte spelas upp här. YouTube eller videons ägare tillåter det inte i den här spelaren.",
+		"ipBlockMessage": "Videon har inte startat här än. Om det visas en annons startar videon efter den. Annars kan du ladda om sidan, eller prova mobildata eller ett annat Wi-Fi-nätverk.",
+		"ipBlockRetry": "Ladda om"
 	},
 	"cookie": {
 		"title": "Ladda YouTube?",
@@ -265,7 +263,7 @@ export default {
 		"inLibrary": "i biblioteket",
 		"about": "Om biblioteket",
 		"info1": "Detta bibliotek visar unika låtar som spelats de senaste <strong>28 dagarna</strong>.",
-		"info2": "Äldre låtar döljs för metadata-färskhet, men de <strong>raderas aldrig</strong>. Funktionen <strong>Autopåfyllning</strong> kommer ihåg hela din historik och hämtar automatiskt tillbaka äldre låtar till kön (och denna lista) vid behov!",
+		"info2": "Äldre låtar döljs för att uppgifterna ska vara aktuella. Funktionen <strong>Autopåfyllning</strong> kommer fortfarande ihåg dem och hämtar automatiskt tillbaka dem till kön (och den här listan) vid behov, så länge de fortfarande finns.",
 		"empty": "Inga låtar hittades"
 	},
 	"pending": {
@@ -301,9 +299,7 @@ export default {
 		"upNext": "Nästa",
 		"queueEmpty": "Kön är tom",
 		"errorNotFound": "Video hittades inte",
-		"errorRestricted": "Inte tillgänglig i ditt land",
 		"skippedRestricted": "Hoppade över '{title}' (Ej tillgänglig)",
-		"skippedIPBlocked": "Hoppade över '{title}' — YouTube begränsar det här nätverket",
 		"backToNow": "Tillbaka till nu",
 		"addVideos": "Lägg till videor för att börja",
 		"channelSuffix": "Kanal"
@@ -340,7 +336,8 @@ export default {
 		"modalTitle": "Relaterade videor",
 		"basedOn": "Baserat på:",
 		"loading": "Söker liknande videor...",
-		"empty": "Inga förslag hittades."
+		"empty": "Inga förslag hittades.",
+		"source": "Från en YouTube-sökning på artisten, i kategorin Musik. CueVote utelämnar videor som inte kan spelas upp här."
 	},
 	"banned": {
 		"title": "Bannade videor",
@@ -373,6 +370,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Utvecklad med YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Röster, förslag och programtider kommer från CueVote, inte från YouTube.",
+		"votesSuggestions": "Röster och förslag kommer från CueVote, inte från YouTube.",
+		"suggestionsProgramme": "Förslag och programtider kommer från CueVote, inte från YouTube.",
+		"suggestions": "Förslag kommer från CueVote, inte från YouTube.",
+		"programme": "Programtider kommer från CueVote, inte från YouTube.",
+		"bans": "Bannlysningar kommer från CueVote, inte från YouTube.",
+		"devices": "Antalet anslutna enheter kommer från CueVote, inte från YouTube."
+	},
+	"sync": {
+		"label": "Titta tillsammans",
+		"lead": "Alla i den här kanalen ser samma ögonblick i videon.",
+		"speed": "Alla tittar i normal hastighet.",
+		"host": "Bara värden kan spola framåt eller bakåt, med CueVotes egen tidslinje och inte under ett program.",
+		"own": "Det kommer från CueVote, inte från YouTube.",
+		"watch": "Du kan titta på videon på egen hand på YouTube: {link}.",
+		"programme": "I ett program kan värden också spela upp bara ett klipp ur en video. Värden bestämmer var klippet börjar och slutar."
+	},
+	"remote": {
+		"lead": "Den här enheten visar listan.",
+		"browser": "Webbläsare på telefoner och surfplattor blockerar ofta en video som startar av sig själv. Därför spelar CueVote upp kanalens video på datorer, på tv-apparater och i sin app.",
+		"browserOwn": "Den begränsningen kommer från CueVote, inte från YouTube.",
+		"host": "Videon spelas på värdens skärm.",
+		"hostOwn": "Det kommer från CueVote och värden, inte från YouTube.",
+		"watch": "Du kan titta på den aktuella videon på YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videon pausades medan den här fliken var dold. Håll fliken synlig eller öppna CueVote i ett eget fönster för att fortsätta lyssna.",
+		"outOfView": "Videon spelas när spelaren syns.",
+		"showPlayer": "Visa spelaren"
 	},
 	"safety": {
 		"more": "Mer",
@@ -572,7 +600,7 @@ export default {
 		"agreeByAccepting": "Genom att godkänna bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"agreeBySigningIn": "Genom att logga in bekräftar du att du är 16 år eller äldre och accepterar våra {terms} och vår {policy}.",
 		"terms": "användarvillkor",
-		"changed": "Den {date} ändrade vi våra användarvillkor och vår integritetspolicy. Nytt: regler för innehåll och program, hur du anmäler något eller blockerar någon, vad vi lagrar i samband med det och tillägg för USA, Kanada och Brasilien.",
+		"changed": "Den {date} ändrade vi våra användarvillkor och vår integritetspolicy. Nytt: regler för innehåll och program, hur du anmäler något eller blockerar någon, vad vi lagrar i samband med det, mer om annonser och data hos YouTube och tillägg för USA, Kanada och Brasilien.",
 		"policy": "integritetspolicy",
 		"autoplay": "Videor i kön startar av sig själva."
 	}

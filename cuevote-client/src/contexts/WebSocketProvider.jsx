@@ -784,6 +784,10 @@ export function WebSocketProvider({ children }) {
           } else if (message.type === "DELETE_ACCOUNT_SUCCESS") {
             // The account is gone, and with it what this device has of it.
             handleLogout();
+          } else if (message.type === "CONSENT_KEPT") {
+            // For a listener alone (SafetyProvider). In `lastMessage` it took
+            // the place of the channels that the start page waits for: both
+            // come right after the connection.
           } else {
             setLastMessage(message);
             if (message.type === "error" && LOGIN_REFUSALS.includes(message.code)) loginRef.current = null;

@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Pornește cu subtitrări",
 		"searchCountries": "Caută țări...",
 		"listedNote": "Toată lumea vede acest canal în lobby.",
-		"showHost": "Afișează și numele meu („{line}”)"
+		"showHost": "Afișează și numele meu („{line}”)",
+		"deleteAccountYouTube": "Aceasta nu șterge datele pe care YouTube sau Google le are despre tine. Pe acelea le ștergi pe YouTube sau în Contul tău Google.",
+		"privacyPolicy": "Politica de confidențialitate"
 	},
 	"player": {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",
 		"errorNotFound": "Acest videoclip nu este disponibil.",
-		"errorRestricted": "Acest videoclip nu este disponibil în țara ta.",
-		"errorIPBlocked": "YouTube restricționează redarea pe această rețea.",
-		"ipBlockTitle": "Nu se poate reda pe această rețea",
-		"ipBlockMessage": "YouTube restricționează redarea video pe rețeaua ta actuală. Încearcă să treci la date mobile sau la o altă conexiune Wi-Fi.",
-		"ipBlockYouTubeStatus": "youtube.com — Redare restricționată",
-		"ipBlockRetry": "Reîncarcă",
-		"ipBlockDismiss": "Închide"
+		"errorRestricted": "Acest videoclip nu poate fi redat aici. YouTube sau proprietarul videoclipului nu permite acest lucru în acest player.",
+		"ipBlockMessage": "Videoclipul nu a pornit încă aici. Dacă rulează o reclamă, videoclipul pornește după ea. Dacă nu, reîncarcă pagina sau încearcă cu date mobile ori cu altă rețea Wi-Fi.",
+		"ipBlockRetry": "Reîncarcă"
 	},
 	"cookie": {
 		"title": "Încărcăm YouTube?",
@@ -266,7 +264,7 @@ export default {
 		"inLibrary": "în bibliotecă",
 		"about": "Despre bibliotecă",
 		"info1": "Această bibliotecă afișează videoclipurile unice redate în ultimele <strong>28 de zile</strong>.",
-		"info2": "Videoclipurile mai vechi sunt ascunse pentru prospețimea datelor, dar <strong>nu sunt șterse niciodată</strong>. Funcția <strong>Reumplere Automată</strong> ține minte întregul istoric și va aduce automat videoclipurile vechi înapoi în coadă (și în această listă) când este nevoie!",
+		"info2": "Videoclipurile mai vechi sunt ascunse pentru ca datele să rămână actuale. Funcția <strong>Reumplere Automată</strong> le ține minte în continuare și le aduce automat înapoi în coadă (și în această listă) când este nevoie, cât timp mai sunt disponibile.",
 		"empty": "Nu s-au găsit videoclipuri"
 	},
 	"pending": {
@@ -303,9 +301,7 @@ export default {
 		"upNext": "Urmează",
 		"queueEmpty": "Coadă goală",
 		"errorNotFound": "Videoclipul nu a fost găsit",
-		"errorRestricted": "Indisponibil în țara ta",
 		"skippedRestricted": "'{title}' sărit (indisponibil)",
-		"skippedIPBlocked": "'{title}' sărit — YouTube restricționează această rețea",
 		"backToNow": "Înapoi la acum",
 		"addVideos": "Adaugă videoclipuri pentru a începe",
 		"channelSuffix": "Canal"
@@ -342,7 +338,8 @@ export default {
 		"modalTitle": "Videoclipuri asemănătoare",
 		"basedOn": "Bazat pe:",
 		"loading": "Se caută videoclipuri similare...",
-		"empty": "Nu au fost găsite sugestii."
+		"empty": "Nu au fost găsite sugestii.",
+		"source": "Dintr-o căutare pe YouTube după artist, în categoria Muzică. CueVote lasă deoparte videoclipurile care nu pot fi redate aici."
 	},
 	"banned": {
 		"title": "Videoclipuri interzise",
@@ -375,6 +372,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Dezvoltat cu YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Voturile, sugestiile și orele din program vin de la CueVote, nu de la YouTube.",
+		"votesSuggestions": "Voturile și sugestiile vin de la CueVote, nu de la YouTube.",
+		"suggestionsProgramme": "Sugestiile și orele din program vin de la CueVote, nu de la YouTube.",
+		"suggestions": "Sugestiile vin de la CueVote, nu de la YouTube.",
+		"programme": "Orele din program vin de la CueVote, nu de la YouTube.",
+		"bans": "Interdicțiile vin de la CueVote, nu de la YouTube.",
+		"devices": "Numărul de dispozitive conectate vine de la CueVote, nu de la YouTube."
+	},
+	"sync": {
+		"label": "Vizionare împreună",
+		"lead": "Toată lumea din acest canal vede același moment al videoclipului.",
+		"speed": "Toată lumea urmărește la viteză normală.",
+		"host": "Doar gazda poate derula înainte sau înapoi, cu bara CueVote, și nu în timpul unui program.",
+		"own": "Asta vine de la CueVote, nu de la YouTube.",
+		"watch": "Poți viziona videoclipul pe cont propriu pe YouTube: {link}.",
+		"programme": "Într-un program, gazda poate reda și doar un fragment dintr-un videoclip. Gazda stabilește unde începe și unde se termină fragmentul."
+	},
+	"remote": {
+		"lead": "Acest dispozitiv arată lista.",
+		"browser": "Browserele de pe telefoane și tablete blochează adesea un videoclip care pornește singur. De aceea CueVote redă videoclipul canalului pe computere, pe televizoare și în aplicația sa.",
+		"browserOwn": "Această limită vine de la CueVote, nu de la YouTube.",
+		"host": "Videoclipul se redă pe ecranul gazdei.",
+		"hostOwn": "Asta vine de la CueVote și de la gazdă, nu de la YouTube.",
+		"watch": "Poți viziona videoclipul curent pe YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videoclipul a intrat în pauză cât timp această filă a fost ascunsă. Ține fila la vedere sau deschide CueVote într-o fereastră proprie ca să asculți în continuare.",
+		"outOfView": "Videoclipul rulează când playerul este vizibil.",
+		"showPlayer": "Arată playerul"
 	},
 	"safety": {
 		"more": "Mai multe",
@@ -577,7 +605,7 @@ export default {
 		"agreeByAccepting": "Acceptând, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"agreeBySigningIn": "Autentificându-te, confirmi că ai cel puțin 16 ani și ești de acord cu {terms} și {policy} CueVote.",
 		"terms": "termenii de utilizare",
-		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli privind conținutul și programele, cum poți să raportezi ceva sau să blochezi pe cineva, ce stocăm în acest scop și completări pentru Statele Unite, Canada și Brazilia.",
+		"changed": "Pe {date} am modificat termenii noștri de utilizare și politica noastră de confidențialitate. Noutăți: reguli privind conținutul și programele, cum poți să raportezi ceva sau să blochezi pe cineva, ce stocăm în acest scop, mai multe despre reclamele și datele de la YouTube și completări pentru Statele Unite, Canada și Brazilia.",
 		"policy": "politica de confidențialitate",
 		"autoplay": "Videoclipurile din coadă pornesc singure."
 	}

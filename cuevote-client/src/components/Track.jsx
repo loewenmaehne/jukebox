@@ -8,6 +8,7 @@ import { Consent } from '../contexts/ConsentContext';
 import { Suggestions } from "./Suggestions";
 import { Skeleton } from "./Skeleton";
 import { CoverImage } from "./CoverImage";
+import { ROW_STILL, VideoStill } from "./VideoStill";
 import { VersionNote } from "./VersionNote";
 import { suggesterLabel } from "../utils/participation";
 import { formatCount } from "../utils/numbers";
@@ -15,6 +16,7 @@ import { isAppleKey } from "../utils/trackKeys";
 import { useSafety } from "../hooks/useSafety";
 import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { TextWithName } from "./TextWithName";
+import { textDirection } from "./programmeFormat";
 
 const buildWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
 
@@ -23,7 +25,6 @@ const buildWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
 // bottom). Long labels and large text wrap instead of being cut off.
 const safetyButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto px-2 py-2";
 const confirmButton = "cv-btn cv-btn-quiet h-auto min-h-11 min-w-0 flex-auto py-2 text-center leading-snug [overflow-wrap:anywhere]";
-const buildThumbnailUrl = (videoId) => `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
 // A button that leaves the page while it holds the focus (Block after the
 // block) hands the focus to the first button left in its row, else to the
@@ -42,7 +43,8 @@ function handOnFocus(button, buttonsRef, rowRef) {
 // plays in another version than its music video says so in plain words, and
 // the open row says why. `narrow`: the row stands in a column as narrow as a
 // phone (the room's list beside the video) and is laid out as on a phone,
-// whatever the window's width.
+// whatever the window's width. `dimmed`: a title that was played. Its words
+// and its surface step back; its picture stays as it is (VideoStill.jsx).
 export function Track({
   track,
   isActive,
@@ -69,6 +71,7 @@ export function Track({
   // removal (PlaylistView hides its floating button meanwhile).
   onConfirmingChange,
   narrow = false,
+  dimmed = false,
 }) {
   // Check prioritized status
   const isPriority = track.isOwnerPriority;
@@ -131,13 +134,12 @@ export function Track({
 
 
   const { t, language } = Language.useLanguage();
-  const { hasConsent, hasAppleConsent } = Consent.useConsent();
+  const { hasAppleConsent } = Consent.useConsent();
 
   // Apple Music artwork may appear with playback or playlists (current track,
-  // queue, history, library), never on its own like in the lobby. Apple items
-  // have no YouTube thumbnail or watch page to fall back to.
+  // queue, history, library), never on its own like in the lobby. A video
+  // from YouTube has its still, in YouTube's shape (VideoStill.jsx).
   const isApple = isAppleKey(track.videoId);
-  const thumbnailSrc = track.thumbnail ?? (isApple ? null : buildThumbnailUrl(track.videoId));
 
   const score = track.score || 0;
   // The count ticks when it changes, not when the row first shows: up from
@@ -175,8 +177,11 @@ export function Track({
   const actionButton = "cv-btn min-h-11 w-full";
   // A narrow row gives the cover's room to the title and the artist: with
   // less than 19.5rem inside the row (a phone narrower than 360 px, or large
-  // text) the cover goes.
+  // text) the cover goes. So does a video's still (ROW_STILL).
   const coverBox = "h-12 w-12 flex-shrink-0 rounded-lg [@container(max-width:19.49rem)]:hidden";
+  // A played title: one step quieter, and back in full under the pointer.
+  const titleInk = dimmed && !isExpanded ? "text-ink-2 transition-colors duration-150 group-hover/played:text-ink" : "text-ink";
+  const artistInk = dimmed && !isExpanded ? "text-ink-3 transition-colors duration-150 group-hover/played:text-ink-2" : "text-ink-2";
 
   return (
     <div
@@ -186,7 +191,9 @@ export function Track({
         ? "bg-raised"
         : isActive
           ? "bg-card"
-          : "bg-card hover:bg-raised"
+          : dimmed
+            ? "bg-card/60 hover:bg-raised"
+            : "bg-card hover:bg-raised"
         } ${isActive
           // What plays now: a green outline with a little light around it.
           ? "ring-1 ring-inset ring-green-500 shadow-[0_0_14px_rgb(34_197_94/0.3)]"
@@ -199,8 +206,9 @@ export function Track({
     >
       {/* With less than 13.75rem inside the row (very large text) the
           title would get a few letters next to the votes: the votes move to
-          a line of their own below it. */}
-      <div className="flex items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap">
+          a line of their own below it. 44 px at least: a row with votes and
+          one without are the same height, whatever picture they have. */}
+      <div className="flex min-h-11 items-center gap-x-3 gap-y-1 [@container(max-width:13.74rem)]:flex-wrap">
         {/* The cover and the title are the button that opens the row: a
             keyboard, a screen reader and a TV remote reach it. A click
             anywhere else in the row does the same. */}
@@ -214,14 +222,15 @@ export function Track({
           }}
           className="-my-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:-outline-offset-2 [@container(max-width:13.74rem)]:basis-full"
         >
-        {!track.title ? (
-          // Metadata still loading — cleared by the 28-day cleanup, refilled on
-          // join. Don't show YouTube imagery until we have fresh metadata.
+        {!isApple ? (
+          // Without a title the data from YouTube is on its way: the server's
+          // daily clean-up removed it with age. No picture until it is fresh.
+          <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={ROW_STILL} />
+        ) : !track.title ? (
           <div className={`skeleton bg-raised ${coverBox}`} aria-hidden="true" />
-        ) : (isApple ? hasAppleConsent : hasConsent) && thumbnailSrc ? (
+        ) : hasAppleConsent && track.thumbnail ? (
           <CoverImage
-            src={thumbnailSrc}
-            fallbackSrc={isApple ? undefined : buildThumbnailUrl(track.videoId)}
+            src={track.thumbnail}
             alt={track.title}
             className={coverBox}
             loading="lazy"
@@ -235,16 +244,15 @@ export function Track({
         <span className="block min-w-0 flex-1">
           {track.title ? (
             // One line in the list; the whole title once the row is open.
-            <span dir="auto" className={`cv-bidi block text-[15px] font-medium leading-5 text-ink ${isExpanded ? "break-words" : "truncate"}`}>
+            <span dir="auto" className={`cv-bidi block text-[15px] font-medium leading-5 ${titleInk} ${isExpanded ? "break-words" : "truncate"}`}>
               {track.title}
             </span>
           ) : (
-            // Title cleared after YouTube's 28-day metadata limit — re-fetched
-            // on join. Skeleton bridges the brief gap instead of showing "null".
+            // On its way, as the picture is: no "null" meanwhile.
             <Skeleton className="h-4 w-40 max-w-full" />
           )}
           {track.artist ? (
-            <span className={`mt-0.5 flex min-w-0 items-center gap-x-2 text-[13px] leading-5 text-ink-2 ${isExpanded ? "flex-wrap" : ""}`}>
+            <span className={`mt-0.5 flex min-w-0 items-center gap-x-2 text-[13px] leading-5 ${artistInk} ${isExpanded ? "flex-wrap" : ""}`}>
               <span dir="auto" className={`cv-bidi min-w-0 ${isExpanded ? "break-words" : "truncate"}`}>{track.artist}</span>
               {/* Phones and narrow columns: who suggested it sits here, where a
                   row with votes has no room for it on the right; so does every
@@ -363,6 +371,19 @@ export function Track({
                 <div className="py-4 text-center text-sm text-ink-2">
                   {t('suggestions.empty', 'No suggestions found.')}
                 </div>
+              )}
+
+              {/* Where these videos come from, and that some are left out:
+                  YouTube's Developer Policies allow no filter that a viewer
+                  does not know of. Under the videos, as a source stands under
+                  what it is the source of. */}
+              {!isFetchingSuggestions && !isApple && (
+                <p
+                  dir={textDirection(language)}
+                  className={`text-balance px-1 text-xs leading-[18px] text-ink-2 ${suggestions && suggestions.length > 0 ? "" : "text-center"}`}
+                >
+                  {t('suggestions.source')}
+                </p>
               )}
             </div>
           )}
@@ -566,4 +587,5 @@ Track.propTypes = {
   isOwner: PropTypes.bool,
   onConfirmingChange: PropTypes.func,
   narrow: PropTypes.bool,
+  dimmed: PropTypes.bool,
 };

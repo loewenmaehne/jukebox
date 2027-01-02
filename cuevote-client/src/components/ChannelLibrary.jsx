@@ -6,6 +6,8 @@ import { Search, Music2, ChevronDown } from "lucide-react";
 import { Language } from '../contexts/LanguageContext';
 import { dangerousHtml } from '../utils/sanitizeHtml';
 import { Track } from "./Track";
+import { OwnDataNote } from "./OwnDataNote";
+import { isAppleKey } from "../utils/trackKeys";
 
 export function ChannelLibrary({
 	history = [],
@@ -19,6 +21,9 @@ export function ChannelLibrary({
 	queueVideoIds,
 	isOwner = false,
 	onConfirmingChange,
+	// What the channel plays ('youtube' or 'apple'); without it the titles
+	// say so themselves.
+	provider,
 }) {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [expandedTrackId, setExpandedTrackId] = useState(null);
@@ -75,6 +80,8 @@ export function ChannelLibrary({
 	const visibleVideos = useMemo(() => {
 		return filteredVideos.slice(0, displayedCount);
 	}, [filteredVideos, displayedCount]);
+	// Not in an Apple Music channel: nothing there comes from YouTube.
+	const fromYouTube = provider ? provider !== "apple" : !history.some(track => isAppleKey(track.videoId));
 
 	useEffect(() => {
 		const target = observerTarget.current;
@@ -157,6 +164,9 @@ export function ChannelLibrary({
 				<div className="mx-auto max-w-3xl space-y-1">
 					{visibleVideos.length > 0 ? (
 						<>
+							{/* Who suggested a title stands next to titles and pictures
+							    from YouTube: the list says first that this is CueVote's. */}
+							{fromYouTube && <OwnDataNote className="px-3 pb-2" />}
 							{visibleVideos.map((track) => (
 								<Track
 									// Not by its place: a song that ends moves all the others.
@@ -208,4 +218,5 @@ ChannelLibrary.propTypes = {
 	queueVideoIds: PropTypes.oneOfType([PropTypes.array, PropTypes.instanceOf(Set)]),
 	isOwner: PropTypes.bool,
 	onConfirmingChange: PropTypes.func,
+	provider: PropTypes.oneOf(["youtube", "apple"]),
 };

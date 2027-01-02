@@ -96,9 +96,11 @@ over `ssh` as a stdio command from your dev machine.
 tools (never the ops/admin tools), authenticates each user via OAuth 2.1
 ("Connect with CueVote" → Google login on the `/connect-ai` consent page), and
 acts as that user. It binds localhost and sits behind nginx + Cloudflare at
-`mcp.cuevote.com`. Stand it up with **`DEPLOYMENT.md` §9** — the public exposure
-is gated on the YouTube quota review. Users then add
-`https://mcp.cuevote.com/mcp` to their MCP client and sign in.
+`mcp.cuevote.com`. Stand it up with **`DEPLOYMENT.md` §9**. It is **switched off**
+unless `CUEVOTE_PUBLIC_DJ=on`: YouTube's policies forbid an API service of one's own
+for its data (III.I.15), and only YouTube can say whether this is one. Once it has
+agreed in writing and the switch is on, users add `https://mcp.cuevote.com/mcp` to
+their MCP client and sign in.
 
 ## Security notes
 

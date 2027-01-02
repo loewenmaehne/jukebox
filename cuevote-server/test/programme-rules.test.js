@@ -6,6 +6,7 @@
 // programme, as before the first channel. Guests read a programme's name, so
 // the word filter does as well. And the operator can stop one programme.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -230,7 +231,8 @@ describe('the rules for content and a programme', () => {
     assert.equal(at({}), 'running', 'nobody knows how long it runs');
     assert.equal(at({ endedAt: T0 + MIN }), 'ended');
     assert.equal(at({ startsAt: T0 + 10 * MIN, endedAt: T0 }), 'ended', 'a list without a block');
-    assert.equal(at({ startsAt: T0 - 29 * DAY }), 'ended', 'the cleanup has taken its lengths');
+    assert.equal(at({ startsAt: T0 - 12.9 * DAY }), 'running');
+    assert.equal(at({ startsAt: T0 - 13.1 * DAY }), 'ended', 'the cleanup has taken its lengths');
   });
 
   it('says when there is nothing to stop', async () => {

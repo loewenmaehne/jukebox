@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Mula dengan sari kata",
 		"searchCountries": "Cari negara...",
 		"listedNote": "Semua orang boleh melihat saluran ini di lobi.",
-		"showHost": "Tunjukkan nama saya juga (“{line}”)"
+		"showHost": "Tunjukkan nama saya juga (“{line}”)",
+		"deleteAccountYouTube": "Ini tidak memadam data yang disimpan oleh YouTube atau Google tentang anda. Anda memadamnya di YouTube atau dalam Akaun Google anda.",
+		"privacyPolicy": "Dasar Privasi"
 	},
 	"player": {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
-		"errorRestricted": "Video ini tidak tersedia di negara anda.",
-		"errorIPBlocked": "YouTube mengehadkan main balik di rangkaian ini.",
-		"ipBlockTitle": "Tidak dapat memainkan di rangkaian ini",
-		"ipBlockMessage": "YouTube mengehadkan main balik video di rangkaian semasa anda. Cuba tukar ke data mudah alih atau sambungan Wi-Fi lain.",
-		"ipBlockYouTubeStatus": "youtube.com — Main balik dihadkan",
-		"ipBlockRetry": "Muat semula",
-		"ipBlockDismiss": "Tutup"
+		"errorRestricted": "Video ini tidak boleh dimainkan di sini. YouTube atau pemilik video tidak membenarkannya dalam pemain ini.",
+		"ipBlockMessage": "Video belum bermula di sini. Jika ada iklan sedang dimainkan, video bermula selepas iklan itu. Jika tidak, muat semula halaman, atau cuba data mudah alih atau rangkaian Wi-Fi lain.",
+		"ipBlockRetry": "Muat semula"
 	},
 	"cookie": {
 		"title": "Muatkan YouTube?",
@@ -264,7 +262,7 @@ export default {
 		"inLibrary": "dalam pustaka",
 		"about": "Tentang pustaka",
 		"info1": "Pustaka ini memaparkan video unik yang dimainkan dalam <strong>28 hari</strong> lepas.",
-		"info2": "Video lama disembunyikan untuk kesegaran data, tetapi <strong>tidak pernah dipadam</strong>. Ciri <strong>Isi Semula Auto</strong> masih mengingati sejarah penuh anda dan akan mengembalikan video lama apabila diperlukan!",
+		"info2": "Video lama disembunyikan supaya data kekal segar. Ciri <strong>Isi Semula Auto</strong> masih mengingatinya dan akan mengembalikannya secara automatik ke barisan (dan senarai ini) apabila diperlukan, selagi ia masih tersedia.",
 		"empty": "Tiada video ditemui"
 	},
 	"pending": {
@@ -299,9 +297,7 @@ export default {
 		"upNext": "Seterusnya",
 		"queueEmpty": "Barisan kosong",
 		"errorNotFound": "Video tidak dijumpai",
-		"errorRestricted": "Tidak tersedia di negara anda",
 		"skippedRestricted": "'{title}' dilangkau (Tidak tersedia)",
-		"skippedIPBlocked": "'{title}' dilangkau — YouTube mengehadkan rangkaian ini",
 		"backToNow": "Kembali ke Sekarang",
 		"addVideos": "Tambah video untuk mulakan main balik",
 		"channelSuffix": "Saluran"
@@ -338,7 +334,8 @@ export default {
 		"modalTitle": "Video berkaitan",
 		"basedOn": "Berdasarkan:",
 		"loading": "Mencari video serupa...",
-		"empty": "Tiada cadangan ditemui."
+		"empty": "Tiada cadangan ditemui.",
+		"source": "Daripada carian YouTube untuk artis ini, dalam kategori Muzik. CueVote tidak memaparkan video yang tidak dapat dimainkan di sini."
 	},
 	"banned": {
 		"title": "Video Dilarang",
@@ -371,6 +368,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Dibangunkan dengan YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Undian, cadangan dan masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"votesSuggestions": "Undian dan cadangan datang daripada CueVote, bukan daripada YouTube.",
+		"suggestionsProgramme": "Cadangan dan masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"suggestions": "Cadangan datang daripada CueVote, bukan daripada YouTube.",
+		"programme": "Masa atur cara datang daripada CueVote, bukan daripada YouTube.",
+		"bans": "Larangan datang daripada CueVote, bukan daripada YouTube.",
+		"devices": "Bilangan peranti yang disambungkan datang daripada CueVote, bukan daripada YouTube."
+	},
+	"sync": {
+		"label": "Menonton bersama",
+		"lead": "Semua orang dalam saluran ini menonton detik video yang sama.",
+		"speed": "Semua orang menonton pada kelajuan biasa.",
+		"host": "Hanya hos boleh melangkau ke depan atau ke belakang, dengan bar CueVote sendiri, dan bukan semasa atur cara.",
+		"own": "Ini datang daripada CueVote, bukan daripada YouTube.",
+		"watch": "Anda boleh menonton video ini sendiri di YouTube: {link}.",
+		"programme": "Dalam atur cara, hos boleh memainkan sebahagian sahaja daripada sesebuah video. Hos menentukan di mana bahagian itu bermula dan berakhir."
+	},
+	"remote": {
+		"lead": "Peranti ini memaparkan senarai.",
+		"browser": "Pelayar pada telefon dan tablet sering menyekat video yang bermula sendiri. Oleh itu, CueVote memainkan video saluran pada komputer, pada TV dan dalam apl CueVote.",
+		"browserOwn": "Had ini datang daripada CueVote, bukan daripada YouTube.",
+		"host": "Video dimainkan pada skrin hos.",
+		"hostOwn": "Ini datang daripada CueVote dan hos, bukan daripada YouTube.",
+		"watch": "Anda boleh menonton video semasa di YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video dijeda semasa tab ini tersembunyi. Pastikan tab kelihatan, atau buka CueVote dalam tetingkap sendiri, untuk terus mendengar.",
+		"outOfView": "Video dimainkan apabila pemain kelihatan.",
+		"showPlayer": "Tunjukkan pemain"
 	},
 	"safety": {
 		"more": "Lagi",
@@ -567,7 +595,7 @@ export default {
 		"agreeByAccepting": "Dengan memilih “Terima”, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"agreeBySigningIn": "Dengan log masuk, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"terms": "Terma Perkhidmatan",
-		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk kandungan dan atur cara, cara melaporkan sesuatu atau menyekat seseorang, apa yang kami simpan untuk tujuan itu, dan tambahan untuk Amerika Syarikat, Kanada dan Brazil.",
+		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk kandungan dan atur cara, cara melaporkan sesuatu atau menyekat seseorang, apa yang kami simpan untuk tujuan itu, maklumat lanjut tentang iklan dan data di YouTube, dan tambahan untuk Amerika Syarikat, Kanada dan Brazil.",
 		"policy": "Dasar Privasi",
 		"autoplay": "Video dalam barisan bermula dengan sendirinya."
 	}

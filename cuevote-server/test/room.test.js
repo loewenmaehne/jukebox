@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
+require('./helpers/no-network');
 const { describe, it, before, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -317,6 +318,10 @@ describe('Room', () => {
       ];
       room.state.currentTrack = room.state.queue[0];
       room.state.isPlaying = true;
+      // YouTube was asked about each of them when it was suggested.
+      for (const { videoId, title, artist, thumbnail, duration } of room.state.queue) {
+        db.upsertVideo({ id: videoId, title, artist, thumbnail, duration, category_id: '10', language: null });
+      }
     };
     // YouTube API shape for a deleted/private video: no items returned
     const goneResponse = { ok: true, json: async () => ({ items: [] }) };
@@ -2225,7 +2230,7 @@ describe('Room', () => {
       const room = new Room('rehydrate-room', 'Rehydrate', null, { owner_id: 'owner-1' });
 
       // Simulate state restored from a dormant room: valid video IDs, but title/
-      // artist cleared by the 28-day cleanup. currentTrack mirrors queue[0] by id.
+      // artist cleared by the daily cleanup. currentTrack mirrors queue[0] by id.
       room.state.currentTrack = { id: 'c1', videoId: 'VID_CUR', title: null, artist: null, score: 0, voters: {} };
       room.state.queue = [
         { id: 'c1', videoId: 'VID_CUR', title: null, artist: null, score: 0, voters: {} },

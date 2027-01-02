@@ -93,7 +93,7 @@ counts, as on the website: the Terms let people in from 16 on.
   stops a second time within a minute, or when the page is empty again after
   that. An error page of the server shows as "CueVote can't be reached".
 - YouTube plays in its privacy-enhanced mode, without personalized ads
-  (`PLAYER_HOST` in `cuevote-client/src/RoomBody.jsx`). `PrivacyInfo.xcprivacy`
+  (`PRIVACY_PLAYER` in `cuevote-client/src/utils/youtubePlayer.js`). `PrivacyInfo.xcprivacy`
   and the answers in App Store Connect say "no tracking" because of that.
 - No background modes and no Picture in Picture: YouTube does not play on
   when the app leaves the screen.

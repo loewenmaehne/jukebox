@@ -6,6 +6,7 @@
 // them, so nothing may tell a guest that somebody else suggested the same
 // video before, or that the owner blocks them.
 
+require('./helpers/no-network');
 const { describe, it, before, beforeEach, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

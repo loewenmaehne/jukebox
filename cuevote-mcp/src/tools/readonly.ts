@@ -14,6 +14,7 @@ import {
   getRoomHistory,
   platformStats,
   dbHealth,
+  RETENTION_DAYS,
 } from "../db.js";
 import type { RoomListItem } from "../db.js";
 import { ok, fail, guard, table, tsAgo, bytes, duration } from "../util.js";
@@ -107,7 +108,7 @@ export function registerReadonlyTools(server: McpServer): void {
       title: "Get room play history",
       description:
         "Recently played tracks for a room (the Auto-DJ / library pool), newest first. " +
-        "Titles may be blank for entries older than 28 days (YouTube TOS retention).",
+        `Titles may be blank for entries older than ${RETENTION_DAYS} days (YouTube's limit for stored data).`,
       inputSchema: {
         roomId: z.string().min(1).max(200),
         limit: z.number().int().min(1).max(200).default(20),
@@ -159,7 +160,7 @@ export function registerReadonlyTools(server: McpServer): void {
     {
       title: "Database / retention health",
       description:
-        "Read-only view of cache sizes and 28-day YouTube-TOS retention pressure " +
+        `Read-only view of cache sizes and of YouTube data older than ${RETENTION_DAYS} days ` +
         "(mirrors the server's daily cleanup, without mutating anything).",
       inputSchema: {},
     },
@@ -168,10 +169,10 @@ export function registerReadonlyTools(server: McpServer): void {
         const h = dbHealth();
         return ok(
           [
-            `Stale video metadata (>28d, not yet cleared): ${h.stale_video_metadata}`,
+            `Stale video metadata (>${RETENTION_DAYS}d, not yet cleared): ${h.stale_video_metadata}`,
             `Search cache:        ${h.search_cache_total} (stale ${h.search_cache_stale})`,
             `Related-video cache: ${h.related_cache_total} (stale ${h.related_cache_stale})`,
-            `Room-state snapshots stale (>28d):            ${h.room_state_stale}`,
+            `Room-state snapshots stale (>${RETENTION_DAYS}d):            ${h.room_state_stale}`,
             `Expired sessions awaiting cleanup:            ${h.expired_sessions}`,
             `WAL file size:       ${bytes(h.wal_size_bytes)}`,
           ].join("\n"),

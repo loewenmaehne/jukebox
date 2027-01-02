@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Start med teksting",
 		"searchCountries": "Søk land...",
 		"listedNote": "Alle kan se denne kanalen i lobbyen.",
-		"showHost": "Vis også navnet mitt («{line}»)"
+		"showHost": "Vis også navnet mitt («{line}»)",
+		"deleteAccountYouTube": "Dette sletter ikke data som YouTube eller Google har om deg. Dem sletter du på YouTube eller i Google-kontoen din.",
+		"privacyPolicy": "Personvernregler"
 	},
 	"player": {
 		"errorGeneric": "Det oppstod en feil under avspilling av denne videoen.",
 		"errorNotFound": "Denne videoen er ikke tilgjengelig.",
-		"errorRestricted": "Denne videoen er ikke tilgjengelig i landet ditt.",
-		"errorIPBlocked": "YouTube begrenser avspilling i dette nettverket.",
-		"ipBlockTitle": "Kan ikke spille av på dette nettverket",
-		"ipBlockMessage": "YouTube begrenser videoavspilling på ditt nåværende nettverk. Prøv å bytte til mobildata eller en annen Wi-Fi-tilkobling.",
-		"ipBlockYouTubeStatus": "youtube.com — Avspilling begrenset",
-		"ipBlockRetry": "Last inn på nytt",
-		"ipBlockDismiss": "Lukk"
+		"errorRestricted": "Denne videoen kan ikke spilles av her. YouTube eller eieren av videoen tillater det ikke i denne spilleren.",
+		"ipBlockMessage": "Videoen har ikke startet her ennå. Hvis det går en annonse, starter videoen etter den. Hvis ikke, last inn siden på nytt, eller prøv mobildata eller et annet Wi-Fi-nettverk.",
+		"ipBlockRetry": "Last inn på nytt"
 	},
 	"cookie": {
 		"title": "Laste inn YouTube?",
@@ -265,7 +263,7 @@ export default {
 		"inLibrary": "i biblioteket",
 		"about": "Om biblioteket",
 		"info1": "Dette biblioteket viser unike sanger spilt i de siste <strong>28 dagene</strong>.",
-		"info2": "Eldre sanger skjules for å holde metadata friske, men de <strong>slettes aldri</strong>. Funksjonen <strong>Autorefill</strong> husker fortsatt hele historikken din og vil automatisk hente eldre sanger tilbake i køen (og denne listen) når det trengs!",
+		"info2": "Eldre sanger skjules for at opplysningene skal holde seg ferske. Funksjonen <strong>Autorefill</strong> husker dem fortsatt og henter dem automatisk tilbake til køen (og denne listen) ved behov, så lenge de fortsatt er tilgjengelige.",
 		"empty": "Ingen sanger funnet"
 	},
 	"pending": {
@@ -301,9 +299,7 @@ export default {
 		"upNext": "Neste",
 		"queueEmpty": "Køen er tom",
 		"errorNotFound": "Video ikke funnet",
-		"errorRestricted": "Ikke tilgjengelig i landet ditt",
 		"skippedRestricted": "'{title}' hoppet over (Ikke tilgjengelig)",
-		"skippedIPBlocked": "'{title}' hoppet over — YouTube begrenser dette nettverket",
 		"backToNow": "Tilbake til nå",
 		"addVideos": "Legg til videoer for å starte",
 		"channelSuffix": "Kanal"
@@ -340,7 +336,8 @@ export default {
 		"modalTitle": "Relaterte videoer",
 		"basedOn": "Basert på:",
 		"loading": "Søker etter lignende videoer...",
-		"empty": "Ingen forslag funnet."
+		"empty": "Ingen forslag funnet.",
+		"source": "Fra et YouTube-søk på artisten, i kategorien Musikk. CueVote utelater videoer som ikke kan spilles av her."
 	},
 	"banned": {
 		"title": "Bannlyste videoer",
@@ -373,6 +370,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Utviklet med YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Stemmer, forslag og programtider kommer fra CueVote, ikke fra YouTube.",
+		"votesSuggestions": "Stemmer og forslag kommer fra CueVote, ikke fra YouTube.",
+		"suggestionsProgramme": "Forslag og programtider kommer fra CueVote, ikke fra YouTube.",
+		"suggestions": "Forslag kommer fra CueVote, ikke fra YouTube.",
+		"programme": "Programtider kommer fra CueVote, ikke fra YouTube.",
+		"bans": "Bannlysninger kommer fra CueVote, ikke fra YouTube.",
+		"devices": "Antallet tilkoblede enheter kommer fra CueVote, ikke fra YouTube."
+	},
+	"sync": {
+		"label": "Se sammen",
+		"lead": "Alle i denne kanalen ser det samme øyeblikket i videoen.",
+		"speed": "Alle ser i normal hastighet.",
+		"host": "Bare verten kan spole frem eller tilbake, med CueVotes egen tidslinje og ikke under et program.",
+		"own": "Det kommer fra CueVote, ikke fra YouTube.",
+		"watch": "Du kan se videoen på egen hånd på YouTube: {link}.",
+		"programme": "I et program kan verten også spille av bare et utsnitt av en video. Verten bestemmer hvor utsnittet begynner og slutter."
+	},
+	"remote": {
+		"lead": "Denne enheten viser listen.",
+		"browser": "Nettlesere på telefoner og nettbrett blokkerer ofte en video som starter av seg selv. Derfor spiller CueVote av kanalens video på datamaskiner, på TV-er og i appen sin.",
+		"browserOwn": "Denne begrensningen kommer fra CueVote, ikke fra YouTube.",
+		"host": "Videoen spilles på skjermen til verten.",
+		"hostOwn": "Det kommer fra CueVote og verten, ikke fra YouTube.",
+		"watch": "Du kan se den aktuelle videoen på YouTube: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Videoen ble satt på pause mens denne fanen var skjult. Hold fanen synlig, eller åpne CueVote i et eget vindu for å fortsette å lytte.",
+		"outOfView": "Videoen spilles når spilleren er synlig.",
+		"showPlayer": "Vis spilleren"
 	},
 	"safety": {
 		"more": "Mer",
@@ -572,7 +600,7 @@ export default {
 		"agreeByAccepting": "Ved å godta bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"agreeBySigningIn": "Ved å logge inn bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"terms": "tjenestevilkår",
-		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for innhold og programmer, hvordan du rapporterer noe eller blokkerer noen, hva vi lagrer i den forbindelse, og tillegg for USA, Canada og Brasil.",
+		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for innhold og programmer, hvordan du rapporterer noe eller blokkerer noen, hva vi lagrer i den forbindelse, mer om annonser og data hos YouTube, og tillegg for USA, Canada og Brasil.",
 		"policy": "personvernregler",
 		"autoplay": "Videoer i køen starter av seg selv."
 	}

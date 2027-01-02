@@ -6,6 +6,7 @@
 // for the end. Somebody banned, or taken out by the owner, leaves with it.
 // And a channel the operator closes stops its block.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -62,6 +63,8 @@ describe('a programme and moderation in one channel', () => {
     const room = wake(id);
     const interrupted = song('theirs', person, { startedAt: Date.now(), voters, score: Object.keys(voters).length });
     room.state.queue = [interrupted, song('other', OWNER)];
+    // YouTube was asked about both when they were suggested.
+    for (const { videoId, title } of room.state.queue) db.upsertVideo({ id: videoId, title, artist: 'Artist', thumbnail: '', duration: 200, category_id: '10', language: null });
     room.state.currentTrack = interrupted;
     room.state.isPlaying = true;
     for (const ws of watching) room.addClient(ws);

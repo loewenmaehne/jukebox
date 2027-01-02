@@ -106,18 +106,16 @@ export default {
 		"startWithCaptions": "Pokreni s titlovima",
 		"searchCountries": "Pretraži zemlje...",
 		"listedNote": "Svi vide ovaj kanal u predvorju.",
-		"showHost": "Prikaži i moje ime („{line}”)"
+		"showHost": "Prikaži i moje ime („{line}”)",
+		"deleteAccountYouTube": "Time se ne brišu podaci koje YouTube ili Google ima o vama. Njih brišete na YouTubeu ili na svom Google računu.",
+		"privacyPolicy": "Pravila privatnosti"
 	},
 	"player": {
 		"errorGeneric": "Došlo je do pogreške pri reproduciranju ovog videa.",
 		"errorNotFound": "Ovaj video nije dostupan.",
-		"errorRestricted": "Ovaj video nije dostupan u vašoj zemlji.",
-		"errorIPBlocked": "YouTube ograničava reprodukciju na ovoj mreži.",
-		"ipBlockTitle": "Nije moguće reproducirati na ovoj mreži",
-		"ipBlockMessage": "YouTube ograničava reprodukciju videa na vašoj trenutnoj mreži. Pokušajte se prebaciti na mobilne podatke ili drugu Wi-Fi vezu.",
-		"ipBlockYouTubeStatus": "youtube.com — Reprodukcija ograničena",
-		"ipBlockRetry": "Ponovno učitaj",
-		"ipBlockDismiss": "Zatvori"
+		"errorRestricted": "Ovaj se video ovdje ne može reproducirati. YouTube ili vlasnik videa to ne dopušta u ovom playeru.",
+		"ipBlockMessage": "Video se ovdje još nije pokrenuo. Ako je u tijeku oglas, video počinje nakon njega. Ako nije, ponovno učitajte stranicu ili pokušajte s mobilnim podacima ili drugom Wi-Fi mrežom.",
+		"ipBlockRetry": "Ponovno učitaj"
 	},
 	"cookie": {
 		"title": "Učitati YouTube?",
@@ -266,7 +264,7 @@ export default {
 		"inLibrary": "u knjižnici",
 		"about": "O knjižnici",
 		"info1": "Ova knjižnica prikazuje jedinstvene pjesme svirane u zadnjih <strong>28 dana</strong>.",
-		"info2": "Starije pjesme su skrivene radi svježine podataka, ali <strong>nikada nisu izbrisane</strong>. Značajka <strong>Automatsko Punjenje</strong> pamti cijelu vašu povijest i automatski će vratiti starije pjesme u red (i ovaj popis) kada je potrebno!",
+		"info2": "Starije pjesme su skrivene kako bi podaci ostali svježi. Značajka <strong>Automatsko Punjenje</strong> i dalje ih pamti i po potrebi ih automatski vraća u red (i na ovaj popis), dok su još dostupne.",
 		"empty": "Nisu pronađene pjesme"
 	},
 	"pending": {
@@ -303,9 +301,7 @@ export default {
 		"upNext": "Sljedeće",
 		"queueEmpty": "Red je prazan",
 		"errorNotFound": "Video nije pronađen",
-		"errorRestricted": "Nedostupno u vašoj zemlji",
 		"skippedRestricted": "'{title}' preskočeno (nedostupno)",
-		"skippedIPBlocked": "'{title}' preskočeno — YouTube ograničava ovu mrežu",
 		"backToNow": "Natrag na slušanje",
 		"addVideos": "Dodaj videe za početak",
 		"channelSuffix": "Kanal"
@@ -342,7 +338,8 @@ export default {
 		"modalTitle": "Povezani videi",
 		"basedOn": "Na temelju:",
 		"loading": "Tražim slične videe...",
-		"empty": "Nisu pronađeni prijedlozi."
+		"empty": "Nisu pronađeni prijedlozi.",
+		"source": "Iz pretraživanja izvođača na YouTubeu, u kategoriji Glazba. CueVote izostavlja videe koji se ovdje ne mogu reproducirati."
 	},
 	"banned": {
 		"title": "Zabranjeni videi",
@@ -375,6 +372,37 @@ export default {
 	},
 	"attribution": {
 		"youtube": "Razvijeno uz YouTube"
+	},
+	"origin": {
+		"votesSuggestionsProgramme": "Glasovi, prijedlozi i vremena programa dolaze iz CueVotea, a ne s YouTubea.",
+		"votesSuggestions": "Glasovi i prijedlozi dolaze iz CueVotea, a ne s YouTubea.",
+		"suggestionsProgramme": "Prijedlozi i vremena programa dolaze iz CueVotea, a ne s YouTubea.",
+		"suggestions": "Prijedlozi dolaze iz CueVotea, a ne s YouTubea.",
+		"programme": "Vremena programa dolaze iz CueVotea, a ne s YouTubea.",
+		"bans": "Zabrane dolaze iz CueVotea, a ne s YouTubea.",
+		"devices": "Broj povezanih uređaja dolazi iz CueVotea, a ne s YouTubea."
+	},
+	"sync": {
+		"label": "Zajedničko gledanje",
+		"lead": "Svi u ovom kanalu gledaju isti trenutak videa.",
+		"speed": "Svi gledaju normalnom brzinom.",
+		"host": "Samo domaćin može premotavati naprijed ili natrag, trakom CueVotea, i ne tijekom programa.",
+		"own": "To dolazi iz CueVotea, a ne s YouTubea.",
+		"watch": "Video možete sami pogledati na YouTubeu: {link}.",
+		"programme": "U programu domaćin može pustiti i samo isječak videa. Domaćin određuje gdje isječak počinje i gdje završava."
+	},
+	"remote": {
+		"lead": "Ovaj uređaj prikazuje popis.",
+		"browser": "Preglednici na telefonima i tabletima često blokiraju video koji se pokrene sam. Zato CueVote reproducira video kanala na računalima, na televizorima i u svojoj aplikaciji.",
+		"browserOwn": "To ograničenje dolazi iz CueVotea, a ne s YouTubea.",
+		"host": "Video se reproducira na zaslonu domaćina.",
+		"hostOwn": "To dolazi iz CueVotea i od domaćina, a ne s YouTubea.",
+		"watch": "Trenutačni video možete pogledati na YouTubeu: {link}."
+	},
+	"playerNote": {
+		"hiddenPause": "Video se pauzirao dok je ova kartica bila skrivena. Držite karticu vidljivom ili otvorite CueVote u zasebnom prozoru da biste nastavili slušati.",
+		"outOfView": "Video se reproducira kad je player vidljiv.",
+		"showPlayer": "Prikaži player"
 	},
 	"safety": {
 		"more": "Više",
@@ -577,7 +605,7 @@ export default {
 		"agreeByAccepting": "Prihvaćanjem potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"agreeBySigningIn": "Prijavom potvrđujete da imate 16 ili više godina te se slažete s našim {terms} i našim {policy}.",
 		"terms": "uvjetima korištenja",
-		"changed": "Dana {date} promijenili smo svoje uvjete korištenja i svoja pravila privatnosti. Novo: pravila za sadržaj i programe, kako nešto prijaviti ili nekoga blokirati, što u tu svrhu pohranjujemo te dopune za SAD, Kanadu i Brazil.",
+		"changed": "Dana {date} promijenili smo svoje uvjete korištenja i svoja pravila privatnosti. Novo: pravila za sadržaj i programe, kako nešto prijaviti ili nekoga blokirati, što u tu svrhu pohranjujemo, više o oglasima i podacima na YouTubeu te dopune za SAD, Kanadu i Brazil.",
 		"policy": "pravilima privatnosti",
 		"autoplay": "Videozapisi iz reda pokreću se sami."
 	}

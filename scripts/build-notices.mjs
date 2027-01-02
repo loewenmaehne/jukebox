@@ -228,6 +228,19 @@ function buildDualLicenseNote(allEntries) {
 	return lines.join('\n');
 }
 
+// What is shown by permission of its owner instead of a license. No tool finds
+// these, so they stand here.
+const BRANDING = `## Third-Party Branding
+
+The frontend shows YouTube's "Developed with YouTube" logo next to content from YouTube. The logo is not open source and is not covered by this project's license.
+
+| File | Source | Fetched | Terms |
+| --- | --- | --- | --- |
+| \`cuevote-client/public/developed-with-youtube-sentence-case-light.png\` | <https://developers.google.com/static/youtube/images/developed-with-youtube-sentence-case-light.png> | 2027-01-01 | YouTube branding, used under the YouTube API Services Branding Guidelines, not covered by this project's license |
+
+The file is YouTube's own, unchanged (SHA-256 \`b0a3ef7015b44b4ecb579248409a6435692d0e01848b8da35e1b6e0462548794\`).
+`;
+
 function main() {
 	const today = new Date().toISOString().slice(0, 10);
 	const all = [];
@@ -255,7 +268,7 @@ _Last generated: ${today}_
 	const dualNote = buildDualLicenseNote(all);
 	const licenseTexts = buildLicenseTextsSection(all);
 
-	const md = [head, sections.join('\n---\n\n'), dualNote, '---\n', licenseTexts].filter(Boolean).join('\n');
+	const md = [head, sections.join('\n---\n\n'), dualNote, BRANDING, '---\n', licenseTexts].filter(Boolean).join('\n');
 	const outPath = join(ROOT, 'NOTICES.md');
 	writeFileSync(outPath, md);
 	console.log(`Wrote ${outPath} (${all.length} packages across ${PROJECTS.length} projects).`);

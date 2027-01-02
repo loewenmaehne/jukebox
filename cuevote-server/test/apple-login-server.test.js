@@ -134,7 +134,7 @@ describe('Sign in with Apple over the wire', () => {
     const ws = await open(server.port);
     sockets.push(ws);
     await waitFor(() => ws.received.some((m) => m.type === 'FEATURES'), { what: 'FEATURES' });
-    assert.deepEqual(ws.received.find((m) => m.type === 'FEATURES').payload, { appleSignIn: true });
+    assert.deepEqual(ws.received.find((m) => m.type === 'FEATURES').payload, { appleSignIn: true, consentProof: true });
   });
 
   it('signs in, stores Apple\'s refresh token, refuses a replay, and revokes on deletion', async () => {
@@ -433,7 +433,7 @@ describe('Sign in with Apple switched off', () => {
     try {
       const ws = await open(server.port);
       await waitFor(() => ws.received.some((m) => m.type === 'FEATURES'), { what: 'FEATURES' });
-      assert.deepEqual(ws.received.find((m) => m.type === 'FEATURES').payload, { appleSignIn: false });
+      assert.deepEqual(ws.received.find((m) => m.type === 'FEATURES').payload, { appleSignIn: false, consentProof: true });
       const reply = await request(ws, { type: 'LOGIN', payload: { apple: { identityToken: 'x.y.z', nonce: 'n'.repeat(43) } } }, (m) => m.type === 'LOGIN_SUCCESS' || m.type === 'error');
       assert.equal(reply.code, 'APPLE_SIGN_IN_OFF');
       ws.close();

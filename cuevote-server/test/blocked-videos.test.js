@@ -5,6 +5,7 @@
 // Nobody can suggest it, the Auto-DJ, the list of similar ones and programmes
 // leave it out, and it leaves the channels that have it, also those that sleep.
 
+require('./helpers/no-network');
 const { describe, it, before, after, beforeEach, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -323,7 +324,8 @@ describe('a video that the operator blocked', () => {
     globalThis.fetch = async (url) => { const answer = await answering(url); moderation.blockVideo(videoId(2), 'hateful'); return answer; };
     const next = socket(OWNER);
     await load().handleFetchSuggestions(next, { videoId: videoId(9) });
-    assert.deepEqual([asked, ids(next.sent[0].payload.suggestions)], [[[videoId(3)]], [videoId(3)]]);
+    // The others are there to check the answer (youtube-witnesses.js).
+    assert.deepEqual([asked.map(([first]) => first), ids(next.sent[0].payload.suggestions)], [[videoId(3)], [videoId(3)]]);
   });
 
   describe('on Apple Music', () => {
