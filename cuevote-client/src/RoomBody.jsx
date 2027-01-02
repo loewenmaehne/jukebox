@@ -2960,6 +2960,7 @@ function RoomBody() {
       key={previewTrack ? `preview ${tikTok.videoId}` : tikTok.id}
       ref={tikTokPlayer}
       track={tikTok}
+      isSeen={!hasFullscreenOverlay}
       plays={wantsPlay && !hasFullscreenOverlay}
       isMuted={isMuted}
       volume={volume}

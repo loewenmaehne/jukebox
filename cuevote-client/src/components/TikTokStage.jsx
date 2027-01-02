@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { ExternalLink } from 'lucide-react';
 import { Language } from '../contexts/LanguageContext';
@@ -16,8 +16,8 @@ const PROBLEMS = { gone: 'tikTok.onlyThere', busy: 'tikTok.busy', failed: 'tikTo
 /**
  * A TikTok in the place of the channel's player. TikTok's player fills it and
  * sets the upright video in its middle. Nothing lies over it: TikTok asks for
- * cookies in there, and only the visitor may answer. For the rest of the
- * options see useTikTokPlayer.
+ * cookies in there, and only the visitor may answer. `isSeen`: nothing hides
+ * the stage. For the rest of the options see useTikTokPlayer.
  */
 export function TikTokStage({ track, ...options }) {
 	const { t } = Language.useLanguage();
@@ -32,12 +32,17 @@ export function TikTokStage({ track, ...options }) {
 
 TikTokStage.propTypes = {
 	track: PropTypes.object.isRequired,
+	isSeen: PropTypes.bool.isRequired,
 };
 
-function TikTokPlayer({ track, ref, ...options }) {
+function TikTokPlayer({ track, ref, isSeen, ...options }) {
 	const { t } = Language.useLanguage();
 	const { tikTokAnswered, noteTikTokAnswer } = Consent.useConsent();
 	const { frame, frameKey, autoplay, problem } = useTikTokPlayer({ ref, ...options });
+	// TikTok counts how often a website loads its player. So it loads for a
+	// video once somebody can see it, and then stays.
+	const [loads, setLoads] = useState(isSeen);
+	if (isSeen && !loads) setLoads(true);
 
 	// A press inside the frame takes the focus there. That is all a page sees
 	// of it: most likely the answer to TikTok's question about cookies, which
@@ -63,6 +68,8 @@ function TikTokPlayer({ track, ref, ...options }) {
 		);
 	}
 
+	if (!loads) return null;
+
 	return (
 		<iframe
 			key={frameKey}
@@ -81,4 +88,5 @@ function TikTokPlayer({ track, ref, ...options }) {
 TikTokPlayer.propTypes = {
 	track: PropTypes.object.isRequired,
 	ref: PropTypes.object,
+	isSeen: PropTypes.bool.isRequired,
 };
