@@ -114,8 +114,8 @@ their MCP client and sign in.
   operator tools name nobody: no names, no Google ids, no mail addresses, and
   nothing people wrote in a report. Channels and videos appear by id (a
   channel's id begins with its name in short), people under a pseudonym. The
-  rest is on the server: `node scripts/operator.js` in `cuevote-server`
-  (section 10 of `DEPLOYMENT.md`).
+  rest is on the server, for a person at a terminal: `node scripts/operator.js`
+  in `cuevote-server` (section 10 of `DEPLOYMENT.md`).
 - Destructive tools require `confirm: true` and are written to the audit log.
 - Channel ids and the titles in a live channel are still text that other people
   chose, and a model that reads them can be steered by them. Keep a human
