@@ -186,8 +186,6 @@ const BAN_MARKER_DAYS = 729;
 
 const DAY_S = 24 * 60 * 60;
 
-// So that nobody fills the disk with made-up consents (keepConsent).
-const MAX_CONSENTS_A_DAY = 10000;
 
 // The key that turns a reporter's id into the hash a report keeps (see
 // reporterKey). Stored, not configured: it has to outlive a restart, or a
@@ -1640,22 +1638,17 @@ module.exports = {
     return module.exports.getUser(userId);
   },
 
-  // Proof that a browser allowed YouTube or Apple (migration 020). Returns false
-  // when nothing was kept: too many came today, and the browser tells it again
-  // with its next connection. A limit for all of them together, since everybody
-  // at a party may come from one address.
-  keepConsent: (id, givenTo, textsVersion) => {
-    const added = db.prepare(`
-      INSERT INTO consents (id, given_to, texts_version, given_at)
-      SELECT ?, ?, ?, unixepoch()
-      WHERE (SELECT COUNT(*) FROM consents WHERE given_at > unixepoch() - 86400) < ?
-      ON CONFLICT (id) DO NOTHING
-    `).run(id, givenTo, textsVersion, MAX_CONSENTS_A_DAY).changes;
-    return added > 0 || !!db.prepare('SELECT 1 FROM consents WHERE id = ?').get(id);
-  },
-
-  endConsent: (id) => {
-    db.prepare('UPDATE consents SET withdrawn_at = unixepoch() WHERE id = ? AND withdrawn_at IS NULL').run(id);
+  // Proof that a browser allowed YouTube or Apple, and withdrew that again
+  // (migration 020). How long ago is what the browser says, and its clock may
+  // have jumped in between, as a TV's does once it is online: nobody agreed
+  // before these texts were there, or withdrew before they agreed.
+  keepConsent: ({ id, to, version, givenAgo, withdrawnAgo }) => {
+    const now = Math.floor(Date.now() / 1000);
+    const givenAt = now - givenAgo >= Date.parse(version) / 1000 - DAY_S ? now - givenAgo : now;
+    db.prepare('INSERT INTO consents (id, given_to, texts_version, given_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING')
+      .run(id, to, version, givenAt);
+    if (withdrawnAgo === undefined) return;
+    db.prepare('UPDATE consents SET withdrawn_at = MAX(given_at, ?) WHERE id = ? AND withdrawn_at IS NULL').run(now - withdrawnAgo, id);
   },
 
   cleanupConsents: () => {

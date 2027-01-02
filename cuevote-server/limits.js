@@ -29,6 +29,11 @@ const BUDGETS = Object.freeze({
     // for the whole server (REPORT_CAPS), and the operator gets at most one
     // message a minute.
     reportPerReporter: Object.freeze({ capacity: 5, windowMs: 10 * 60 * 1000 }),
+    // Proofs of a consent (consent-proofs.js), so that nobody fills the disk
+    // with made-up ones. A device tells one or two per visit, and up to 20 that
+    // waited for the server. Everybody together: 100,000 a day.
+    consentPerDevice: Object.freeze({ capacity: 20, windowMs: 20 * 60 * 1000 }),
+    consentsTogether: Object.freeze({ capacity: 100000, windowMs: 24 * 60 * 60 * 1000 }),
 });
 
 /**

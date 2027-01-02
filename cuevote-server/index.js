@@ -200,6 +200,7 @@ const schemas = require('./schemas');
 const { createAppleCatalog } = require('./apple-catalog');
 const { createYouTubeQuota } = require('./youtube-quota');
 const { createYouTubeRenewal } = require('./youtube-renewal');
+const { createConsentProofs } = require('./consent-proofs');
 const { readsNothing } = require('./unread');
 
 // The day's YouTube searches and units, kept in the database so a restart
@@ -218,6 +219,9 @@ const youtubeQuota = createYouTubeQuota({
 });
 Room.setYouTubeQuota(youtubeQuota);
 setInterval(() => youtubeQuota.prune(), 60 * 1000).unref();
+
+const consentProofs = createConsentProofs({ keep: db.keepConsent });
+setInterval(() => consentProofs.prune(), 10 * 60 * 1000).unref();
 
 // Apple rooms resolve suggestions in Apple's catalog with a server-only token.
 if (appleMusicTokens.enabled) {
@@ -1411,15 +1415,8 @@ wss.on("connection", (ws, req) => {
                     return;
                 }
                 case "CONSENT": {
-                    // No account, no guest ID: only the random number of the
-                    // consent itself. Without an answer the page sends it
-                    // again with its next connection.
-                    const consentResult = schemas.ConsentPayload.safeParse(parsedMessage.payload);
-                    if (!consentResult.success) return;
-                    const { id, to, version, ended } = consentResult.data;
-                    if (ended) db.endConsent(id);
-                    else if (!db.keepConsent(id, to, version)) return;
-                    ws.send(JSON.stringify({ type: "CONSENT_KEPT", payload: { id } }));
+                    const kept = consentProofs.take(ws.id, parsedMessage.payload);
+                    if (kept) ws.send(JSON.stringify({ type: "CONSENT_KEPT", payload: kept }));
                     return;
                 }
                 case "DEBUG": {

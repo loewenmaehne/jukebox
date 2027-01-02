@@ -8,6 +8,7 @@ CREATE TABLE consents (
   given_to TEXT NOT NULL CHECK (given_to IN ('youtube', 'apple')),
   -- The version of our texts the person was shown (legalDates.js of the client).
   texts_version TEXT NOT NULL,
+  -- Both counted back from the browser's message (db.keepConsent).
   given_at INTEGER NOT NULL,
   withdrawn_at INTEGER
 );

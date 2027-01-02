@@ -267,7 +267,7 @@ export function SafetyProvider({ children }) {
 				if (sheetRef.current?.type === "removed") sendMessage({ type: "LIST_REMOVED" });
 				break;
 			case "CONSENT_KEPT":
-				isProven(message.payload?.id);
+				isProven(payload);
 				break;
 			case "TERMS_ACCEPTED":
 				if (pendingRef.current === "terms") pendingRef.current = null;
