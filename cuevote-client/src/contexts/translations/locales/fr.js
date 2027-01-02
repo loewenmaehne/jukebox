@@ -172,6 +172,8 @@ export default {
 		"autoRefillTooltip": "Garde votre chaîne en direct — joue automatiquement des pistes mélangées de votre bibliothèque quand la file est vide.",
 		"venueMode": "Mode fête",
 		"venueModeTooltip": "Mode fête : les invités voient seulement la playlist (pas de vidéo)",
+		"listBeside": "Liste à côté de la vidéo",
+		"listBesideTooltip": "Ce qui vient ensuite s'affiche à droite de la vidéo, y compris en mode cinéma et sur la télé. Chacun peut masquer la liste sur son appareil.",
 		"allowPrelisten": "Pré-écoute",
 		"allowVoting": "Votes",
 		"ownerTools": "Outils propriétaire",

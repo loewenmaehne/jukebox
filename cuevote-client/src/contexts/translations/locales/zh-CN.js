@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "保持频道直播 — 队列为空时自动从媒体库中随机播放。",
 		"venueMode": "派对模式",
 		"venueModeTooltip": "派对模式：访客仅看播放列表（无视频）",
+		"listBeside": "在视频旁显示列表",
+		"listBesideTooltip": "视频右侧会显示接下来播放的内容，影院模式和电视上也一样。每个人都可以在自己的设备上隐藏列表。",
 		"allowPrelisten": "允许试听",
 		"allowVoting": "允许投票",
 		"ownerBypassRules": "房主忽略规则",

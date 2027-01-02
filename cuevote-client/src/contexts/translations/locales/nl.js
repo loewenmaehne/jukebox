@@ -172,6 +172,8 @@ export default {
 		"autoRefillTooltip": "Houdt je kanaal live — speelt automatisch gemixte tracks uit je bibliotheek wanneer de wachtrij leeg is.",
 		"venueMode": "Partymodus",
 		"venueModeTooltip": "Partymodus: gasten zien alleen de afspeellijst (geen video)",
+		"listBeside": "Lijst naast de video",
+		"listBesideTooltip": "Rechts naast de video staat wat er hierna komt, ook in bioscoopmodus en op de tv. Iedereen kan de lijst op het eigen apparaat verbergen.",
 		"allowPrelisten": "Voorbeluisteren toestaan",
 		"allowVoting": "Stemmen toestaan",
 		"ownerTools": "Tools voor de Eigenaar",

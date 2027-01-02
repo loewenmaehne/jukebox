@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "Panatilihing live ang iyong channel — awtomatikong nagpe-play ng mga shuffled track mula sa library kapag walang laman ang pila.",
 		"venueMode": "Party Mode",
 		"venueModeTooltip": "Party Mode: Nakikita lang ng mga bisita ang playlist (Walang Video)",
+		"listBeside": "Listahan sa tabi ng video",
+		"listBesideTooltip": "Makikita sa kanan ng video kung ano ang susunod, pati sa Cinema mode at sa TV. Puwedeng itago ng bawat isa ang listahan sa sarili nilang device.",
 		"allowPrelisten": "Payagan ang Pre-listen",
 		"allowVoting": "Payagan ang Pagboto",
 		"ownerBypassRules": "Owner Bypass Rules",

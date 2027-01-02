@@ -172,6 +172,8 @@ export default {
 		"autoRefillTooltip": "Mantiene il tuo canale live — riproduce automaticamente tracce mescolate dalla tua libreria quando la coda è vuota.",
 		"venueMode": "Modalità festa",
 		"venueModeTooltip": "Modalità festa: gli ospiti vedono solo la playlist (niente video)",
+		"listBeside": "Lista accanto al video",
+		"listBesideTooltip": "A destra del video si vede cosa viene dopo, anche in modalità cinema e sulla TV. Ognuno può nascondere la lista sul proprio dispositivo.",
 		"allowPrelisten": "Pre-ascolto",
 		"allowVoting": "Voto",
 		"ownerTools": "Strumenti proprietario",

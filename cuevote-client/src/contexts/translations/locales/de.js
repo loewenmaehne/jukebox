@@ -172,6 +172,8 @@ export default {
 		"autoRefillTooltip": "Hält deinen Kanal live — spielt automatisch gemischte Tracks aus deiner Bibliothek, wenn die Warteschlange leer wird.",
 		"venueMode": "Partymodus",
 		"venueModeTooltip": "Partymodus: Gäste sehen nur die Playlist (kein Video)",
+		"listBeside": "Liste neben dem Video",
+		"listBesideTooltip": "Rechts neben dem Video steht, was als Nächstes kommt, auch im Kinomodus und am Fernseher. Jeder kann die Liste auf dem eigenen Gerät ausblenden.",
 		"allowPrelisten": "Vorhören erlauben",
 		"allowVoting": "Abstimmen erlauben",
 		"ownerTools": "Besitzer-Tools",

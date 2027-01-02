@@ -139,6 +139,13 @@ const BESIDE_FROM = 1200;
 const columnWidth = (width) => Math.round(Math.min(440, Math.max(380, 0.28 * width)));
 const fitsBeside = (width, height) => width >= BESIDE_FROM && width - columnWidth(width) >= 0.6 * height * 16 / 9;
 
+// In full screen, which a TV is in from the start, the column may take more
+// from the video: whoever sees the list there has asked for it. A TV counts
+// 960 by 540, and its list is only looked at (Queue, forShow): a third is
+// enough. A phone held sideways is lower than that and keeps its video.
+const cinemaColumnWidth = (width) => (deviceDetection.isTV() ? Math.round(Math.min(440, width / 3)) : columnWidth(width));
+const fitsInCinema = (width, height) => height >= 480 && width - cinemaColumnWidth(width) >= 600;
+
 function RoomBody() {
   // The iOS app keeps the screen on while a channel is open, and only then.
   useEffect(() => {
@@ -278,6 +285,7 @@ function RoomBody() {
     maxQueueSize = 50,
     smartQueue = true,
     playlistViewMode = false,
+    listBesideVideo = false,
     history = [],
     suggestionMode = 'auto',
     pendingSuggestions = [],
@@ -494,9 +502,7 @@ function RoomBody() {
   const upcomingCount = queueCount + (isPhoneLayout ? (block?.linedUp || 0) : 0);
 
   useEffect(() => {
-    if (upcomingCount === 0) {
-      setIsQueueMinimized(true);
-    }
+    if (upcomingCount === 0) setListOpen((open) => open && null);
   }, [upcomingCount]);
   // A state, not a ref: the bar mounts only once the room has loaded. So do
   // the header, the box of the video and the connection line of cinema mode.
@@ -996,7 +1002,10 @@ function RoomBody() {
   // (per-tab volume is rarely exposed); start at 100% so the OS can do its job
   // without our app slider artificially capping it.
   const [volume, setVolume] = useState(() => deviceDetection.isMobile() ? 100 : 80);
-  const [isQueueMinimized, setIsQueueMinimized] = useState(true);
+  // Whether this device opened or closed the list with its button, in full
+  // screen and elsewhere. null: not yet, it is as the channel is set up.
+  const [listOpen, setListOpen] = useState(null);
+  const [cinemaListOpen, setCinemaListOpen] = useState(null);
   const [isLocallyPaused, setIsLocallyPaused] = useState(false);
   const [isLocallyPlaying, setIsLocallyPlaying] = useState(false);
   // What this device began by itself in a paused room ends as the room plays:
@@ -1103,7 +1112,23 @@ function RoomBody() {
   const roomForControls = isPhoneLayout ? Infinity : (aboveKeyboard || windowHeight) - 200 - headerHeight - cinemaLineHeight;
   // The room's list in a column beside the video, or under it.
   const isBeside = !isPhoneLayout && !isCinemaMode && !isAnyPlaylistView && fitsBeside(windowWidth, windowHeight);
+  // The host turned the setting on or off: a device with room for the column
+  // goes by it again, whatever was opened or closed on it before.
+  const [listBesideBefore, setListBesideBefore] = useState(listBesideVideo);
+  if (serverState && listBesideVideo !== listBesideBefore) {
+    setListBesideBefore(listBesideVideo);
+    setCinemaListOpen(null);
+    if (isBeside) setListOpen(null);
+  }
+  // With nothing to play the page says so once, where the video would be.
+  const columnFromTheStart = listBesideVideo && (!!currentTrack || upcomingCount > 0);
+  const isQueueMinimized = !(listOpen ?? (isBeside && columnFromTheStart));
   const listBeside = isBeside && !isQueueMinimized;
+  // The same column in full screen, where it stands still while the titles
+  // change: it stays when the list runs empty.
+  const cinemaColumn = isCinemaMode && !isAnyPlaylistView && fitsInCinema(windowWidth, windowHeight) ? cinemaColumnWidth(windowWidth) : 0;
+  const listInCinema = cinemaColumn > 0 && (cinemaListOpen ?? columnFromTheStart);
+  const listForShow = listInCinema && deviceDetection.isTV();
 
   // YouTube allows nothing over its player. A message (Toast.jsx) lies over
   // the header, or, where that does not show, over the bar at the lower edge:
@@ -1114,6 +1139,8 @@ function RoomBody() {
   const minVideoHeight = previewTrack ? 204 : 200;
   const cinemaBarHeight = Math.min(previewTrack ? previewBarHeight : controlsHeight, windowHeight - minVideoHeight - cinemaLineHeight);
   const messageShown = useMessageShown();
+  // Where the video and the column beside it begin and end in full screen.
+  const cinemaEdges = { top: `${cinemaLineHeight}px`, bottom: controlsVisible || messageShown || previewTrack ? `${cinemaBarHeight}px` : "0px" };
   useLayoutEffect(() => {
     if (!playerArea) return undefined;
     const root = document.documentElement;
@@ -3162,7 +3189,7 @@ function RoomBody() {
           )
         }
         style={isCinemaMode
-          ? { top: `${cinemaLineHeight}px`, bottom: controlsVisible || messageShown || previewTrack ? `${cinemaBarHeight}px` : "0px" }
+          ? { ...cinemaEdges, right: listInCinema ? `${cinemaColumn}px` : "0px" }
           : videoRoom}
       >
         {/* A preview is framed in the brand's orange; green belongs to the
@@ -3294,16 +3321,22 @@ function RoomBody() {
         )}
       </div>
 
-      {!isAnyPlaylistView && !isCinemaMode && (
+      {!isAnyPlaylistView && (!isCinemaMode || listInCinema) && (
         // The open list is as high as what it holds. On a phone it scrolls in
         // the room it gets; on a computer the page scrolls once it is longer.
         // Beside the video it is a column as high as the room that scrolls by
         // itself, so the video stays in sight.
         <div
-          className={`min-h-0 ${isBeside
-            ? (isQueueMinimized ? "hidden" : "custom-scrollbar flex-none overflow-y-auto overscroll-contain border-l border-line")
-            : isQueueMinimized ? "flex-none" : isPhoneLayout ? "flex-[0_1_auto] overflow-y-auto overscroll-contain pb-4" : "flex-none pb-4"}`}
-          style={isBeside ? { width: `${columnWidth(windowWidth)}px` } : undefined}
+          className={`min-h-0 ${isCinemaMode
+            ? "custom-scrollbar fixed right-0 z-40 overflow-y-auto overscroll-contain border-l border-line bg-page"
+            : isBeside
+              ? (isQueueMinimized ? "hidden" : "custom-scrollbar flex-none overflow-y-auto overscroll-contain border-l border-line")
+              : isQueueMinimized ? "flex-none" : isPhoneLayout ? "flex-[0_1_auto] overflow-y-auto overscroll-contain pb-4" : "flex-none pb-4"}`}
+          style={isCinemaMode
+            ? { ...cinemaEdges, width: `${cinemaColumn}px` }
+            : isBeside ? { width: `${columnWidth(windowWidth)}px` } : undefined}
+          // The remote stays with the playback controls.
+          inert={listForShow}
         >
           <Queue
             tracks={queue}
@@ -3312,7 +3345,7 @@ function RoomBody() {
             votes={userVotes}
             onVote={handleVote}
             onToggleExpand={(trackId) => setExpandedTrackId(prev => prev === trackId ? null : trackId)}
-            isMinimized={isQueueMinimized}
+            isMinimized={isQueueMinimized && !listInCinema}
             onPreview={prelistenEnabled ? handlePreviewTrack : null}
             votesEnabled={serverState?.votesEnabled ?? true}
             onDelete={isOwner ? handleDeleteSong : null}
@@ -3326,7 +3359,8 @@ function RoomBody() {
             programme={programme}
             block={block}
             onEditProgramme={editProgramme}
-            layout={isPhoneLayout ? "phone" : isBeside ? "beside" : "below"}
+            layout={isPhoneLayout ? "phone" : isBeside || listInCinema ? "beside" : "below"}
+            forShow={listForShow}
           />
         </div>
       )}
@@ -3410,8 +3444,10 @@ function RoomBody() {
               onMuteToggle={handleMuteToggle}
               volume={volume}
               onVolumeChange={handleVolumeChange}
-              isQueueMinimized={isQueueMinimized}
-              onQueueToggle={() => setIsQueueMinimized(prev => !prev)}
+              isQueueMinimized={isCinemaMode ? !listInCinema : isQueueMinimized}
+              onQueueToggle={!isCinemaMode
+                ? () => setListOpen(isQueueMinimized)
+                : cinemaColumn ? () => setCinemaListOpen(!listInCinema) : undefined}
               upcomingCount={upcomingCount}
               isCinemaMode={isCinemaMode}
               onToggleCinemaMode={playerConsent || isCinemaMode ? () => setIsCinemaMode(!isCinemaMode) : undefined}
@@ -3479,6 +3515,7 @@ function RoomBody() {
             autoRefill={autoRefill}
             requireLogin={requireLogin}
             playlistViewMode={playlistViewMode}
+            listBesideVideo={listBesideVideo}
             allowPrelisten={allowPrelisten}
             votesEnabled={serverState?.votesEnabled ?? true}
             ownerBypass={ownerBypass}

@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "Drži kanal uživo — automatski pušta nasumične pesme iz vaše biblioteke kada je red prazan.",
 		"venueMode": "Režim žurke",
 		"venueModeTooltip": "Režim žurke: gosti vide samo plejlistu (bez videa)",
+		"listBeside": "Lista pored videa",
+		"listBesideTooltip": "Desno od videa vidi se šta sledi, i u bioskopskom režimu i na televizoru. Svako može da sakrije listu na svom uređaju.",
 		"allowPrelisten": "Dozvoli preslušavanje",
 		"allowVoting": "Dozvoli glasanje",
 		"ownerBypassRules": "Vlasnik zaobilazi pravila",

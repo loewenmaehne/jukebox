@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "Giữ kênh của bạn phát trực tiếp — tự động phát ngẫu nhiên từ thư viện khi hàng đợi trống.",
 		"venueMode": "Chế độ tiệc",
 		"venueModeTooltip": "Chế độ tiệc: khách chỉ thấy danh sách phát (không video)",
+		"listBeside": "Danh sách bên cạnh video",
+		"listBesideTooltip": "Nội dung sắp phát hiện ở bên phải video, cả trong chế độ rạp chiếu và trên TV. Mỗi người có thể ẩn danh sách trên thiết bị của mình.",
 		"allowPrelisten": "Cho phép nghe thử",
 		"allowVoting": "Cho phép bình chọn",
 		"ownerBypassRules": "Chủ kênh bỏ qua luật",

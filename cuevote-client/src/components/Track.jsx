@@ -42,7 +42,8 @@ function handOnFocus(button, buttonsRef, rowRef) {
 // plays in another version than its music video says so in plain words, and
 // the open row says why. `narrow`: the row stands in a column as narrow as a
 // phone (the room's list beside the video) and is laid out as on a phone,
-// whatever the window's width.
+// whatever the window's width. `forShow`: the row is only looked at (on a TV)
+// and has the number of its votes where the buttons are.
 export function Track({
   track,
   isActive,
@@ -69,6 +70,7 @@ export function Track({
   // removal (PlaylistView hides its floating button meanwhile).
   onConfirmingChange,
   narrow = false,
+  forShow = false,
 }) {
   // Check prioritized status
   const isPriority = track.isOwnerPriority;
@@ -175,8 +177,8 @@ export function Track({
   const actionButton = "cv-btn min-h-11 w-full";
   // A narrow row gives the cover's room to the title and the artist: with
   // less than 19.5rem inside the row (a phone narrower than 360 px, or large
-  // text) the cover goes.
-  const coverBox = "h-12 w-12 flex-shrink-0 rounded-lg [@container(max-width:19.49rem)]:hidden";
+  // text) the cover goes. Without the buttons there is room for both.
+  const coverBox = `h-12 w-12 flex-shrink-0 rounded-lg ${forShow ? "" : "[@container(max-width:19.49rem)]:hidden"}`;
 
   return (
     <div
@@ -287,7 +289,13 @@ export function Track({
         )}
         </button>
 
-        {showVotes && (
+        {showVotes && forShow && (
+          <span className={`flex flex-none items-center gap-1.5 whitespace-nowrap text-sm font-bold tabular-nums ${score > 0 ? "text-orange-400" : "text-ink-3"}`}>
+            <ThumbsUp size={18} aria-hidden="true" />
+            <span key={tick.count} onTransitionEnd={settleTick} className={tick.settled ? undefined : tick.grew ? "cv-tick" : "cv-tick cv-tick-down"}>{formatCount(score, language)}</span>
+          </span>
+        )}
+        {showVotes && !forShow && (
           <div className="flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto">
             <button
               onClick={(event) => {
@@ -566,4 +574,5 @@ Track.propTypes = {
   isOwner: PropTypes.bool,
   onConfirmingChange: PropTypes.func,
   narrow: PropTypes.bool,
+  forShow: PropTypes.bool,
 };

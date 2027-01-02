@@ -112,6 +112,7 @@ export function SettingsView({
 	autoRefill,
 	requireLogin,
 	playlistViewMode,
+	listBesideVideo,
 	allowPrelisten,
 	votesEnabled,
 	ownerBypass,
@@ -279,6 +280,10 @@ export function SettingsView({
 								</Row>
 							)}
 
+							<Row label={t('header.listBeside')} help={t('header.listBesideTooltip')}>
+								{(id) => <Toggle on={listBesideVideo} onChange={set('listBesideVideo')} labelledBy={id} />}
+							</Row>
+
 							<Row label={t('header.allowPrelisten')}>
 								{(id) => <Toggle on={allowPrelisten} onChange={set('allowPrelisten')} labelledBy={id} />}
 							</Row>
@@ -409,6 +414,7 @@ SettingsView.propTypes = {
 	autoRefill: PropTypes.bool,
 	requireLogin: PropTypes.bool,
 	playlistViewMode: PropTypes.bool,
+	listBesideVideo: PropTypes.bool,
 	allowPrelisten: PropTypes.bool,
 	votesEnabled: PropTypes.bool,
 	ownerBypass: PropTypes.bool,

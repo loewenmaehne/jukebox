@@ -13,7 +13,8 @@ import { LegalLinks } from './LegalLinks';
 // (utils/programme.js). `layout`: "phone" has the block as a group; "below",
 // a computer's list under the video, names it in one line; "beside", the list
 // in a column next to the video, has a phone's rows and the same words in two
-// short lines.
+// short lines. `forShow`: the column on a TV, which shows what comes and how
+// many votes it has, and nothing to press.
 export function Queue({
   tracks,
   currentTrack,
@@ -36,6 +37,7 @@ export function Queue({
   block = null,
   onEditProgramme,
   layout = "below",
+  forShow = false,
 }) {
   const { t } = Language.useLanguage();
   // The current track is in the player bar, not in the list.
@@ -85,6 +87,7 @@ export function Queue({
               isFetchingSuggestions={isFetchingSuggestions}
               queueVideoIds={queueVideoIds}
               narrow={column}
+              forShow={forShow}
               safetyActions
               isOwner={isOwner}
             />
@@ -99,7 +102,7 @@ export function Queue({
       {/* The last line of the list, also of an empty one: the terms, and the
           way to withdraw a consent. Here and not in a menu of the header,
           which would lie over the player. */}
-      {!isMinimized && <LegalLinks newTab className="!mt-6" />}
+      {!isMinimized && !forShow && <LegalLinks newTab className="!mt-6" />}
     </div>
   );
 }
@@ -125,4 +128,5 @@ Queue.propTypes = {
   block: PropTypes.object,
   onEditProgramme: PropTypes.func,
   layout: PropTypes.oneOf(["phone", "below", "beside"]),
+  forShow: PropTypes.bool,
 };

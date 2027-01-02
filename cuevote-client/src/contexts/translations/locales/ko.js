@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "채널을 라이브로 유지 — 대기열이 비면 라이브러리에서 자동으로 셔플 재생합니다.",
 		"venueMode": "파티 모드",
 		"venueModeTooltip": "파티 모드: 게스트는 재생목록만 보임 (영상 없음)",
+		"listBeside": "동영상 옆에 목록 표시",
+		"listBesideTooltip": "다음에 나올 동영상이 오른쪽에 표시됩니다. 시네마 모드와 TV에서도 마찬가지입니다. 목록은 각자 자기 기기에서 숨길 수 있습니다.",
 		"allowPrelisten": "미리듣기 허용",
 		"allowVoting": "투표 허용",
 		"ownerBypassRules": "소유자 규칙 무시",

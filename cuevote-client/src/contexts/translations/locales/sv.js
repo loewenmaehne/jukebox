@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "Håller din kanal live — spelar automatiskt slumpade låtar från ditt bibliotek när kön är tom.",
 		"venueMode": "Partyläge",
 		"venueModeTooltip": "Partyläge: gäster ser endast spellistan (ingen video)",
+		"listBeside": "Lista bredvid videon",
+		"listBesideTooltip": "Till höger om videon syns vad som kommer härnäst, även i bioläge och på tv:n. Alla kan dölja listan på sin egen enhet.",
 		"allowPrelisten": "Tillåt förhandslyssning",
 		"allowVoting": "Tillåt röstning",
 		"ownerBypassRules": "Ägare kringgår regler",

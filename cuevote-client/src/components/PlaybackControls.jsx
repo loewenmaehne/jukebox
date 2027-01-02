@@ -371,7 +371,7 @@ export function PlaybackControls({
                 disabled={!currentTrack}
               />
             )}
-            {!isCinemaMode && onQueueToggle && (
+            {onQueueToggle && (
               <button
                 onClick={(event) => {
                   event.stopPropagation();

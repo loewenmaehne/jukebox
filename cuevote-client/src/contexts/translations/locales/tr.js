@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "Kanalınızı canlı tutar — kuyruk boşaldığında kütüphanenizden karışık parçaları otomatik çalar.",
 		"venueMode": "Parti Modu",
 		"venueModeTooltip": "Parti Modu: Misafirler sadece listeyi görür (Video Yok)",
+		"listBeside": "Videonun yanında liste",
+		"listBesideTooltip": "Sırada ne olduğu videonun sağında görünür, sinema modunda ve televizyonda da. Herkes listeyi kendi cihazında gizleyebilir.",
 		"allowPrelisten": "Ön Dinlemeye İzin Ver",
 		"allowVoting": "Oylamaya İzin Ver",
 		"ownerBypassRules": "Sahip Kuralları Atlar",

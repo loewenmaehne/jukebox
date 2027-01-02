@@ -168,6 +168,8 @@ export default {
 		"autoRefillTooltip": "Holder kanalen din live — spiller automatisk tilfeldige spor fra biblioteket når køen er tom.",
 		"venueMode": "Festmodus",
 		"venueModeTooltip": "Festmodus: gjester ser kun spillelisten (ingen video)",
+		"listBeside": "Liste ved siden av videoen",
+		"listBesideTooltip": "Til høyre for videoen vises det som kommer som det neste, også i kinomodus og på TV-en. Alle kan skjule listen på sin egen enhet.",
 		"allowPrelisten": "Tillat forhåndslytting",
 		"allowVoting": "Tillat avstemning",
 		"ownerBypassRules": "Eier omgår regler",

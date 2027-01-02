@@ -270,6 +270,7 @@ function initialRoom(provider, { owner, empty, waiting, requireLogin, pending })
 		votesEnabled: true,
 		allowPrelisten: true,
 		playlistViewMode: false,
+		listBesideVideo: PARAMS.has('beside'), // ?beside: as the host sets it in the channel's settings
 		suggestionMode: 'auto',
 		pendingSuggestions: pending ? [track(provider, 12, { ...versionOf('age') }), track(provider, 13)] : [],
 		ownerPopups: true,
