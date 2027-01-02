@@ -1377,12 +1377,20 @@ function RoomBody() {
     clearTimeout(viewerDidRef.current.timer);
     viewerDidRef.current = {};
   }, []);
+  // The room's title that waits here for the end of an advertisement
+  // (waitsForAdvertisement): { id, since }, with no id where the queue has run
+  // dry. Until the player is given something, which then has the full time to
+  // start, the ref keeps everything else on this page off it. The state is a
+  // new value at every end, so that the effects load the title also where React
+  // has not drawn the beginning yet.
+  const [afterAd, setAfterAd] = useState({ waits: false });
+  const afterAdRef = useRef(null);
   // A block's entry stays still on a device nobody switched on.
   const entryIsOff = programmeEntry && !switchedOn;
   const [isPreviewPaused, setIsPreviewPaused] = useState(false);
   const wantsPlay = previewTrack
     ? !isPreviewPaused
-    : !!currentTrack && (isPlaying || isLocallyPlaying) && !isLocallyPaused && !entryIsOff;
+    : (currentTrack ? (isPlaying || isLocallyPlaying) && !entryIsOff : afterAd.waits) && !isLocallyPaused;
   const wantsPlayRef = useLatestRef(wantsPlay);
   const callPlayer = useCallback((method, ...args) => {
     calledAtRef.current = Date.now();
@@ -1506,13 +1514,6 @@ function RoomBody() {
   // anything about it: an error that comes before is mostly the one before's
   // (onError); `doubt` is the wait for what the player does next.
   const givenRef = useRef(null);
-  // The room's title that waits here for the end of an advertisement
-  // (waitsForAdvertisement): { id, since }. Until the player is given something,
-  // which then has the full time to start, the ref keeps everything else on
-  // this page off it. The state is a new value at every end, so that the
-  // effects load the title also where React has not drawn the beginning yet.
-  const [afterAd, setAfterAd] = useState({ waits: false });
-  const afterAdRef = useRef(null);
   const endWaitForAd = useCallback(() => {
     if (!afterAdRef.current) return;
     lastSuccessfulPlayRef.current = Date.now();
@@ -1521,13 +1522,13 @@ function RoomBody() {
   }, []);
   // When the room's title is over by the room's clock: { id, isEntry, at }. And
   // whether the room went on to its title by itself: { id, byItself }, until
-  // the player is given something.
+  // the player is given something. No id stands for an empty queue.
   const roomEndsRef = useRef(null);
   const wentOnRef = useRef(null);
   const giveVideo = useCallback((method, video, start, tries = 2) => {
     clearTimeout(givenRef.current?.doubt);
     givenRef.current = { method, video, start, tries, videoId: video.videoId ?? video, at: Date.now(), answered: false };
-    wentOnRef.current = { id: currentTrackRef.current?.id, byItself: false };
+    wentOnRef.current = { id: currentTrackRef.current?.id ?? null, byItself: false };
     endWaitForAd();
     if (method === 'loadVideoById') loadRef.current = { since: Date.now(), failed: false };
     clockRef.current = NEW_CLOCK;
@@ -1605,29 +1606,31 @@ function RoomBody() {
   // The room goes on to its next title by its clock. Where a short video began
   // with an advertisement, that can still be on here, and it is not cut short
   // for it (ADVERTISING_MS): the next title waits for its end, and loads where
-  // the room is by then. A skip counts at once, and so does a pause or a press
-  // on Play here: somebody has chosen to leave the video. Once the wait for a
-  // title is over, it stays over.
+  // the room is by then. Without a next title, the player stops only then. A
+  // skip counts at once, and so does a pause or a press on Play here: somebody
+  // has chosen to leave the video. Once the wait for a title is over, it stays
+  // over.
   const waitsForAdvertisement = useCallback((track) => {
+    const id = track?.id ?? null;
     const since = afterAdRef.current?.since ?? Date.now();
     const ends = roomEndsRef.current;
-    if (wentOnRef.current?.id !== track.id) {
+    if (wentOnRef.current?.id !== id) {
       const isDue = ends?.at - Date.now() < AWAY_S * 1000 || (isProgrammeEntry(track) && !ends?.isEntry);
-      wentOnRef.current = { id: track.id, byItself: !!ends && ends.id !== track.id && isDue };
+      wentOnRef.current = { id, byItself: !!ends && ends.id !== id && isDue };
     }
     const given = givenRef.current;
     const state = playerRef.current?.getPlayerState?.();
     const isOnItsWay = (state === YouTubeState.UNSTARTED || state === YouTubeState.BUFFERING) && Date.now() - given?.at < ADVERTISING_MS;
     const waits = wentOnRef.current.byItself
-      && isPlayingRef.current && !isLocallyPausedRef.current && !askedNow()
+      && (isPlayingRef.current || !track) && !isLocallyPausedRef.current && !askedNow()
       && given?.method === 'loadVideoById' && !given.blocked && loadedEntryRef.current !== OVER && !loadRef.current?.failed
       && (isOnItsWay || state === YouTubeState.PLAYING) && mayAdvertise() && Date.now() - since < ADVERTISING_MS
       && !lacksConnection(loadRef.current?.since ?? Date.now());
     if (!waits) {
       wentOnRef.current.byItself = false;
       if (afterAdRef.current) setAfterAd({ waits: false });
-    } else if (afterAdRef.current?.id !== track.id) {
-      afterAdRef.current = { id: track.id, since };
+    } else if (afterAdRef.current?.id !== id) {
+      afterAdRef.current = { id, since };
       setAfterAd({ waits: true });
     }
     return waits;
@@ -2070,6 +2073,7 @@ function RoomBody() {
     if (!isPlayerReady || !playerRef.current) return;
     const track = previewTrack || currentTrack;
     if (!track) {
+      if (waitsForAdvertisement(null)) return;
       forgetVideo();
       callPlayer('stopVideo');
       return;
@@ -2272,7 +2276,9 @@ function RoomBody() {
     // the player counts: a page that opens now stops it.
     if (entry && (!switchedOn || loadedEntryRef.current !== songId)) return;
     const shouldPlay = wantsPlay && !hasFullscreenOverlay;
-    if (shouldPlay && afterAdRef.current) return; // The advertisement goes on by itself.
+    // The advertisement goes on by itself. With an empty queue, `wantsPlay`
+    // says so only from the next drawing on.
+    if (afterAdRef.current && (shouldPlay || (!songId && !hasFullscreenOverlay))) return;
     if (viewerDidRef.current.plays === shouldPlay) return; // They have done it.
     // An entry that ended here waits for the room's next one: Play would start
     // its video from the top (measured), also where the host cut it.
@@ -2304,8 +2310,9 @@ function RoomBody() {
       const track = currentTrackRef.current;
       const isEntry = isProgrammeEntry(track);
       const end = isEntry ? track.end : track?.duration;
-      roomEndsRef.current = track && { id: track.id, isEntry, at: isPlayingRef.current && end ? Date.now() + (end - livePosition()) * 1000 : Infinity };
-      if (afterAdRef.current && track) waitsForAdvertisement(track);
+      const at = isPlayingRef.current && end ? Date.now() + (end - livePosition()) * 1000 : Infinity;
+      roomEndsRef.current = { id: track?.id ?? null, isEntry, at: track ? at : 0 };
+      if (afterAdRef.current) waitsForAdvertisement(track);
     }, 1000);
     return () => clearInterval(interval);
   }, [isPlayerReady, previewTrack, lookAtClock, isPlayingRef, livePosition, waitsForAdvertisement]);
@@ -3215,6 +3222,8 @@ function RoomBody() {
   // server asks YouTube about a stored video first). Placeholders stand for
   // it, not the words for an empty queue.
   const titleComes = !currentTrack && queue.length > 0 && !isAppleRoom;
+  // What the player shows: a title, or the rest of an advertisement after the last one.
+  const holdsVideo = !!(currentTrack || previewTrack) || afterAd.waits;
 
   // The video stopped with its tab. Once per visit, and it goes by itself.
   const hiddenBar = hiddenNoteOpen && !connectionBar && !networkBar ? <HiddenPauseNote onClose={closeHiddenNote} /> : null;
@@ -3560,7 +3569,7 @@ function RoomBody() {
                   !serverState ? null : CookieBlockedPlaceholderComponent ? <CookieBlockedPlaceholderComponent /> : <div className="w-full h-full flex items-center justify-center bg-black"><Spinner /></div>
                 ) : (
                   <>
-                    <div style={{ display: (currentTrack || previewTrack) ? 'block' : 'none', width: '100%', height: '100%' }}>
+                    <div style={{ display: holdsVideo ? 'block' : 'none', width: '100%', height: '100%' }}>
                       <PlayerErrorBoundary>
                         {playbackError ? (
                           <div className="w-full h-full flex flex-col items-center justify-center bg-neutral-900 text-center p-6 space-y-4">
@@ -3581,7 +3590,7 @@ function RoomBody() {
                         )}
                       </PlayerErrorBoundary>
                     </div>
-                    {!(currentTrack || previewTrack) && <div className="flex h-full w-full items-center justify-center text-ink-2 bg-card">{titleComes ? <Skeleton className="h-4 w-40 max-w-[60%]" /> : t('playlist.queueEmpty')}</div>}
+                    {!holdsVideo && <div className="flex h-full w-full items-center justify-center text-ink-2 bg-card">{titleComes ? <Skeleton className="h-4 w-40 max-w-[60%]" /> : t('playlist.queueEmpty')}</div>}
                   </>
                 )}
               </div>
