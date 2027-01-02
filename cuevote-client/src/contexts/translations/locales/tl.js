@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "May naganap na error habang sine-play ang video na ito.",
 		"errorNotFound": "Hindi available ang video na ito.",
 		"errorRestricted": "Hindi ma-play ang video na ito rito. Hindi ito pinapayagan ng YouTube o ng may-ari ng video sa player na ito.",
-		"ipBlockMessage": "Hindi nagsisimula ang video sa device o network na ito. I-reload ang page, o subukan ang mobile data o ibang Wi-Fi network.",
+		"ipBlockMessage": "Hindi pa nagsisimula ang video dito. Kung may tumatakbong ad, magsisimula ang video pagkatapos nito. Kung wala, i-reload ang page, o subukan ang mobile data o ibang Wi-Fi network.",
 		"ipBlockRetry": "I-reload"
 	},
 	"cookie": {

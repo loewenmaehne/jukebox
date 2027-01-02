@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "播放此影片時發生錯誤。",
 		"errorNotFound": "此影片無法使用。",
 		"errorRestricted": "此影片無法在這裡播放。YouTube 或影片擁有者不允許在此播放器中播放。",
-		"ipBlockMessage": "影片無法在此裝置或網路上開始播放。請重新載入頁面，或改用行動數據或其他 Wi-Fi 網路。",
+		"ipBlockMessage": "影片在這裡還沒有開始。如果正在播放廣告，影片會在廣告之後開始。如果沒有，請重新載入頁面，或改用行動數據或其他 Wi-Fi 網路。",
 		"ipBlockRetry": "重新載入"
 	},
 	"cookie": {

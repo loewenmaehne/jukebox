@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Ein Fehler ist bei der Wiedergabe aufgetreten.",
 		"errorNotFound": "Dieses Video ist nicht verfügbar.",
 		"errorRestricted": "Dieses Video kann hier nicht abgespielt werden. YouTube oder der Inhaber des Videos erlaubt das in diesem Player nicht.",
-		"ipBlockMessage": "Das Video startet auf diesem Gerät oder in diesem Netz nicht. Lade die Seite neu oder versuche es mit mobilen Daten oder einem anderen WLAN.",
+		"ipBlockMessage": "Das Video ist hier noch nicht gestartet. Läuft gerade Werbung, startet es danach. Wenn nicht, lade die Seite neu oder versuche es mit mobilen Daten oder einem anderen WLAN.",
 		"ipBlockRetry": "Neu laden"
 	},
 	"cookie": {

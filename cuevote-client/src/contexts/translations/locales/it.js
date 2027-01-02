@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Si è verificato un errore durante la riproduzione.",
 		"errorNotFound": "Questo video non è disponibile.",
 		"errorRestricted": "Questo video non può essere riprodotto qui. YouTube o il proprietario del video non lo consente in questo lettore.",
-		"ipBlockMessage": "Il video non parte su questo dispositivo o su questa rete. Ricarica la pagina oppure prova con i dati mobili o con un'altra rete Wi-Fi.",
+		"ipBlockMessage": "Il video qui non è ancora partito. Se c'è un annuncio in corso, il video parte subito dopo. Altrimenti ricarica la pagina oppure prova con i dati mobili o con un'altra rete Wi-Fi.",
 		"ipBlockRetry": "Ricarica"
 	},
 	"cookie": {

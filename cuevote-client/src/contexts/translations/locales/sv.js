@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Ett fel uppstod när videon spelades upp.",
 		"errorNotFound": "Den här videon är inte tillgänglig.",
 		"errorRestricted": "Den här videon kan inte spelas upp här. YouTube eller videons ägare tillåter det inte i den här spelaren.",
-		"ipBlockMessage": "Videon startar inte på den här enheten eller i det här nätverket. Ladda om sidan, eller prova mobildata eller ett annat Wi-Fi-nätverk.",
+		"ipBlockMessage": "Videon har inte startat här än. Om det visas en annons startar videon efter den. Annars kan du ladda om sidan, eller prova mobildata eller ett annat Wi-Fi-nätverk.",
 		"ipBlockRetry": "Ladda om"
 	},
 	"cookie": {

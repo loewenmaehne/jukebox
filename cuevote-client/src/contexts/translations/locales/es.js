@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Ocurrió un error al reproducir este video.",
 		"errorNotFound": "Este video no está disponible.",
 		"errorRestricted": "Este video no se puede reproducir aquí. YouTube o el propietario del video no lo permite en este reproductor.",
-		"ipBlockMessage": "El video no se inicia en este dispositivo o en esta red. Recarga la página o prueba con datos móviles u otra red Wi-Fi.",
+		"ipBlockMessage": "El video aún no se ha iniciado aquí. Si hay un anuncio, el video empieza después. Si no, recarga la página o prueba con datos móviles u otra red Wi-Fi.",
 		"ipBlockRetry": "Recargar"
 	},
 	"cookie": {

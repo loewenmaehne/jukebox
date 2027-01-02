@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Došlo je do greške pri reprodukovanju ovog videa.",
 		"errorNotFound": "Ovaj video nije dostupan.",
 		"errorRestricted": "Ovaj video ovde ne može da se reprodukuje. YouTube ili vlasnik videa to ne dozvoljava u ovom plejeru.",
-		"ipBlockMessage": "Video se ne pokreće na ovom uređaju ili u ovoj mreži. Ponovo učitajte stranicu ili pokušajte sa mobilnim podacima ili drugom Wi-Fi mrežom.",
+		"ipBlockMessage": "Video ovde još nije počeo. Ako je u toku oglas, video počinje posle njega. Ako nije, ponovo učitajte stranicu ili pokušajte sa mobilnim podacima ili drugom Wi-Fi mrežom.",
 		"ipBlockRetry": "Ponovo učitaj"
 	},
 	"cookie": {

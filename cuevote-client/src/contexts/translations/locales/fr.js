@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Une erreur est survenue lors de la lecture.",
 		"errorNotFound": "Cette vidéo n'est pas disponible.",
 		"errorRestricted": "Cette vidéo ne peut pas être lue ici. YouTube ou le propriétaire de la vidéo ne l'autorise pas dans ce lecteur.",
-		"ipBlockMessage": "La vidéo ne démarre pas sur cet appareil ou ce réseau. Rechargez la page, ou essayez les données mobiles ou un autre réseau Wi-Fi.",
+		"ipBlockMessage": "La vidéo n'a pas encore démarré ici. Si une publicité est en cours, la vidéo démarre après. Sinon, rechargez la page, ou essayez les données mobiles ou un autre réseau Wi-Fi.",
 		"ipBlockRetry": "Recharger"
 	},
 	"cookie": {

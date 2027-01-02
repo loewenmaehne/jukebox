@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "A apărut o eroare la redarea acestui videoclip.",
 		"errorNotFound": "Acest videoclip nu este disponibil.",
 		"errorRestricted": "Acest videoclip nu poate fi redat aici. YouTube sau proprietarul videoclipului nu permite acest lucru în acest player.",
-		"ipBlockMessage": "Videoclipul nu pornește pe acest dispozitiv sau în această rețea. Reîncarcă pagina sau încearcă cu date mobile ori cu altă rețea Wi-Fi.",
+		"ipBlockMessage": "Videoclipul nu a pornit încă aici. Dacă rulează o reclamă, videoclipul pornește după ea. Dacă nu, reîncarcă pagina sau încearcă cu date mobile ori cu altă rețea Wi-Fi.",
 		"ipBlockRetry": "Reîncarcă"
 	},
 	"cookie": {

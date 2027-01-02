@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Pri prehrávaní tohto videa sa vyskytla chyba.",
 		"errorNotFound": "Toto video nie je k dispozícii.",
 		"errorRestricted": "Toto video tu nie je možné prehrať. YouTube alebo vlastník videa to v tomto prehrávači nepovoľuje.",
-		"ipBlockMessage": "Video sa na tomto zariadení alebo v tejto sieti nespustí. Načítajte stránku znova alebo skúste mobilné dáta či inú sieť Wi-Fi.",
+		"ipBlockMessage": "Video sa tu ešte nespustilo. Ak beží reklama, video sa spustí po nej. Ak nie, načítajte stránku znova alebo skúste mobilné dáta či inú sieť Wi-Fi.",
 		"ipBlockRetry": "Znova načítať"
 	},
 	"cookie": {

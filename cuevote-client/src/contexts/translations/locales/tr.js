@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Bu video oynatılırken bir hata oluştu.",
 		"errorNotFound": "Bu video kullanılamıyor.",
 		"errorRestricted": "Bu video burada oynatılamıyor. YouTube veya videonun sahibi bu oynatıcıda buna izin vermiyor.",
-		"ipBlockMessage": "Video bu cihazda veya bu ağda başlamıyor. Sayfayı yenileyin ya da mobil veriyi veya başka bir Wi-Fi ağını deneyin.",
+		"ipBlockMessage": "Video burada henüz başlamadı. Bir reklam gösteriliyorsa video ondan sonra başlar. Değilse sayfayı yenileyin ya da mobil veriyi veya başka bir Wi-Fi ağını deneyin.",
 		"ipBlockRetry": "Yenile"
 	},
 	"cookie": {

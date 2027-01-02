@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Đã xảy ra lỗi khi phát video này.",
 		"errorNotFound": "Video này không khả dụng.",
 		"errorRestricted": "Không thể phát video này ở đây. YouTube hoặc chủ sở hữu video không cho phép phát trong trình phát này.",
-		"ipBlockMessage": "Video không bắt đầu phát trên thiết bị hoặc mạng này. Hãy tải lại trang, hoặc thử dữ liệu di động hay mạng Wi-Fi khác.",
+		"ipBlockMessage": "Video chưa bắt đầu ở đây. Nếu đang có quảng cáo, video sẽ bắt đầu sau quảng cáo đó. Nếu không, hãy tải lại trang, hoặc thử dữ liệu di động hay mạng Wi-Fi khác.",
 		"ipBlockRetry": "Tải lại"
 	},
 	"cookie": {

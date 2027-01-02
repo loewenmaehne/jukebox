@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Ralat berlaku semasa memainkan video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
 		"errorRestricted": "Video ini tidak boleh dimainkan di sini. YouTube atau pemilik video tidak membenarkannya dalam pemain ini.",
-		"ipBlockMessage": "Video tidak bermula pada peranti atau rangkaian ini. Muat semula halaman, atau cuba data mudah alih atau rangkaian Wi-Fi lain.",
+		"ipBlockMessage": "Video belum bermula di sini. Jika ada iklan sedang dimainkan, video bermula selepas iklan itu. Jika tidak, muat semula halaman, atau cuba data mudah alih atau rangkaian Wi-Fi lain.",
 		"ipBlockRetry": "Muat semula"
 	},
 	"cookie": {

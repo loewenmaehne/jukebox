@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "An error occurred while playing this video.",
 		"errorNotFound": "This video is unavailable.",
 		"errorRestricted": "This video can't be played here. YouTube or the owner of the video does not allow it in this player.",
-		"ipBlockMessage": "The video does not start on this device or network. Reload the page, or try mobile data or another Wi-Fi network.",
+		"ipBlockMessage": "The video has not started here yet. If an ad is on, the video starts after it. Otherwise, reload the page, or try mobile data or another Wi-Fi network.",
 		"ipBlockRetry": "Reload"
 	},
 	"cookie": {

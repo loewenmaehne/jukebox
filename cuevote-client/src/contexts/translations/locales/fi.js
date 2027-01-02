@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Tässä videossa tapahtui virhe toistossa.",
 		"errorNotFound": "Tämä video ei ole saatavilla.",
 		"errorRestricted": "Tätä videota ei voi toistaa täällä. YouTube tai videon omistaja ei salli sitä tässä soittimessa.",
-		"ipBlockMessage": "Video ei käynnisty tällä laitteella tai tässä verkossa. Lataa sivu uudelleen tai kokeile mobiilidataa tai toista Wi-Fi-verkkoa.",
+		"ipBlockMessage": "Video ei ole vielä käynnistynyt täällä. Jos mainos on käynnissä, video alkaa sen jälkeen. Muussa tapauksessa lataa sivu uudelleen tai kokeile mobiilidataa tai toista Wi-Fi-verkkoa.",
 		"ipBlockRetry": "Lataa uudelleen"
 	},
 	"cookie": {

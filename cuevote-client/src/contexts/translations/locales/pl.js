@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Wystąpił błąd podczas odtwarzania tego wideo.",
 		"errorNotFound": "To wideo jest niedostępne.",
 		"errorRestricted": "Tego wideo nie można tutaj odtworzyć. YouTube lub właściciel wideo nie zezwala na to w tym odtwarzaczu.",
-		"ipBlockMessage": "Wideo nie uruchamia się na tym urządzeniu lub w tej sieci. Przeładuj stronę albo spróbuj użyć danych mobilnych lub innej sieci Wi-Fi.",
+		"ipBlockMessage": "Wideo jeszcze się tu nie zaczęło. Jeśli trwa reklama, wideo zacznie się po niej. Jeśli nie, przeładuj stronę albo spróbuj użyć danych mobilnych lub innej sieci Wi-Fi.",
 		"ipBlockRetry": "Przeładuj"
 	},
 	"cookie": {

@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Terjadi kesalahan saat memutar video ini.",
 		"errorNotFound": "Video ini tidak tersedia.",
 		"errorRestricted": "Video ini tidak dapat diputar di sini. YouTube atau pemilik video tidak mengizinkannya di pemutar ini.",
-		"ipBlockMessage": "Video tidak mulai diputar di perangkat atau jaringan ini. Muat ulang halaman, atau coba data seluler atau jaringan Wi-Fi lain.",
+		"ipBlockMessage": "Video belum mulai di sini. Jika ada iklan yang sedang tayang, video mulai setelah iklan itu. Jika tidak, muat ulang halaman, atau coba data seluler atau jaringan Wi-Fi lain.",
 		"ipBlockRetry": "Muat ulang"
 	},
 	"cookie": {

@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Er is een fout opgetreden bij het afspelen.",
 		"errorNotFound": "Deze video is niet beschikbaar.",
 		"errorRestricted": "Deze video kan hier niet worden afgespeeld. YouTube of de eigenaar van de video staat dat in deze speler niet toe.",
-		"ipBlockMessage": "De video start niet op dit apparaat of netwerk. Laad de pagina opnieuw of probeer mobiele data of een ander wifi-netwerk.",
+		"ipBlockMessage": "De video is hier nog niet gestart. Als er een advertentie loopt, start de video daarna. Zo niet, laad de pagina opnieuw of probeer mobiele data of een ander wifi-netwerk.",
 		"ipBlockRetry": "Herladen"
 	},
 	"cookie": {

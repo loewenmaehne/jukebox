@@ -114,7 +114,7 @@ export default {
 		"errorGeneric": "Hiba történt a videó lejátszása közben.",
 		"errorNotFound": "Ez a videó nem érhető el.",
 		"errorRestricted": "Ez a videó itt nem játszható le. A YouTube vagy a videó tulajdonosa nem engedélyezi ebben a lejátszóban.",
-		"ipBlockMessage": "A videó nem indul el ezen az eszközön vagy ezen a hálózaton. Töltsd újra az oldalt, vagy próbáld mobiladattal vagy másik Wi-Fi hálózattal.",
+		"ipBlockMessage": "A videó itt még nem indult el. Ha hirdetés megy, a videó utána indul. Ha nem, töltsd újra az oldalt, vagy próbáld mobiladattal vagy másik Wi-Fi hálózattal.",
 		"ipBlockRetry": "Újratöltés"
 	},
 	"cookie": {
