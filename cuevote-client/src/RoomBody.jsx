@@ -1747,6 +1747,12 @@ function RoomBody() {
           setPlaybackError(errorCode);
           return;
         }
+        // The room's title waits for the end of an advertisement: the video
+        // before it has failed, and there is nothing left to wait for.
+        if (afterAdRef.current) {
+          loadRef.current = { since: Date.now(), failed: true };
+          return;
+        }
         const entry = currentTrackRef.current;
         if (isProgrammeEntry(entry) && loadedEntryRef.current !== entry.id) return;
         // The title that waits has not been tried: the error is that of the
