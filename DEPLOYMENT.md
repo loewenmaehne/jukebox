@@ -312,7 +312,7 @@ server {
     # parties CueVote actually uses (Google OAuth, YouTube IFrame Player,
     # gstatic for the player JS). Tighten further once you can confirm
     # nothing inline survives the build. In the iOS app YouTube's player
-    # comes from youtube-nocookie.com (PLAYER_HOST in RoomBody.jsx).
+    # comes from youtube-nocookie.com (PRIVACY_PLAYER in utils/youtubePlayer.js).
     # Apple Music channels (section 5, "Apple Music") add: MusicKit from
     # js-cdn.music.apple.com, the catalog API, cover art from *.mzstatic.com,
     # streams, licences and play reports from *.itunes.apple.com, and blob:
