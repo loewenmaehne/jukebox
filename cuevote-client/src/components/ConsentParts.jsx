@@ -9,6 +9,7 @@ import { LEGAL_DATES, inWords } from "../constants/legalDates";
 import { useTooSoon } from "../hooks/useTooSoon";
 import { mayTakeFocus, showsFocus } from "../utils/arrowFocus";
 import { isIOSApp } from "../utils/nativeBridge";
+import { asksForCookies } from "../utils/tikTokPlayer";
 
 // The small print of the cards that ask, grey on the card at 7:1. 12 px on a
 // phone, where every line more hides more of the page behind, 13 px from
@@ -58,7 +59,7 @@ YouTubeDetails.propTypes = {
 	className: PropTypes.string,
 };
 
-/** The same for TikTok, which asks again in its player. */
+/** The same for TikTok, which asks again in its player on most devices. */
 export function TikTokDetails() {
 	const { t } = Language.useLanguage();
 	return (
@@ -69,7 +70,7 @@ export function TikTokDetails() {
 					links={{ tikTokPolicy: { href: 'https://www.tiktok.com/legal/privacy-policy', label: t('tikTok.policy') } }}
 				/>
 			</li>
-			<li dir="auto" className={LINE}>{t('tikTok.asksToo')}</li>
+			{asksForCookies() && <li dir="auto" className={LINE}>{t('tikTok.asksToo')}</li>}
 			<li dir="auto" className={LINE}>{t('consent.withdraw')}</li>
 		</ul>
 	);
