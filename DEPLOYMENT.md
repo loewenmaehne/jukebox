@@ -989,10 +989,18 @@ video or song blocked in every channel): the old code plays it again.
 
 Migration 019 (the daily renewal of the stored videos) marks a channel whose
 library is empty only because its last videos are gone from YouTube. The old
-code does not know the mark, and its daily clean-up deletes such a channel when
-nobody has used it for a week. Nothing brings it back. Of migration 020 (proofs
-of consent) the proofs stay, but nobody notes a new consent or a withdrawal. So
-keep a rollback past 019 short too.
+code does not know the mark, and its clean-up, at the start and once a day,
+deletes such a channel when nobody has used it for a week. Nothing brings it
+back. So before you go back past 019, run this on the server:
+
+```bash
+cd /var/www/cuevote/cuevote-server
+node -e "require('better-sqlite3')('cuevote.db').exec('UPDATE rooms SET last_active_at = unixepoch() WHERE library_lost = 1')"
+```
+
+It keeps those channels for another week. Of migration 020 (proofs of consent)
+the proofs stay, but nobody notes a new consent or a withdrawal. So keep a
+rollback past 019 short too.
 
 Once 013, 014 or one from 017 to 020 has run on the server, never edit it again:
 a change goes into a new migration.
