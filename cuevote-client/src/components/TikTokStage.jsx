@@ -8,6 +8,7 @@ import { Consent } from '../contexts/ConsentContext';
 import { ConsentPlace } from './ConsentPlace';
 import { TikTokDetails } from './ConsentParts';
 import { useTikTokPlayer } from '../hooks/useTikTokPlayer';
+import { deviceDetection } from '../utils/deviceDetection';
 import { parseTrackKey, tikTokUrl } from '../utils/trackKeys';
 import { tikTokPlayerSrc } from '../utils/tikTokPlayer';
 
@@ -60,10 +61,13 @@ function TikTokPlayer({ track, ref, isSeen, ...options }) {
 		return (
 			<div role="status" className="flex h-full w-full flex-col items-center justify-center gap-4 bg-card p-6 text-center">
 				<p className="max-w-sm text-[15px] leading-snug text-ink">{t(PROBLEMS[problem])}</p>
-				<a href={tikTokUrl(track)} target="_blank" rel="noopener noreferrer" className="cv-btn cv-btn-quiet cv-hit">
-					{t('tikTok.watch')}
-					<ExternalLink size={16} className="text-ink-2" aria-hidden="true" />
-				</a>
+				{/* A TV has no browser that could open it. */}
+				{!deviceDetection.isTV() && (
+					<a href={tikTokUrl(track)} target="_blank" rel="noopener noreferrer" className="cv-btn cv-btn-quiet cv-hit">
+						{t('tikTok.watch')}
+						<ExternalLink size={16} className="text-ink-2" aria-hidden="true" />
+					</a>
+				)}
 			</div>
 		);
 	}
@@ -79,6 +83,8 @@ function TikTokPlayer({ track, ref, isSeen, ...options }) {
 			allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
 			// TikTok wants to know which website shows its player, and no more.
 			referrerPolicy="origin"
+			// The arrow keys of a TV remote get into the frame and find no way out.
+			inert={deviceDetection.isTV()}
 			// Hidden while something lies over it, as YouTube's (index.css).
 			className="cv-player block h-full w-full border-0 bg-black"
 		/>

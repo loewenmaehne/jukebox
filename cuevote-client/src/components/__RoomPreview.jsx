@@ -735,8 +735,8 @@ export default function RoomPreview() {
 		giveAppleConsent: () => setAppleConsent(true),
 		hasTikTokConsent: tikTokConsent,
 		giveTikTokConsent: () => setTikTokConsent(true),
-		tikTokAnswered,
-		noteTikTokAnswer: () => setTikTokAnswered(true),
+		// TikTok's own player asks once on every device, as in a real channel.
+		...(TIKTOK === 'real' ? null : { tikTokAnswered, noteTikTokAnswer: () => setTikTokAnswered(true) }),
 		canWithdraw: accepted.youtube || appleConsent || (TAKES_TIKTOK && tikTokConsent),
 		// The real one deletes what YouTube, Google and Apple have stored and
 		// loads the start page. Here it only shows that page as it is after.

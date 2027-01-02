@@ -5,6 +5,8 @@
 // (https://developers.tiktok.com/doc/embed-player). It sits in a frame: this
 // page sends it messages and hears what it answers.
 
+import { deviceDetection } from './deviceDetection';
+
 export const TIKTOK_ORIGIN = 'https://www.tiktok.com';
 
 // What the player says of a video it does not play.
@@ -51,10 +53,12 @@ export function tellTikTok(frame, type, value) {
 
 /**
  * Whether TikTok asks for cookies in its player here, once on every device. It
- * does not in Apple's browser engine: Safari, and everything on an iPhone
- * (measured, January 2027).
+ * does where the browser lets a frame of another website keep any: not in
+ * Safari, in nothing else on an iPhone, and not in the two apps (measured,
+ * January 2027).
  */
 export function asksForCookies() {
-	const agent = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+	if (typeof navigator === 'undefined' || deviceDetection.isNativeApp()) return false;
+	const agent = navigator.userAgent;
 	return !/AppleWebKit/.test(agent) || /Chrom|Android/.test(agent);
 }
