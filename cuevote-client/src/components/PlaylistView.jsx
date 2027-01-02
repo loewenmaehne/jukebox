@@ -15,6 +15,10 @@ import { RemoteNote } from "./PlayerNotes";
 import { hasTikToks, hasYouTubeVideos, isAppleKey, isYouTubeKey } from "../utils/trackKeys";
 import { deviceDetection } from "../utils/deviceDetection";
 
+// A video can have played twice: when it played tells its rows apart. Their
+// place in the list changes with every song.
+const playedKey = (track) => `hist-${track.id}-${track.playedAt}`;
+
 export function PlaylistView({
     history,
     currentTrack,
@@ -192,15 +196,15 @@ export function PlaylistView({
                                         {history.length > 50 ? t('playlist.last50', { count: history.length }) : history.length}
                                     </span>
                                 </div>
-                                {played.map((track, i) => (
+                                {played.map((track) => (
                                     <Track
-                                        key={`hist-${track.id}-${i}`}
+                                        key={playedKey(track)}
                                         track={track}
                                         isActive={false}
-                                        isExpanded={expandedTrackId === `hist-${track.id}-${i}`}
+                                        isExpanded={expandedTrackId === playedKey(track)}
                                         vote={null}
                                         onVote={() => { }}
-                                        onToggleExpand={() => handleToggleExpand(`hist-${track.id}-${i}`)}
+                                        onToggleExpand={() => handleToggleExpand(playedKey(track))}
                                         readOnly={true}
                                         dimmed
                                         votesEnabled={votesEnabled}
