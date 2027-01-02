@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 Julian Zienert
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Track } from "./Track";
 import { Language } from '../contexts/LanguageContext';
@@ -46,12 +46,33 @@ export function Queue({
   const blockRuns = !!block?.entryPlays;
   const phone = layout === "phone";
   const column = layout === "beside";
+  const order = visibleTracks.map(track => track.id).join(' ');
+
+  // Nobody can scroll the list on a TV, so a row that does not fit whole is
+  // not shown there, instead of being cut through. `whole`: the rows that
+  // fit, once the browser has measured them.
+  const list = useRef(null);
+  const [whole, setWhole] = useState(null);
+  useEffect(() => {
+    if (!forShow || typeof IntersectionObserver === 'undefined') return undefined;
+    const fits = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio < 0.99) fits.delete(target.dataset.reorderId);
+        else fits.add(target.dataset.reorderId);
+      }
+      setWhole(new Set(fits));
+    }, { threshold: 0.99 });
+    list.current.querySelectorAll('[data-reorder-id]').forEach((row) => observer.observe(row));
+    return () => observer.disconnect();
+  }, [forShow, order]);
 
   return (
     // data-room-list: where the programme editor hands the focus back when the
     // block it was opened from is deleted (ProgrammePage). It can take the
     // focus only then: a click into the list leaves the focus where it was.
     <div
+      ref={list}
       data-room-list
       className={`relative w-full outline-none transition-[opacity,transform] duration-300 ease-cv ${column ? "" : "mx-auto max-w-3xl"} ${isMinimized
         ? "max-h-0 translate-y-3 overflow-hidden opacity-0"
@@ -62,14 +83,14 @@ export function Queue({
         ? <BlockGroup programme={programme} block={block} onEdit={onEditProgramme} />
         : <BlockLine programme={programme} block={block} onEdit={onEditProgramme} stacked={column} />)}
 
-      <ReorderList order={visibleTracks.map(track => track.id).join(' ')} className="relative space-y-1">
+      <ReorderList order={order} className="relative space-y-1">
         {/* The titles keep their votes while they wait for a block, and their
             heading says that they play again after it. */}
         {!isMinimized && (visibleTracks.length > 0 || blockRuns) && (
           <ListHeading label={blockRuns ? t('programme.thenQueue') : t('playlist.upNext')} count={visibleTracks.length} />
         )}
         {visibleTracks.map((track) => (
-          <div key={track.id} id={`track-${track.id}`} data-reorder-id={track.id} className="relative">
+          <div key={track.id} id={`track-${track.id}`} data-reorder-id={track.id} className={forShow && whole && !whole.has(track.id) ? "invisible relative" : "relative"}>
             <Track
               track={track}
               isActive={false} // Never active in this list
