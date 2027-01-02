@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Julian Zienert
 import React from 'react';
 import PropTypes from 'prop-types';
+import { inNewOrder } from '../utils/reorder';
 
 // Movement on screen: inside the 300 ms budget, with the curve for things that
 // change place (--ease-in-out in index.css).
@@ -33,9 +34,20 @@ function screenTops(list) {
  * A class, because only getSnapshotBeforeUpdate sees the page right before
  * React changes it: positions kept from the last render go stale as soon as
  * the list is scrolled or a row opens.
+ *
+ * A frame that is taken out of the page and put back in loads anew, and React
+ * moves a row just so: every one that another row has overtaken. So the list
+ * moves its rows itself (inNewOrder), and React only adds and removes them.
  */
 export class ReorderList extends React.Component {
 	list = React.createRef();
+
+	componentDidMount() {
+		const list = this.list.current;
+		for (const method of ['insertBefore', 'appendChild']) {
+			list[method] = (row, before) => (row.parentNode === list ? row : Node.prototype[method].call(list, row, before));
+		}
+	}
 
 	getSnapshotBeforeUpdate(previous) {
 		const list = this.list.current;
@@ -46,6 +58,7 @@ export class ReorderList extends React.Component {
 	componentDidUpdate(_previous, _state, before) {
 		const list = this.list.current;
 		if (!before || !list) return;
+		inNewOrder(list, this.props.order.split(' '));
 		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const screen = window.innerHeight;
 
