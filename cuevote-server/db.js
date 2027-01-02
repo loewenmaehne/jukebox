@@ -728,18 +728,20 @@ module.exports = {
   `).pluck().all(JSON.stringify(ids), before),
   // YouTube does not have these videos today, or they may not play here. From
   // now on nobody plays them without asking it again. Returns those of which it
-  // said so at `before` (unix seconds) or earlier as well.
+  // said so at `before` (unix seconds) or earlier as well. A checked one counts
+  // as confirmed since: an older server does not know this note, and leaves it.
   noteUnavailable: (ids, before) => {
     const note = db.prepare(`
       INSERT INTO videos (id, checked, unavailable_since) VALUES (?, 0, unixepoch())
-      ON CONFLICT(id) DO UPDATE SET checked = 0, unavailable_since = COALESCE(unavailable_since, unixepoch())
+      ON CONFLICT(id) DO UPDATE SET checked = 0,
+        unavailable_since = CASE WHEN checked = 0 THEN COALESCE(unavailable_since, unixepoch()) ELSE unixepoch() END
       RETURNING unavailable_since
     `).pluck();
     return db.transaction(() => ids.filter((id) => note.get(id) <= before))();
   },
   // Those of `ids` that YouTube has not confirmed since (noteUnavailable).
   unavailableVideos: (ids) => db.prepare(`
-    SELECT id FROM videos WHERE unavailable_since IS NOT NULL AND id IN (SELECT value FROM json_each(?))
+    SELECT id FROM videos WHERE unavailable_since IS NOT NULL AND checked = 0 AND id IN (SELECT value FROM json_each(?))
   `).pluck().all(JSON.stringify(ids)),
   // Videos leave the libraries, the searches and the saved channels: the
   // `gone` ones, which leave the videos table as well, and the `refused` ones,

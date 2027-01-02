@@ -595,6 +595,15 @@ describe('the daily renewal of the stored videos', () => {
       assert.deepEqual(silent.map(({ state }) => [state.currentTrack, state.queue, state.history.length]), [[null, [], 2], [null, [], 2]]);
     });
 
+    it('but not for one that an older server has heard of since: it is there, and a new day begins', async () => {
+      const id = sleeping({ library: [1, 2, 3] });
+      plays(2, 3);
+      raw.prepare('UPDATE videos SET unavailable_since = ? WHERE id = ?').run(unixNow() - 3 * DAY_S, videoId(1));
+      assert.deepEqual(db.unavailableVideos(videoIds(1, 2, 3)), []);
+      const { gone, waiting } = await run();
+      assert.deepEqual([gone, waiting, library(id), db.unavailableVideos(videoIds(1, 2, 3))], [0, 1, videoIds(1, 2, 3), videoIds(1)]);
+    });
+
     it('but not for what the operator blocks while a channel asks: the stored library keeps it, for when it is allowed again', async () => {
       answerChannels();
       const answering = globalThis.fetch;
