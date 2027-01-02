@@ -525,11 +525,8 @@ nothing is revoked and every start warns how many tokens wait.
 3. On a device with the release build: Sign in with Apple works, and deleting
    that test account in the app logs `Revoked 1 Sign in with Apple token(s) of
    deleted accounts`.
-4. When `curl -sI https://cuevote.com/` shows a `Content-Security-Policy`, its
-   `frame-src` names `https://www.youtube-nocookie.com`, as in the example at
-   the start of this section. The app's YouTube player comes from there and
-   stays empty without it. A `Content-Security-Policy-Report-Only` blocks
-   nothing.
+4. The site's `Content-Security-Policy` lets the app's YouTube player in
+   (section 10).
 
 **Changing the Sign in with Apple key.** The stored refresh tokens are
 encrypted with a key derived from the private key, so the server needs the old
@@ -803,6 +800,13 @@ important in a tab of the legal page, set the date of that tab in
 asked again for it. Every visitor is asked once again only when the date is later
 than the one they agreed to. So two such releases cannot go live on the same day.
 
+**The YouTube player of the iPhone app needs an address of its own.** It comes
+from `https://www.youtube-nocookie.com`. When `curl -sI https://cuevote.com/`
+shows a `Content-Security-Policy`, its `frame-src` has to name that address
+before the deploy, as in the example in section 5: the app shows the published
+page, and the player in it stays empty without it. A
+`Content-Security-Policy-Report-Only` blocks nothing.
+
 **Reports need somebody who hears of them.** People can report from the day this
 version is live, and the app promises them a review. The server sends the
 operator a message only when `REPORT_WEBHOOK_URL` is set (section 3): without it
@@ -982,8 +986,15 @@ clean-up deletes a closed one that was never used after a week. The next start
 of a version with 017 applies them again. The same goes for migration 018 (one
 video or song blocked in every channel): the old code plays it again.
 
-Once 013, 014, 017 or 018 has run on the server, never edit it again: a change
-goes into a new migration.
+Migration 019 (the daily renewal of the stored videos) marks a channel whose
+library is empty only because its last videos are gone from YouTube. The old
+code does not know the mark, and its daily clean-up deletes such a channel when
+nobody has used it for a week. Nothing brings it back. Of migration 020 (proofs
+of consent) the proofs stay, but nobody notes a new consent or a withdrawal. So
+keep a rollback past 019 short too.
+
+Once 013, 014 or one from 017 to 020 has run on the server, never edit it again:
+a change goes into a new migration.
 
 Consequences worth knowing:
 
