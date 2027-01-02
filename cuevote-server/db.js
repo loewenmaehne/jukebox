@@ -753,9 +753,20 @@ module.exports = {
     db.transaction(() => {
       const fromLibraries = db.prepare('DELETE FROM room_history WHERE video_id = ? RETURNING room_id').pluck();
       const fromSearches = db.prepare('DELETE FROM search_cache WHERE video_id = ?');
+      // Words that found a refused video look for another one, once: not what
+      // was stored since YouTube first refused it, and not where the cache
+      // knows another version, or that there is none (Room.js, versionTerm).
+      const refusedFromSearches = db.prepare(`
+        DELETE FROM search_cache WHERE video_id = ?
+          AND created_at < (SELECT unavailable_since FROM videos WHERE id = search_cache.video_id)
+          AND NOT EXISTS (SELECT 1 FROM search_cache AS answer WHERE answer.term IN (
+            'https://www.youtube.com/watch?v=' || search_cache.video_id,
+            'https://www.youtube.com/watch?v=' || search_cache.video_id || ' ' || search_cache.term))
+      `);
       const fromVideos = db.prepare('DELETE FROM videos WHERE id = ?');
       noteLostLibraries(new Set([...leaving].flatMap((id) => fromLibraries.all(id))));
-      for (const id of leaving) fromSearches.run(id);
+      for (const id of gone) fromSearches.run(id);
+      for (const id of refused) refusedFromSearches.run(id);
       for (const id of refused) module.exports.refuseVideo(id);
       for (const id of gone) fromVideos.run(id);
       const state = db.prepare('SELECT state_json FROM room_state WHERE room_id = ?').pluck();

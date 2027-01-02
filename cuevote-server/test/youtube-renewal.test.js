@@ -120,6 +120,12 @@ describe('the daily renewal of the stored videos', () => {
     INSERT INTO videos (id, checked, unavailable_since) VALUES (@id, 0, @at) ON CONFLICT(id) DO UPDATE SET checked = 0, unavailable_since = @at
   `).run({ id: videoId(n), at: unixNow() - DAY_S }); };
   const stored = () => raw.prepare('SELECT id FROM videos ORDER BY id').pluck().all();
+  // Somebody searched for these words so many days ago, and found this video.
+  const searched = (words, n, days) => {
+    db.cacheSearchTerm(words, videoId(n));
+    raw.prepare('UPDATE search_cache SET created_at = ? WHERE term = ?').run(Math.round(unixNow() - days * DAY_S), words);
+  };
+  const link = (n) => `https://www.youtube.com/watch?v=${videoId(n)}`;
 
   const track = (n, more) => ({
     id: `s-${n}`, videoId: videoId(n), title: `Old ${n}`, artist: 'Artist', thumbnail: HIGH, duration: 200, score: 0, voters: {},
@@ -275,7 +281,7 @@ describe('the daily renewal of the stored videos', () => {
   describe('a video that may not play here any more', () => {
     for (const [why, item] of Object.entries(MAY_NOT_PLAY)) {
       it(`leaves the libraries, the searches and the saved channels: ${why}`, async () => {
-        db.cacheSearchTerm('a song', videoId(1));
+        searched('a song', 1, 2);
         const id = sleeping({ library: [1, 2], currentTrack: track(3), queue: [3, 1, 2].map((n) => track(n)), pendingSuggestions: [track(1)], knownVideos: videoIds(1, 2), bannedVideos: [track(1)] });
         store(1);
         missedYesterday(1);
@@ -289,6 +295,33 @@ describe('the daily renewal of the stored videos', () => {
         assert.equal(db.getSearchTermVideo('a song'), null, 'the same words look for another one');
       });
     }
+
+    for (const [why, answers] of Object.entries({
+      'another version is known for the words': { [`${link(1)} a song`]: 2 },
+      'another version is known for the video': { [link(1)]: 2 },
+      'the video is known to have none': { [link(1)]: 1 },
+    })) {
+      it(`costs no other search for the same words when ${why}`, async () => {
+        searched('a song', 1, 2);
+        for (const [term, n] of Object.entries(answers)) searched(term, n, 2);
+        store(1);
+        missedYesterday(1);
+        youtube[videoId(1)] = MAY_NOT_PLAY['not embeddable'];
+        plays(2);
+        assert.equal((await run()).refused, 1);
+        assert.equal(db.getSearchTermVideo('a song'), videoId(1));
+        for (const [term, n] of Object.entries(answers)) assert.equal(db.getSearchTermVideo(term), videoId(n));
+      });
+    }
+
+    it('nor when they found it again since YouTube first refused it', async () => {
+      searched('a song', 1, 0.5);
+      store(1);
+      missedYesterday(1);
+      youtube[videoId(1)] = MAY_NOT_PLAY['made for kids'];
+      assert.equal((await run()).refused, 1);
+      assert.equal(db.getSearchTermVideo('a song'), videoId(1));
+    });
   });
 
   describe('a video that is missing from the answer', () => {
