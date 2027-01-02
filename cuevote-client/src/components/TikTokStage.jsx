@@ -83,8 +83,9 @@ function TikTokPlayer({ track, ref, isSeen, ...options }) {
 			allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
 			// TikTok wants to know which website shows its player, and no more.
 			referrerPolicy="origin"
-			// The arrow keys of a TV remote get into the frame and find no way out.
-			inert={deviceDetection.isTV()}
+			// In our app on a TV the arrow keys get into the frame and find no way
+			// out. The browser of a TV has a pointer, and TikTok a question there.
+			inert={deviceDetection.isTV() && deviceDetection.isNativeApp()}
 			// Hidden while something lies over it, as YouTube's (index.css).
 			className="cv-player block h-full w-full border-0 bg-black"
 		/>
