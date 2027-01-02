@@ -4600,7 +4600,9 @@ class Room {
 
     // A device cannot play the current TikTok. That it is gone counts at once
     // from the owner; whatever else says it, or what else is wrong, leaves the
-    // others a moment to play it after all (notePlaying).
+    // others a moment to play it after all (notePlaying). The library does
+    // without one that is gone for the owner, and so without the name of the
+    // account that took it down: nobody else would ever tell.
     handleTikTokError(ws, { trackId, errorCode }) {
         const track = this.state.currentTrack;
         if (!trackId || trackId !== track.id || !this.state.isPlaying || !this.hasPlayer(ws) || !TIKTOK_ERRORS.has(errorCode)) return;
@@ -4611,7 +4613,10 @@ class Room {
         this.moveOnFromFailedTrack(track, {
             minWaitMs: !isGone ? SLOW_TRACK_GRACE_MS : isOwner(this, ws) ? 0 : TIKTOK_GONE_GRACE_MS,
             notice: { videoId: track.videoId, status: 'unavailable', title: track.title || null },
-            onDrop: () => this.markFailedHere(track.videoId),
+            onDrop: () => {
+                if (isGone && isOwner(this, ws)) this.handleRemoveFromLibrary(track);
+                else this.markFailedHere(track.videoId);
+            },
             from: ws,
             isGone,
         });

@@ -327,6 +327,24 @@ describe('TikToks in a channel', () => {
       assert.deepEqual(asked, [], 'YouTube is not asked about it');
     });
 
+    it('leaves the library too when it is gone for the owner, and for nobody else', async (t) => {
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      const played = [{ ...post('before'), playedAt: 1 }, { ...song('b'), playedAt: 2 }];
+      const room = playing(post('a'), { history: played });
+      await fail(room, person(), 1001);
+      t.mock.timers.tick(4000);
+      assert.equal(room.state.currentTrack.id, 'next');
+      assert.deepEqual(room.state.history.map((track) => track.id), ['before', 'b'], 'a guest may be wrong');
+
+      for (const [code, left] of [[2005, ['before', 'b']], [1001, ['b']]]) {
+        const again = playing(post('a'), { history: played });
+        await fail(again, host(), code);
+        t.mock.timers.tick(15000);
+        assert.equal(again.state.currentTrack.id, 'next');
+        assert.deepEqual(again.state.history.map((track) => track.id), left, String(code));
+      }
+    });
+
     it('gives way after a moment when a guest\'s says so, unless it plays on another', async (t) => {
       t.mock.timers.enable({ apis: ['setTimeout'] });
       const room = playing(post('a'));
