@@ -628,7 +628,7 @@ export default {
 		"agreeByAccepting": "Ved at acceptere bekræfter du, at du er 16 år eller ældre, og godkender vores {terms} og vores {policy}.",
 		"agreeBySigningIn": "Ved at logge ind bekræfter du, at du er 16 år eller ældre, og godkender vores {terms} og vores {policy}.",
 		"terms": "servicevilkår",
-		"changed": "Den {date} ændrede vi vores servicevilkår og vores fortrolighedspolitik. Nyt: regler for indhold og programmer, hvordan du rapporterer noget eller blokerer nogen, hvad vi gemmer i den forbindelse, mere om annoncer og data hos YouTube, og tilføjelser for USA, Canada og Brasilien.",
+		"changed": "Den {date} ændrede vi vores servicevilkår og vores fortrolighedspolitik. Nyt: regler for indhold og programmer, hvordan du rapporterer noget eller blokerer nogen, hvad vi gemmer i den forbindelse, mere om annoncer og data hos YouTube, videoer fra TikTok, deling fra andre apps og tilføjelser for USA, Canada og Brasilien.",
 		"policy": "fortrolighedspolitik",
 		"autoplay": "Videoer i køen starter af sig selv."
 	}

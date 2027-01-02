@@ -633,7 +633,7 @@ export default {
 		"agreeByAccepting": "Accettando, confermi di avere almeno 16 anni e ti dichiari d'accordo con i nostri {terms} e la nostra {policy}.",
 		"agreeBySigningIn": "Accedendo, confermi di avere almeno 16 anni e ti dichiari d'accordo con i nostri {terms} e la nostra {policy}.",
 		"terms": "termini di servizio",
-		"changed": "In data {date} abbiamo modificato i nostri termini di servizio e la nostra privacy policy. Novità: regole sui contenuti e sui programmi, il modo per segnalare qualcosa o bloccare qualcuno, ciò che salviamo a questo scopo, maggiori informazioni sugli annunci e sui dati presso YouTube e integrazioni per Stati Uniti, Canada e Brasile.",
+		"changed": "In data {date} abbiamo modificato i nostri termini di servizio e la nostra privacy policy. Novità: regole sui contenuti e sui programmi, il modo per segnalare qualcosa o bloccare qualcuno, ciò che salviamo a questo scopo, maggiori informazioni sugli annunci e sui dati presso YouTube, i video di TikTok, la condivisione da altre app e integrazioni per Stati Uniti, Canada e Brasile.",
 		"policy": "privacy policy",
 		"autoplay": "I video in coda partono da soli."
 	}

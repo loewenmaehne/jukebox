@@ -628,7 +628,7 @@ export default {
 		"agreeByAccepting": "Door te accepteren bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"agreeBySigningIn": "Door in te loggen bevestig je dat je 16 jaar of ouder bent en ga je akkoord met onze {terms} en ons {policy}.",
 		"terms": "algemene voorwaarden",
-		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: regels voor inhoud en programma's, hoe je iets rapporteert of iemand blokkeert, wat we daarvoor opslaan, meer over advertenties en gegevens bij YouTube, en aanvullingen voor de VS, Canada en Brazilië.",
+		"changed": "We hebben onze algemene voorwaarden en ons privacybeleid op {date} gewijzigd. Nieuw: regels voor inhoud en programma's, hoe je iets rapporteert of iemand blokkeert, wat we daarvoor opslaan, meer over advertenties en gegevens bij YouTube, video's van TikTok, delen vanuit andere apps, en aanvullingen voor de VS, Canada en Brazilië.",
 		"policy": "privacybeleid",
 		"autoplay": "Video's in de wachtrij starten vanzelf."
 	}

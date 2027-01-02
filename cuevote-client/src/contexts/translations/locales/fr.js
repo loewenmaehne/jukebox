@@ -633,7 +633,7 @@ export default {
 		"agreeByAccepting": "En acceptant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"agreeBySigningIn": "En vous connectant, vous confirmez avoir 16 ans ou plus et vous êtes d'accord avec nos {terms} et notre {policy}.",
 		"terms": "conditions d'utilisation",
-		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, ce que nous conservons pour cela, des précisions sur les publicités et les données chez YouTube et des compléments pour les États-Unis, le Canada et le Brésil.",
+		"changed": "Le {date}, nous avons modifié nos conditions d'utilisation et notre politique de confidentialité. Nouveautés : des règles sur les contenus et les programmes, la façon de signaler quelque chose ou de bloquer quelqu'un, ce que nous conservons pour cela, des précisions sur les publicités et les données chez YouTube, les vidéos de TikTok, le partage depuis d'autres applications et des compléments pour les États-Unis, le Canada et le Brésil.",
 		"policy": "politique de confidentialité",
 		"autoplay": "Les vidéos de la file d'attente démarrent toutes seules."
 	}

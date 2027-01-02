@@ -623,7 +623,7 @@ export default {
 		"agreeByAccepting": "Dengan memilih “Terima”, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
 		"agreeBySigningIn": "Dengan masuk, Anda mengonfirmasi bahwa Anda berusia 16 tahun ke atas dan menyetujui {terms} dan {policy} kami.",
 		"terms": "Ketentuan Layanan",
-		"changed": "Kami mengubah Ketentuan Layanan dan Kebijakan Privasi kami pada {date}. Yang baru: aturan untuk konten dan acara, cara melaporkan sesuatu atau memblokir seseorang, apa yang kami simpan untuk keperluan itu, informasi lebih lanjut tentang iklan dan data di YouTube, dan tambahan untuk Amerika Serikat, Kanada, dan Brasil.",
+		"changed": "Kami mengubah Ketentuan Layanan dan Kebijakan Privasi kami pada {date}. Yang baru: aturan untuk konten dan acara, cara melaporkan sesuatu atau memblokir seseorang, apa yang kami simpan untuk keperluan itu, informasi lebih lanjut tentang iklan dan data di YouTube, video dari TikTok, berbagi dari aplikasi lain, dan tambahan untuk Amerika Serikat, Kanada, dan Brasil.",
 		"policy": "Kebijakan Privasi",
 		"autoplay": "Video dalam antrean mulai diputar dengan sendirinya."
 	}

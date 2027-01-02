@@ -623,7 +623,7 @@ export default {
 		"agreeByAccepting": "Dengan memilih “Terima”, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"agreeBySigningIn": "Dengan log masuk, anda mengesahkan bahawa anda berumur 16 tahun ke atas dan bersetuju dengan {terms} dan {policy} kami.",
 		"terms": "Terma Perkhidmatan",
-		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk kandungan dan atur cara, cara melaporkan sesuatu atau menyekat seseorang, apa yang kami simpan untuk tujuan itu, maklumat lanjut tentang iklan dan data di YouTube, dan tambahan untuk Amerika Syarikat, Kanada dan Brazil.",
+		"changed": "Kami telah mengubah Terma Perkhidmatan dan Dasar Privasi kami pada {date}. Perkara baharu: peraturan untuk kandungan dan atur cara, cara melaporkan sesuatu atau menyekat seseorang, apa yang kami simpan untuk tujuan itu, maklumat lanjut tentang iklan dan data di YouTube, video daripada TikTok, perkongsian daripada apl lain, dan tambahan untuk Amerika Syarikat, Kanada dan Brazil.",
 		"policy": "Dasar Privasi",
 		"autoplay": "Video dalam barisan bermula dengan sendirinya."
 	}
