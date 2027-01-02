@@ -40,6 +40,8 @@ class ShareRequestTest {
             "What does https:// mean? $link",
         ).forEach { assertEquals(link, linkIn(it)) }
         assertEquals("HTTP://EXAMPLE.COM/A", linkIn(StringBuilder("See HTTP://EXAMPLE.COM/A")))
+        // As TikTok's app shares a video.
+        assertEquals("https://vm.tiktok.com/ZN8SyMfnP/", linkIn("Check out Mia's video! #fyp https://vm.tiktok.com/ZN8SyMfnP/"))
         // What a sentence puts behind a link is for the server to cut.
         assertEquals("$link).", linkIn("(See $link)."))
     }
