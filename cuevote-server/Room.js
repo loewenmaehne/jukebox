@@ -882,6 +882,7 @@ class Room {
             }
             const unknown = ids.filter((id) => !fresh.has(id));
             const neverAsked = new Set(unknown.filter((id) => this.unchecked.has(id)));
+            const wereUnavailable = this.unavailableAmong(unknown.map((videoId) => ({ videoId })));
             const refused = new Set();
             // checkVideoAvailability returns Map<id, {title,artist,thumbnail,duration,fetched_at}|null>
             // and re-caches each hit via db.upsertVideo (refreshing fetched_at), so the
@@ -955,6 +956,7 @@ class Room {
             replace('bannedVideos', this.state.bannedVideos.map(applyUnderItsId));
 
             this.noteChecked(ids.filter((id) => fresh.get(id)));
+            if ([...wereUnavailable].some((id) => fresh.get(id))) this.goOnAfterSilence();
             // A video that may not play here gives no error in the player.
             const playing = this.state.currentTrack;
             if (playing && !playing.programmeId
@@ -1042,6 +1044,13 @@ class Room {
             logger.error({ err }, `[Room ${this.id}] Could not read which videos are unavailable`);
             return new Set();
         }
+    }
+
+    // YouTube has videos again that it did not have before. A channel whose
+    // Auto-DJ found nothing else to play has been silent until now.
+    goOnAfterSilence() {
+        const { autoRefill, isRefilling, currentTrack, queue, history } = this.state;
+        if (autoRefill && !isRefilling && !currentTrack && queue.length === 0 && history.length > 0 && this.hasViewers()) this.populateQueueFromHistory();
     }
 
     // These videos may play here. A current track that has waited to hear that
@@ -3975,6 +3984,7 @@ class Room {
             if (leaving.has(track.videoId)) return isCurrent || list === 'bannedVideos' ? track : null;
             return (renewed.has(track.videoId) && withStoredTitle(track, isCurrent)) || track;
         });
+        if (renewed.size > 0) this.goOnAfterSilence();
         const { currentTrack, isPlaying, progress } = this.state;
         if (!currentTrack || currentTrack.programmeId || this.isWatched()) return;
         if (leaving.has(currentTrack.videoId)) {

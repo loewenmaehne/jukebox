@@ -710,7 +710,7 @@ describe('what a room keeps', () => {
       room.clients.add(guest);
       room.state.history = [unseen, last, gone, moved];
       for (const track of room.state.history) db.addToRoomHistory(room.id, track);
-      raw.prepare('UPDATE videos SET unavailable_since = unixepoch() - 86400 WHERE id = ?').run(gone.videoId);
+      raw.prepare('UPDATE videos SET checked = 0, unavailable_since = CASE id WHEN ? THEN unixepoch() - 86400 END').run(gone.videoId);
       await room.rehydrateVisibleMetadata();
 
       assert.deepEqual(asked, [[last, gone, moved].map((track) => track.videoId)], 'the library no longer shows the first one');

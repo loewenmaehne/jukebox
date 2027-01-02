@@ -564,6 +564,37 @@ describe('the daily renewal of the stored videos', () => {
       assert.deepEqual([asked.length, room.state.queue, room.state.isRefilling, library(room.id)], [1, [], false, videoIds(1, 2)]);
     });
 
+    for (const [who, opens] of Object.entries({
+      'somebody opens the channel': (id) => load(id).rehydrateVisibleMetadata(),
+      'the daily renewal asks while somebody is there': async (id) => {
+        load(id);
+        await run();
+      },
+    })) {
+      it(`which goes on once YouTube has the library again, when ${who}`, async () => {
+        answerChannels();
+        const id = sleeping({ library: [1, 2] });
+        assert.equal((await run()).waiting, 2);
+        plays(1, 2);
+        await opens(id);
+        const room = rooms.at(-1);
+        for (let i = 0; i < 100 && !room.state.currentTrack; i += 1) await new Promise(setImmediate);
+        assert.deepEqual([room.state.isPlaying, idsOf(room.state.queue).sort(), db.unavailableVideos(videoIds(1, 2))], [true, videoIds(1, 2), []]);
+      });
+    }
+
+    it('but not where the Auto-DJ is off, nor while nobody is there', async () => {
+      answerChannels();
+      const [off, empty] = [1, 2].map(() => sleeping({ library: [1, 2] }));
+      await run();
+      plays(1, 2);
+      const silent = [load(off), load(empty, { watched: false })];
+      silent[0].state.autoRefill = false;
+      await run();
+      for (let i = 0; i < 100; i += 1) await new Promise(setImmediate);
+      assert.deepEqual(silent.map(({ state }) => [state.currentTrack, state.queue, state.history.length]), [[null, [], 2], [null, [], 2]]);
+    });
+
     it('but not for what the operator blocks while a channel asks: the stored library keeps it, for when it is allowed again', async () => {
       answerChannels();
       const answering = globalThis.fetch;
