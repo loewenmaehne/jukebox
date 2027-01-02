@@ -430,45 +430,47 @@ export function Header({
       ref={headerRef}
       className="px-2 py-1.5 md:px-3 md:py-2 w-full safe-pt"
     >
-      {/* Desktop / tablet-landscape (≥ md): single-row layout */}
-      <div className="hidden md:flex items-center w-full gap-2">
-        {wordmark}
-        {backButton}
-        {userIdentity}
+      {/* Desktop / tablet-landscape (≥ md): one row, with YouTube's logo at
+          its far end from the wordmark. Where the buttons need that room (a
+          narrow window, larger text, a language with long words), the logo
+          wraps into a row of its own below, as under a phone's tabs. Its free
+          room reaches into the header's own, so the row keeps its height. */}
+      <div className="hidden md:flex flex-wrap items-center gap-y-2">
+        <div className="flex min-w-0 flex-auto items-center gap-2">
+          {wordmark}
+          {backButton}
+          {userIdentity}
 
-        <div className="h-5 w-px bg-line flex-shrink-0" />
+          <div className="h-5 w-px bg-line flex-shrink-0" />
 
-        <div
-          ref={pillsRef}
-          className={`${suggestLock ? "flex-initial" : "flex-1"} overflow-x-auto no-scrollbar overscroll-x-contain touch-pan-x touch-pan-y flex items-center gap-1.5 min-w-0 select-none ${isPillDragging ? "cursor-grabbing" : "cursor-grab"}`}
-        >
-          {renderPills()}
-        </div>
-        {suggestLock ? (
-          <>
-            {suggestLockButton}
-            <div className="flex-1" />
-          </>
-        ) : isTouchDevice && (
-          <div className="flex-shrink-0">
-            {suggestButton}
-          </div>
-        )}
-        {onMore && (
-          <button
-            onClick={onMore}
-            title={t('safety.more')}
-            aria-label={t('safety.more')}
-            className="keep-open cv-hit flex h-9 w-9 flex-none items-center justify-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-150 ease-cv hover:bg-raised hover:text-ink active:scale-90"
+          <div
+            ref={pillsRef}
+            className={`${suggestLock ? "flex-initial" : "flex-1"} overflow-x-auto no-scrollbar overscroll-x-contain touch-pan-x touch-pan-y flex items-center gap-1.5 min-w-0 select-none ${isPillDragging ? "cursor-grabbing" : "cursor-grab"}`}
           >
-            <Ellipsis size={18} />
-          </button>
-        )}
-        {/* YouTube's logo, at the far end of the bar from the wordmark. Its free
-            room reaches into the bar's own, so the bar keeps its height. A
-            window under 1024 px has no room for it beside the buttons: it
-            gets a row of its own there, below. */}
-        {showYouTubeAttribution && <YouTubeLogo className="-my-1.5 max-lg:hidden" />}
+            {renderPills()}
+          </div>
+          {suggestLock ? (
+            <>
+              {suggestLockButton}
+              <div className="flex-1" />
+            </>
+          ) : isTouchDevice && (
+            <div className="flex-shrink-0">
+              {suggestButton}
+            </div>
+          )}
+          {onMore && (
+            <button
+              onClick={onMore}
+              title={t('safety.more')}
+              aria-label={t('safety.more')}
+              className="keep-open cv-hit flex h-9 w-9 flex-none items-center justify-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-150 ease-cv hover:bg-raised hover:text-ink active:scale-90"
+            >
+              <Ellipsis size={18} />
+            </button>
+          )}
+        </div>
+        {showYouTubeAttribution && <YouTubeLogo className="-my-2 ms-auto" />}
       </div>
 
       {/* Phones (< md): one slim row (leave, wordmark, the channel's name, under
@@ -533,12 +535,11 @@ export function Header({
         </div>
       </div>
 
-      {/* YouTube's logo in a row of its own, at the end of the header, on a
-          phone and in a narrow window: the rows above have no room for it
-          at the size YouTube asks for. Its free room below is the
-          header's own; above, it keeps clear of the light under a phone's
-          tabs. */}
-      {showYouTubeAttribution && <YouTubeLogo ref={logoRowRef} className={`-mb-1.5 ms-auto mt-1.5 md:-mb-2 md:mt-0 lg:hidden ${logoRow ? "" : "max-md:hidden"}`} />}
+      {/* YouTube's logo in a row of its own, at the end of a phone's header:
+          the rows above have no room for it at the size YouTube asks for. Its
+          free room below is the header's own; above, it keeps clear of the
+          light under the tabs. */}
+      {showYouTubeAttribution && <YouTubeLogo ref={logoRowRef} className={`-mb-1.5 ms-auto mt-1.5 md:hidden ${logoRow ? "" : "max-md:hidden"}`} />}
 
       {
         showExitConfirm && createPortal(
