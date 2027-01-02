@@ -252,9 +252,11 @@ export function Track({
                   row with votes has no room for it on the right; so does every
                   row with less than 13.75rem inside (very large text). When
                   both are long, the artist keeps its room and this name gives
-                  way first. */}
+                  way first: in a column so much more readily that the artist
+                  does not lose a part of a pixel either, which would end it
+                  with "…". */}
               {suggester && (
-                <span className={`min-w-[3rem] max-w-[6.5rem] shrink-[100] items-center gap-1 text-xs text-ink-3 [@container(max-width:13.74rem)]:flex ${showVotes ? (narrow ? "flex" : "flex sm:hidden") : "hidden"}`}>
+                <span className={`min-w-[3rem] max-w-[6.5rem] items-center gap-1 text-xs text-ink-3 [@container(max-width:13.74rem)]:flex ${narrow ? "shrink-[100000]" : "shrink-[100]"} ${showVotes ? (narrow ? "flex" : "flex sm:hidden") : "hidden"}`}>
                   <UserRound size={12} className="flex-none" aria-hidden="true" />
                   <span dir="auto" className="cv-bidi truncate">{suggesterShort}</span>
                 </span>
