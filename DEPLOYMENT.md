@@ -857,9 +857,9 @@ with that provider that covers this (a data processing agreement, which plans
 for private use do not have), and name the provider in section 3 of the privacy
 policy, in both languages. Until then, use the admin API and
 `scripts/operator.js` on the server. Run that script yourself in any case: it
-prints names and mail addresses. `scripts/block-video.js` prints them only when
-it has asked for the link; with the id in the call, it prints the command that
-shows them.
+prints names and mail addresses. `scripts/block-video.js` prints them only to
+somebody who typed the link at a terminal. To an AI that calls it, it prints the
+command that shows them.
 
 **A decision about a person or a channel has to reach them.** Once its reports
 are decided, a channel is back in the lobby. To keep one out, there are two
