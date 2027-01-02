@@ -45,16 +45,19 @@ struct LinkPolicyTests {
         #expect(LinkPolicy.newWindow(try url("someapp://callback?code=1"), fromTrustedFrame: false) == .block)
     }
 
-    @Test("YouTube's links, and what its player opens, leave the app")
-    func youTube() throws {
-        for address in ["https://www.youtube.com/watch?v=x", "https://youtube.com", "https://m.YouTube.com/watch?v=x", "https://youtu.be/x"] {
+    @Test("The links of YouTube and TikTok, and what their players open, leave the app")
+    func videoPages() throws {
+        for address in [
+            "https://www.youtube.com/watch?v=x", "https://youtube.com", "https://m.YouTube.com/watch?v=x", "https://youtu.be/x",
+            "https://www.tiktok.com/@name/video/1", "https://vm.TikTok.com/x/",
+        ] {
             #expect(LinkPolicy.newWindow(try url(address), fromTrustedFrame: true) == .openInSystem)
             #expect(LinkPolicy.newWindow(try url(address), fromTrustedFrame: false) == .openInSystem)
             #expect(LinkPolicy.mainFrame(try url(address), fromTrustedFrame: true) == .openInSystem)
             #expect(LinkPolicy.mainFrame(try url(address), fromTrustedFrame: false) == .block)
         }
         #expect(LinkPolicy.newWindow(try url("https://support.google.com/youtube/answer/1"), fromTrustedFrame: false) == .openInSystem)
-        for address in ["https://notyoutube.com/", "https://youtube.com.example/", "https://example.com/youtube.com"] {
+        for address in ["https://notyoutube.com/", "https://youtube.com.example/", "https://example.com/youtube.com", "https://nottiktok.com/"] {
             #expect(LinkPolicy.newWindow(try url(address), fromTrustedFrame: true) == .openInBrowser)
         }
     }

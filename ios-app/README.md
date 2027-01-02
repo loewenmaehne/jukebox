@@ -32,8 +32,8 @@ That origin then counts as trusted. Release builds ignore it.
 
 ## Videos from other apps
 
-In YouTube a person taps Share and chooses CueVote. The video goes into the
-channel they are in, and they stay in YouTube. This is the share extension
+In YouTube or TikTok a person taps Share and chooses CueVote. The video goes
+into the channel they are in, and they stay where they are. This is the share extension
 `CueVoteShare`, a small program of its own inside the app, without the page and
 its sign-in. What it has in common with the app is in `Shared`, which is
 compiled into both.
@@ -118,8 +118,8 @@ counts, as on the website: the Terms let people in from 16 on.
 ## Rules the shell keeps
 
 - The main web view loads only https://cuevote.com and https://www.cuevote.com.
-  YouTube's links, and whatever its player opens, go to the YouTube app or to
-  the device's browser. Other web links open in Safari over the app; other
+  The links of YouTube and TikTok, and whatever their players open, go to their
+  apps or to the device's browser. Other web links open in Safari over the app; other
   schemes (mail, an app's redirect address) only when CueVote's own page asks.
 - The bridge (`window.webkit.messageHandlers.cuevote`, see
   `cuevote-client/src/utils/nativeBridge.js`) answers only CueVote's main
@@ -134,5 +134,8 @@ counts, as on the website: the Terms let people in from 16 on.
 - YouTube plays in its privacy-enhanced mode, without personalized ads
   (`PRIVACY_PLAYER` in `cuevote-client/src/utils/youtubePlayer.js`). `PrivacyInfo.xcprivacy`
   and the answers in App Store Connect say "no tracking" because of that.
+- TikTok has no such mode. In a WKWebView its player can keep no cookies, and it
+  loads only for somebody who has agreed to it on this device. Check the answers
+  in App Store Connect before the first version whose channels play TikToks.
 - No background modes and no Picture in Picture: YouTube does not play on
   when the app leaves the screen.

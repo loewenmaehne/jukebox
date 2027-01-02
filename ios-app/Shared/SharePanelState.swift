@@ -101,7 +101,7 @@ struct ShareWording {
         case .waiting: String(localized: "The video is waiting for the host in the channel {channel}.", bundle: bundle)
         case .refused: String(localized: "The channel {channel} does not take this video.", bundle: bundle)
         case .tooSoon: String(localized: "That was too fast. Please wait a moment.", bundle: bundle)
-        case .noLink: String(localized: "This is not a link to a YouTube video.", bundle: bundle)
+        case .noLink: String(localized: "This is not a link to a video on YouTube or TikTok.", bundle: bundle)
         case .offline: String(localized: "CueVote cannot be reached right now. Please share the video again in a moment.", bundle: bundle)
         case .noChannel: String(localized: "You are not in a channel right now. Open CueVote and choose one. The video is waiting there.", bundle: bundle)
         }

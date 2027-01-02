@@ -6,6 +6,6 @@
 "The video is waiting for the host in the channel {channel}." = "De video wacht in het kanaal {channel} op de host.";
 "The channel {channel} does not take this video." = "Het kanaal {channel} neemt deze video niet aan.";
 "That was too fast. Please wait a moment." = "Dat ging te snel. Wacht even.";
-"This is not a link to a YouTube video." = "Dit is geen link naar een YouTube-video.";
+"This is not a link to a video on YouTube or TikTok." = "Dit is geen link naar een video op YouTube of TikTok.";
 "CueVote cannot be reached right now. Please share the video again in a moment." = "CueVote is nu niet bereikbaar. Deel de video straks nog een keer.";
 "You are not in a channel right now. Open CueVote and choose one. The video is waiting there." = "Je bent nu niet in een kanaal. Open CueVote en kies er een. De video wacht daar.";
