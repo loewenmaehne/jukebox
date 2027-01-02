@@ -2096,6 +2096,11 @@ function RoomBody() {
     callPlayer('pauseVideo');
   }, [holdEntry, callPlayer, letWait, endWaitForAd]);
 
+  // As the queue runs dry, this is decided before the page is drawn: without a
+  // title it hides the player, which would vanish for a moment.
+  useLayoutEffect(() => {
+    if (isPlayerReady && !previewTrack && !currentTrack) waitsForAdvertisement(null);
+  }, [isPlayerReady, currentTrack, previewTrack, waitsForAdvertisement]);
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current) return;
     const track = previewTrack || currentTrack;
