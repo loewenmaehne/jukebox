@@ -440,8 +440,11 @@ describe('the daily renewal of the stored videos', () => {
         store(2);
         const room = load(sleeping({ currentTrack: track(1), queue: [1, 2].map((n) => track(n)), isPlaying, progress: 30 }), { watched });
         const [viewer] = room.clients;
+        db.updateLobbyPreview(room.id, { title: 'Old 1', fetched_at: unixNow() });
+        const lobby = () => [room.getSummary().currentTrack, JSON.parse(db.getRoom(room.id).lobby_preview)].map((card) => card && card.title);
         plays(2);
         assert.equal((await run({ loaded: [room] })).waiting, 1);
+        assert.deepEqual(lobby(), [null, null], 'nor does the lobby show it');
         assert.deepEqual([room.state.currentTrack.videoId, idsOf(room.state.queue)], [videoId(1), videoIds(1, 2)]);
         room.flushBroadcast();
         assert.deepEqual([room.waitsForCheck(), viewer?.sent.at(-1).payload.currentTrack], [true, watched ? null : undefined]);
@@ -453,6 +456,7 @@ describe('the daily renewal of the stored videos', () => {
         await waitFor(() => !room.waitsForCheck(), { what: 'the answer' });
         assert.deepEqual(asked.map(([first]) => first), videoIds(1));
         assert.deepEqual([room.state.currentTrack.videoId, room.state.isPlaying, room.currentPosition()], [videoId(1), isPlaying, 30]);
+        assert.deepEqual(lobby(), ['Old 1', 'Old 1']);
         delete youtube[videoId(1)];
       }
     });

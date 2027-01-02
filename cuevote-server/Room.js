@@ -765,10 +765,11 @@ class Room {
         return provider === 'apple' || !!password;
     }
 
-    // The playing track, if the lobby may show it. A programme's videos are for
-    // the people in its private channel, and may be unlisted ones.
+    // The playing track, if the lobby may show it. One that waits for YouTube
+    // is shown to nobody yet (shownState). A programme's videos are for the
+    // people in its private channel, and may be unlisted ones.
     lobbyTrack() {
-        const track = this.state.currentTrack;
+        const track = this.shownState().currentTrack;
         return track && !track.programmeId && !Room.hidesTrackInLobby(this.metadata) ? track : null;
     }
 
@@ -1052,6 +1053,7 @@ class Room {
         this.setTrackPosition(this.state.progress || 0);
         const { currentTrack, isPlaying, progress } = this.state;
         this.broadcastDelta({ currentTrack, isPlaying, progress });
+        this.persistLobbyPreview();
     }
 
     // Once a second while the current track waits (tick). Its clock stands
@@ -3979,7 +3981,9 @@ class Room {
             this.dropCurrentTrack();
         } else if (!this.waitsForCheck()) {
             this.noteWhetherChecked(currentTrack);
-            if (this.waitsForCheck()) this.broadcastDelta({ currentTrack, isPlaying, progress });
+            if (!this.waitsForCheck()) return;
+            this.broadcastDelta({ currentTrack, isPlaying, progress });
+            this.persistLobbyPreview();
         }
     }
 
