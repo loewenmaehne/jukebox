@@ -71,6 +71,10 @@ const OVER = 'over';
 // over much sooner. What lacks a connection is no advertisement
 // (lacksConnection), and neither is a player that reports an error.
 const ADVERTISING_MS = 3 * 60 * 1000;
+// A video whose clock nobody has looked at yet (clockRef), and the shortest time
+// between two looks that tells whether it runs.
+const NEW_CLOCK = { looks: [], runs: false, stood: 0 };
+const ENOUGH_TO_TELL_MS = 500;
 // Whoever waits for a video that long reads that it does not start here.
 const LINE_AFTER_MS = 45 * 1000;
 
@@ -1350,17 +1354,42 @@ function RoomBody() {
   // How far this device may be from the room (placeInRoom), and its jumps to
   // where the room is.
   const placeInRoomRef = useRef(NEW_DEVICE);
-  // The video's time as the player told it in the last seconds: { at, here }[],
-  // since it says that it plays and was last sent anywhere. Where it stands
-  // still, an advertisement can be on in the middle of the video, and a jump to
-  // the room has to wait for its end. `since`: when it stood still first.
-  const clockRef = useRef({ looks: [], since: null });
-  const clockRuns = useCallback(() => {
-    const clock = clockRef.current;
-    const [first, , last] = clock.looks;
-    const runs = !!last && Math.abs(last.here - first.here) > (last.at - first.at) / 2000;
-    clock.since = runs ? null : clock.since ?? Date.now();
-    return runs || Date.now() - clock.since > ADVERTISING_MS;
+  // The video's own clock. While an advertisement is on in the middle of a
+  // video, the player says that it plays, and only this clock stands still
+  // (ADVERTISING_MS). So the page looks at it every second, and sends the
+  // player nowhere before it has found the clock running since the video was
+  // given or last sent anywhere (`runs`). A pause leaves that as it was: an
+  // advertisement that was stopped goes on with the next Play. `looks`: the
+  // last three, { at, here }[]; `stood`: for how long by now the player has said
+  // that it plays while the clock stood still.
+  const clockRef = useRef(NEW_CLOCK);
+  const lookAtClock = useCallback((state = playerRef.current?.getPlayerState?.()) => {
+    const { looks, runs, stood } = clockRef.current;
+    if (state !== YouTubeState.PLAYING) {
+      clockRef.current = { looks: [], runs, stood };
+      return;
+    }
+    const last = looks[looks.length - 1];
+    const now = { at: Date.now(), here: playerRef.current?.getCurrentTime?.() || 0 };
+    if (last && now.at - last.at < ENOUGH_TO_TELL_MS) return;
+    const seen = [...looks.slice(-2), now];
+    // The player counts on by itself for up to a second after the last news of
+    // its video: that alone must not pass for a clock that runs.
+    const moved = (from) => Math.abs(now.here - from.here) > (now.at - from.at) / 2000;
+    if (last && !(moved(last) && moved(seen[0]))) clockRef.current = { looks: seen, runs: false, stood: stood + now.at - last.at };
+    else clockRef.current = seen.length === 3 ? { looks: seen, runs: true, stood: 0 } : { looks: seen, runs, stood };
+  }, []);
+  // One look more as the video stops: what began since the last one counts.
+  const stopClock = useCallback((state) => {
+    lookAtClock(state);
+    clockRef.current = { ...clockRef.current, looks: [] };
+  }, [lookAtClock]);
+  // Whether an advertisement can be on, also in a player that is paused. A
+  // video that stands here cued has not begun, and one that is over has none.
+  const mayAdvertise = useCallback(() => {
+    const state = playerRef.current?.getPlayerState?.();
+    const { runs, stood } = clockRef.current;
+    return state !== YouTubeState.CUED && state !== YouTubeState.ENDED && !runs && stood < ADVERTISING_MS;
   }, []);
   // Where the video was at the last look (followRoom), or where the page sent it
   // since. The first time somebody moves it in the player itself and it goes
@@ -1373,14 +1402,15 @@ function RoomBody() {
   }, []);
   const jumpTo = useCallback((seconds) => {
     noteSentTo(currentTrackRef.current, seconds, true);
-    clockRef.current.looks = [];
+    clockRef.current = NEW_CLOCK;
     playerRef.current?.seekTo?.(seconds, true);
   }, [noteSentTo]);
   const pausePlayer = useCallback(() => {
     // What stood still is behind for that, not for a slow jump.
     placeInRoomRef.current = { ...placeInRoomRef.current, from: null };
+    stopClock();
     callPlayer('pauseVideo');
-  }, [callPlayer]);
+  }, [callPlayer, stopClock]);
   const viewerPlays = useCallback((plays, roomPlayed) => {
     if (previewTrackRef.current) { // Says nothing about the room's song.
       setIsPreviewPaused(!plays);
@@ -1440,7 +1470,7 @@ function RoomBody() {
     clearTimeout(givenRef.current?.doubt);
     givenRef.current = { method, video, start, tries, videoId: video.videoId ?? video, answered: false };
     if (method === 'loadVideoById') loadRef.current = { since: Date.now(), failed: false };
-    clockRef.current = { looks: [], since: null };
+    clockRef.current = NEW_CLOCK;
     // YouTube's player keeps the speed somebody set for a preview.
     const player = playerRef.current;
     if (!previewTrackRef.current && player?.getPlaybackRate?.() !== 1) player?.setPlaybackRate?.(1);
@@ -1700,6 +1730,7 @@ function RoomBody() {
             const itsVideo = !!given && heldVideoId(event.target) === given.videoId;
             if (itsVideo) given.answered = true;
             if ([YouTubeState.BUFFERING, YouTubeState.PLAYING, YouTubeState.CUED].includes(state)) clearTimeout(given?.doubt);
+            if (state === YouTubeState.PAUSED) stopClock(YouTubeState.PLAYING); // Until now it played.
             if (state !== YouTubeState.UNSTARTED && state !== YouTubeState.BUFFERING) loadRef.current = null;
             else loadRef.current ??= { since: Date.now(), failed: false };
             // A video that is over for the room stays still, also when its
@@ -1801,7 +1832,7 @@ function RoomBody() {
               // device is on now, and plays with the room.
               if (plays && isEntry && (isPlayingRef.current || (tapped && !roomPlayed))) {
                 const now = entrySeekPosition(currentTrackRef.current, livePositionRef.current());
-                if (tapped || Math.abs(event.target.getCurrentTime() - now) > AWAY_S) jumpTo(now);
+                if (!mayAdvertise() && (tapped || Math.abs(event.target.getCurrentTime() - now) > AWAY_S)) jumpTo(now);
               }
             }, comes ? ANSWER_MS : Math.max(ANSWER_MS - (Date.now() - calledAtRef.current), AFTERMATH_MS));
           },
@@ -1843,7 +1874,7 @@ function RoomBody() {
       probe.onerror = () => { probe.remove(); failed(); };
       document.head.appendChild(probe);
     }, failed);
-  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap]);
+  }, [loadYouTubeAPI, sendMessage, hasConsent, captionsEnabled, languageRef, callSound, volumeRef, isMutedRef, isPlayingRef, isOwnerRef, programmeEntryRef, switchedOnRef, entryLoaded, livePositionRef, hasFullscreenOverlayRef, wantsPlayRef, tellsRoomTrack, forgetViewerDid, callPlayer, giveVideo, pausePlayer, jumpTo, forgetVideo, viewerPlays, switchOnByTap, stopClock, mayAdvertise]);
 
   const [playerNumber, setPlayerNumber] = useState(1); // A new number builds a new player.
   const [awaitsPlayer, setAwaitsPlayer] = useState(false); // One is being built, or is there.
@@ -2039,7 +2070,9 @@ function RoomBody() {
       if (state !== YouTubeState.PLAYING && state !== YouTubeState.PAUSED) return;
     }
     const wanted = isEntry ? entrySeekPosition(track, livePositionRef.current()) : roomPositionNow(progressRef, progressAtRef, true);
-    if (state === YouTubeState.PLAYING && !starts && !clockRuns()) return;
+    // Not as the video goes on after a pause either: it follows once its clock
+    // runs, at one of the next looks.
+    if (mayAdvertise()) return;
     const look = lastLookRef.current;
     const wasMoved = look?.trackId === track.id && look.at >= placeInRoomRef.current.movedAt && wasMovedHere(look, localProgress);
     lastLookRef.current = { trackId: track.id, here: localProgress, at: Date.now() };
@@ -2053,7 +2086,7 @@ function RoomBody() {
       lastLookRef.current = null;
       playerRef.current?.seekTo?.(wanted, true);
     }
-  }, [progressRef, progressAtRef, switchedOnRef, isLocallyPausedRef, playerVisibleRef, entryLoaded, livePositionRef, jumpTo, loadSongRef, loadEntryRef, waitForView, wantsPlayRef, hasFullscreenOverlayRef, clockRuns]);
+  }, [progressRef, progressAtRef, switchedOnRef, isLocallyPausedRef, playerVisibleRef, entryLoaded, livePositionRef, jumpTo, loadSongRef, loadEntryRef, waitForView, wantsPlayRef, hasFullscreenOverlayRef, mayAdvertise]);
 
   // A block goes on while its owner pauses the room, and while a page lies
   // over the player here. As the room plays again the server tells where the
@@ -2139,19 +2172,17 @@ function RoomBody() {
   }, [isPlayerReady, songId, wantsPlay, viewerActs, hasFullscreenOverlay, programmeEntry, previewTrack, switchedOn, pausePlayer, callPlayer, playerVisibleRef, askedNow, waitForView]);
 
   useEffect(() => {
+    if (!isPlayerReady || previewTrack) return undefined;
+    const interval = setInterval(() => lookAtClock(), 1000);
+    return () => clearInterval(interval);
+  }, [isPlayerReady, previewTrack, lookAtClock]);
+  useEffect(() => {
     if (!isPlayerReady || !playerRef.current || !isPlaying || previewTrack) return;
-    let seconds = 0;
     const interval = setInterval(() => {
       const state = playerRef.current?.getPlayerState?.();
-      const { looks } = clockRef.current;
-      if (state === YouTubeState.PLAYING) looks.push({ at: Date.now(), here: playerRef.current.getCurrentTime?.() || 0 });
-      else looks.length = 0;
-      if (looks.length > 3) looks.shift();
-      seconds += 1;
-      if (seconds % 5) return;
       // While a video still starts, a jump would only begin that again.
       if (state !== YouTubeState.UNSTARTED && state !== YouTubeState.BUFFERING) followRoom();
-    }, 1000);
+    }, 5000);
     return () => clearInterval(interval);
   }, [isPlayerReady, isPlaying, previewTrack, followRoom]);
 
@@ -2178,9 +2209,9 @@ function RoomBody() {
     setIsLocallyPaused(false);
     setIsLocallyPlaying(!isPlayingRef.current);
     if (!playerRef.current) return;
-    jumpTo(entrySeekPosition(currentTrackRef.current, livePosition()));
+    if (!mayAdvertise()) jumpTo(entrySeekPosition(currentTrackRef.current, livePosition()));
     callPlayer('playVideo');
-  }, [isPlayingRef, livePosition, jumpTo, callPlayer]);
+  }, [isPlayingRef, livePosition, jumpTo, callPlayer, mayAdvertise]);
 
   // Whoever listened from another tab finds the channel silent there, and
   // reads here why, once per visit, after more than a glance at another tab.
@@ -2807,6 +2838,9 @@ function RoomBody() {
       // A song that waits loads where the room is by then, and the one before
       // it, which the player still holds, stays where it is.
       if (loadedEntryRef.current === OVER) return;
+      // Where the clock was seen to stand still, an advertisement can be on:
+      // the video goes there after it (followRoom).
+      if (clockRef.current.stood > 1000 && mayAdvertise()) return;
       // In a paused room it is no jump: until the room plays, the player
       // stands still, and that is no sign of a slow device (placeInRoom). A
       // seek leaves only a paused video still. One that is over here, or never
