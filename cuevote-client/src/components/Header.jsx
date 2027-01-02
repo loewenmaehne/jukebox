@@ -51,6 +51,9 @@ export function Header({
   // logo of that row, for the room's sums.
   logoRow = true,
   logoRowRef,
+  // A phone held sideways: a low window, so its header is one row, and the
+  // room has YouTube's logo beside its suggest field.
+  sideways = false,
   // Phones: the channel's name, and whether this device has a player view
   // besides the playlist and the library.
   channelName,
@@ -380,18 +383,30 @@ export function Header({
     </button>
   );
 
-  // The views of the room on a phone: the player where this device has one
-  // (three tabs get no icons, they would not fit), the playlist, the library.
+  // The views of the room on a phone: the player where this device has one,
+  // the playlist, the library. Icons only where they fit: not with three
+  // tabs, and not in the one row of a phone held sideways.
+  const hasTabIcons = !hasPlayerView && !sideways;
   const phoneTabs = [
     ...(hasPlayerView ? [{ value: "default", label: t('header.player') }] : []),
-    { value: "playlist", label: t('header.playlist'), icon: hasPlayerView ? undefined : List },
-    { value: "library", label: t('header.library'), icon: hasPlayerView ? undefined : Library },
+    { value: "playlist", label: t('header.playlist'), icon: hasTabIcons ? List : undefined },
+    { value: "library", label: t('header.library'), icon: hasTabIcons ? Library : undefined },
   ];
   const selectPhoneTab = (view) => {
     if (view === "default") onClosePlaylist?.();
     else if (view === "playlist") onPlaylist();
     else onLibrary();
   };
+  const phoneViews = (
+    <SegmentedControl
+      labelledBy="room-channel-name"
+      options={phoneTabs}
+      value={mode || "default"}
+      onChange={selectPhoneTab}
+      size={sideways || phoneTabs.length > 2 ? "sm" : "md"}
+      wrap
+    />
+  );
   const phoneIconButton = "keep-open cv-hit flex h-9 w-9 flex-none items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 ease-cv active:scale-90";
 
   const userIdentity = isSignedIn(user) ? (
@@ -481,15 +496,18 @@ export function Header({
           280 px and at large text sizes (rem, so a larger root font counts
           as a narrower row): under 21.5rem the wordmark makes way for the
           name (screen readers still find it), and where the name would get
-          less than 3rem the buttons move to a second row of their own. */}
+          less than 3rem the buttons move to a second row of their own.
+          Held sideways the row has the tabs as well, between the name and
+          the buttons, and the wordmark makes way for them. */}
       <div className="md:hidden [container-type:inline-size]">
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           {leaveButton}
-          <div className="flex-none [@container(max-width:21.49rem)]:sr-only">{wordmark}</div>
-          <div className="ml-2 min-w-[3rem] flex-1 leading-tight [@container(max-width:21.49rem)]:ml-0.5">
+          <div className={sideways ? "sr-only" : "flex-none [@container(max-width:21.49rem)]:sr-only"}>{wordmark}</div>
+          <div className={`min-w-[3rem] flex-1 leading-tight ${sideways ? "ml-0.5" : "ml-2 [@container(max-width:21.49rem)]:ml-0.5"}`}>
             <p id="room-channel-name" dir="auto" title={channelName} className="cv-bidi truncate text-sm font-semibold text-ink">{channelName}</p>
             {!showYouTubeAttribution && <span className="block truncate text-[11px] font-semibold leading-4 text-orange-400">Apple Music</span>}
           </div>
+          {sideways && <div className="mx-1 flex-none">{phoneViews}</div>}
           <div className="ml-auto flex flex-none items-center gap-1">
             <button
               onClick={onShare}
@@ -523,16 +541,7 @@ export function Header({
             {userIdentity}
           </div>
         </div>
-        <div className="mt-2 mb-0.5">
-          <SegmentedControl
-            labelledBy="room-channel-name"
-            options={phoneTabs}
-            value={mode || "default"}
-            onChange={selectPhoneTab}
-            size={phoneTabs.length > 2 ? "sm" : "md"}
-            wrap
-          />
-        </div>
+        {!sideways && <div className="mt-2 mb-0.5">{phoneViews}</div>}
       </div>
 
       {/* YouTube's logo in a row of its own, at the end of a phone's header:
@@ -763,6 +772,7 @@ Header.propTypes = {
   showYouTubeAttribution: PropTypes.bool,
   logoRow: PropTypes.bool,
   logoRowRef: PropTypes.func,
+  sideways: PropTypes.bool,
   onFullscreenOverlay: PropTypes.func,
   channelName: PropTypes.string,
   hasPlayerView: PropTypes.bool,

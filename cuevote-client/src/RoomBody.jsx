@@ -10,6 +10,7 @@ import { ConsentContext } from './contexts/ConsentContextValue.js';
 import { Language } from './contexts/LanguageContext';
 import { Header } from "./components/Header";
 import { SuggestSongForm } from "./components/SuggestSongForm";
+import { YouTubeLogo } from "./components/YouTubeLogo";
 import { Player } from "./components/Player";
 import { AppleMusicHostPlayer } from "./components/AppleMusicHostPlayer";
 import { AppleContentNotice } from "./components/AppleContentNotice";
@@ -455,10 +456,17 @@ function RoomBody() {
   // TV always defaults to Fullscreen (CinemaMode), unless manually exited
   const isAnyPlaylistView = isVenueMode || localPlaylistView;
 
-  const [isCinemaMode, setIsCinemaMode] = useState(() => {
+  const [previewTrack, setPreviewTrack] = useState(null);
+  const [wantsCinema, setIsCinemaMode] = useState(() => {
     if (typeof window === 'undefined') return false;
     return deviceDetection.isTV() || ((deviceDetection.isMobile() && !deviceDetection.isTablet()) && window.matchMedia("(orientation: landscape)").matches);
   });
+  // Cinema mode gives the window to a video and leaves out the header. A
+  // phone on its side that shows only the list has no video: it keeps the
+  // header, with the way out of the channel and with YouTube's logo, which
+  // belongs on every page that shows YouTube's content. A preview is a video.
+  const isPhone = deviceDetection.isMobile() && !deviceDetection.isTablet();
+  const isCinemaMode = wantsCinema && !(isPhone && isAnyPlaylistView && !previewTrack);
 
   // Force exit cinema mode when Venue Mode is activated
   useEffect(() => {
@@ -478,6 +486,9 @@ function RoomBody() {
   // room laid out for one hand: the suggest field sits at the bottom of the
   // screen, always there, and the playback controls sit right above it.
   const isPhoneLayout = useMediaQuery('(max-width: 767px)') && !isCinemaMode;
+  // A phone on its side with the list, below md: a low window. Its header is
+  // one row (Header.jsx), and YouTube's logo stands beside the suggest field.
+  const isOnSide = isPhoneLayout && wantsCinema;
 
   // What the room's list shows of the programme to this viewer
   // (utils/programme.js), and how the owner reaches the editor from it.
@@ -1003,8 +1014,9 @@ function RoomBody() {
   // Back closes the share dialog, the settings, the programme and the owner's
   // lists before it leaves the channel, as it does a sheet: the Android app
   // answers its back button with the page's history (useSheetHistory). The
-  // share dialog sits in the header, which a phone turned on its side does not
-  // show: there it waits, without an entry that Back would close unseen.
+  // share dialog sits in the header, which cinema mode does not show (a phone
+  // turned on its side with a video): there it waits, without an entry that
+  // Back would close unseen.
   useSheetHistory(showQRModal && !isCinemaMode, () => setShowQRModal(false));
   useSheetHistory(showSettings, () => setShowSettings(false));
   useSheetHistory(programmeOpen, closeProgrammePage);
@@ -1023,7 +1035,6 @@ function RoomBody() {
   useEffect(() => {
     setIsLocallyPlaying(false);
   }, [isPlaying, playsTold]);
-  const [previewTrack, setPreviewTrack] = useState(null);
   // const [user, setUser] = useState(null); // Now from Context
   const [progress, setProgress] = useState(0);
   const [playbackError, setPlaybackError] = useState(null); // New State: Track playback errors
@@ -1075,8 +1086,9 @@ function RoomBody() {
   // room's own (280x400): the phone layout is built and checked down to this
   // size (the header, the tabs, the rows and the bars wrap or shrink instead
   // of leaving the screen). A phone with a large display size is that narrow,
-  // and nobody can widen it. The player keeps its 200x200.
-  const isWindowTooSmall = isMeasured && (isCinemaMode
+  // and nobody can widen it. The player keeps its 200x200. A phone on its side
+  // is never 400 px high: with the list alone it keeps cinema mode's minimum.
+  const isWindowTooSmall = isMeasured && (wantsCinema
     ? windowWidth < 200 || windowHeight < 200 + CINEMA_EDGE
     : windowWidth < 280 || windowHeight < 400);
 
@@ -1092,13 +1104,15 @@ function RoomBody() {
 
     // Check initially
     let isLandscape = inLandscape();
-    if (isLandscape && !isCinemaMode) {
+    if (isLandscape && !wantsCinema) {
       setIsCinemaMode(true);
     }
 
     // Auto-Enter Cinema Mode in Landscape, Auto-Exit in Portrait
     const handleTurn = () => {
-      if (inLandscape() === isLandscape) return;
+      // A keyboard turns nothing: on its side with the list, a phone has a
+      // field to type into as well.
+      if (isKeyboardUp() || inLandscape() === isLandscape) return;
       isLandscape = !isLandscape;
       setIsCinemaMode(isLandscape);
     };
@@ -1110,7 +1124,7 @@ function RoomBody() {
       mediaQuery.removeEventListener("change", handleTurn);
       phoneTurnsRef.current = null;
     };
-  }, [isCinemaMode]);
+  }, [wantsCinema]);
 
   // Smart Bar Logic: Intercept visibility changes to enforce TOS
   // Smart Bar Logic: Intercept visibility changes to enforce TOS
@@ -1217,9 +1231,11 @@ function RoomBody() {
   const roomForRequests = (header) => windowHeight - header - (listBeside ? 0 : 200) - bottomBarHeight - requestsBottom - remToPx(9.25);
   const fitsWithRow = roomForRequests(rowMayGo ? headerBare + LOGO_ROW : headerHeight) >= 0;
   const fitsWithLogo = rowMayGo && windowWidth >= 215 + remToPx(8.25) && roomForRequests(headerBare) >= 4;
-  const requestsFit = isAnyPlaylistView || (requestsWait && (fitsWithRow || fitsWithLogo));
-  // Not in cinema mode: the video fills the window there. Nor above a keyboard.
-  const requestsShow = requestsWait && requestsFit && !isCinemaMode && !aboveKeyboard;
+  // Not in cinema mode: the video fills the window there. A phone on its side
+  // is too low for the card with the list as well.
+  const requestsFit = !wantsCinema && (isAnyPlaylistView || (requestsWait && (fitsWithRow || fitsWithLogo)));
+  // Nor above a keyboard.
+  const requestsShow = requestsWait && requestsFit && !aboveKeyboard;
   const logoInCard = requestsShow && !isAnyPlaylistView && !fitsWithRow;
   const barAlone = previewTrack ? previewBarHeight : Math.min(controlsHeight, remToPx(5.375) + 1);
   const pageBare = headerBare + minVideoHeight + barAlone + bottomBarHeight;
@@ -3134,9 +3150,10 @@ function RoomBody() {
       // header, the suggest bar at its end (cv-suggest-bar), instead of cutting
       // off the playback controls. Elsewhere the playback controls float over
       // the bottom edge and the room leaves them room, as it does everywhere
-      // for the bar of a preview.
+      // for the bar of a preview. A phone on its side has no status bar over
+      // the page: the header's room for one (.is-mobile) goes to the list.
       style={isPhoneLayout
-        ? { position: 'fixed', left: 0, right: 0, top: 'var(--vv-top, 0px)', height: 'var(--vv-height, 100dvh)', paddingBottom: isAnyPlaylistView ? 0 : `${previewBarHeight}px` }
+        ? { position: 'fixed', left: 0, right: 0, top: 'var(--vv-top, 0px)', height: 'var(--vv-height, 100dvh)', paddingBottom: isAnyPlaylistView ? 0 : `${previewBarHeight}px`, ...(isOnSide && { '--sat': 'max(env(safe-area-inset-top, 0px), 0.375rem)' }) }
         : (isCinemaMode || isAnyPlaylistView ? undefined : { paddingBottom: isQueueMinimized || isBeside ? `${belowVideo}px` : `max(8rem, ${belowVideo}px)` })}
     >
       {/* The room is there, the connection is not: one line under the header.
@@ -3150,8 +3167,9 @@ function RoomBody() {
         <div ref={setHeaderBar} className={`${headerSticks ? "sticky top-0" : "relative"} ${headerSticks && !isAnyPlaylistView ? "animate-in fade-in duration-200 motion-reduce:animate-none" : ""} z-[55] bg-page/95 backdrop-blur-md border-b border-line group-data-[tight]/room:hidden`}>
           <Header
             showYouTubeAttribution={!isAppleRoom}
-            logoRow={!logoInCard && !lowForLogo}
+            logoRow={!logoInCard && !lowForLogo && !isOnSide}
             logoRowRef={setLogoRow}
+            sideways={isOnSide}
             onGoHome={() => navigate("/")}
             onShowSuggest={setShowSuggest}
             user={user}
@@ -3623,14 +3641,22 @@ function RoomBody() {
         )
       }
       {/* Phones: the suggest field, always at the bottom and within reach of
-          the thumb. A preview's own bar takes the bottom edge meanwhile. */}
+          the thumb. A preview's own bar takes the bottom edge meanwhile.
+          On a phone's side YouTube's logo stands at the end of the field's
+          row, at the height of the field: the header's one row has no room
+          for it, and a row of its own would take a row of the list. */}
       {isPhoneLayout && (
         <div
           ref={setBottomBar}
-          className={`cv-suggest-bar sticky bottom-0 flex-none z-[55] border-t border-line bg-page/95 px-3 pt-2 backdrop-blur-md ${previewTrack ? "hidden" : ""}`}
+          className={`cv-suggest-bar sticky bottom-0 flex-none z-[55] border-t border-line bg-page/95 px-3 pt-2 backdrop-blur-md ${previewTrack ? "hidden" : ""} ${isOnSide ? "grid grid-cols-[minmax(0,1fr)_auto]" : ""}`}
           style={{ paddingBottom: 'calc(0.5rem + var(--bar-safe-bottom, var(--sab)))' }}
         >
           {suggestForm(true)}
+          {isOnSide && !isAppleRoom && (
+            <div className="-me-3 ms-3 flex h-11 items-center">
+              <YouTubeLogo />
+            </div>
+          )}
         </div>
       )}
       {/* The settings cover a notice, and its time runs in a hidden tab too. */}
