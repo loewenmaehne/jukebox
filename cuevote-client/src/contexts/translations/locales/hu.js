@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "Élőben tartja a csatornádat — automatikusan lejátssza a könyvtárad kevert számait, ha a sor üres.",
 		"venueMode": "Buli mód",
 		"venueModeTooltip": "Buli mód: a vendégek csak a listát látják (nincs videó)",
+		"listBeside": "Lista a videó mellett",
+		"listBesideTooltip": "A videótól jobbra látszik, mi következik, mozi módban és a tévén is. A saját eszközén bárki elrejtheti a listát.",
 		"allowPrelisten": "Előhallgatás engedélyezése",
 		"allowVoting": "Szavazás engedélyezése",
 		"ownerBypassRules": "A tulajdonos megkerüli a szabályokat",

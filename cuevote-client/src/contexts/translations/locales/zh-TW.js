@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "保持頻道直播 — 佇列為空時自動從媒體庫中隨機播放。",
 		"venueMode": "派對模式",
 		"venueModeTooltip": "派對模式：訪客僅看播放清單（無影片）",
+		"listBeside": "在影片旁顯示清單",
+		"listBesideTooltip": "影片右側會顯示接下來播放的內容，劇院模式和電視上也一樣。每個人都可以在自己的裝置上隱藏清單。",
 		"allowPrelisten": "允許試聽",
 		"allowVoting": "允許投票",
 		"ownerBypassRules": "房主忽略規則",

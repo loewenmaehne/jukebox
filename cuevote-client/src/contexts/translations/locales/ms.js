@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "Pastikan saluran anda kekal live — main secara rawak dari pustaka apabila barisan kosong.",
 		"venueMode": "Mod Parti",
 		"venueModeTooltip": "Mod Parti: Tetamu hanya lihat senarai (Tiada Video)",
+		"listBeside": "Senarai di sebelah video",
+		"listBesideTooltip": "Yang seterusnya dipaparkan di sebelah kanan video, juga dalam mod pawagam dan di TV. Setiap orang boleh menyembunyikan senarai pada peranti sendiri.",
 		"allowPrelisten": "Benarkan Pradengar",
 		"allowVoting": "Benarkan Undi",
 		"ownerBypassRules": "Pemilik Abai Peraturan",

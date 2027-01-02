@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "Jaga kanal Anda tetap live — otomatis memutar acak dari pustaka saat antrean kosong.",
 		"venueMode": "Mode Pesta",
 		"venueModeTooltip": "Mode Pesta: Tamu hanya lihat playlist (Tanpa Video)",
+		"listBeside": "Daftar di samping video",
+		"listBesideTooltip": "Yang berikutnya tampil di sebelah kanan video, juga dalam mode bioskop dan di TV. Setiap orang bisa menyembunyikan daftar di perangkatnya sendiri.",
 		"allowPrelisten": "Izinkan Pradengar",
 		"allowVoting": "Izinkan Voting",
 		"ownerBypassRules": "Pemilik Abaikan Aturan",

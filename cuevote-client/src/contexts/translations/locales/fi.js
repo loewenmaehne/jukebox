@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "Pitää kanavasi livenä — soittaa automaattisesti sekoitettuja kappaleita kirjastostasi jonon tyhjentyessä.",
 		"venueMode": "Juhlatila",
 		"venueModeTooltip": "Juhlatila: vieraat näkevät vain soittolistan (ei videota)",
+		"listBeside": "Lista videon vieressä",
+		"listBesideTooltip": "Videon oikealla puolella näkyy, mitä tulee seuraavaksi, myös elokuvatilassa ja televisiossa. Jokainen voi piilottaa listan omalla laitteellaan.",
 		"allowPrelisten": "Salli esikuuntelu",
 		"allowVoting": "Salli äänestys",
 		"ownerBypassRules": "Omistaja ohittaa säännöt",

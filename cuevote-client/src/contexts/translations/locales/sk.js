@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "Udržuje kanál živý — automaticky prehráva náhodné skladby z knižnice, keď je fronta prázdna.",
 		"venueMode": "Párty režim",
 		"venueModeTooltip": "Párty režim: hostia vidia iba zoznam skladieb (žiadne video)",
+		"listBeside": "Zoznam vedľa videa",
+		"listBesideTooltip": "Vpravo vedľa videa vidno, čo bude nasledovať, aj v režime kina a na televízore. Každý si môže zoznam na svojom zariadení skryť.",
 		"allowPrelisten": "Povoliť predposluch",
 		"allowVoting": "Povoliť hlasovanie",
 		"ownerBypassRules": "Majiteľ obchádza pravidlá",

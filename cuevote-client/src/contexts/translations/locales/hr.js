@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "Drži kanal uživo — automatski pušta nasumične pjesme iz vaše knjižnice kada je red prazan.",
 		"venueMode": "Party način",
 		"venueModeTooltip": "Party način: gosti vide samo popis (bez videa)",
+		"listBeside": "Popis pokraj videa",
+		"listBesideTooltip": "Desno od videa vidi se što slijedi, i u kino načinu i na televizoru. Svatko može sakriti popis na svom uređaju.",
 		"allowPrelisten": "Dopusti preslušavanje",
 		"allowVoting": "Dopusti glasanje",
 		"ownerBypassRules": "Vlasnik zaobilazi pravila",

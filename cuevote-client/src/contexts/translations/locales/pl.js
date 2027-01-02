@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "Utrzymuje kanał na żywo — automatycznie odtwarza losowe utwory z biblioteki, gdy kolejka jest pusta.",
 		"venueMode": "Tryb imprezy",
 		"venueModeTooltip": "Tryb imprezy: goście widzą tylko playlistę (bez wideo)",
+		"listBeside": "Lista obok wideo",
+		"listBesideTooltip": "Po prawej stronie wideo widać, co będzie następne, także w trybie kinowym i na telewizorze. Każdy może ukryć listę na swoim urządzeniu.",
 		"allowPrelisten": "Zezwalaj na odsłuch",
 		"allowVoting": "Zezwalaj na głosowanie",
 		"ownerBypassRules": "Właściciel pomija zasady",

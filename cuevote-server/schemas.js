@@ -89,6 +89,7 @@ const UpdateSettingsPayload = z.object({
   maxQueueSize: z.number().int().min(0).max(1000).optional(),
   smartQueue: z.boolean().optional(),
   playlistViewMode: z.boolean().optional(),
+  listBesideVideo: z.boolean().optional(),
   suggestionMode: z.enum(['auto', 'manual']).optional(),
   ownerPopups: z.boolean().optional(),
   duplicateCooldown: z.number().int().min(0).max(1000).optional(),

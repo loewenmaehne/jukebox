@@ -31,7 +31,7 @@ const waiting = (videoId, by, more = {}) => ({
 // A party's settings. They leave room for the suggestions below.
 const SETTINGS = {
   suggestionsEnabled: true, musicOnly: true, maxDuration: 300, allowPrelisten: false, ownerBypass: false,
-  ownerQueueBypass: true, votesEnabled: false, smartQueue: false, ownerPopups: false, playlistViewMode: true,
+  ownerQueueBypass: true, votesEnabled: false, smartQueue: false, ownerPopups: false, playlistViewMode: true, listBesideVideo: true,
   maxQueueSize: 20, suggestionMode: 'manual', duplicateCooldown: 0, autoApproveKnown: true,
   autoRefill: false, captionsEnabled: true, requireLogin: false,
 };

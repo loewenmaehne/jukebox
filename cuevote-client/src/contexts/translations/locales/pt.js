@@ -170,6 +170,8 @@ export default {
 		"autoRefillTooltip": "Mantém o seu canal ao vivo — reproduz automaticamente faixas misturadas da sua biblioteca quando a fila está vazia.",
 		"venueMode": "Modo festa",
 		"venueModeTooltip": "Modo festa: convidados veem só a playlist (sem vídeo)",
+		"listBeside": "Lista ao lado do vídeo",
+		"listBesideTooltip": "À direita do vídeo aparece o que vem a seguir, também no modo cinema e na TV. Cada pessoa pode ocultar a lista no seu dispositivo.",
 		"allowPrelisten": "Pré-escuta",
 		"allowVoting": "Votação",
 		"ownerTools": "Ferramentas do dono",

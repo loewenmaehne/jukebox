@@ -170,6 +170,8 @@ export default {
 		"autoRefillTooltip": "Mantiene tu canal en vivo — reproduce automáticamente pistas mezcladas de tu biblioteca cuando la cola está vacía.",
 		"venueMode": "Modo fiesta",
 		"venueModeTooltip": "Modo fiesta: los invitados solo ven la lista (sin video)",
+		"listBeside": "Lista junto al video",
+		"listBesideTooltip": "A la derecha del video se ve lo que viene a continuación, también en modo cine y en la tele. Cada persona puede ocultar la lista en su dispositivo.",
 		"allowPrelisten": "Permitir pre-escucha",
 		"allowVoting": "Permitir votos",
 		"ownerTools": "Herramientas de dueño",

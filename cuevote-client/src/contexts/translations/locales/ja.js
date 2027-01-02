@@ -166,6 +166,8 @@ export default {
 		"autoRefillTooltip": "チャンネルをライブに — キューが空になるとライブラリからシャッフル再生します。",
 		"venueMode": "パーティーモード",
 		"venueModeTooltip": "パーティーモード：ゲストはプレイリストのみ表示（動画なし）",
+		"listBeside": "動画の横にリストを表示",
+		"listBesideTooltip": "次に再生される動画が右側に表示されます。シネマモードやテレビでも同じです。リストは各自の端末で隠せます。",
 		"allowPrelisten": "試聴を許可",
 		"allowVoting": "投票を許可",
 		"ownerBypassRules": "オーナーはルール無視",

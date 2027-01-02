@@ -92,8 +92,10 @@ function dropSecondPress(first) {
 // plays in another version than its music video says so in plain words, and
 // the open row says why. `narrow`: the row stands in a column as narrow as a
 // phone (the room's list beside the video) and is laid out as on a phone,
-// whatever the window's width. `dimmed`: a title that was played. Its words
-// and its surface step back; its picture stays as it is (VideoStill.jsx).
+// whatever the window's width. `forShow`: the row is only looked at (on a TV)
+// and has the number of its votes where the buttons are. `dimmed`: a title that
+// was played. Its words and its surface step back; its picture stays as it is
+// (VideoStill.jsx).
 export function Track({
   track,
   isActive,
@@ -120,6 +122,7 @@ export function Track({
   // or a removal (PlaylistView hides its floating button meanwhile).
   onConfirmingChange,
   narrow = false,
+  forShow = false,
   dimmed = false,
 }) {
   // Check prioritized status
@@ -263,8 +266,9 @@ export function Track({
   const similarId = useId();
   // A narrow row gives the cover's room to the title and the artist: with
   // less than 19.5rem inside the row (a phone narrower than 360 px, or large
-  // text) the cover goes. So does a video's still (ROW_STILL).
-  const coverBox = "h-12 w-12 flex-shrink-0 rounded-lg [@container(max-width:19.49rem)]:hidden";
+  // text) the cover goes, unless the row is without buttons. So does a video's
+  // still (ROW_STILL).
+  const coverBox = `h-12 w-12 flex-shrink-0 rounded-lg ${forShow ? "" : "[@container(max-width:19.49rem)]:hidden"}`;
   // A played title: one step quieter, and back in full under the pointer.
   const titleInk = dimmed && !isExpanded ? "text-ink-2 transition-colors duration-150 group-hover/played:text-ink" : "text-ink";
   const artistInk = dimmed && !isExpanded ? "text-ink-3 transition-colors duration-150 group-hover/played:text-ink-2" : "text-ink-2";
@@ -316,7 +320,7 @@ export function Track({
         {!isApple ? (
           // Without a title the data from YouTube is on its way: the server's
           // daily clean-up removed it with age. No picture until it is fresh.
-          <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={ROW_STILL} />
+          <VideoStill src={track.thumbnail || undefined} pending={!track.title} className={forShow ? "w-16" : ROW_STILL} />
         ) : !track.title ? (
           <div className={`skeleton bg-raised ${coverBox}`} aria-hidden="true" />
         ) : hasAppleConsent && track.thumbnail ? (
@@ -349,9 +353,11 @@ export function Track({
                   row with votes has no room for it on the right; so does every
                   row with less than 13.75rem inside (very large text). When
                   both are long, the artist keeps its room and this name gives
-                  way first. */}
+                  way first: in a column so much more readily that the artist
+                  does not lose a part of a pixel either, which would end it
+                  with "…". */}
               {suggester && (
-                <span className={`min-w-[3rem] max-w-[6.5rem] shrink-[100] items-center gap-1 text-xs text-ink-3 [@container(max-width:13.74rem)]:flex ${showVotes ? (narrow ? "flex" : "flex sm:hidden") : "hidden"}`}>
+                <span className={`min-w-[3rem] max-w-[6.5rem] items-center gap-1 text-xs text-ink-3 [@container(max-width:13.74rem)]:flex ${narrow ? "shrink-[100000]" : "shrink-[100]"} ${showVotes ? (narrow ? "flex" : "flex sm:hidden") : "hidden"}`}>
                   <UserRound size={12} className="flex-none" aria-hidden="true" />
                   <span dir="auto" className="cv-bidi truncate">{suggesterShort}</span>
                 </span>
@@ -386,7 +392,13 @@ export function Track({
         )}
         </button>
 
-        {showVotes && (
+        {showVotes && forShow && (
+          <span className={`flex flex-none items-center gap-1.5 whitespace-nowrap text-sm font-bold tabular-nums ${score > 0 ? "text-orange-400" : "text-ink-3"}`}>
+            <ThumbsUp size={18} aria-hidden="true" />
+            <span key={tick.count} onTransitionEnd={settleTick} className={tick.settled ? undefined : tick.grew ? "cv-tick" : "cv-tick cv-tick-down"}>{formatCount(score, language)}</span>
+          </span>
+        )}
+        {showVotes && !forShow && (
           <div className="flex flex-shrink-0 items-center [@container(max-width:13.74rem)]:ml-auto">
             <button
               onClick={(event) => {
@@ -695,5 +707,6 @@ Track.propTypes = {
   isOwner: PropTypes.bool,
   onConfirmingChange: PropTypes.func,
   narrow: PropTypes.bool,
+  forShow: PropTypes.bool,
   dimmed: PropTypes.bool,
 };

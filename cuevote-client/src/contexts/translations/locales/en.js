@@ -170,6 +170,8 @@ export default {
 		"autoRefillTooltip": "Keeps your channel live — automatically plays shuffled tracks from your library when the queue runs empty.",
 		"venueMode": "Party mode",
 		"venueModeTooltip": "Party mode: guests see the playlist only (no video)",
+		"listBeside": "List beside the video",
+		"listBesideTooltip": "What comes next is shown to the right of the video, also in cinema mode and on a TV. Everyone can hide the list on their own device.",
 		"allowPrelisten": "Allow prelisten",
 		"captionsTooltip": "Show subtitles by default for all users when they load the player.",
 		"allowVoting": "Allow voting",

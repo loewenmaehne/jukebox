@@ -589,6 +589,7 @@ class Room {
             smartQueue: true, // Auto-replace bad videos if full
             ownerPopups: true, // Show popups for new requests
             playlistViewMode: false, // Venue Mode: Only show playlist view for guests
+            listBesideVideo: false, // The list beside the video, also in full screen and on a TV
             maxQueueSize: 50, // Default 50
             suggestionMode: 'auto', // 'auto' or 'manual'
             pendingSuggestions: [],
