@@ -583,7 +583,7 @@ export default {
 		"agreeByAccepting": "Ved å godta bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"agreeBySigningIn": "Ved å logge inn bekrefter du at du er 16 år eller eldre, og aksepterer våre {terms} og våre {policy}.",
 		"terms": "tjenestevilkår",
-		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for innhold og programmer, hvordan du rapporterer noe eller blokkerer noen, og hva vi lagrer i den forbindelse.",
+		"changed": "Den {date} endret vi våre tjenestevilkår og våre personvernregler. Nytt: regler for innhold og programmer, hvordan du rapporterer noe eller blokkerer noen, hva vi lagrer i den forbindelse, og tillegg for USA, Canada og Brasil.",
 		"policy": "personvernregler",
 		"autoplay": "Videoer i køen starter av seg selv."
 	}

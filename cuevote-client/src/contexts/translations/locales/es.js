@@ -588,7 +588,7 @@ export default {
 		"agreeByAccepting": "Al aceptar, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"agreeBySigningIn": "Al iniciar sesión, confirmas que tienes 16 años o más y estás de acuerdo con nuestras {terms} y nuestra {policy}.",
 		"terms": "condiciones del servicio",
-		"changed": "El {date} cambiamos nuestras condiciones del servicio y nuestra política de privacidad. Novedades: normas para el contenido y los programas, cómo denunciar algo o bloquear a alguien, y qué guardamos para ello.",
+		"changed": "El {date} cambiamos nuestras condiciones del servicio y nuestra política de privacidad. Novedades: normas para el contenido y los programas, cómo denunciar algo o bloquear a alguien, qué guardamos para ello y añadidos para Estados Unidos, Canadá y Brasil.",
 		"policy": "política de privacidad",
 		"autoplay": "Los videos de la cola empiezan por sí solos."
 	}

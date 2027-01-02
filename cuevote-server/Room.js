@@ -2021,7 +2021,11 @@ class Room {
             case "FETCH_SUGGESTIONS": {
                 const r = schemas.FetchSuggestionsPayload.safeParse(message.payload);
                 if (!r.success) break;
-                this.handleFetchSuggestions(ws, r.data).catch((err) => logger.error({ err }, '[Suggestions] Failed'));
+                this.handleFetchSuggestions(ws, r.data).catch((err) => {
+                    logger.error({ err }, '[Suggestions] Failed');
+                    // The page waits for an answer.
+                    if (!this.destroyed) ws.send(JSON.stringify({ type: "error", message: "Failed to fetch suggestions." }));
+                });
                 break;
             }
             case "PROGRAMME_SAVE": {
@@ -3515,9 +3519,10 @@ class Room {
 
     // What the owner is shown of the suggestions that wait. An open page of
     // theirs hides one more: the account of a guest they block who has signed
-    // in since (moderation.guestSignedIn). With no page open, nothing does.
+    // in since (moderation.guestSignedIn). One in the lobby goes on hiding it
+    // when it comes in. With no page open, nothing does.
     shownToOwner(pending, owner) {
-        const pages = [...this.clients].filter((ws) => isOwner(this, ws)).map(viewerOf);
+        const pages = moderation.socketsOf(owner.id).map(viewerOf);
         return pending.filter((t) => !isBlockedBy(t, owner) && (pages.length === 0 || pages.some((page) => !isBlockedBy(t, page))));
     }
 

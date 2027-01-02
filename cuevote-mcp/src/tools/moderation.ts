@@ -530,8 +530,10 @@ export function registerModerationTools(server: McpServer): void {
         const people: string[] = r.json.people ?? [];
         return ok(
           `✓ ${r.json.video} is blocked in every channel, reason: ${reason}. It left ${r.json.channels} channel(s) in use now. ` +
-            `Accounts that had it in a queue or a programme: ${people.length}. Tell them, and whoever a report names, why: on the ` +
-            `server, node scripts/operator.js video ${[r.json.video, ...people].join(" ")} prints the addresses and the mail.`,
+            (people.length === 0
+              ? "No account had it in a queue, a programme or a report, so there is nobody to write to."
+              : `Accounts that had it in a queue, a programme or a report: ${people.length}. Tell them why: on the server, ` +
+                `node scripts/operator.js video ${[r.json.video, ...people].join(" ")} prints the addresses and the mail.`),
         );
       })(),
   );
